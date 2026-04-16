@@ -21,48 +21,56 @@ public class SurveyorEventProcessorFunction(
         [EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
         CancellationToken cancellationToken)
     {
-        foreach (var eventData in events)
+        try
         {
-            var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody);
-            if (envelope is null) continue;
-
-            var payload = envelope.Payload;
-
-            var surveyor = await dbContext.Surveyors.FirstOrDefaultAsync(x => x.Id == payload.SurveyorId, cancellationToken);
-            if (surveyor is null)
+            foreach (var eventData in events)
             {
-                surveyor = new Shared.Data.Entities.SurveyorEntity
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody);
+                if (envelope is null) continue;
+
+                var payload = envelope.Payload;
+
+                var surveyor = await dbContext.Surveyors.FirstOrDefaultAsync(x => x.Id == payload.SurveyorId, cancellationToken);
+                if (surveyor is null)
                 {
-                    Id = payload.SurveyorId,
-                    Name = payload.SurveyorId,
-                    VehicleType = payload.VehicleType
-                };
-                dbContext.Surveyors.Add(surveyor);
+                    surveyor = new Shared.Data.Entities.SurveyorEntity
+                    {
+                        Id = payload.SurveyorId,
+                        Name = payload.SurveyorId,
+                        VehicleType = payload.VehicleType
+                    };
+                    dbContext.Surveyors.Add(surveyor);
+                }
+
+                surveyor.Status = payload.NewStatus;
+                surveyor.VehicleType = payload.VehicleType;
+                surveyor.CityId = payload.CityId;
+                surveyor.ZoneId = payload.ZoneId;
+                surveyor.SubzoneId = payload.SubzoneId;
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+
+                await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
+                {
+                    SurveyorId = surveyor.Id,
+                    Name = surveyor.Name,
+                    Status = surveyor.Status,
+                    VehicleType = surveyor.VehicleType,
+                    AssignedCaseCount = payload.AssignedCaseCount,
+                    Latitude = surveyor.Latitude,
+                    Longitude = surveyor.Longitude,
+                    CityId = surveyor.CityId,
+                    ZoneId = surveyor.ZoneId,
+                    SubzoneId = surveyor.SubzoneId
+                });
+
+                logger.LogInformation("Processed surveyor event for {SurveyorId}.", payload.SurveyorId);
             }
-
-            surveyor.Status = payload.NewStatus;
-            surveyor.VehicleType = payload.VehicleType;
-            surveyor.CityId = payload.CityId;
-            surveyor.ZoneId = payload.ZoneId;
-            surveyor.SubzoneId = payload.SubzoneId;
-
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
-            {
-                SurveyorId = surveyor.Id,
-                Name = surveyor.Name,
-                Status = surveyor.Status,
-                VehicleType = surveyor.VehicleType,
-                AssignedCaseCount = payload.AssignedCaseCount,
-                Latitude = surveyor.Latitude,
-                Longitude = surveyor.Longitude,
-                CityId = surveyor.CityId,
-                ZoneId = surveyor.ZoneId,
-                SubzoneId = surveyor.SubzoneId
-            });
-
-            logger.LogInformation("Processed surveyor event for {SurveyorId}.", payload.SurveyorId);
         }
+        catch(Exception ex)
+        {
+            logger.LogError(ex, "Error processing surveyor events.");
+        }
+     
     }
 }

@@ -15,12 +15,20 @@ public class CaseEventNotificationFunction(
         [EventHubTrigger("%EventHub:CaseEventHubName%", ConsumerGroup = "cg-case-event-notification", Connection = "EventHub:ConnectionString")] EventData[] events,
         CancellationToken cancellationToken)
     {
-        foreach (var eventData in events)
+        try
         {
-            using var json = JsonDocument.Parse(eventData.EventBody);
-            var payload = json.RootElement.GetProperty("payload").Clone();
-            await notifier.BroadcastToMapAsync(payload, cancellationToken);
-            logger.LogInformation("Broadcast case event notification.");
+            foreach (var eventData in events)
+            {
+                using var json = JsonDocument.Parse(eventData.EventBody);
+                var payload = json.RootElement.GetProperty("payload").Clone();
+                await notifier.BroadcastToMapAsync(payload, cancellationToken);
+                logger.LogInformation("Broadcast case event notification.");
+            }
         }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error during case event notification.");
+        }
+       
     }
 }

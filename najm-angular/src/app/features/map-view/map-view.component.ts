@@ -45,7 +45,6 @@ export class MapViewComponent implements AfterViewInit {
   }
 
   private renderSurveyors(): void {
-    debugger;
     if (!this.map) return;
     for (const surveyor of this._surveyors) {
       const icon = surveyor.vehicleType === 'Motorcycle'

@@ -29,7 +29,7 @@ public class AzureSignalRNotifier(
     {
         var hub = await GetHubContextAsync(cancellationToken);
         logger.LogInformation("Sending map update to SignalR.");
-        await hub.Clients.Group(SystemConstants.SignalRGroupMap).SendCoreAsync("mapUpdate", [new MapSignalRMessage
+        await hub.Clients.Group(SignalRGroups.SignalRGroupMap).SendCoreAsync("mapUpdate", [new MapSignalRMessage
         {
             MessageType = payload.GetType().Name,
             Payload = payload
@@ -40,7 +40,7 @@ public class AzureSignalRNotifier(
     {
         var hub = await GetHubContextAsync(cancellationToken);
         logger.LogInformation("Sending dashboard update to SignalR.");
-        await hub.Clients.Group(SystemConstants.SignalRGroupDashboard).SendCoreAsync("dashboardUpdate", [new DashboardSignalRMessage
+        await hub.Clients.Group(SignalRGroups.SignalRGroupDashboard).SendCoreAsync("dashboardUpdate", [new DashboardSignalRMessage
         {
             Payload = payload
         }], cancellationToken);

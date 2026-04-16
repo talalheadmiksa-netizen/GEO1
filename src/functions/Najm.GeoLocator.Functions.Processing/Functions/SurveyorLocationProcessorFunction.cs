@@ -11,6 +11,7 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Domain.Services;
+using System.Text.Json.Serialization;
 
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
@@ -35,9 +36,10 @@ public class SurveyorLocationProcessorFunction(
     {
         try
         {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
             foreach (var eventData in events)
             {
-                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody);
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody, options);
                 if (envelope is null)
                 {
                     continue;

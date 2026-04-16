@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using Najm.GeoLocator.Shared.Core.Constants;
+using System.Security.Cryptography;
 
 namespace Najm.GeoLocator.BusinessApi.Hubs;
 
@@ -12,6 +13,20 @@ public class GeoLocatorHub : Hub
 
     public Task JoinDefaultGroups()
         => Task.WhenAll(
-            Groups.AddToGroupAsync(Context.ConnectionId, SystemConstants.SignalRGroupMap),
-            Groups.AddToGroupAsync(Context.ConnectionId, SystemConstants.SignalRGroupDashboard));
+            Groups.AddToGroupAsync(Context.ConnectionId, SignalRGroups.SignalRGroupMap),
+            Groups.AddToGroupAsync(Context.ConnectionId, SignalRGroups.SignalRGroupDashboard));
+
+    public override Task OnConnectedAsync()
+    {
+       
+        Console.Write("Connected");
+
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        Console.Write("Disconnected");
+        return base.OnDisconnectedAsync(exception);
+    }
 }

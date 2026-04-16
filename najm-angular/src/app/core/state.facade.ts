@@ -22,17 +22,17 @@ export class StateFacade {
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
 
   async initialize(): Promise<void> {
-    const [metrics, cases, surveyors] = await Promise.all([
-      firstValueFrom(this.api.getDashboard()),
-      firstValueFrom(this.api.getCases()),
-      firstValueFrom(this.api.getSurveyors())
-    ]);
+    // const [metrics, cases, surveyors] = await Promise.all([
+    //   firstValueFrom(this.api.getDashboard()),
+    //   firstValueFrom(this.api.getCases()),
+    //   firstValueFrom(this.api.getSurveyors())
+    // ]);
 
-    this.metrics$.next(metrics);
-    this.cases$.next(cases);
-    this.surveyors$.next(surveyors);
-
+    // this.metrics$.next(metrics);
+    // this.cases$.next(cases);
+    // this.surveyors$.next(surveyors);
     await this.signalr.connect();
+     debugger;
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
@@ -42,6 +42,7 @@ export class StateFacade {
   }
 
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
+    debugger;
     switch (message.messageType) {
       case 'SurveyorLocation':
         this.applySurveyorLocation(message.payload as SurveyorLocationMessage);

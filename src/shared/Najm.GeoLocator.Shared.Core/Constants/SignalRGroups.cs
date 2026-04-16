@@ -1,6 +1,6 @@
 namespace Najm.GeoLocator.Shared.Core.Constants;
 
-public static class SystemConstants
+public static class SignalRGroups
 {
     public const string SignalRGroupMap = "map";
     public const string SignalRGroupDashboard = "dashboard";

@@ -1,6 +1,6 @@
 {
   "apiBaseUrl": "http://localhost:5001/api",
   "signalRBaseUrl": "http://localhost:5001/hubs/ui",
-  "googleMapsApiKey": "REPLACE_WITH_GOOGLE_MAPS_KEY",
+  "googleMapsApiKey": "AIzaSyA62FohuctH5F3kSA7u4dn5oTZE8h9A4mE",
   "defaultCityId": "3"
 }

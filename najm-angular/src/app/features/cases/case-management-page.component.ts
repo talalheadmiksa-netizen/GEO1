@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { CaseItem, Surveyor } from '../../models/domain.models';
 
 @Component({
   selector: 'app-case-management-page',
@@ -28,7 +29,21 @@ import { ApiService } from '../../core/api.service';
 })
 export class CaseManagementPageComponent {
   private readonly api = inject(ApiService);
-  model = { caseNumber: '', caseType: 'Normal', latitude: 24.7136, longitude: 46.6753 };
+  model: CaseItem = {
+    id: 'c1a9f3d2-7b4e-4f9b-9c2a-1a2b3c4d5e6f',
+    caseNumber: 'CASE-2026-0001',
+    status: 'Registered', // or 'Closed', 'Rejected', 'Arrived'
+    caseType:  'Normal', // adjust based on your enum
+    latitude: 31.9539,
+    longitude: 35.9106,
+    assignedSurveyorId: 's12345',
+    createdTimeUtc: '2026-04-16T08:30:00Z',
+    assignmentTimeUtc: '2026-04-16T08:45:00Z',
+    arrivalTimeUtc: null,
+    cityId: 'amman',
+    zoneId: 'z1',
+    subzoneId: 'sz1'
+  };
 
   submit(): void {
     this.api.createCase(this.model).subscribe();

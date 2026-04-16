@@ -33,83 +33,91 @@ public class SurveyorLocationProcessorFunction(
         [EventHubTrigger("%EventHub:SurveyorLocationHubName%", ConsumerGroup = "cg-surveyor-location-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
         CancellationToken cancellationToken)
     {
-        foreach (var eventData in events)
+        try
         {
-            var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody);
-            if (envelope is null)
+            foreach (var eventData in events)
             {
-                continue;
-            }
-
-            var payload = envelope.Payload;
-
-            var surveyor = await dbContext.Surveyors.FirstOrDefaultAsync(x => x.Id == payload.SurveyorId, cancellationToken);
-            if (surveyor is null)
-            {
-                surveyor = new Shared.Data.Entities.SurveyorEntity
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody);
+                if (envelope is null)
                 {
-                    Id = payload.SurveyorId,
-                    Name = payload.SurveyorId,
-                    VehicleType = payload.VehicleType
-                };
-                dbContext.Surveyors.Add(surveyor);
-            }
-
-            surveyor.Status = payload.Status;
-            surveyor.VehicleType = payload.VehicleType;
-            surveyor.Latitude = payload.Latitude;
-            surveyor.Longitude = payload.Longitude;
-            surveyor.LastLocationUpdateUtc = payload.LocationTimestampUtc;
-            surveyor.CityId = payload.CityId;
-            surveyor.ZoneId = payload.ZoneId;
-            surveyor.SubzoneId = payload.SubzoneId;
-
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
-            {
-                SurveyorId = surveyor.Id,
-                Name = surveyor.Name,
-                Status = surveyor.Status,
-                VehicleType = surveyor.VehicleType,
-                AssignedCaseCount = payload.AssignedCaseCount,
-                Latitude = payload.Latitude,
-                Longitude = payload.Longitude,
-                CityId = payload.CityId,
-                ZoneId = payload.ZoneId,
-                SubzoneId = payload.SubzoneId
-            });
-
-            if (!string.IsNullOrWhiteSpace(payload.CurrentCaseId))
-            {
-                var caseEntity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CurrentCaseId, cancellationToken);
-                if (caseEntity is not null && arrivalDetector.HasArrived(payload.Latitude, payload.Longitude, caseEntity.Latitude, caseEntity.Longitude))
-                {
-                    var derivedEvent = new EventEnvelope<SurveyorArrivedAtCasePayload>
-                    {
-                        EventType = EventTypes.SurveyorArrivedAtCase,
-                        PartitionKey = $"case-{caseEntity.Id}",
-                        EntityType = "Case",
-                        EntityId = caseEntity.Id,
-                        Source = new() { System = "GeoLocator.ProcessingLayer", Channel = "Function", ClientType = "DerivedEvent" },
-                        CorrelationId = envelope.CorrelationId,
-                        CausationId = envelope.EventId,
-                        Payload = new SurveyorArrivedAtCasePayload
-                        {
-                            CaseId = caseEntity.Id,
-                            CaseNumber = caseEntity.CaseNumber,
-                            SurveyorId = payload.SurveyorId,
-                            ArrivalTimeUtc = payload.LocationTimestampUtc,
-                            Latitude = caseEntity.Latitude,
-                            Longitude = caseEntity.Longitude
-                        }
-                    };
-
-                    await eventPublisher.PublishAsync(hubNames.CaseEvent, derivedEvent, cancellationToken);
+                    continue;
                 }
-            }
 
-            logger.LogInformation("Processed location event for surveyor {SurveyorId}.", payload.SurveyorId);
+                var payload = envelope.Payload;
+
+                var surveyor = await dbContext.Surveyors.FirstOrDefaultAsync(x => x.Id == payload.SurveyorId, cancellationToken);
+                if (surveyor is null)
+                {
+                    surveyor = new Shared.Data.Entities.SurveyorEntity
+                    {
+                        Id = payload.SurveyorId,
+                        Name = payload.SurveyorId,
+                        VehicleType = payload.VehicleType
+                    };
+                    dbContext.Surveyors.Add(surveyor);
+                }
+
+                surveyor.Status = payload.Status;
+                surveyor.VehicleType = payload.VehicleType;
+                surveyor.Latitude = payload.Latitude;
+                surveyor.Longitude = payload.Longitude;
+                surveyor.LastLocationUpdateUtc = payload.LocationTimestampUtc;
+                surveyor.CityId = payload.CityId;
+                surveyor.ZoneId = payload.ZoneId;
+                surveyor.SubzoneId = payload.SubzoneId;
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+
+                await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
+                {
+                    SurveyorId = surveyor.Id,
+                    Name = surveyor.Name,
+                    Status = surveyor.Status,
+                    VehicleType = surveyor.VehicleType,
+                    AssignedCaseCount = payload.AssignedCaseCount,
+                    Latitude = payload.Latitude,
+                    Longitude = payload.Longitude,
+                    CityId = payload.CityId,
+                    ZoneId = payload.ZoneId,
+                    SubzoneId = payload.SubzoneId
+                });
+
+                if (!string.IsNullOrWhiteSpace(payload.CurrentCaseId))
+                {
+                    var caseEntity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CurrentCaseId, cancellationToken);
+                    if (caseEntity is not null && arrivalDetector.HasArrived(payload.Latitude, payload.Longitude, caseEntity.Latitude, caseEntity.Longitude))
+                    {
+                        var derivedEvent = new EventEnvelope<SurveyorArrivedAtCasePayload>
+                        {
+                            EventType = EventTypes.SurveyorArrivedAtCase,
+                            PartitionKey = $"case-{caseEntity.Id}",
+                            EntityType = "Case",
+                            EntityId = caseEntity.Id,
+                            Source = new() { System = "GeoLocator.ProcessingLayer", Channel = "Function", ClientType = "DerivedEvent" },
+                            CorrelationId = envelope.CorrelationId,
+                            CausationId = envelope.EventId,
+                            Payload = new SurveyorArrivedAtCasePayload
+                            {
+                                CaseId = caseEntity.Id,
+                                CaseNumber = caseEntity.CaseNumber,
+                                SurveyorId = payload.SurveyorId,
+                                ArrivalTimeUtc = payload.LocationTimestampUtc,
+                                Latitude = caseEntity.Latitude,
+                                Longitude = caseEntity.Longitude
+                            }
+                        };
+
+                        await eventPublisher.PublishAsync(hubNames.CaseEvent, derivedEvent, cancellationToken);
+                    }
+                }
+
+                logger.LogInformation("Processed location event for surveyor {SurveyorId}.", payload.SurveyorId);
+            }
         }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing surveyor location events.");
+        }
+
     }
 }

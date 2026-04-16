@@ -17,12 +17,19 @@ public class SurveyorLocationNotificationFunction(
         [EventHubTrigger("%EventHub:SurveyorLocationHubName%", ConsumerGroup = "cg-surveyor-location-notification", Connection = "EventHub:ConnectionString")] EventData[] events,
         CancellationToken cancellationToken)
     {
-        foreach (var eventData in events)
+        try
         {
-            var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody);
-            if (envelope is null) continue;
-            await notifier.BroadcastToMapAsync(envelope.Payload, cancellationToken);
-            logger.LogInformation("Broadcast surveyor location update for {SurveyorId}.", envelope.Payload.SurveyorId);
+            foreach (var eventData in events)
+            {
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody);
+                if (envelope is null) continue;
+                await notifier.BroadcastToMapAsync(envelope.Payload, cancellationToken);
+                logger.LogInformation("Broadcast surveyor location update for {SurveyorId}.", envelope.Payload.SurveyorId);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing surveyor location update events.");
         }
     }
 }

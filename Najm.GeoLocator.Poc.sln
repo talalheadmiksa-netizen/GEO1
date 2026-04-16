@@ -42,8 +42,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.FunctionTes
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Frontend", "Frontend", "{9F1B3A06-30F9-41AA-A674-6AD492F5EC8D}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NewFolder1", "NewFolder1", "{F629106C-4158-4612-BE9C-34F692EF38F7}"
-EndProject
 Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "najm-angular", "najm-angular\", "{BA7F67E8-E42D-FE5D-C480-E25252C768DF}"
 	ProjectSection(WebsiteProperties) = preProject
 		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.8.1"
@@ -156,7 +154,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{F629106C-4158-4612-BE9C-34F692EF38F7} = {9F1B3A06-30F9-41AA-A674-6AD492F5EC8D}
 		{BA7F67E8-E42D-FE5D-C480-E25252C768DF} = {9F1B3A06-30F9-41AA-A674-6AD492F5EC8D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution

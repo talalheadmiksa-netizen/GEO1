@@ -18,24 +18,31 @@ public class AuditTrailCollectorFunction(
         [EventHubTrigger("%EventHub:AuditTrailHubName%", ConsumerGroup = "cg-audit-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
         CancellationToken cancellationToken)
     {
-        foreach (var eventData in events)
+        try
         {
-            var envelope = JsonSerializer.Deserialize<EventEnvelope<AuditTrailPayload>>(eventData.EventBody);
-            if (envelope is null) continue;
-
-            dbContext.AuditTrail.Add(new AuditTrailEntity
+            foreach (var eventData in events)
             {
-                AuditType = envelope.Payload.AuditType,
-                EntityId = envelope.Payload.EntityId,
-                EntityType = envelope.Payload.EntityType,
-                PerformedBy = envelope.Payload.PerformedBy,
-                PerformedAtUtc = envelope.Payload.PerformedAtUtc,
-                Description = envelope.Payload.Description,
-                DataJson = JsonSerializer.Serialize(envelope.Payload.Data)
-            });
-        }
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<AuditTrailPayload>>(eventData.EventBody);
+                if (envelope is null) continue;
 
-        await dbContext.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("Saved {Count} audit records.", events.Length);
+                dbContext.AuditTrail.Add(new AuditTrailEntity
+                {
+                    AuditType = envelope.Payload.AuditType,
+                    EntityId = envelope.Payload.EntityId,
+                    EntityType = envelope.Payload.EntityType,
+                    PerformedBy = envelope.Payload.PerformedBy,
+                    PerformedAtUtc = envelope.Payload.PerformedAtUtc,
+                    Description = envelope.Payload.Description,
+                    DataJson = JsonSerializer.Serialize(envelope.Payload.Data)
+                });
+            }
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Saved {Count} audit records.", events.Length);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error during Audit Trail Hub  aggregation.");
+        }
     }
 }

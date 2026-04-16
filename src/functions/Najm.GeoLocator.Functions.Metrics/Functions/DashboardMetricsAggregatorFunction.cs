@@ -26,25 +26,33 @@ public class DashboardMetricsAggregatorFunction(
     [Function(nameof(DashboardMetricsAggregatorFunction))]
     public async Task Run([TimerTrigger("*/30 * * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
     {
-        var surveyors = await surveyorCacheRepository.GetAllActiveAsync();
-        var cases = await caseCacheRepository.GetAllActiveAsync();
-
-        var metrics = calculator.CalculateFromState(surveyors, cases);
-        await dashboardMetricsCacheRepository.SetAsync(metrics);
-
-        dbContext.DashboardMetrics.Add(new DashboardMetricEntity
+        try
         {
-            TotalSurveyors = metrics.TotalSurveyors,
-            ActiveSurveyors = metrics.ActiveSurveyors,
-            TotalCases = metrics.TotalCases,
-            OpenCases = metrics.TotalCases - 0,
-            ClosedCases = 0,
-            AvgResponseTimeSeconds = metrics.AverageResponseTimeSeconds,
-            CalculatedAtUtc = metrics.LastUpdatedUtc
-        });
-        await dbContext.SaveChangesAsync(cancellationToken);
+            var surveyors = await surveyorCacheRepository.GetAllActiveAsync();
+            var cases = await caseCacheRepository.GetAllActiveAsync();
 
-        await notifier.BroadcastToDashboardAsync(metrics, cancellationToken);
-        logger.LogInformation("Dashboard metrics aggregated and sent to clients.");
+            var metrics = calculator.CalculateFromState(surveyors, cases);
+            await dashboardMetricsCacheRepository.SetAsync(metrics);
+
+            dbContext.DashboardMetrics.Add(new DashboardMetricEntity
+            {
+                TotalSurveyors = metrics.TotalSurveyors,
+                ActiveSurveyors = metrics.ActiveSurveyors,
+                TotalCases = metrics.TotalCases,
+                OpenCases = metrics.TotalCases - 0,
+                ClosedCases = 0,
+                AvgResponseTimeSeconds = metrics.AverageResponseTimeSeconds,
+                CalculatedAtUtc = metrics.LastUpdatedUtc
+            });
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            await notifier.BroadcastToDashboardAsync(metrics, cancellationToken);
+            logger.LogInformation("Dashboard metrics aggregated and sent to clients.");
+        }
+        catch(Exception ex)
+        {
+            logger.LogError(ex, "Error during dashboard metrics aggregation.");
+        }
+      
     }
 }

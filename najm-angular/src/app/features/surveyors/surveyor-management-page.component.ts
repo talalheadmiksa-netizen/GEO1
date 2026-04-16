@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { Surveyor } from '../../models/domain.models';
 
 @Component({
   selector: 'app-surveyor-management-page',
@@ -29,7 +30,7 @@ import { ApiService } from '../../core/api.service';
 })
 export class SurveyorManagementPageComponent {
   private readonly api = inject(ApiService);
-  model = { name: '', status: 'Active', vehicleType: 'Car', latitude: 24.7136, longitude: 46.6753 };
+  model: Surveyor = { name: '', status: 'Active', vehicleType: 'Car', latitude: 24.7136, longitude: 46.6753, subzoneId: "", cityId: "", zoneId: "", assignedCaseCount: 5, id: "" };
 
   submit(): void {
     this.api.createSurveyor(this.model).subscribe();

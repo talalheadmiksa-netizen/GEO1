@@ -1,0 +1,38 @@
+using Microsoft.OpenApi;
+using Najm.GeoLocator.BusinessApi.Endpoints;
+using Najm.GeoLocator.BusinessApi.Hubs;
+using Najm.GeoLocator.BusinessApi.Services;
+using Najm.GeoLocator.Shared.Data.Extensions;
+using Najm.GeoLocator.Shared.Domain.Services;
+using Najm.GeoLocator.Shared.EventHub.Extensions;
+using Najm.GeoLocator.Shared.Redis.Extensions;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSignalR().AddAzureSignalR();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddGeoLocatorData(builder.Configuration);
+builder.Services.AddGeoLocatorRedis(builder.Configuration);
+builder.Services.AddGeoLocatorEventHub(builder.Configuration);
+
+builder.Services.AddScoped<CaseCommandService>();
+builder.Services.AddScoped<SurveyorCommandService>();
+builder.Services.AddScoped<DashboardQueryService>();
+builder.Services.AddScoped<MapQueryService>();
+builder.Services.AddSingleton<DashboardMetricsCalculator>();
+
+var app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+
+app.MapCaseEndpoints();
+app.MapSurveyorEndpoints();
+app.MapDashboardEndpoints();
+app.MapMapEndpoints();
+app.MapLookupEndpoints();
+app.MapHub<GeoLocatorHub>("/hubs/geolocator");
+
+app.Run();

@@ -1,0 +1,165 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11626.88
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.BusinessApi", "src\backend\Najm.GeoLocator.BusinessApi\Najm.GeoLocator.BusinessApi.csproj", "{B1111111-1111-1111-1111-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.StreamingApi", "src\backend\Najm.GeoLocator.StreamingApi\Najm.GeoLocator.StreamingApi.csproj", "{B2222222-2222-2222-2222-222222222222}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Functions.Processing", "src\functions\Najm.GeoLocator.Functions.Processing\Najm.GeoLocator.Functions.Processing.csproj", "{F1111111-1111-1111-1111-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Functions.Notification", "src\functions\Najm.GeoLocator.Functions.Notification\Najm.GeoLocator.Functions.Notification.csproj", "{F2222222-2222-2222-2222-222222222222}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Functions.Audit", "src\functions\Najm.GeoLocator.Functions.Audit\Najm.GeoLocator.Functions.Audit.csproj", "{F3333333-3333-3333-3333-333333333333}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Functions.Metrics", "src\functions\Najm.GeoLocator.Functions.Metrics\Najm.GeoLocator.Functions.Metrics.csproj", "{F4444444-4444-4444-4444-444444444444}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Core", "src\shared\Najm.GeoLocator.Shared.Core\Najm.GeoLocator.Shared.Core.csproj", "{9BDA536E-4A87-450D-88F3-514C361CD70E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Contracts", "src\shared\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj", "{5F267CC8-DB90-44B5-8063-614EF13F9001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.EventHub", "src\shared\Najm.GeoLocator.Shared.EventHub\Najm.GeoLocator.Shared.EventHub.csproj", "{52D4E950-66D9-4B7D-888D-39F4347A8D05}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Redis", "src\shared\Najm.GeoLocator.Shared.Redis\Najm.GeoLocator.Shared.Redis.csproj", "{935FE032-CF9B-4C66-A62D-CA7E1BA1D227}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.SignalR", "src\shared\Najm.GeoLocator.Shared.SignalR\Najm.GeoLocator.Shared.SignalR.csproj", "{A3197331-4D84-44CC-9721-922AE21381E6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Data", "src\shared\Najm.GeoLocator.Shared.Data\Najm.GeoLocator.Shared.Data.csproj", "{F3B33EF2-53C2-4186-8ED2-F465DFFF3AF8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Domain", "src\shared\Najm.GeoLocator.Shared.Domain\Najm.GeoLocator.Shared.Domain.csproj", "{5A2BD728-1F0F-4DD8-8F50-86CA9C530E71}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Configuration", "src\shared\Najm.GeoLocator.Shared.Configuration\Najm.GeoLocator.Shared.Configuration.csproj", "{C627591C-C043-466E-9BB9-728BC874131D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Logging", "src\shared\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj", "{83D00E01-434D-4669-B402-89704D9B82AA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.Shared.Utilities", "src\shared\Najm.GeoLocator.Shared.Utilities\Najm.GeoLocator.Shared.Utilities.csproj", "{1F165232-CFF9-4A30-8EE4-B24ABF7CA3F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.UnitTests", "tests\Najm.GeoLocator.UnitTests\Najm.GeoLocator.UnitTests.csproj", "{D531F3D9-8282-4340-B0D8-9E5955D1F816}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.IntegrationTests", "tests\Najm.GeoLocator.IntegrationTests\Najm.GeoLocator.IntegrationTests.csproj", "{375C3C04-32AB-4360-886D-9E42574EF568}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Najm.GeoLocator.FunctionTests", "tests\Najm.GeoLocator.FunctionTests\Najm.GeoLocator.FunctionTests.csproj", "{C8D61C32-7412-43F9-968D-158CFEE2777A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Frontend", "Frontend", "{9F1B3A06-30F9-41AA-A674-6AD492F5EC8D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NewFolder1", "NewFolder1", "{F629106C-4158-4612-BE9C-34F692EF38F7}"
+EndProject
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "najm-angular", "najm-angular\", "{BA7F67E8-E42D-FE5D-C480-E25252C768DF}"
+	ProjectSection(WebsiteProperties) = preProject
+		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.8.1"
+		Debug.AspNetCompiler.VirtualPath = "/localhost_59317"
+		Debug.AspNetCompiler.PhysicalPath = "najm-angular\"
+		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_59317\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.VirtualPath = "/localhost_59317"
+		Release.AspNetCompiler.PhysicalPath = "najm-angular\"
+		Release.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_59317\"
+		Release.AspNetCompiler.Updateable = "true"
+		Release.AspNetCompiler.ForceOverwrite = "true"
+		Release.AspNetCompiler.FixedNames = "false"
+		Release.AspNetCompiler.Debug = "False"
+		VWDPort = "59317"
+		SlnRelativePath = "najm-angular\"
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B1111111-1111-1111-1111-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1111111-1111-1111-1111-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1111111-1111-1111-1111-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1111111-1111-1111-1111-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2222222-2222-2222-2222-222222222222}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2222222-2222-2222-2222-222222222222}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2222222-2222-2222-2222-222222222222}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2222222-2222-2222-2222-222222222222}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1111111-1111-1111-1111-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1111111-1111-1111-1111-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1111111-1111-1111-1111-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1111111-1111-1111-1111-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2222222-2222-2222-2222-222222222222}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2222222-2222-2222-2222-222222222222}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2222222-2222-2222-2222-222222222222}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2222222-2222-2222-2222-222222222222}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3333333-3333-3333-3333-333333333333}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3333333-3333-3333-3333-333333333333}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3333333-3333-3333-3333-333333333333}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3333333-3333-3333-3333-333333333333}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4444444-4444-4444-4444-444444444444}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4444444-4444-4444-4444-444444444444}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4444444-4444-4444-4444-444444444444}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4444444-4444-4444-4444-444444444444}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9BDA536E-4A87-450D-88F3-514C361CD70E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9BDA536E-4A87-450D-88F3-514C361CD70E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9BDA536E-4A87-450D-88F3-514C361CD70E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9BDA536E-4A87-450D-88F3-514C361CD70E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F267CC8-DB90-44B5-8063-614EF13F9001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F267CC8-DB90-44B5-8063-614EF13F9001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F267CC8-DB90-44B5-8063-614EF13F9001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F267CC8-DB90-44B5-8063-614EF13F9001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52D4E950-66D9-4B7D-888D-39F4347A8D05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52D4E950-66D9-4B7D-888D-39F4347A8D05}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52D4E950-66D9-4B7D-888D-39F4347A8D05}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52D4E950-66D9-4B7D-888D-39F4347A8D05}.Release|Any CPU.Build.0 = Release|Any CPU
+		{935FE032-CF9B-4C66-A62D-CA7E1BA1D227}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{935FE032-CF9B-4C66-A62D-CA7E1BA1D227}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{935FE032-CF9B-4C66-A62D-CA7E1BA1D227}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{935FE032-CF9B-4C66-A62D-CA7E1BA1D227}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3197331-4D84-44CC-9721-922AE21381E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3197331-4D84-44CC-9721-922AE21381E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3197331-4D84-44CC-9721-922AE21381E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3197331-4D84-44CC-9721-922AE21381E6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3B33EF2-53C2-4186-8ED2-F465DFFF3AF8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3B33EF2-53C2-4186-8ED2-F465DFFF3AF8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3B33EF2-53C2-4186-8ED2-F465DFFF3AF8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3B33EF2-53C2-4186-8ED2-F465DFFF3AF8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A2BD728-1F0F-4DD8-8F50-86CA9C530E71}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A2BD728-1F0F-4DD8-8F50-86CA9C530E71}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A2BD728-1F0F-4DD8-8F50-86CA9C530E71}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A2BD728-1F0F-4DD8-8F50-86CA9C530E71}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C627591C-C043-466E-9BB9-728BC874131D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C627591C-C043-466E-9BB9-728BC874131D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C627591C-C043-466E-9BB9-728BC874131D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C627591C-C043-466E-9BB9-728BC874131D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83D00E01-434D-4669-B402-89704D9B82AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83D00E01-434D-4669-B402-89704D9B82AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83D00E01-434D-4669-B402-89704D9B82AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83D00E01-434D-4669-B402-89704D9B82AA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F165232-CFF9-4A30-8EE4-B24ABF7CA3F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F165232-CFF9-4A30-8EE4-B24ABF7CA3F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F165232-CFF9-4A30-8EE4-B24ABF7CA3F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F165232-CFF9-4A30-8EE4-B24ABF7CA3F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D531F3D9-8282-4340-B0D8-9E5955D1F816}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D531F3D9-8282-4340-B0D8-9E5955D1F816}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D531F3D9-8282-4340-B0D8-9E5955D1F816}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D531F3D9-8282-4340-B0D8-9E5955D1F816}.Release|Any CPU.Build.0 = Release|Any CPU
+		{375C3C04-32AB-4360-886D-9E42574EF568}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{375C3C04-32AB-4360-886D-9E42574EF568}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{375C3C04-32AB-4360-886D-9E42574EF568}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{375C3C04-32AB-4360-886D-9E42574EF568}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8D61C32-7412-43F9-968D-158CFEE2777A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8D61C32-7412-43F9-968D-158CFEE2777A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8D61C32-7412-43F9-968D-158CFEE2777A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8D61C32-7412-43F9-968D-158CFEE2777A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BA7F67E8-E42D-FE5D-C480-E25252C768DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA7F67E8-E42D-FE5D-C480-E25252C768DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA7F67E8-E42D-FE5D-C480-E25252C768DF}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA7F67E8-E42D-FE5D-C480-E25252C768DF}.Release|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F629106C-4158-4612-BE9C-34F692EF38F7} = {9F1B3A06-30F9-41AA-A674-6AD492F5EC8D}
+		{BA7F67E8-E42D-FE5D-C480-E25252C768DF} = {9F1B3A06-30F9-41AA-A674-6AD492F5EC8D}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {400C0DB5-FF51-410C-90B9-9DC99F6110B2}
+	EndGlobalSection
+EndGlobal

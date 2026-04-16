@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Simulator Settings</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/simulator/css/simulator.css">
+  <script src="/simulator/js/simulator-config.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Najm GeoLocator Simulator</strong>
+    <a href="/simulator/pages/full-simulation.html">Full Simulation</a>
+    <a href="/simulator/pages/case-actions.html">Case Actions</a>
+    <a href="/simulator/pages/surveyor-actions.html">Surveyor Actions</a>
+    <a href="/simulator/pages/settings.html">Settings</a>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Environment Configuration</h2>
+      <label>Streaming API Base URL</label>
+      <input id="apiBaseUrl" type="text">
+      <label>SignalR Ingestion URL</label>
+      <input id="signalRUrl" type="text">
+      <label>Default Geography</label>
+      <select id="geography"><option value="Jordan">Jordan</option><option value="Saudi">Saudi</option></select>
+      <label>Location Update Interval (ms)</label>
+      <input id="updateInterval" type="number">
+      <label>Total Journeys</label>
+      <input id="totalJourneys" type="number">
+      <div class="toolbar" style="margin-top:16px">
+        <button id="saveBtn">Save Settings</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.getElementById('apiBaseUrl').value = simulatorConfig.apiBaseUrl;
+    document.getElementById('signalRUrl').value = simulatorConfig.signalRUrl;
+    document.getElementById('geography').value = simulatorConfig.geography;
+    document.getElementById('updateInterval').value = simulatorConfig.locationUpdateIntervalMs;
+    document.getElementById('totalJourneys').value = simulatorConfig.totalJourneys;
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      saveSimulatorConfig({
+        apiBaseUrl: document.getElementById('apiBaseUrl').value,
+        signalRUrl: document.getElementById('signalRUrl').value,
+        geography: document.getElementById('geography').value,
+        locationUpdateIntervalMs: parseInt(document.getElementById('updateInterval').value, 10),
+        totalJourneys: parseInt(document.getElementById('totalJourneys').value, 10)
+      });
+      alert('Settings saved.');
+    });
+  </script>
+</body>
+</html>

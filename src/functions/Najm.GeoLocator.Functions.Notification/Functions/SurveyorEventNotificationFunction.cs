@@ -1,0 +1,28 @@
+using System.Text.Json;
+using Azure.Messaging.EventHubs;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
+using Najm.GeoLocator.Shared.Contracts.Events;
+using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+using Najm.GeoLocator.Shared.SignalR;
+
+namespace Najm.GeoLocator.Functions.Notification.Functions;
+
+public class SurveyorEventNotificationFunction(
+    ISignalRNotifier notifier,
+    ILogger<SurveyorEventNotificationFunction> logger)
+{
+    [Function(nameof(SurveyorEventNotificationFunction))]
+    public async Task Run(
+        [EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-notification", Connection = "EventHub:ConnectionString")] EventData[] events,
+        CancellationToken cancellationToken)
+    {
+        foreach (var eventData in events)
+        {
+            var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody);
+            if (envelope is null) continue;
+            await notifier.BroadcastToMapAsync(envelope.Payload, cancellationToken);
+            logger.LogInformation("Broadcast surveyor status change for {SurveyorId}.", envelope.Payload.SurveyorId);
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "EventHub:ConnectionString": "UseDevelopmentStorage=true",
+    "EventHub:SurveyorLocationHubName": "eh-surveyor-location",
+    "EventHub:SurveyorEventHubName": "eh-surveyor-event",
+    "EventHub:CaseEventHubName": "eh-case-event",
+    "EventHub:AuditTrailHubName": "eh-audit-trail",
+    "Redis:ConnectionString": "localhost:6379",
+    "SignalR:ConnectionString": "Endpoint=https://your-signalr.service.signalr.net;AccessKey=REPLACE_ME;Version=1.0;",
+    "Sql:ConnectionString": "Server=(localdb)\\MSSQLLocalDB;Database=NajmGeoLocatorPoc;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}

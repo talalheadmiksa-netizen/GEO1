@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Full Simulation</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/simulator/css/simulator.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+  <script src="/simulator/js/simulator-config.js"></script>
+  <script src="/simulator/js/route-generator.js"></script>
+  <script src="/simulator/js/simulator-api.js"></script>
+  <script src="/simulator/js/simulator-signalr.js"></script>
+  <script src="/simulator/js/simulator-engine.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Najm GeoLocator Simulator</strong>
+    <a href="/simulator/pages/full-simulation.html">Full Simulation</a>
+    <a href="/simulator/pages/case-actions.html">Case Actions</a>
+    <a href="/simulator/pages/surveyor-actions.html">Surveyor Actions</a>
+    <a href="/simulator/pages/settings.html">Settings</a>
+  </header>
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2>Simulation Controls</h2>
+        <label>Total Concurrent Journeys</label>
+        <input id="totalJourneys" type="number" min="1" value="50">
+        <label>Location Update Interval (ms)</label>
+        <input id="updateInterval" type="number" min="250" value="1500">
+        <label>Geography</label>
+        <select id="geography">
+          <option value="Jordan">Jordan</option>
+          <option value="Saudi">Saudi</option>
+        </select>
+        <div class="toolbar" style="margin-top:16px">
+          <button class="good" id="startBtn">Start Simulation</button>
+        </div>
+        <small>Use this page to simulate large concurrent journeys that exercise the full event-driven pipeline.</small>
+      </section>
+      <section class="card">
+        <h2>Runtime Notes</h2>
+        <div class="log" id="statusBox">Ready.</div>
+      </section>
+    </div>
+    <section class="card">
+      <h2>Execution Log</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    document.getElementById('totalJourneys').value = window.simulatorConfig.totalJourneys;
+    document.getElementById('updateInterval').value = window.simulatorConfig.locationUpdateIntervalMs;
+    document.getElementById('geography').value = window.simulatorConfig.geography;
+
+    document.getElementById('startBtn').addEventListener('click', async () => {
+      const options = {
+        totalJourneys: parseInt(document.getElementById('totalJourneys').value,10),
+        locationUpdateIntervalMs: parseInt(document.getElementById('updateInterval').value,10),
+        geography: document.getElementById('geography').value
+      };
+      saveSimulatorConfig(options);
+      document.getElementById('statusBox').textContent = 'Simulation running...';
+      await simEngine.startSimulation(options);
+      document.getElementById('statusBox').textContent = 'Simulation finished.';
+    });
+  </script>
+</body>
+</html>

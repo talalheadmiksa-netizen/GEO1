@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Azure.SignalR.Management" Version="1.31.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Najm.GeoLocator.Shared.Configuration\Najm.GeoLocator.Shared.Configuration.csproj" />
+    <ProjectReference Include="..\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj" />
+  </ItemGroup>
+</Project>

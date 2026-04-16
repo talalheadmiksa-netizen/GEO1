@@ -1,0 +1,45 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, from, switchMap } from 'rxjs';
+import { AppConfigService } from './app-config.service';
+import { CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, Surveyor } from '../models/domain.models';
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private readonly http = inject(HttpClient);
+  private readonly configService = inject(AppConfigService);
+
+  private endpoint<T>(path: string): Observable<T> {
+    return from(this.configService.load()).pipe(
+      switchMap((cfg) => this.http.get<T>(`${cfg.apiBaseUrl}${path}`))
+    );
+  }
+
+  getDashboard(): Observable<DashboardMetrics> {
+    return this.endpoint<DashboardMetrics>('/dashboard');
+  }
+
+  getLookups(): Observable<GeoFilterLookup> {
+    return this.endpoint<GeoFilterLookup>('/lookups/geography');
+  }
+
+  getCases(): Observable<CaseItem[]> {
+    return this.endpoint<CaseItem[]>('/cases');
+  }
+
+  getSurveyors(): Observable<Surveyor[]> {
+    return this.endpoint<Surveyor[]>('/surveyors');
+  }
+
+  createCase(payload: Partial<CaseItem>): Observable<unknown> {
+    return from(this.configService.load()).pipe(
+      switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/cases`, payload))
+    );
+  }
+
+  createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
+    return from(this.configService.load()).pipe(
+      switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/surveyors`, payload))
+    );
+  }
+}

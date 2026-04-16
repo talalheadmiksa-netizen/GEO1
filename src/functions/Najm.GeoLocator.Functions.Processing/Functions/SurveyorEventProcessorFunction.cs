@@ -1,0 +1,68 @@
+using System.Text.Json;
+using Azure.Messaging.EventHubs;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Contracts.Events;
+using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+using Najm.GeoLocator.Shared.Data;
+using Najm.GeoLocator.Shared.Redis.Repositories;
+
+namespace Najm.GeoLocator.Functions.Processing.Functions;
+
+public class SurveyorEventProcessorFunction(
+    GeoLocatorDbContext dbContext,
+    SurveyorCacheRepository surveyorCacheRepository,
+    ILogger<SurveyorEventProcessorFunction> logger)
+{
+    [Function(nameof(SurveyorEventProcessorFunction))]
+    public async Task Run(
+        [EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
+        CancellationToken cancellationToken)
+    {
+        foreach (var eventData in events)
+        {
+            var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody);
+            if (envelope is null) continue;
+
+            var payload = envelope.Payload;
+
+            var surveyor = await dbContext.Surveyors.FirstOrDefaultAsync(x => x.Id == payload.SurveyorId, cancellationToken);
+            if (surveyor is null)
+            {
+                surveyor = new Shared.Data.Entities.SurveyorEntity
+                {
+                    Id = payload.SurveyorId,
+                    Name = payload.SurveyorId,
+                    VehicleType = payload.VehicleType
+                };
+                dbContext.Surveyors.Add(surveyor);
+            }
+
+            surveyor.Status = payload.NewStatus;
+            surveyor.VehicleType = payload.VehicleType;
+            surveyor.CityId = payload.CityId;
+            surveyor.ZoneId = payload.ZoneId;
+            surveyor.SubzoneId = payload.SubzoneId;
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
+            {
+                SurveyorId = surveyor.Id,
+                Name = surveyor.Name,
+                Status = surveyor.Status,
+                VehicleType = surveyor.VehicleType,
+                AssignedCaseCount = payload.AssignedCaseCount,
+                Latitude = surveyor.Latitude,
+                Longitude = surveyor.Longitude,
+                CityId = surveyor.CityId,
+                ZoneId = surveyor.ZoneId,
+                SubzoneId = surveyor.SubzoneId
+            });
+
+            logger.LogInformation("Processed surveyor event for {SurveyorId}.", payload.SurveyorId);
+        }
+    }
+}

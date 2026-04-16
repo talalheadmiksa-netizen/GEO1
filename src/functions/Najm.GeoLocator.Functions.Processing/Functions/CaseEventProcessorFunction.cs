@@ -1,0 +1,199 @@
+using System.Text.Json;
+using Azure.Messaging.EventHubs;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Contracts.Enums;
+using Najm.GeoLocator.Shared.Contracts.Events;
+using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+using Najm.GeoLocator.Shared.Data;
+using Najm.GeoLocator.Shared.Data.Entities;
+using Najm.GeoLocator.Shared.Redis.Repositories;
+
+namespace Najm.GeoLocator.Functions.Processing.Functions;
+
+public class CaseEventProcessorFunction(
+    GeoLocatorDbContext dbContext,
+    CaseCacheRepository caseCacheRepository,
+    ILogger<CaseEventProcessorFunction> logger)
+{
+    [Function(nameof(CaseEventProcessorFunction))]
+    public async Task Run(
+        [EventHubTrigger("%EventHub:CaseEventHubName%", ConsumerGroup = "cg-case-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
+        CancellationToken cancellationToken)
+    {
+        foreach (var eventData in events)
+        {
+            using var json = JsonDocument.Parse(eventData.EventBody);
+            var eventType = json.RootElement.GetProperty("eventType").GetString();
+
+            switch (eventType)
+            {
+                case EventTypes.CaseCreated:
+                    var created = JsonSerializer.Deserialize<EventEnvelope<CaseCreatedPayload>>(eventData.EventBody);
+                    if (created is not null)
+                    {
+                        await ProcessCreatedAsync(created.Payload, cancellationToken);
+                    }
+                    break;
+                case EventTypes.CaseAssigned:
+                    var assigned = JsonSerializer.Deserialize<EventEnvelope<CaseAssignedPayload>>(eventData.EventBody);
+                    if (assigned is not null)
+                    {
+                        await ProcessAssignedAsync(assigned.Payload, cancellationToken);
+                    }
+                    break;
+                case EventTypes.CaseReassigned:
+                    var reassigned = JsonSerializer.Deserialize<EventEnvelope<CaseReassignedPayload>>(eventData.EventBody);
+                    if (reassigned is not null)
+                    {
+                        await ProcessReassignedAsync(reassigned.Payload, cancellationToken);
+                    }
+                    break;
+                case EventTypes.CaseStatusChanged:
+                    var changed = JsonSerializer.Deserialize<EventEnvelope<CaseStatusChangedPayload>>(eventData.EventBody);
+                    if (changed is not null)
+                    {
+                        await ProcessStatusChangedAsync(changed.Payload, cancellationToken);
+                    }
+                    break;
+                case EventTypes.SurveyorArrivedAtCase:
+                    var arrived = JsonSerializer.Deserialize<EventEnvelope<SurveyorArrivedAtCasePayload>>(eventData.EventBody);
+                    if (arrived is not null)
+                    {
+                        await ProcessArrivedAsync(arrived.Payload, cancellationToken);
+                    }
+                    break;
+            }
+        }
+
+        async Task ProcessCreatedAsync(CaseCreatedPayload payload, CancellationToken ct)
+        {
+            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
+            if (entity is null)
+            {
+                entity = new CaseEntity
+                {
+                    Id = payload.CaseId,
+                    CaseNumber = payload.CaseNumber,
+                    CaseType = payload.CaseType,
+                    Status = payload.Status,
+                    Latitude = payload.Latitude,
+                    Longitude = payload.Longitude,
+                    CreatedTimeUtc = payload.CreatedTimeUtc,
+                    CityId = payload.CityId,
+                    ZoneId = payload.ZoneId,
+                    SubzoneId = payload.SubzoneId
+                };
+                dbContext.Cases.Add(entity);
+                await dbContext.SaveChangesAsync(ct);
+            }
+
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                CaseId = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = entity.CaseType,
+                Status = entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
+        }
+
+        async Task ProcessAssignedAsync(CaseAssignedPayload payload, CancellationToken ct)
+        {
+            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
+            if (entity is null) return;
+            entity.Status = CaseStatus.Assigned;
+            entity.AssignedSurveyorId = payload.AssignedSurveyorId;
+            entity.AssignmentTimeUtc = payload.AssignmentTimeUtc;
+            await dbContext.SaveChangesAsync(ct);
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                CaseId = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = entity.CaseType,
+                Status = entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
+        }
+
+        async Task ProcessReassignedAsync(CaseReassignedPayload payload, CancellationToken ct)
+        {
+            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
+            if (entity is null) return;
+            entity.AssignedSurveyorId = payload.NewSurveyorId;
+            entity.AssignmentTimeUtc = payload.ReassignedAtUtc;
+            await dbContext.SaveChangesAsync(ct);
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                CaseId = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = entity.CaseType,
+                Status = entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
+        }
+
+        async Task ProcessStatusChangedAsync(CaseStatusChangedPayload payload, CancellationToken ct)
+        {
+            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
+            if (entity is null) return;
+            entity.Status = payload.NewStatus;
+            entity.AssignedSurveyorId = payload.AssignedSurveyorId;
+            entity.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? entity.ArrivalTimeUtc;
+            entity.ClosedTimeUtc = payload.ClosedTimeUtc ?? entity.ClosedTimeUtc;
+            await dbContext.SaveChangesAsync(ct);
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                CaseId = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = entity.CaseType,
+                Status = entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
+        }
+
+        async Task ProcessArrivedAsync(SurveyorArrivedAtCasePayload payload, CancellationToken ct)
+        {
+            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
+            if (entity is null) return;
+            entity.Status = CaseStatus.Arrived;
+            entity.ArrivalTimeUtc = payload.ArrivalTimeUtc;
+            await dbContext.SaveChangesAsync(ct);
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                CaseId = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = entity.CaseType,
+                Status = entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
+        }
+    }
+}

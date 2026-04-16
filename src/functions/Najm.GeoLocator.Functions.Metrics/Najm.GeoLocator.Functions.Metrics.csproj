@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AzureFunctionsVersion>v4</AzureFunctionsVersion>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.51.0" />
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.0.7" OutputItemType="Analyzer" />
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.EventHubs" Version="6.5.0" />
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Redis\Najm.GeoLocator.Shared.Redis.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Data\Najm.GeoLocator.Shared.Data.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.SignalR\Najm.GeoLocator.Shared.SignalR.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Domain\Najm.GeoLocator.Shared.Domain.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Configuration\Najm.GeoLocator.Shared.Configuration.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Surveyor Actions</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/simulator/css/simulator.css">
+  <script src="/simulator/js/simulator-config.js"></script>
+  <script src="/simulator/js/simulator-api.js"></script>
+  <script src="/simulator/js/simulator-engine.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Najm GeoLocator Simulator</strong>
+    <a href="/simulator/pages/full-simulation.html">Full Simulation</a>
+    <a href="/simulator/pages/case-actions.html">Case Actions</a>
+    <a href="/simulator/pages/surveyor-actions.html">Surveyor Actions</a>
+    <a href="/simulator/pages/settings.html">Settings</a>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Surveyor Status Event</h2>
+      <label>Surveyor Id</label><input id="surveyorId" value="SVY-MANUAL-000001">
+      <label>Status</label>
+      <select id="status"><option value="1">Active</option><option value="2">Inactive</option><option value="3">OnBreak</option></select>
+      <div class="toolbar" style="margin-top:16px"><button id="publish">Publish Status Change</button></div>
+    </section>
+    <section class="card"><div class="log" id="log"></div></section>
+  </main>
+  <script>
+    document.getElementById('publish').addEventListener('click', async () => {
+      const evt = simEngine.buildEnvelope('SurveyorStatusChanged','Surveyor',surveyorId.value,`surveyor-${surveyorId.value}`,{
+        surveyorId: surveyorId.value,
+        previousStatus: 1,
+        newStatus: parseInt(status.value,10),
+        vehicleType: 'Car',
+        assignedCaseCount: 0,
+        cityId: 3, zoneId: 7, subzoneId: 10
+      });
+      await simApi.post('/api/streaming/surveyor-events', evt);
+      document.getElementById('log').textContent = 'Surveyor status event published.';
+    });
+  </script>
+</body>
+</html>

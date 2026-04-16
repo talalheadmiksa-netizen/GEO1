@@ -1,0 +1,130 @@
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Total Surveyors</div>
+    <div class="value">{{ state.metrics().totalSurveyors }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Total Cases</div>
+    <div class="value">{{ state.metrics().totalCases }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Average Response Time</div>
+    <div class="value">{{ state.metrics().averageResponseTimeSeconds }}s</div>
+  </div>
+</div>
+
+<div class="panel padded">
+  <div class="row" style="align-items:end">
+    <div>
+      <label>City</label>
+      <select [(ngModel)]="filter().cityId">
+        <option [ngValue]="3">Riyadh</option>
+        <option [ngValue]="1">Amman</option>
+        <option [ngValue]="2">Jeddah</option>
+      </select>
+    </div>
+    <div>
+      <label>Zone</label>
+      <input type="number" [(ngModel)]="filter().zoneId">
+    </div>
+    <div>
+      <label>Subzone</label>
+      <input type="number" [(ngModel)]="filter().subzoneId">
+    </div>
+    <div>
+      <label>Case Type</label>
+      <select [(ngModel)]="filter().caseType">
+        <option value="Normal">Normal</option>
+        <option value="RMS">RMS</option>
+      </select>
+    </div>
+    <div class="row">
+      <button (click)="load()">Apply Filters</button>
+      <button class="secondary" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="map-layout">
+  <section class="panel padded">
+    <google-map [height]="'72vh'" [width]="'100%'" [zoom]="10" [center]="mapCenter()">
+      @for (survey of state.surveyors(); track survey.surveyorId) {
+        <map-marker [position]="{lat: survey.latitude, lng: survey.longitude}" [title]="survey.name" [iconUrl]="surveyorIcon(survey)" (mapClick)="selectSurveyor(survey)"></map-marker>
+      }
+      @for (item of state.cases(); track item.caseId) {
+        <map-marker [position]="{lat: item.latitude, lng: item.longitude}" [title]="item.caseNumber" [iconUrl]="caseIcon(item)" (mapClick)="selectCase(item)"></map-marker>
+      }
+    </google-map>
+  </section>
+
+  <section class="panel">
+    <div class="tab-strip">
+      <button [class.active]="activeTab()==='cases'" (click)="activeTab.set('cases')">Cases</button>
+      <button [class.active]="activeTab()==='surveyors'" (click)="activeTab.set('surveyors')">Surveyors</button>
+      <button [class.active]="activeTab()==='legend'" (click)="activeTab.set('legend')">Legend</button>
+    </div>
+
+    @if (activeTab() === 'cases') {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Status</th><th>Surveyor</th></tr></thead>
+          <tbody>
+            @for (item of state.cases(); track item.caseId) {
+              <tr (click)="selectCase(item)">
+                <td>{{ item.caseNumber }}</td>
+                <td>{{ item.status }}</td>
+                <td>{{ item.assignedSurveyorId || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (state.selectedCase()) {
+        <div class="padded">
+          <div class="info-card">
+            <strong>Selected Case</strong>
+            <div>{{ state.selectedCase()?.caseNumber }}</div>
+            <small>Status: {{ state.selectedCase()?.status }}</small>
+          </div>
+        </div>
+      }
+    }
+
+    @if (activeTab() === 'surveyors') {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Surveyor</th><th>Status</th><th>Cases</th></tr></thead>
+          <tbody>
+            @for (item of state.surveyors(); track item.surveyorId) {
+              <tr (click)="selectSurveyor(item)">
+                <td>{{ item.name }}</td>
+                <td>{{ item.status }}</td>
+                <td>{{ item.assignedCaseCount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (state.selectedSurveyor()) {
+        <div class="padded">
+          <div class="info-card">
+            <strong>Selected Surveyor</strong>
+            <div>{{ state.selectedSurveyor()?.name }}</div>
+            <small>Status: {{ state.selectedSurveyor()?.status }}</small>
+          </div>
+        </div>
+      }
+    }
+
+    @if (activeTab() === 'legend') {
+      <div class="padded legend-grid">
+        <div class="badge"><span class="dot" style="background:#1fc46e"></span> Active Surveyor</div>
+        <div class="badge"><span class="dot" style="background:#ffb020"></span> Surveyor On Break</div>
+        <div class="badge"><span class="dot" style="background:#7d8597"></span> Surveyor Inactive</div>
+        <div class="badge"><span class="dot" style="background:#ff5f7d"></span> Open Case</div>
+        <div class="badge"><span class="dot" style="background:#1fc46e"></span> Arrived Case</div>
+        <div class="badge"><span class="dot" style="background:#4aa8ff"></span> Closed Case</div>
+      </div>
+    }
+  </section>
+</div>

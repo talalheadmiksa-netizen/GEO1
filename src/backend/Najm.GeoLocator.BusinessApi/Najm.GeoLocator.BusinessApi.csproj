@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
+    <PackageReference Include="Microsoft.Azure.SignalR" Version="1.33.0" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.EventHub\Najm.GeoLocator.Shared.EventHub.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Redis\Najm.GeoLocator.Shared.Redis.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.SignalR\Najm.GeoLocator.Shared.SignalR.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Data\Najm.GeoLocator.Shared.Data.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Domain\Najm.GeoLocator.Shared.Domain.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Configuration\Najm.GeoLocator.Shared.Configuration.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj" />
+    <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Utilities\Najm.GeoLocator.Shared.Utilities.csproj" />
+  </ItemGroup>
+</Project>

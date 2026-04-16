@@ -1,0 +1,17 @@
+using Najm.GeoLocator.Shared.Contracts.Enums;
+
+namespace Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+
+public class SurveyorStatusChangedPayload
+{
+    public string SurveyorId { get; set; } = string.Empty;
+    public SurveyorStatus PreviousStatus { get; set; }
+    public SurveyorStatus NewStatus { get; set; }
+    public string VehicleType { get; set; } = "Car";
+    public int AssignedCaseCount { get; set; }
+    public int CityId { get; set; }
+    public int ZoneId { get; set; }
+    public int SubzoneId { get; set; }
+    public string? ReasonCode { get; set; }
+    public string? ReasonText { get; set; }
+}

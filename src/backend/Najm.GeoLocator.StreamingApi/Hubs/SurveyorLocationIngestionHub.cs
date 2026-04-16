@@ -9,8 +9,22 @@ namespace Najm.GeoLocator.StreamingApi.Hubs;
 /// </summary>
 public class SurveyorLocationIngestionHub(StreamingIngestionService service) : Hub
 {
-    public async Task SubmitLocation(object payload)
+    public async Task PublishSurveyorLocation(object payload)
     {
         await service.PublishSurveyorLocationAsync(payload, Context.ConnectionAborted);
+    }
+
+    public override Task OnConnectedAsync()
+    {
+
+        Console.Write( "WElcome Hemdan");
+
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        Console.Write("WElcome Hemdan");
+        return base.OnDisconnectedAsync(exception);
     }
 }

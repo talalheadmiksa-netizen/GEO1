@@ -446,11 +446,11 @@
                     <div class="field-grid one">
                         <div class="field">
                             <label for="signalRUrl">SignalR Hub URL</label>
-                            <input id="signalRUrl" type="text" placeholder="https://localhost:7073/hubs/surveyor-location" />
+                            <input id="signalRUrl" type="text" placeholder="https://localhost:53482/hubs/surveyor-location" />
                         </div>
                         <div class="field">
                             <label for="restFallbackUrl">REST Fallback URL</label>
-                            <input id="restFallbackUrl" type="text" placeholder="https://localhost:7073/api/ingestion/surveyor-location" />
+                            <input id="restFallbackUrl" type="text" placeholder="https://localhost:53482/api/streaming/location-fallback" />
                         </div>
                         <div class="field">
                             <label for="sendMethodName">SignalR Send Method Name</label>
@@ -1156,10 +1156,10 @@
 
     function applyDefaultValuesIfEmpty() {
       if (!el("signalRUrl").value) {
-          el("signalRUrl").value = "https://localhost:53482/surveyor-location";
+          el("signalRUrl").value = "https://localhost:53482/hubs/surveyor-location";
       }
       if (!el("restFallbackUrl").value) {
-          el("restFallbackUrl").value = "https://localhost:53482/api/ingestion/surveyor-location";
+          el("restFallbackUrl").value = "https://localhost:53482/api/streaming/location-fallback";
       }
       if (!el("sendMethodName").value) {
         el("sendMethodName").value = "PublishSurveyorLocation";

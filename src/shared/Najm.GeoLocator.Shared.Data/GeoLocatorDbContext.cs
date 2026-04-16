@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
 using Najm.GeoLocator.Shared.Data.Entities;
 
 namespace Najm.GeoLocator.Shared.Data;
@@ -17,5 +18,20 @@ public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options) 
         modelBuilder.Entity<SurveyorEntity>().HasKey(x => x.Id);
         modelBuilder.Entity<AuditTrailEntity>().HasKey(x => x.Id);
         modelBuilder.Entity<DashboardMetricEntity>().HasKey(x => x.Id);
+    }
+}
+
+
+public class GeoLocatorDbContextFactory
+    : IDesignTimeDbContextFactory<GeoLocatorDbContext>
+{
+    public GeoLocatorDbContext CreateDbContext(string[] args)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<GeoLocatorDbContext>();
+
+        optionsBuilder.UseSqlServer(
+            "Server=DESKTOP-U14E1KD;Database=Najm-POC;Trusted_Connection=True;TrustServerCertificate=True;");
+
+        return new GeoLocatorDbContext(optionsBuilder.Options);
     }
 }

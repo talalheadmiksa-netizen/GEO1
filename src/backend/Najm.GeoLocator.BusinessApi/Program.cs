@@ -30,6 +30,7 @@ app.UseSwaggerUI();
 
 app.MapCaseEndpoints();
 app.MapSurveyorEndpoints();
+app.MapTestEndpoints();
 app.MapDashboardEndpoints();
 app.MapMapEndpoints();
 app.MapLookupEndpoints();

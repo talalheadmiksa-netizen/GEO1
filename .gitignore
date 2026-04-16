@@ -361,3 +361,40 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+
+# =========================
+# Angular (frontend cache)
+# =========================
+.angular/
+**/.angular/
+
+# Angular build output (if exists in repo)
+dist/
+wwwroot/
+
+# =========================
+# Vite cache & deps
+# =========================
+.vite/
+vite/
+**/vite/
+node_modules/.vite/
+
+# =========================
+# JS / Source maps (huge noise)
+# =========================
+*.map
+*.js.map
+
+# =========================
+# Angular/Vite temp chunks
+# =========================
+chunk-*.js
+chunk-*.js.map
+
+# =========================
+# OS / IDE noise (optional cleanup)
+# =========================
+.DS_Store
+Thumbs.db

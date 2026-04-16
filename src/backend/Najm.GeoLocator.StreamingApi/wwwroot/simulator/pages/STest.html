@@ -1,0 +1,1180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Najm GeoLocator - SignalR Location Simulator</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #0b1020;
+            --panel: #121933;
+            --panel-2: #182244;
+            --muted: #93a0c0;
+            --text: #ecf1ff;
+            --border: rgba(255,255,255,0.08);
+            --green: #1fc77a;
+            --yellow: #f7c948;
+            --red: #ff5d73;
+            --blue: #4da3ff;
+            --purple: #9c7cff;
+            --shadow: 0 20px 40px rgba(0,0,0,0.25);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #08101f 0%, #0f1730 100%);
+            color: var(--text);
+            font-family: "Segoe UI", Inter, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(1500px, 96vw);
+            margin: 20px auto 40px;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 24px;
+            margin-bottom: 18px;
+        }
+
+            .hero h1 {
+                margin: 0 0 8px 0;
+                font-size: 30px;
+                letter-spacing: 0.2px;
+            }
+
+            .hero p {
+                margin: 0;
+                color: var(--muted);
+                max-width: 920px;
+                line-height: 1.5;
+            }
+
+        .badge-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            background: var(--muted);
+            box-shadow: 0 0 0 4px rgba(255,255,255,0.04);
+        }
+
+            .dot.connected {
+                background: var(--green);
+            }
+
+            .dot.connecting {
+                background: var(--yellow);
+            }
+
+            .dot.disconnected {
+                background: var(--red);
+            }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-body {
+            padding: 16px 18px 18px;
+        }
+
+        .section-title {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #b9c6ea;
+            letter-spacing: 1px;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+            .field-grid.one {
+                grid-template-columns: 1fr;
+            }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .field label {
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+        input, select, textarea {
+            width: 100%;
+            background: #0c1430;
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 11px 12px;
+            outline: none;
+            font-size: 14px;
+        }
+
+            input:focus, select:focus, textarea:focus {
+                border-color: rgba(77,163,255,0.8);
+                box-shadow: 0 0 0 3px rgba(77,163,255,0.18);
+            }
+
+        textarea {
+            min-height: 96px;
+            resize: vertical;
+            font-family: Consolas, monospace;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.18s ease;
+        }
+
+            button:hover {
+                transform: translateY(-1px);
+                opacity: 0.96;
+            }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4188ff, #7b63ff);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #1dbf73, #14a46a);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #e8b33a, #d99118);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f3556a, #db3852);
+            color: white;
+        }
+
+        .btn-muted {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border: 1px solid var(--border);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat {
+            background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.02));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 14px;
+        }
+
+            .stat .label {
+                color: var(--muted);
+                font-size: 12px;
+                margin-bottom: 8px;
+            }
+
+            .stat .value {
+                font-size: 24px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+            }
+
+            .stat small {
+                display: block;
+                color: #aab6d7;
+                margin-top: 6px;
+            }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 18px;
+        }
+
+        .log-box {
+            height: 520px;
+            overflow: auto;
+            background: #091026;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .log-line {
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.05);
+        }
+
+        .log-ts {
+            color: #8fb4ff;
+        }
+
+        .log-info {
+            color: #dce6ff;
+        }
+
+        .log-success {
+            color: #63df9f;
+        }
+
+        .log-warn {
+            color: #ffd974;
+        }
+
+        .log-error {
+            color: #ff8b99;
+        }
+
+        .preview-box {
+            height: 250px;
+            overflow: auto;
+            background: #091026;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .subtle {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .help {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            font-size: 12px;
+            color: #c9d4f2;
+            line-height: 1.6;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.08);
+            margin-left: 8px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-row {
+            display: flex;
+            gap: 10px 16px;
+            flex-wrap: wrap;
+            margin: 8px 0 6px;
+        }
+
+        .checkbox {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+            .checkbox input {
+                width: auto;
+                margin: 0;
+            }
+
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .field-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="hero">
+            <div>
+                <h1>SignalR Vehicle Journey Simulator</h1>
+                <p>
+                    Simulate surveyor vehicle journeys end-to-end through the Streaming API SignalR hub, with optional REST fallback.
+                    This page generates paths, sends location updates on a configurable interval, and provides live operational feedback,
+                    logs, and status indicators for demo and validation purposes.
+                </p>
+                <div class="badge-row">
+                    <span class="badge"><span id="connDot" class="dot disconnected"></span> <span id="connText">Disconnected</span></span>
+                    <span class="badge">Mode: <strong id="modeBadge">Idle</strong></span>
+                    <span class="badge">Fallback: <strong id="fallbackBadge">Enabled</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- LEFT CONFIG -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>Simulator Controls</span>
+                    <span class="pill">Configurable per environment</span>
+                </div>
+                <div class="panel-body">
+                    <h3 class="section-title">Connectivity</h3>
+                    <div class="field-grid one">
+                        <div class="field">
+                            <label for="signalRUrl">SignalR Hub URL</label>
+                            <input id="signalRUrl" type="text" placeholder="https://localhost:7073/hubs/surveyor-location" />
+                        </div>
+                        <div class="field">
+                            <label for="restFallbackUrl">REST Fallback URL</label>
+                            <input id="restFallbackUrl" type="text" placeholder="https://localhost:7073/api/ingestion/surveyor-location" />
+                        </div>
+                        <div class="field">
+                            <label for="sendMethodName">SignalR Send Method Name</label>
+                            <input id="sendMethodName" type="text" placeholder="PublishSurveyorLocation" />
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn-primary" id="btnConnect">Connect SignalR</button>
+                        <button class="btn-muted" id="btnDisconnect">Disconnect</button>
+                        <button class="btn-muted" id="btnSaveConfig">Save Config</button>
+                        <button class="btn-muted" id="btnLoadConfig">Load Config</button>
+                    </div>
+
+                    <h3 class="section-title" style="margin-top:18px;">Simulation Setup</h3>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="journeyCount">Concurrent Journeys</label>
+                            <input id="journeyCount" type="number" min="1" max="5000" value="100" />
+                        </div>
+                        <div class="field">
+                            <label for="tickSeconds">Send Interval (seconds)</label>
+                            <input id="tickSeconds" type="number" min="1" max="120" value="10" />
+                        </div>
+                        <div class="field">
+                            <label for="pointsPerJourney">Points Per Journey</label>
+                            <input id="pointsPerJourney" type="number" min="2" max="5000" value="100" />
+                        </div>
+                        <div class="field">
+                            <label for="batchDelayMs">Batch Delay Between Sends (ms)</label>
+                            <input id="batchDelayMs" type="number" min="0" max="5000" value="0" />
+                        </div>
+                    </div>
+
+                    <div class="checkbox-row">
+                        <label class="checkbox"><input id="useRandomJordanPath" type="checkbox" checked /> Use random Jordan path</label>
+                        <label class="checkbox"><input id="enableFallback" type="checkbox" checked /> Use REST fallback if SignalR unavailable</label>
+                        <label class="checkbox"><input id="autoReconnect" type="checkbox" checked /> Auto reconnect SignalR</label>
+                        <label class="checkbox"><input id="includeRichPayload" type="checkbox" checked /> Send rich payload</label>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="customStartLat">Custom Start Lat</label>
+                            <input id="customStartLat" type="number" step="0.000001" value="31.9539" />
+                        </div>
+                        <div class="field">
+                            <label for="customStartLng">Custom Start Lng</label>
+                            <input id="customStartLng" type="number" step="0.000001" value="35.9106" />
+                        </div>
+                        <div class="field">
+                            <label for="customEndLat">Custom End Lat</label>
+                            <input id="customEndLat" type="number" step="0.000001" value="31.7683" />
+                        </div>
+                        <div class="field">
+                            <label for="customEndLng">Custom End Lng</label>
+                            <input id="customEndLng" type="number" step="0.000001" value="35.2137" />
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="surveyorPrefix">Surveyor ID Prefix</label>
+                            <input id="surveyorPrefix" type="text" value="SVY" />
+                        </div>
+                        <div class="field">
+                            <label for="casePrefix">Case ID Prefix</label>
+                            <input id="casePrefix" type="text" value="CASE" />
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn-success" id="btnGenerate">Generate Journeys</button>
+                        <button class="btn-warning" id="btnStart">Start Simulation</button>
+                        <button class="btn-muted" id="btnPause">Pause</button>
+                        <button class="btn-danger" id="btnStop">Stop</button>
+                        <button class="btn-muted" id="btnClearLogs">Clear Logs</button>
+                    </div>
+
+                    <div class="help">
+                        <strong>How it works:</strong><br />
+                        1) Configure SignalR and REST URLs.<br />
+                        2) Connect to the Streaming API hub.<br />
+                        3) Generate concurrent journeys using random Jordan coordinates or a custom path.<br />
+                        4) Start simulation to send one location update per journey on each interval.<br />
+                        5) If SignalR is unavailable and fallback is enabled, payloads are sent through REST.
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT MONITORING -->
+            <div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="label">SignalR State</div>
+                        <div class="value" id="statConnState">Disconnected</div>
+                        <small id="statConnDetail">No active connection</small>
+                    </div>
+                    <div class="stat">
+                        <div class="label">Journeys</div>
+                        <div class="value" id="statJourneys">0</div>
+                        <small id="statJourneysDetail">Prepared journeys</small>
+                    </div>
+                    <div class="stat">
+                        <div class="label">Locations Sent</div>
+                        <div class="value" id="statSent">0</div>
+                        <small id="statSentDetail">SignalR + REST combined</small>
+                    </div>
+                    <div class="stat">
+                        <div class="label">Errors</div>
+                        <div class="value" id="statErrors">0</div>
+                        <small id="statErrorsDetail">Transport and simulation errors</small>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span>Operational Log</span>
+                            <span class="subtle">Live simulator behavior and send results</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="logBox" class="log-box"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="panel" style="margin-bottom:18px;">
+                            <div class="panel-header">
+                                <span>Payload Preview</span>
+                                <span class="subtle">Latest message sent</span>
+                            </div>
+                            <div class="panel-body">
+                                <div id="previewBox" class="preview-box">{}</div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span>Simulation Snapshot</span>
+                                <span class="subtle">Current runtime status</span>
+                            </div>
+                            <div class="panel-body">
+                                <div class="mini-grid">
+                                    <div class="field">
+                                        <label>Mode</label>
+                                        <input id="snapshotMode" type="text" readonly />
+                                    </div>
+                                    <div class="field">
+                                        <label>Last Tick Time</label>
+                                        <input id="snapshotTick" type="text" readonly />
+                                    </div>
+                                    <div class="field">
+                                        <label>Current Tick</label>
+                                        <input id="snapshotCurrentTick" type="text" readonly />
+                                    </div>
+                                    <div class="field">
+                                        <label>Completed Journeys</label>
+                                        <input id="snapshotCompleted" type="text" readonly />
+                                    </div>
+                                </div>
+                                <div style="margin-top:12px;" class="subtle">
+                                    This simulator is optimized for readability and demo visibility. It focuses on operational transparency so you can monitor connection state,
+                                    sending behavior, fallback activation, and progress across all active vehicle journeys.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden output -->
+        <div style="display:none;">
+            <span id="hiddenLastError"></span>
+        </div>
+    </div>
+
+    <script>
+    const STORAGE_KEY = "najm.signalr.location.simulator.config.v1";
+
+    const JordanBounds = {
+      minLat: 29.185,
+      maxLat: 33.375,
+      minLng: 34.959,
+      maxLng: 39.301
+    };
+
+    const state = {
+      connection: null,
+      connectionState: "disconnected",
+      journeys: [],
+      timerId: null,
+      isRunning: false,
+      isPaused: false,
+      tickIndex: 0,
+      sentCount: 0,
+      errorCount: 0,
+      completedJourneys: 0,
+      lastPayload: null,
+      mode: "Idle"
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function log(message, type = "info") {
+      const box = el("logBox");
+      const line = document.createElement("div");
+      line.className = "log-line";
+      const cls = type === "success" ? "log-success" :
+                  type === "warn" ? "log-warn" :
+                  type === "error" ? "log-error" : "log-info";
+      line.innerHTML = `<span class="log-ts">[${new Date().toLocaleTimeString()}]</span> <span class="${cls}">${escapeHtml(message)}</span>`;
+      box.prepend(line);
+
+      while (box.childElementCount > 800) {
+        box.removeChild(box.lastChild);
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function updateUiState() {
+      el("statConnState").value = state.connectionState;
+      el("statConnState").textContent = capitalize(state.connectionState);
+      el("statJourneys").textContent = state.journeys.length;
+      el("statSent").textContent = state.sentCount.toLocaleString();
+      el("statErrors").textContent = state.errorCount.toLocaleString();
+      el("snapshotMode").value = state.mode;
+      el("snapshotTick").value = state.lastTickAt || "-";
+      el("snapshotCurrentTick").value = String(state.tickIndex);
+      el("snapshotCompleted").value = String(state.completedJourneys);
+
+      el("modeBadge").textContent = state.mode;
+      el("fallbackBadge").textContent = el("enableFallback").checked ? "Enabled" : "Disabled";
+
+      const connText = capitalize(state.connectionState);
+      el("connText").textContent = connText;
+      el("statConnDetail").textContent =
+        state.connectionState === "connected"
+          ? "Live connection established"
+          : state.connectionState === "connecting"
+          ? "Attempting to establish connection"
+          : "No active connection";
+
+      const dot = el("connDot");
+      dot.className = "dot " + (
+        state.connectionState === "connected" ? "connected" :
+        state.connectionState === "connecting" ? "connecting" :
+        "disconnected"
+      );
+
+      if (state.lastPayload) {
+        el("previewBox").textContent = JSON.stringify(state.lastPayload, null, 2);
+      }
+    }
+
+    function capitalize(v) {
+      return v ? v.charAt(0).toUpperCase() + v.slice(1) : "";
+    }
+
+    function saveConfig() {
+      const config = getConfig();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      log("Configuration saved to browser local storage.", "success");
+    }
+
+    function loadConfig() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        log("No saved configuration found in browser local storage.", "warn");
+        return;
+      }
+
+      const config = JSON.parse(raw);
+      Object.entries(config).forEach(([key, value]) => {
+        const element = el(key);
+        if (!element) return;
+        if (element.type === "checkbox") {
+          element.checked = !!value;
+        } else {
+          element.value = value;
+        }
+      });
+
+      log("Configuration loaded from browser local storage.", "success");
+    }
+
+    function getConfig() {
+      return {
+        signalRUrl: el("signalRUrl").value.trim(),
+        restFallbackUrl: el("restFallbackUrl").value.trim(),
+        sendMethodName: el("sendMethodName").value.trim(),
+        journeyCount: Number(el("journeyCount").value),
+        tickSeconds: Number(el("tickSeconds").value),
+        pointsPerJourney: Number(el("pointsPerJourney").value),
+        batchDelayMs: Number(el("batchDelayMs").value),
+        useRandomJordanPath: el("useRandomJordanPath").checked,
+        enableFallback: el("enableFallback").checked,
+        autoReconnect: el("autoReconnect").checked,
+        includeRichPayload: el("includeRichPayload").checked,
+        customStartLat: Number(el("customStartLat").value),
+        customStartLng: Number(el("customStartLng").value),
+        customEndLat: Number(el("customEndLat").value),
+        customEndLng: Number(el("customEndLng").value),
+        surveyorPrefix: el("surveyorPrefix").value.trim() || "SVY",
+        casePrefix: el("casePrefix").value.trim() || "CASE"
+      };
+    }
+
+    function generateId(prefix, index) {
+      const now = new Date();
+      const y = String(now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const seq = String(index + 1).padStart(6, "0");
+      return `${prefix}-${y}${m}${d}-${seq}`;
+    }
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function randomJordanPoint() {
+      return {
+        lat: randomInRange(JordanBounds.minLat, JordanBounds.maxLat),
+        lng: randomInRange(JordanBounds.minLng, JordanBounds.maxLng)
+      };
+    }
+
+    function buildStraightLinePath(start, end, totalPoints) {
+      const points = [];
+      const count = Math.max(2, totalPoints);
+
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        const lat = start.lat + (end.lat - start.lat) * t;
+        const lng = start.lng + (end.lng - start.lng) * t;
+        points.push({
+          lat: Number(lat.toFixed(6)),
+          lng: Number(lng.toFixed(6)),
+          index: i
+        });
+      }
+
+      return points;
+    }
+
+    function generateJourneys() {
+      const config = getConfig();
+      const journeys = [];
+
+      for (let i = 0; i < config.journeyCount; i++) {
+        const surveyorId = generateId(config.surveyorPrefix, i);
+        const caseId = generateId(config.casePrefix, i);
+
+        const start = config.useRandomJordanPath
+          ? randomJordanPoint()
+          : { lat: config.customStartLat, lng: config.customStartLng };
+
+        const end = config.useRandomJordanPath
+          ? randomJordanPoint()
+          : { lat: config.customEndLat, lng: config.customEndLng };
+
+        const path = buildStraightLinePath(start, end, config.pointsPerJourney);
+
+        journeys.push({
+          journeyId: `JRN-${Date.now()}-${i + 1}`,
+          surveyorId,
+          caseId,
+          status: "running",
+          start,
+          end,
+          path,
+          currentPointIndex: 0,
+          completed: false,
+          createdAt: nowIso()
+        });
+      }
+
+      state.journeys = journeys;
+      state.completedJourneys = 0;
+      state.tickIndex = 0;
+      state.mode = "Generated";
+      log(`Generated ${journeys.length} journey(s) successfully.`, "success");
+      updateUiState();
+    }
+
+    async function connectSignalR() {
+      const config = getConfig();
+
+      if (!config.signalRUrl) {
+        log("SignalR Hub URL is required.", "error");
+        return;
+      }
+
+      try {
+        if (state.connection) {
+          await state.connection.stop();
+          state.connection = null;
+        }
+
+        state.connectionState = "connecting";
+        updateUiState();
+
+        let builder = new signalR.HubConnectionBuilder()
+          .withUrl(config.signalRUrl)
+          .configureLogging(signalR.LogLevel.Information);
+
+        if (config.autoReconnect) {
+          builder = builder.withAutomaticReconnect([0, 2000, 5000, 10000]);
+        }
+
+        state.connection = builder.build();
+
+        state.connection.onreconnecting((err) => {
+          state.connectionState = "connecting";
+          log(`SignalR reconnecting: ${err?.message || "unknown reason"}`, "warn");
+          updateUiState();
+        });
+
+        state.connection.onreconnected((connectionId) => {
+          state.connectionState = "connected";
+          log(`SignalR reconnected. Connection ID: ${connectionId || "n/a"}`, "success");
+          updateUiState();
+        });
+
+        state.connection.onclose((err) => {
+          state.connectionState = "disconnected";
+          log(`SignalR closed: ${err?.message || "closed by server/client"}`, "warn");
+          updateUiState();
+        });
+
+        await state.connection.start();
+        state.connectionState = "connected";
+        log("SignalR connection established successfully.", "success");
+      } catch (error) {
+        state.connectionState = "disconnected";
+        state.errorCount++;
+        log(`Failed to connect SignalR: ${error.message}`, "error");
+      }
+
+      updateUiState();
+    }
+
+    async function disconnectSignalR() {
+      try {
+        if (state.connection) {
+          await state.connection.stop();
+          state.connection = null;
+        }
+        state.connectionState = "disconnected";
+        log("SignalR disconnected.", "info");
+      } catch (error) {
+        state.errorCount++;
+        log(`Error while disconnecting SignalR: ${error.message}`, "error");
+      }
+      updateUiState();
+    }
+
+    function buildLocationPayload(journey, point) {
+      const config = getConfig();
+      const base = {
+        surveyorId: journey.surveyorId,
+        caseId: journey.caseId,
+        latitude: point.lat,
+        longitude: point.lng,
+        locationTimestampUtc: nowIso()
+      };
+
+      if (!config.includeRichPayload) return base;
+
+      return {
+        eventId: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+        eventType: "SurveyorLocationUpdated",
+        eventVersion: "1.0",
+        occurredAtUtc: nowIso(),
+        publishedAtUtc: nowIso(),
+        source: {
+          system: "Najm.GeoLocator.Simulator",
+          channel: "SignalR",
+          clientType: "SimulatorHtml"
+        },
+        correlationId: journey.journeyId,
+        causationId: journey.journeyId,
+        partitionKey: journey.surveyorId,
+        entityType: "Surveyor",
+        entityId: journey.surveyorId,
+        payload: {
+          surveyorId: journey.surveyorId,
+          caseId: journey.caseId,
+          latitude: point.lat,
+          longitude: point.lng,
+          status: "Active",
+          vehicleType: "Car",
+          assignedCaseCount: 1,
+          locationTimestampUtc: nowIso()
+        }
+      };
+    }
+
+    async function sendBySignalR(payload) {
+      const config = getConfig();
+
+      if (!state.connection || state.connectionState !== "connected") {
+        throw new Error("SignalR is not connected.");
+      }
+
+      await state.connection.invoke(config.sendMethodName, payload);
+    }
+
+    async function sendByRest(payload) {
+      const config = getConfig();
+
+      if (!config.restFallbackUrl) {
+        throw new Error("REST fallback URL is not configured.");
+      }
+
+      const response = await fetch(config.restFallbackUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`REST fallback failed (${response.status}): ${text}`);
+      }
+    }
+
+    async function sendPayload(payload) {
+      const config = getConfig();
+      state.lastPayload = payload;
+
+      try {
+        if (state.connection && state.connectionState === "connected") {
+          await sendBySignalR(payload);
+          state.sentCount++;
+          log(`Location sent by SignalR for surveyor ${extractSurveyorId(payload)}.`, "success");
+          return;
+        }
+
+        if (config.enableFallback) {
+          await sendByRest(payload);
+          state.sentCount++;
+          log(`SignalR unavailable. REST fallback used for surveyor ${extractSurveyorId(payload)}.`, "warn");
+          return;
+        }
+
+        throw new Error("SignalR unavailable and fallback is disabled.");
+      } catch (error) {
+        state.errorCount++;
+        log(`Send failed: ${error.message}`, "error");
+      } finally {
+        updateUiState();
+      }
+    }
+
+    function extractSurveyorId(payload) {
+      return payload?.payload?.surveyorId || payload?.surveyorId || "unknown";
+    }
+
+    async function runSimulationTick() {
+      if (!state.isRunning || state.isPaused) return;
+
+      const config = getConfig();
+      state.tickIndex++;
+      state.lastTickAt = new Date().toLocaleTimeString();
+
+      const activeJourneys = state.journeys.filter(j => !j.completed);
+
+      if (activeJourneys.length === 0) {
+        state.mode = "Completed";
+        state.isRunning = false;
+        clearInterval(state.timerId);
+        state.timerId = null;
+        log("All journeys completed successfully.", "success");
+        updateUiState();
+        return;
+      }
+
+      for (const journey of activeJourneys) {
+        const point = journey.path[journey.currentPointIndex];
+        if (!point) {
+          journey.completed = true;
+          state.completedJourneys++;
+          continue;
+        }
+
+        const payload = buildLocationPayload(journey, point);
+        await sendPayload(payload);
+
+        journey.currentPointIndex++;
+
+        if (journey.currentPointIndex >= journey.path.length) {
+          journey.completed = true;
+          journey.status = "completed";
+          state.completedJourneys++;
+          log(`Journey completed for surveyor ${journey.surveyorId}, case ${journey.caseId}.`, "info");
+        }
+
+        if (config.batchDelayMs > 0) {
+          await sleep(config.batchDelayMs);
+        }
+      }
+
+      updateUiState();
+    }
+
+    function startSimulation() {
+      if (!state.journeys.length) {
+        log("No journeys generated. Generate journeys first.", "warn");
+        return;
+      }
+
+      if (state.isRunning && !state.isPaused) {
+        log("Simulation is already running.", "warn");
+        return;
+      }
+
+      const config = getConfig();
+      const intervalMs = Math.max(1000, config.tickSeconds * 1000);
+
+      state.isRunning = true;
+      state.isPaused = false;
+      state.mode = "Running";
+      updateUiState();
+
+      log(`Simulation started with ${state.journeys.length} concurrent journey(s), interval ${config.tickSeconds}s.`, "success");
+
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        runSimulationTick().catch(err => {
+          state.errorCount++;
+          log(`Tick execution failed: ${err.message}`, "error");
+          updateUiState();
+        });
+      }, intervalMs);
+
+      runSimulationTick().catch(err => {
+        state.errorCount++;
+        log(`Initial tick failed: ${err.message}`, "error");
+        updateUiState();
+      });
+    }
+
+    function pauseSimulation() {
+      if (!state.isRunning) {
+        log("Simulation is not running.", "warn");
+        return;
+      }
+
+      state.isPaused = !state.isPaused;
+      state.mode = state.isPaused ? "Paused" : "Running";
+      log(state.isPaused ? "Simulation paused." : "Simulation resumed.", "info");
+      updateUiState();
+    }
+
+    function stopSimulation() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = null;
+      state.isRunning = false;
+      state.isPaused = false;
+      state.mode = "Stopped";
+      log("Simulation stopped.", "warn");
+      updateUiState();
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function clearLogs() {
+      el("logBox").innerHTML = "";
+      log("Logs cleared.", "info");
+    }
+
+    function bindEvents() {
+      el("btnConnect").addEventListener("click", connectSignalR);
+      el("btnDisconnect").addEventListener("click", disconnectSignalR);
+      el("btnSaveConfig").addEventListener("click", saveConfig);
+      el("btnLoadConfig").addEventListener("click", () => {
+        loadConfig();
+        updateUiState();
+      });
+      el("btnGenerate").addEventListener("click", generateJourneys);
+      el("btnStart").addEventListener("click", startSimulation);
+      el("btnPause").addEventListener("click", pauseSimulation);
+      el("btnStop").addEventListener("click", stopSimulation);
+      el("btnClearLogs").addEventListener("click", clearLogs);
+    }
+
+    function applyDefaultValuesIfEmpty() {
+      if (!el("signalRUrl").value) {
+        el("signalRUrl").value = "https://localhost:7073/hubs/surveyor-location";
+      }
+      if (!el("restFallbackUrl").value) {
+        el("restFallbackUrl").value = "https://localhost:7073/api/ingestion/surveyor-location";
+      }
+      if (!el("sendMethodName").value) {
+        el("sendMethodName").value = "PublishSurveyorLocation";
+      }
+    }
+
+    function init() {
+      bindEvents();
+      loadConfig();
+      applyDefaultValuesIfEmpty();
+      updateUiState();
+      log("Simulator initialized. Configure endpoints, connect SignalR, then generate journeys.", "info");
+    }
+
+    init();
+    </script>
+</body>
+</html>

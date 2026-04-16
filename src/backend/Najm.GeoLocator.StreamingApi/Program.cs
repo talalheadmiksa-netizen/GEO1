@@ -44,3 +44,4 @@ app.MapPost("/api/streaming/location-fallback", async (object request, Streaming
 }).WithTags("Streaming");
 
 app.Run();
+app.Run();

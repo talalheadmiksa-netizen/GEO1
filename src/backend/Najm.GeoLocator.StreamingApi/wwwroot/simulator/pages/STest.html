@@ -1156,10 +1156,10 @@
 
     function applyDefaultValuesIfEmpty() {
       if (!el("signalRUrl").value) {
-        el("signalRUrl").value = "https://localhost:7073/hubs/surveyor-location";
+          el("signalRUrl").value = "https://localhost:53482/surveyor-location";
       }
       if (!el("restFallbackUrl").value) {
-        el("restFallbackUrl").value = "https://localhost:7073/api/ingestion/surveyor-location";
+          el("restFallbackUrl").value = "https://localhost:53482/api/ingestion/surveyor-location";
       }
       if (!el("sendMethodName").value) {
         el("sendMethodName").value = "PublishSurveyorLocation";

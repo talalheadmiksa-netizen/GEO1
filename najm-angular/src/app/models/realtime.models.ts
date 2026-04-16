@@ -1,38 +1,42 @@
 import { DashboardMetrics, SurveyorStatus, SurveyorType, CaseStatus, CaseType } from './domain.models';
 
-export type RealtimeMessageType = 'SurveyorLocation' | 'SurveyorEvent' | 'CaseEvent' | 'DashboardMetrics';
+export type RealtimeMessageType =
+  | 'SurveyorLocation'
+  | 'SurveyorEvent'
+  | 'CaseEvent'
+  | 'DashboardMetrics';
 
 export interface RealtimeEnvelope<T> {
-  messageType: RealtimeMessageType;
-  payload: T;
+  MessageType: RealtimeMessageType;
+  Payload: T;
 }
 
 export interface SurveyorLocationMessage {
-  surveyorId: string;
-  latitude: number;
-  longitude: number;
-  status: SurveyorStatus;
-  vehicleType: SurveyorType;
-  assignedCaseCount: number;
+  SurveyorId: string;
+  Latitude: number;
+  Longitude: number;
+  Status: SurveyorStatus;
+  VehicleType: SurveyorType;
+  AssignedCaseCount: number;
 }
 
 export interface SurveyorEventMessage {
-  surveyorId: string;
-  status: SurveyorStatus;
-  assignedCaseCount: number;
-  vehicleType: SurveyorType;
+  SurveyorId: string;
+  Status: SurveyorStatus;
+  AssignedCaseCount: number;
+  VehicleType: SurveyorType;
 }
 
 export interface CaseEventMessage {
-  caseId: string;
-  caseNumber: string;
-  status: CaseStatus;
-  caseType: CaseType;
-  latitude: number;
-  longitude: number;
-  assignedSurveyorId?: string | null;
-  assignmentTimeUtc?: string | null;
-  arrivalTimeUtc?: string | null;
+  CaseId: string;
+  CaseNumber: string;
+  Status: CaseStatus;
+  CaseType: CaseType;
+  Latitude: number;
+  Longitude: number;
+  AssignedSurveyorId?: string | null;
+  AssignmentTimeUtc?: string | null;
+  ArrivalTimeUtc?: string | null;
 }
 
 export type DashboardMetricsMessage = DashboardMetrics;

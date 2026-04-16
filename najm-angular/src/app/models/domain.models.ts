@@ -23,7 +23,7 @@ export interface Surveyor {
   id: string;
   name: string;
   status: SurveyorStatus;
-  vehicleType: SurveyorType;
+  VehicleType: SurveyorType;
   latitude: number;
   longitude: number;
   assignedCaseCount: number;

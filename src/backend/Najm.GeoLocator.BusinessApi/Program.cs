@@ -6,6 +6,7 @@ using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.EventHub.Extensions;
 using Najm.GeoLocator.Shared.Redis.Extensions;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,6 @@ app.MapTestEndpoints();
 app.MapDashboardEndpoints();
 app.MapMapEndpoints();
 app.MapLookupEndpoints();
-app.MapHub<GeoLocatorHub>("/hubs/geolocator");
+app.MapHub<GeoLocator>("/hubs/geolocator");
 
 app.Run();

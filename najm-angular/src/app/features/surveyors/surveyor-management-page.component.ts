@@ -18,7 +18,7 @@ import { Surveyor } from '../../models/domain.models';
         <div class="grid">
           <label><span>Name</span><input [(ngModel)]="model.name"></label>
           <label><span>Status</span><select [(ngModel)]="model.status"><option>Active</option><option>OnBreak</option><option>Inactive</option></select></label>
-          <label><span>Vehicle Type</span><select [(ngModel)]="model.vehicleType"><option>Car</option><option>Motorcycle</option></select></label>
+          <label><span>Vehicle Type</span><select [(ngModel)]="model.VehicleType"><option>Car</option><option>Motorcycle</option></select></label>
           <label><span>Latitude</span><input [(ngModel)]="model.latitude" type="number"></label>
           <label><span>Longitude</span><input [(ngModel)]="model.longitude" type="number"></label>
         </div>
@@ -30,7 +30,7 @@ import { Surveyor } from '../../models/domain.models';
 })
 export class SurveyorManagementPageComponent {
   private readonly api = inject(ApiService);
-  model: Surveyor = { name: '', status: 'Active', vehicleType: 'Car', latitude: 24.7136, longitude: 46.6753, subzoneId: "", cityId: "", zoneId: "", assignedCaseCount: 5, id: "" };
+  model: Surveyor = { name: '', status: 'Active', VehicleType: 'Car', latitude: 24.7136, longitude: 46.6753, subzoneId: "", cityId: "", zoneId: "", assignedCaseCount: 5, id: "" };
 
   submit(): void {
     this.api.createSurveyor(this.model).subscribe();

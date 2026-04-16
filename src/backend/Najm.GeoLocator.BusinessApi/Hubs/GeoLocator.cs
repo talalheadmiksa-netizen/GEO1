@@ -7,7 +7,7 @@ namespace Najm.GeoLocator.BusinessApi.Hubs;
 /// <summary>
 /// UI SignalR hub. Angular connects here to receive real-time map and dashboard updates.
 /// </summary>
-public class GeoLocatorHub : Hub
+public class GeoLocator : Hub
 {
     public Task JoinGroup(string groupName) => Groups.AddToGroupAsync(Context.ConnectionId, groupName);
 

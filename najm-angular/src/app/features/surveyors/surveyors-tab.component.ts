@@ -10,13 +10,14 @@ import { Surveyor } from '../../models/domain.models';
     <div class="card tab-card">
       <div class="tab-title">Surveyors</div>
       <table>
-        <thead><tr><th>Name</th><th>Status</th><th>Type</th><th>Assigned Cases</th></tr></thead>
+        <thead><tr><th>Name</th><th>Status</th><th>Type</th><th>latitude</th><th>longitude</th></tr></thead>
         <tbody>
           <tr *ngFor="let item of surveyors">
             <td>{{ item.name }}</td>
             <td><span class="badge">{{ item.status }}</span></td>
-            <td>{{ item.vehicleType }}</td>
-            <td>{{ item.assignedCaseCount }}</td>
+            <td>{{ item.VehicleType }}</td>
+             <td>{{ item.latitude }}</td>
+              <td>{{ item.longitude }}</td>
           </tr>
         </tbody>
       </table>

@@ -20,7 +20,7 @@ export class StateFacade {
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, avgResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
-
+  surveyorsList : Surveyor[]=[]
   async initialize(): Promise<void> {
     // const [metrics, cases, surveyors] = await Promise.all([
     //   firstValueFrom(this.api.getDashboard()),
@@ -32,7 +32,6 @@ export class StateFacade {
     // this.cases$.next(cases);
     // this.surveyors$.next(surveyors);
     await this.signalr.connect();
-     debugger;
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
@@ -43,38 +42,52 @@ export class StateFacade {
 
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
     debugger;
-    switch (message.messageType) {
+    switch (message.MessageType) {
       case 'SurveyorLocation':
-        this.applySurveyorLocation(message.payload as SurveyorLocationMessage);
+        this.applySurveyorLocation(message.Payload as SurveyorLocationMessage);
         break;
       case 'SurveyorEvent':
-        this.applySurveyorEvent(message.payload as SurveyorEventMessage);
+        this.applySurveyorEvent(message.Payload as SurveyorEventMessage);
         break;
       case 'CaseEvent':
-        this.applyCaseEvent(message.payload as CaseEventMessage);
+        this.applyCaseEvent(message.Payload as CaseEventMessage);
         break;
       case 'DashboardMetrics':
-        this.metrics$.next(message.payload as DashboardMetricsMessage);
+        this.metrics$.next(message.Payload as DashboardMetricsMessage);
         break;
     }
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.surveyorId ? ({ ...x, latitude: msg.latitude, longitude: msg.longitude, status: msg.status, assignedCaseCount: msg.assignedCaseCount, vehicleType: msg.vehicleType }) : x);
-    this.surveyors$.next(updated);
+    debugger;
+    // const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    let xupdated = {
+      latitude: msg.Latitude,
+      longitude: msg.Longitude,
+      status: msg.Status,
+      assignedCaseCount: msg.AssignedCaseCount,
+      VehicleType: msg.VehicleType,
+      id: msg.SurveyorId,
+      name: "Test",
+      cityId: " msg.c",
+      zoneId: "msg.",
+      subzoneId: "string"
+    }
+    this.surveyorsList.push(xupdated);
+    this.surveyors$.next(this.surveyorsList);
   }
 
   private applySurveyorEvent(msg: SurveyorEventMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.surveyorId ? ({ ...x, status: msg.status, assignedCaseCount: msg.assignedCaseCount, vehicleType: msg.vehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
   private applyCaseEvent(msg: CaseEventMessage): void {
-    const existing = this.cases$.value.find((x) => x.id === msg.caseId);
+    const existing = this.cases$.value.find((x) => x.id === msg.CaseId);
     if (existing) {
-      this.cases$.next(this.cases$.value.map((x) => x.id === msg.caseId ? ({ ...x, status: msg.status, assignedSurveyorId: msg.assignedSurveyorId, assignmentTimeUtc: msg.assignmentTimeUtc, arrivalTimeUtc: msg.arrivalTimeUtc, latitude: msg.latitude, longitude: msg.longitude, caseType: msg.caseType }) : x));
+      this.cases$.next(this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x));
       return;
     }
-    this.cases$.next([{ id: msg.caseId, caseNumber: msg.caseNumber, status: msg.status, caseType: msg.caseType, latitude: msg.latitude, longitude: msg.longitude, assignedSurveyorId: msg.assignedSurveyorId ?? null, createdTimeUtc: new Date().toISOString(), assignmentTimeUtc: msg.assignmentTimeUtc ?? null, arrivalTimeUtc: msg.arrivalTimeUtc ?? null, cityId: '3', zoneId: 'all', subzoneId: 'all' }, ...this.cases$.value]);
+    this.cases$.next([{ id: msg.CaseId, caseNumber: msg.CaseNumber, status: msg.Status, caseType: msg.CaseType, latitude: msg.Latitude, longitude: msg.Longitude, assignedSurveyorId: msg.AssignedSurveyorId ?? null, createdTimeUtc: new Date().toISOString(), assignmentTimeUtc: msg.AssignmentTimeUtc ?? null, arrivalTimeUtc: msg.ArrivalTimeUtc ?? null, cityId: '3', zoneId: 'all', subzoneId: 'all' }, ...this.cases$.value]);
   }
 }

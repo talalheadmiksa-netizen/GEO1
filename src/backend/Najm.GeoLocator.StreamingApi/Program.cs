@@ -44,7 +44,16 @@ builder.Services.AddSwaggerGen(c =>
 // Event Hub + services
 builder.Services.AddGeoLocatorEventHub(builder.Configuration);
 builder.Services.AddScoped<StreamingIngestionService>();
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        policy
+             .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -52,7 +61,7 @@ app.UseStaticFiles();
 
 app.UseSwagger();
 app.UseSwaggerUI();
-
+app.UseCors("CorsPolicy");
 // Hub endpoint
 app.MapHub<SurveyorLocationIngestionHub>("/hubs/surveyor-location");
 

@@ -24,12 +24,13 @@ export class SignalRService {
       .withAutomaticReconnect()
       .build();
 
-    this.connection.on('MapUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
-    this.connection.on('DashboardUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
+    this.connection.on('mapUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
+    this.connection.on('dashboardUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
     this.connection.onclose(() => this.statusSubject.next('disconnected'));
     this.connection.onreconnected(() => this.statusSubject.next('connected'));
 
     await this.connection.start();
     this.statusSubject.next('connected');
+    await this.connection.invoke("JoinDefaultGroups");
   }
 }

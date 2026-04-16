@@ -52,7 +52,7 @@ export class GeoLocatorPageComponent implements OnInit {
   lookups: GeoFilterLookup = { cities: [{ id: '3', name: 'Riyadh' }], zones: [], subzones: [] };
 
   async ngOnInit(): Promise<void> {
-    this.lookups = await firstValueFrom(this.api.getLookups());
+    // this.lookups = await firstValueFrom(this.api.getLookups()); // TO DO GET LOOKUPS
     await this.state.initialize();
   }
 

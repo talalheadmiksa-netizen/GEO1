@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Azure.Messaging.EventHubs;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +7,8 @@ using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Redis.Repositories;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
@@ -23,9 +24,10 @@ public class SurveyorEventProcessorFunction(
     {
         try
         {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
             foreach (var eventData in events)
             {
-                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody);
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
 
                 var payload = envelope.Payload;

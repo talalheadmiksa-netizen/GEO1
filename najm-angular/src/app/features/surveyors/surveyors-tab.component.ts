@@ -1,28 +1,146 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Surveyor } from '../../models/domain.models';
+import { Component, Input, TemplateRef, ViewChild } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Surveyor } from "../../models/domain.models";
+import {
+  SharedTableComponent,
+  TableColumn,
+} from "../../ui-system/shared-table.component";
+import { SURVEYORS_COLUMNS } from "./surveyors.column";
 
 @Component({
-  selector: 'app-surveyors-tab',
+  selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SharedTableComponent],
   template: `
-    <div class="card tab-card">
-      <div class="tab-title">Surveyors</div>
-      <table>
-        <thead><tr><th>Name</th><th>Status</th><th>Type</th><th>latitude</th><th>longitude</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let item of surveyors">
-            <td>{{ item.name }}</td>
-            <td><span class="badge">{{ item.status }}</span></td>
-            <td>{{ item.VehicleType }}</td>
-             <td>{{ item.latitude }}</td>
-              <td>{{ item.longitude }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="p-4 card h-full">
+      <div class="text-base font-extrabold mb-3">Surveyors</div>
+
+      <app-shared-table
+        [data]="surveyors1"
+        [columns]="columns"
+        [loading]="false"
+      >
+      </app-shared-table>
     </div>
+
+    <ng-template #statusTpl let-row>
+      <div class="flex items-center gap-2">
+        <p
+          class="px-2 py-1 rounded-full text-xs"
+          [ngClass]="{
+            'bg-green-100 text-green-700': row.status === 'Open',
+            'bg-red-100 text-red-700': row.status === 'Closed',
+          }"
+        >
+          <span
+            class="inline-block w-2 h-2 rounded-full me-1"
+            [ngClass]="{
+              'bg-green-500': row.status === 'Open',
+              'bg-red-500': row.status === 'Closed',
+            }"
+          >
+          </span>
+
+          {{ row.status }}
+        </p>
+      </div>
+    </ng-template>
+
+    <ng-template #actionsTpl let-row>
+      <div class="flex items-center gap-2">
+        <!-- View Eye -->
+        <button
+          class="text-blue-600 hover:text-blue-800"
+          (click)="openSurveyorsDetails(row)"
+          title="View"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+
+        <!-- Map Icon -->
+        <button
+          class="text-green-600 hover:text-green-800"
+          (click)="viewInMap(row)"
+          title="Show on map"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 10c0 6-9 13-9 13S3 16 3 10a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </button>
+      </div>
+    </ng-template>
   `,
-  styles: [`.tab-card{padding:16px}.tab-title{font-size:16px;font-weight:800;margin-bottom:12px}table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}`]
 })
-export class SurveyorsTabComponent { @Input({ required: true }) surveyors: Surveyor[] = []; }
+export class SurveyorsTabComponent {
+  @Input({ required: true }) surveyors: Surveyor[] = [];
+
+  @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
+  @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
+
+  public columns: TableColumn[] = [];
+
+  public ngOnInit(): void {
+    this.columns = SURVEYORS_COLUMNS(
+      this.viewInMap.bind(this),
+      this.statusTpl,
+      this.actionsTpl,
+    );
+  }
+
+  surveyors1 = [
+    {
+      name: "Mohammad",
+      status: "Closed",
+      casesNo: 25,
+      address: "AL-Reyad",
+    },
+    {
+      name: "Ahmad",
+      status: "Closed",
+      casesNo: 20,
+      address: "AL-Madena",
+    },
+    {
+      name: "Mahmoud",
+      status: "Open",
+      casesNo: 20,
+      address: "AL-Madena",
+    },
+    {
+      name: "Mostafa",
+      status: "Closed",
+      casesNo: 20,
+      address: "AL-Madena",
+    },
+    {
+      name: "shahd",
+      status: "Open",
+      casesNo: 20,
+      address: "AL-Madena",
+    },
+  ];
+
+  public openSurveyorsDetails(row: any) {}
+
+  viewInMap(row: any) {}
+}

@@ -12,6 +12,9 @@ import { ApiService } from '../core/api.service';
 import { FiltersModel, GeoFilterLookup } from '../models/domain.models';
 import { firstValueFrom } from 'rxjs';
 import { GeoService } from '../data-access/services/geo.service';
+import { ModelService } from '../ui-system/model/model.service';
+import { CaseManagementPageComponent } from '../features/cases/case-management-page.component';
+import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-management-page.component';
 
 @Component({
   selector: 'app-geolocator-page',
@@ -26,8 +29,8 @@ import { GeoService } from '../data-access/services/geo.service';
         </div>
         <nav>
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Operations</a>
-          <a routerLink="/cases" routerLinkActive="active">Create Case</a>
-          <a routerLink="/surveyors" routerLinkActive="active">Create Surveyor</a>
+          <button (click)="createCase()" >Create Case</button>
+          <button (click)="createSurveyor()">Create Surveyor</button>
         </nav>
       </header>
 
@@ -35,9 +38,9 @@ import { GeoService } from '../data-access/services/geo.service';
       <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()" (cityChanged)="onCityChange($event)"
   (zoneChanged)="onZoneChange($event)" />
 
-      <section class="grid">
+      <section class="grid grid-cols-1">
         <app-map-view [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
-        <div class="tabs">
+        <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
           <app-cases-tab [cases]="state.cases$.value" />
           <app-surveyors-tab [surveyors]="state.surveyors$.value" />
           <app-legend-tab />
@@ -45,12 +48,13 @@ import { GeoService } from '../data-access/services/geo.service';
       </section>
     </div>
   `,
-  styles: [`.shell{padding:20px;display:grid;gap:16px}.topbar{display:flex;justify-content:space-between;align-items:end}.eyebrow{text-transform:uppercase;font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.12em}h1{margin:4px 0 0;font-size:30px}nav{display:flex;gap:10px}nav a{text-decoration:none;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--text);font-weight:700}nav a.active{background:var(--brand);color:#fff}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:16px;align-items:start}.tabs{display:grid;gap:16px}@media(max-width:1200px){.grid{grid-template-columns:1fr}.topbar{align-items:start;gap:16px;flex-direction:column}}`]
+  styles: [`.shell{padding:20px;display:grid;gap:16px}.topbar{display:flex;justify-content:space-between;align-items:end}.eyebrow{text-transform:uppercase;font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.12em}h1{margin:4px 0 0;font-size:30px}nav{display:flex;gap:10px}nav a, nav button{text-decoration:none;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--text);font-weight:700}nav a.active{background:var(--brand);color:#fff}.grid-1{display:grid;grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:16px;align-items:start}.tabs{display:grid;gap:16px}@media(max-width:1200px){.grid-1{grid-template-columns:1fr}.topbar{align-items:start;gap:16px;flex-direction:column}}`]
 })
 export class GeoLocatorPageComponent implements OnInit {
   readonly state = inject(StateFacade);
   private readonly api = inject(ApiService);
   private geoService:GeoService = inject(GeoService)
+  private modal: ModelService = inject(ModelService)
   filters: FiltersModel = this.state.filters$.value;
   lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh' }], zones: [], subzones: [] };
 
@@ -103,4 +107,34 @@ async onZoneChange(zoneId: number): Promise<void> {
     this.filters = { cityId: 3, zoneId: 0 , subzoneId: 0, caseType: 'Normal' };
     this.state.setFilters(this.filters);
   }
+
+async createCase() {
+
+  const modalRef = this.modal.open({
+    title: 'Create Case',
+    component: CaseManagementPageComponent,
+    size: 'lg',
+    data: { role: 'admin' }
+  });
+
+  const result = await modalRef.result;
+
+  if (result) {
+    console.log('NEW CASE:', result);
+  }
+}
+
+async createSurveyor() {
+
+  const modalRef = this.modal.open({
+    title: 'Create Surveyor',
+    component: SurveyorManagementPageComponent,
+    size: 'lg'  });
+
+  const result = await modalRef.result;
+
+  if (result) {
+    console.log('NEW Sur:', result);
+  }
+}
 }

@@ -25,24 +25,24 @@ public class AzureSignalRNotifier(
         return _hubContext;
     }
 
-    public async Task BroadcastToMapAsync(object payload, CancellationToken cancellationToken = default)
+    public async Task BroadcastToMapAsync(object payload, string messageType, CancellationToken cancellationToken = default)
     {
         var hub = await GetHubContextAsync(cancellationToken);
         logger.LogInformation("Sending map update to SignalR.");
         await hub.Clients.Group(SignalRGroups.SignalRGroupMap).SendCoreAsync("mapUpdate", [new MapSignalRMessage
         {
-            MessageType = SignalRMessageType.SurveyorLocation,
+            MessageType = messageType,
             Payload = payload
         }], cancellationToken);
     }
 
-    public async Task BroadcastToDashboardAsync(object payload, CancellationToken cancellationToken = default)
+    public async Task BroadcastToDashboardAsync(object payload, string messageType, CancellationToken cancellationToken = default)
     {
         var hub = await GetHubContextAsync(cancellationToken);
         logger.LogInformation("Sending dashboard update to SignalR.");
         await hub.Clients.Group(SignalRGroups.SignalRGroupDashboard).SendCoreAsync("dashboardUpdate", [new DashboardSignalRMessage
         { 
-            MessageType = SignalRMessageType.DashboardMetrics,
+            MessageType = messageType,
             Payload = payload
         }], cancellationToken);
     }

@@ -16,6 +16,6 @@ window.simSignalR = {
   },
   async sendLocation(payload){
     const connection = await this.ensure();
-    await connection.invoke('SubmitLocation', payload);
+      await connection.invoke('PublishSurveyorLocation', payload);
   }
 }

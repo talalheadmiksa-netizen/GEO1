@@ -2,6 +2,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Core.Constants;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.Domain.Services;
@@ -46,7 +47,7 @@ public class DashboardMetricsAggregatorFunction(
             });
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            await notifier.BroadcastToDashboardAsync(metrics, cancellationToken);
+            await notifier.BroadcastToDashboardAsync(metrics, SignalRMessageType.DashboardMetrics, cancellationToken);
             logger.LogInformation("Dashboard metrics aggregated and sent to clients.");
         }
         catch(Exception ex)

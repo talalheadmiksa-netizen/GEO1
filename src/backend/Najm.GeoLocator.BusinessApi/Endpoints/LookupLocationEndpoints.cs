@@ -2,9 +2,9 @@ using Najm.GeoLocator.BusinessApi.Interfaces.Address;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
-public static class LocationEndpoints
+public static class LookupLocationEndpoints
 {
-    public static IEndpointRouteBuilder MapLocationEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapLookupLocationEndpoints(this IEndpointRouteBuilder app)
     {
 
         app.MapGet("/api/location/cities", async (ILocationService service, CancellationToken ct) =>

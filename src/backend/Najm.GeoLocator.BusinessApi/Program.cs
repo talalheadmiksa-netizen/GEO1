@@ -46,7 +46,7 @@ app.MapSurveyorEndpoints();
 app.MapTestEndpoints();
 app.MapDashboardEndpoints();
 app.MapMapEndpoints();
-app.MapLocationEndpoints();
+app.MapLookupLocationEndpoints();
 app.MapHub<GeoLocator>("/hubs/geolocator");
 
 app.Run();

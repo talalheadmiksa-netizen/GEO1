@@ -27,9 +27,9 @@ export interface Surveyor {
   latitude: number;
   longitude: number;
   assignedCaseCount: number;
-  cityId: string;
-  zoneId: string;
-  subzoneId: string;
+  cityId: number;
+  zoneId: number;
+  subzoneId: number;
 }
 
 export interface CaseItem {
@@ -43,9 +43,9 @@ export interface CaseItem {
   createdTimeUtc: string;
   assignmentTimeUtc?: string | null;
   arrivalTimeUtc?: string | null;
-  cityId: string;
-  zoneId: string;
-  subzoneId: string;
+  cityId: number;
+  zoneId: number;
+  subzoneId: number;
 }
 
 export interface LocationOption {

@@ -30,7 +30,7 @@ import { Surveyor } from '../../models/domain.models';
 })
 export class SurveyorManagementPageComponent {
   private readonly api = inject(ApiService);
-  model: Surveyor = { name: '', status: 'Active', VehicleType: 'Car', latitude: 24.7136, longitude: 46.6753, subzoneId: "", cityId: "", zoneId: "", assignedCaseCount: 5, id: "" };
+  model: Surveyor = { name: '', status: 'Active', VehicleType: 'Car', latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, id: "" };
 
   submit(): void {
     this.api.createSurveyor(this.model).subscribe();

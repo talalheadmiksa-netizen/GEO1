@@ -20,7 +20,8 @@ export class StateFacade {
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, avgResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
-  surveyorsList : Surveyor[]=[]
+  surveyorsList: Surveyor[] = []
+  CaseItemist: CaseItem[] = []
   async initialize(): Promise<void> {
     // const [metrics, cases, surveyors] = await Promise.all([
     //   firstValueFrom(this.api.getDashboard()),
@@ -83,11 +84,14 @@ export class StateFacade {
   }
 
   private applyCaseEvent(msg: CaseEventMessage): void {
+    debugger;
     const existing = this.cases$.value.find((x) => x.id === msg.CaseId);
     if (existing) {
       this.cases$.next(this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x));
       return;
     }
-    this.cases$.next([{ id: msg.CaseId, caseNumber: msg.CaseNumber, status: msg.Status, caseType: msg.CaseType, latitude: msg.Latitude, longitude: msg.Longitude, assignedSurveyorId: msg.AssignedSurveyorId ?? null, createdTimeUtc: new Date().toISOString(), assignmentTimeUtc: msg.AssignmentTimeUtc ?? null, arrivalTimeUtc: msg.ArrivalTimeUtc ?? null, cityId: '3', zoneId: 'all', subzoneId: 'all' }, ...this.cases$.value]);
+    else
+      this.CaseItemist.push({ id: msg.CaseId, caseNumber: msg.CaseNumber, status: msg.Status, caseType: msg.CaseType, latitude: msg.Latitude, longitude: msg.Longitude, assignedSurveyorId: msg.AssignedSurveyorId ?? null, createdTimeUtc: new Date().toISOString(), assignmentTimeUtc: msg.AssignmentTimeUtc ?? null, arrivalTimeUtc: msg.ArrivalTimeUtc ?? null, cityId: '3', zoneId: 'all', subzoneId: 'all' }, ...this.cases$.value)
+    this.cases$.next(this.CaseItemist);
   }
 }

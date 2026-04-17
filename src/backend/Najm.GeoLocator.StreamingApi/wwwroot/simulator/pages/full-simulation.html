@@ -61,7 +61,8 @@
         geography: document.getElementById('geography').value
       };
       saveSimulatorConfig(options);
-      document.getElementById('statusBox').textContent = 'Simulation running...';
+        document.getElementById('statusBox').textContent = 'Simulation running...';
+        debugger;
       await simEngine.startSimulation(options);
       document.getElementById('statusBox').textContent = 'Simulation finished.';
     });

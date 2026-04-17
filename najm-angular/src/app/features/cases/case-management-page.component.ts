@@ -40,9 +40,9 @@ export class CaseManagementPageComponent {
     createdTimeUtc: '2026-04-16T08:30:00Z',
     assignmentTimeUtc: '2026-04-16T08:45:00Z',
     arrivalTimeUtc: null,
-    cityId: 'amman',
-    zoneId: 'z1',
-    subzoneId: 'sz1'
+    cityId: 0,
+    zoneId: 0,
+    subzoneId: 0
   };
 
   submit(): void {

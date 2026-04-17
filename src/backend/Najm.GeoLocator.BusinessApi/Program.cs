@@ -8,6 +8,7 @@ using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.EventHub.Extensions;
 using Najm.GeoLocator.Shared.Redis.Extensions;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,12 @@ builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
 builder.Services.AddScoped<ILocationService, LocationService>(); 
 builder.Services.AddSingleton<DashboardMetricsCalculator>();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+    );
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>

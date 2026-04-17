@@ -13,13 +13,13 @@ import { FiltersModel, GeoFilterLookup } from '../../models/domain.models';
       <div class="row">
         <label>
           <span>City</span>
-          <select [(ngModel)]="model.cityId" (ngModelChange)="emitChange()">
-            <option *ngFor="let city of lookups.cities" [value]="city.id">{{ city.name }}</option>
+          <select [(ngModel)]="model.cityId" (ngModelChange)="cityChanged.emit($event)">
+            <option *ngFor="let city of lookups.cities" [ngValue]="city.id">{{ city.name }}</option>
           </select>
         </label>
         <label>
           <span>Zone</span>
-          <select [(ngModel)]="model.zoneId" (ngModelChange)="emitChange()">
+          <select [(ngModel)]="model.zoneId" (ngModelChange)="zoneChanged.emit($event)">
             <option value="all">All</option>
             <option *ngFor="let zone of lookups.zones" [value]="zone.id">{{ zone.name }}</option>
           </select>
@@ -50,6 +50,8 @@ export class FilterPanelComponent {
   @Input({ required: true }) lookups!: GeoFilterLookup;
   @Output() readonly changed = new EventEmitter<FiltersModel>();
   @Output() readonly reset = new EventEmitter<void>();
+  @Output() cityChanged = new EventEmitter<number>();
+ @Output() zoneChanged = new EventEmitter<number>();
 
   emitChange(): void {
     this.changed.emit({ ...this.model });

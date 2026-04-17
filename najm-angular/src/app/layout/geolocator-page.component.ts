@@ -11,6 +11,7 @@ import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
 import { FiltersModel, GeoFilterLookup } from '../models/domain.models';
 import { firstValueFrom } from 'rxjs';
+import { GeoService } from '../data-access/services/geo.service';
 
 @Component({
   selector: 'app-geolocator-page',
@@ -31,7 +32,8 @@ import { firstValueFrom } from 'rxjs';
       </header>
 
       <app-dashboard-cards [metrics]="state.metrics$.value" />
-      <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()" />
+      <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()" (cityChanged)="onCityChange($event)"
+  (zoneChanged)="onZoneChange($event)" />
 
       <section class="grid">
         <app-map-view [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
@@ -48,21 +50,57 @@ import { firstValueFrom } from 'rxjs';
 export class GeoLocatorPageComponent implements OnInit {
   readonly state = inject(StateFacade);
   private readonly api = inject(ApiService);
+  private geoService:GeoService = inject(GeoService)
   filters: FiltersModel = this.state.filters$.value;
-  lookups: GeoFilterLookup = { cities: [{ id: '3', name: 'Riyadh' }], zones: [], subzones: [] };
+  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh' }], zones: [], subzones: [] };
 
   async ngOnInit(): Promise<void> {
-    // this.lookups = await firstValueFrom(this.api.getLookups()); // TO DO GET LOOKUPS
+    await this.loadCities();
     await this.state.initialize();
   }
+
+  private async loadCities(): Promise<void> {
+  this.lookups.cities = await firstValueFrom(
+    this.geoService.getCities()
+  );
+}
 
   onFiltersChanged(filters: FiltersModel): void {
     this.filters = filters;
     this.state.setFilters(filters);
   }
 
+
+  async onCityChange(cityId: number): Promise<void> {
+  this.filters.cityId = cityId;
+
+  this.lookups.zones = [];
+  this.lookups.subzones = [];
+
+  this.filters.zoneId = 0;
+  this.filters.subzoneId = 0;
+
+  if (!cityId) return;
+
+  this.lookups.zones = await firstValueFrom(
+    this.geoService.getZones(cityId)
+  );
+}
+
+async onZoneChange(zoneId: number): Promise<void> {
+  this.filters.zoneId = zoneId;
+
+  this.lookups.subzones = [];
+  this.filters.subzoneId = 0;
+
+  if (!zoneId || zoneId === 0) return;
+
+  this.lookups.subzones = await firstValueFrom(
+    this.geoService.getSubzones(zoneId)
+  );
+}
   onReset(): void {
-    this.filters = { cityId: '3', zoneId: 'all', subzoneId: 'all', caseType: 'Normal' };
+    this.filters = { cityId: 3, zoneId: 0 , subzoneId: 0, caseType: 'Normal' };
     this.state.setFilters(this.filters);
   }
 }

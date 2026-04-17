@@ -13,9 +13,9 @@ export interface DashboardMetrics {
 }
 
 export interface FiltersModel {
-  cityId: string;
-  zoneId: string;
-  subzoneId: string;
+  cityId: number | null;
+  zoneId: number;
+  subzoneId: number;
   caseType: CaseType | 'All';
 }
 
@@ -49,7 +49,7 @@ export interface CaseItem {
 }
 
 export interface LocationOption {
-  id: string;
+  id: number | null;
   name: string;
 }
 
@@ -57,4 +57,25 @@ export interface GeoFilterLookup {
   cities: LocationOption[];
   zones: LocationOption[];
   subzones: LocationOption[];
+}
+
+export interface City {
+  id: number | null;
+  englishName: string;
+  arabicName: string;
+  shortName: string;
+}
+
+export interface Zone {
+  id: number;
+  cityId: number;
+  englishName: string;
+  arabicName: string;
+}
+
+export interface Subzone {
+  id: number;
+  zoneId: number;
+  englishName: string;
+  arabicName: string;
 }

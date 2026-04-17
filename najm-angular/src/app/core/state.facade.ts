@@ -13,7 +13,7 @@ export class StateFacade {
   private readonly signalr = inject(SignalRService);
 
   private readonly defaultFilters: FiltersModel = {
-    cityId: '3', zoneId: 'all', subzoneId: 'all', caseType: 'Normal'
+    cityId: null , zoneId: 0, subzoneId: 0 , caseType: 'Normal'
   };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));

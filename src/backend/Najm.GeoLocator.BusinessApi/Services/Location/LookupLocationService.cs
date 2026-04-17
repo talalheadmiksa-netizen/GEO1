@@ -1,26 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Najm.GeoLocator.BusinessApi.Services;
+using Najm.GeoLocator.BusinessApi.Interfaces.Address;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
-using Najm.GeoLocator.Shared.Data; 
+using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.EventHub;
 
-namespace Najm.GeoLocator.BusinessApi.Interfaces.Address
+namespace Najm.GeoLocator.BusinessApi.Services.Location
 {
-    public interface ILocationService
-    {
-        Task<List<CityDto>> GetCitiesAsync();
-        Task<List<ZoneDto>> GetZonesAsync();
-        Task<List<SubzoneDto>> GetSubzonesAsync();
-        Task<List<ZoneDto>> GetZonesByCityIdAsync(int cityId);
-        Task<List<SubzoneDto>> GetSubzonesByZoneIdAsync(int zoneId);
-    }
-
-
-    public class LocationService(
+    public class LookupLocationService(
                     GeoLocatorDbContext dbContext,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
-                    ILogger<CaseCommandService> logger) : ILocationService
+                    ILogger<CaseCommandService> logger) : ILookupLocationService
     {
  
 

@@ -3,6 +3,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+using Najm.GeoLocator.Shared.Core.Constants;
 using Najm.GeoLocator.Shared.SignalR;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -25,7 +26,7 @@ public class SurveyorLocationNotificationFunction(
             {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
-                await notifier.BroadcastToMapAsync(envelope.Payload, cancellationToken);
+                await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.SurveyorLocation, cancellationToken);
                 logger.LogInformation("Broadcast surveyor location update for {SurveyorId}.", envelope.Payload.SurveyorId);
             }
         }

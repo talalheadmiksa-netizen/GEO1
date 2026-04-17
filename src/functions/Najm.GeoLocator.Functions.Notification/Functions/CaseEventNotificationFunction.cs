@@ -1,8 +1,13 @@
-using System.Text.Json;
 using Azure.Messaging.EventHubs;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Najm.GeoLocator.Shared.Contracts.Events;
+using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+using Najm.GeoLocator.Shared.Core.Constants;
 using Najm.GeoLocator.Shared.SignalR;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Najm.GeoLocator.Functions.Notification.Functions;
 
@@ -17,11 +22,13 @@ public class CaseEventNotificationFunction(
     {
         try
         {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: true) } };
+
             foreach (var eventData in events)
             {
-                using var json = JsonDocument.Parse(eventData.EventBody);
-                var payload = json.RootElement.GetProperty("payload").Clone();
-                await notifier.BroadcastToMapAsync(payload, cancellationToken);
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<CaseCreatedPayload>>(eventData.EventBody, options);
+                if (envelope is null) continue;
+                await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.CaseEvent, cancellationToken);
                 logger.LogInformation("Broadcast case event notification.");
             }
         }

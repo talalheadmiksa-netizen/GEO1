@@ -29,15 +29,28 @@
     <section class="card"><div class="log" id="log"></div></section>
   </main>
   <script>
-    document.getElementById('publish').addEventListener('click', async () => {
-      const evt = simEngine.buildEnvelope('SurveyorStatusChanged','Surveyor',surveyorId.value,`surveyor-${surveyorId.value}`,{
-        surveyorId: surveyorId.value,
-        previousStatus: 1,
-        newStatus: parseInt(status.value,10),
-        vehicleType: 'Car',
-        assignedCaseCount: 0,
-        cityId: 3, zoneId: 7, subzoneId: 10
-      });
+
+
+      document.getElementById('publish').addEventListener('click', async () => {
+          const surveyorIdEl = document.getElementById('surveyorId');
+          const statusEl = document.getElementById('status');
+
+          const evt = simEngine.buildEnvelope(
+              'SurveyorStatusChanged',
+              'Surveyor',
+              surveyorIdEl.value,
+              `surveyor-${surveyorIdEl.value}`,
+              {
+                  surveyorId: surveyorIdEl.value,
+                  previousStatus: 1,
+                  newStatus: parseInt(statusEl.value, 10),
+                  vehicleType: 'Car',
+                  assignedCaseCount: 0,
+                  cityId: 3,
+                  zoneId: 7,
+                  subzoneId: 10
+              }
+          );
       await simApi.post('/api/streaming/surveyor-events', evt);
       document.getElementById('log').textContent = 'Surveyor status event published.';
     });

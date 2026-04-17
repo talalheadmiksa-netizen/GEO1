@@ -20,7 +20,8 @@ export class StateFacade {
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, avgResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
-  surveyorsList : Surveyor[]=[]
+  surveyorsList: Surveyor[] = []
+  CaseItemist: CaseItem[] = []
   async initialize(): Promise<void> {
     // const [metrics, cases, surveyors] = await Promise.all([
     //   firstValueFrom(this.api.getDashboard()),
@@ -41,7 +42,6 @@ export class StateFacade {
   }
 
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
-    debugger;
     switch (message.MessageType) {
       case 'SurveyorLocation':
         this.applySurveyorLocation(message.Payload as SurveyorLocationMessage);
@@ -59,7 +59,6 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    debugger;
     // const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     let xupdated = {
       latitude: msg.Latitude,
@@ -69,9 +68,9 @@ export class StateFacade {
       VehicleType: msg.VehicleType,
       id: msg.SurveyorId,
       name: "Test",
-      cityId: " msg.c",
-      zoneId: "msg.",
-      subzoneId: "string"
+      cityId: 0,
+      zoneId: 0,
+      subzoneId: 0
     }
     this.surveyorsList.push(xupdated);
     this.surveyors$.next(this.surveyorsList);
@@ -88,6 +87,8 @@ export class StateFacade {
       this.cases$.next(this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x));
       return;
     }
-    this.cases$.next([{ id: msg.CaseId, caseNumber: msg.CaseNumber, status: msg.Status, caseType: msg.CaseType, latitude: msg.Latitude, longitude: msg.Longitude, assignedSurveyorId: msg.AssignedSurveyorId ?? null, createdTimeUtc: new Date().toISOString(), assignmentTimeUtc: msg.AssignmentTimeUtc ?? null, arrivalTimeUtc: msg.ArrivalTimeUtc ?? null, cityId: '3', zoneId: 'all', subzoneId: 'all' }, ...this.cases$.value]);
+    else
+      this.CaseItemist.push({ id: msg.CaseId, caseNumber: msg.CaseNumber, status: msg.Status, caseType: msg.CaseType, latitude: msg.Latitude, longitude: msg.Longitude, assignedSurveyorId: msg.AssignedSurveyorId ?? null, createdTimeUtc: new Date().toISOString(), assignmentTimeUtc: msg.AssignmentTimeUtc ?? null, arrivalTimeUtc: msg.ArrivalTimeUtc ?? null, cityId: 0, zoneId: 0, subzoneId: 0 }, ...this.cases$.value)
+    this.cases$.next(this.CaseItemist);
   }
 }

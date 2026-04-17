@@ -1,12 +1,14 @@
 using Microsoft.OpenApi;
 using Najm.GeoLocator.BusinessApi.Endpoints;
 using Najm.GeoLocator.BusinessApi.Hubs;
+using Najm.GeoLocator.BusinessApi.Interfaces.Address;
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.EventHub.Extensions;
 using Najm.GeoLocator.Shared.Redis.Extensions;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +24,14 @@ builder.Services.AddScoped<CaseCommandService>();
 builder.Services.AddScoped<SurveyorCommandService>();
 builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
+builder.Services.AddScoped<ILocationService, LocationService>(); 
 builder.Services.AddSingleton<DashboardMetricsCalculator>();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+    );
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
@@ -44,7 +53,7 @@ app.MapSurveyorEndpoints();
 app.MapTestEndpoints();
 app.MapDashboardEndpoints();
 app.MapMapEndpoints();
-app.MapLookupEndpoints();
+app.MapLookupLocationEndpoints();
 app.MapHub<GeoLocator>("/hubs/geolocator");
 
 app.Run();

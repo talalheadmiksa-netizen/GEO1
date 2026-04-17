@@ -14,4 +14,5 @@ public class SurveyorEntity
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; }
+    public virtual ICollection<CaseEntity>? Cases { get; set; }
 }

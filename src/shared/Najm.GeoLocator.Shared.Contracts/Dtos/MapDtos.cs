@@ -13,8 +13,31 @@ public class SurveyorMapDto
     public double Longitude { get; set; }
     public int CityId { get; set; }
     public int ZoneId { get; set; }
-    public int SubzoneId { get; set; }
+    public int SubzoneId { get; set; } 
 }
+  
+public class SurveyorCaseMapDto
+{
+    public string CaseId { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; } 
+    public double DistanceKm { get; set; }
+    public int TimeSinceCreatedMin { get; set; }
+    public string? Status { get; set; }
+    public int Priority { get; set; }
+    public int EtaMinutes { get; set; } 
+}
+
+
+public class ReassignmentCandidateDto
+{
+    public string SurveyorId { get; set; }
+    public int ActiveCasesCount { get; set; }
+    public double DistanceToCaseKm { get; set; }
+    public string Status { get; set; }
+}
+
+
 
 public class CaseMapDto
 {
@@ -28,4 +51,17 @@ public class CaseMapDto
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; }
+     
+    public int MinutesSinceCreated { get; set; }
+    public string ColorCode { get; set; } // Green / Yellow / Red
+}
+
+public class CaseDetailsDto
+{
+    public string CaseId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string AssignedSurveyor { get; set; } 
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    public int EstimatedResponseTimeMin { get; set; }
 }

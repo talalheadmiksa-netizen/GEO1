@@ -26,7 +26,4 @@
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Utilities\Najm.GeoLocator.Shared.Utilities.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Services\Location\" />
-  </ItemGroup>
 </Project>

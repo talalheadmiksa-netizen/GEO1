@@ -18,4 +18,7 @@ public class CaseEntity
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; }
+    public string? SurveyorId { get; set; }
+    public virtual SurveyorEntity? Surveyor { get; set; }
+     
 }

@@ -1,6 +1,7 @@
 using Microsoft.OpenApi;
 using Najm.GeoLocator.BusinessApi.Endpoints;
 using Najm.GeoLocator.BusinessApi.Hubs;
+using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.BusinessApi.Interfaces.Address;
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.BusinessApi.Services.Location;
@@ -25,6 +26,8 @@ builder.Services.AddScoped<SurveyorCommandService>();
 builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
 builder.Services.AddScoped<ILookupLocationService, LookupLocationService>(); 
+builder.Services.AddScoped<ISurveyorMapService, SurveyorMapService>(); 
+builder.Services.AddScoped<ICaseMapService, CaseMapService>(); 
 builder.Services.AddSingleton<DashboardMetricsCalculator>();
 builder.Services.AddCors(options =>
 {

@@ -16,7 +16,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     GeoLocatorDbContext dbContext,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
-                    ILogger<CaseCommandService> logger) : ISurveyorMapService
+                    ILogger<SurveyorMapService> logger) : ISurveyorMapService
     { 
         public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync()
         {

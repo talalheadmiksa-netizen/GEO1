@@ -10,19 +10,19 @@ public static class CaseEndpoints
     {
         var group = app.MapGroup("/api/cases").WithTags("Cases");
 
-        group.MapPost("/", async (CreateCaseRequest request, CaseCommandService service , CancellationToken ct) =>
+        group.MapPost("/", async (CreateCaseRequest request, ICaseMapService service , CancellationToken ct) =>
         {
             var result = await service.CreateCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
-        group.MapPost("/assign", async (AssignCaseRequest request, CaseCommandService service, CancellationToken ct) =>
+        group.MapPost("/assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
-        group.MapPost("/reassign", async (ReassignCaseRequest request, CaseCommandService service, CancellationToken ct) =>
+        group.MapPost("/reassign", async (ReassignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.ReassignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);

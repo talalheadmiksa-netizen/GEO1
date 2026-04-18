@@ -1,3 +1,4 @@
+using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
@@ -31,7 +32,7 @@ public static class TestEndpoints
         });
 
 
-        group.MapPost("/signalR ", async (AssignCaseRequest request, CaseCommandService service, CancellationToken ct) =>
+        group.MapPost("/signalR ", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);

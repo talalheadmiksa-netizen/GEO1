@@ -10,7 +10,7 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                     GeoLocatorDbContext dbContext,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
-                    ILogger<CaseCommandService> logger) : ILookupLocationService
+                    ILogger<LookupLocationService> logger) : ILookupLocationService
     {
  
 

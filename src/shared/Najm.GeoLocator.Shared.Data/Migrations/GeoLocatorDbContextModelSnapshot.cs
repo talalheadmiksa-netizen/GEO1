@@ -68,7 +68,7 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("AssignedSurveyorId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("AssignmentTimeUtc")
                         .HasColumnType("datetime2");
@@ -102,18 +102,15 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.Property<int>("SubzoneId")
                         .HasColumnType("int");
 
-                    b.Property<string>("SurveyorId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<int>("ZoneId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssignedSurveyorId");
+
                     b.HasIndex("CaseNumber")
                         .IsUnique();
-
-                    b.HasIndex("SurveyorId");
 
                     b.ToTable("Cases");
                 });
@@ -313,7 +310,7 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                 {
                     b.HasOne("Najm.GeoLocator.Shared.Data.Entities.SurveyorEntity", "Surveyor")
                         .WithMany("Cases")
-                        .HasForeignKey("SurveyorId")
+                        .HasForeignKey("AssignedSurveyorId")
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Surveyor");

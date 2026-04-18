@@ -33,7 +33,7 @@ public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options) 
 
             entity.HasOne(c => c.Surveyor)
                   .WithMany(s => s.Cases)
-                  .HasForeignKey(c => c.SurveyorId)
+                  .HasForeignKey(c => c.AssignedSurveyorId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 

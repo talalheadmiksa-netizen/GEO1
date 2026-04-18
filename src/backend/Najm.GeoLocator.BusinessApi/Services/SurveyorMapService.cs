@@ -40,7 +40,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<SurveyorCaseMapDto>> GetSurveyorCasesAsync(string surveyorId)
         {
             return await dbContext.Cases
-                .Where(c => c.SurveyorId == surveyorId)
+                .Where(c => c.AssignedSurveyorId == surveyorId)
                 .Select(c => new SurveyorCaseMapDto
                 {
                     CaseId = c.Id,

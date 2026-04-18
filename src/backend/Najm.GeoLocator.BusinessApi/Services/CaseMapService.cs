@@ -18,19 +18,21 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     ILogger<CaseMapService> logger) : ICaseMapService
     { 
         public async Task<List<CaseMapDto>> GetCasesOnMapAsync()
-        {
+        { 
             return await dbContext.Cases
                 .Select(c => new CaseMapDto
                 {
-                    CaseId = c.Id,
+                    Id = c.Id,
+                    CaseNumber = c.CaseNumber,
+                    Status = (int)c.Status,
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,
-                    Status = c.Status,
-                    MinutesSinceCreated = EF.Functions.DateDiffMinute(c.CreatedTimeUtc, DateTime.UtcNow),
-                    ColorCode =
-                        EF.Functions.DateDiffMinute(c.CreatedTimeUtc, DateTime.UtcNow) < 30 ? "Green" :
-                        EF.Functions.DateDiffMinute(c.CreatedTimeUtc, DateTime.UtcNow) < 60 ? "Yellow" :
-                        "Red"
+                    CityId = c.CityId,
+                    ZoneId = c.ZoneId,
+                    SubzoneId = c.SubzoneId,
+                    RegistrationDateTime = c.CreatedTimeUtc,
+                    AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                    EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                 })
                 .ToListAsync();
         }
@@ -41,12 +43,18 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 .Where(c => c.Id == caseId)
                 .Select(c => new CaseDetailsDto
                 {
-                    CaseId = c.Id,
-                    CreatedAt = c.CreatedTimeUtc,
-                    AssignedSurveyor = c.Surveyor.Name,
+                    Id = c.Id,
+                    CaseNumber = c.CaseNumber,
+                    Status = (int)c.Status, 
                     Latitude = c.Latitude,
-                    Longitude = c.Longitude,  
-                    EstimatedResponseTimeMin = 0 // route service later
+                    Longitude = c.Longitude,
+                    CityId = c.CityId,
+                    ZoneId = c.ZoneId,
+                    SubzoneId = c.SubzoneId, 
+                    CreatedAt = c.CreatedTimeUtc,
+                    AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                    AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
+                    EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                 })
                 .FirstOrDefaultAsync();
         }

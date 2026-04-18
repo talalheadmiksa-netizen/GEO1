@@ -40,27 +40,32 @@ public class ReassignmentCandidateDto
 
 public class CaseMapDto
 {
-    public string CaseId { get; set; } = string.Empty;
+    public string Id { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
     public string CaseType { get; set; } = "Normal";
-    public CaseStatus Status { get; set; }
-    public string? AssignedSurveyorId { get; set; }
+    public int Status { get; set; }
+    public string AssignedSurveyorId { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; }
-     
-    public int MinutesSinceCreated { get; set; }
-    public string ColorCode { get; set; } = string.Empty;// Green / Yellow / Red
+    public DateTime RegistrationDateTime { get; set; }
+    public int EtaMinutes { get; set; } 
 }
 
 public class CaseDetailsDto
 {
-    public string CaseId { get; set; } = string.Empty;
+    public string Id { get; set; } = string.Empty;
+    public string CaseNumber { get; set; } = string.Empty;
+    public int Status { get; set; } 
     public DateTime CreatedAt { get; set; }
     public string AssignedSurveyor { get; set; } = string.Empty;
+    public string AssignedSurveyorId { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
-    public int EstimatedResponseTimeMin { get; set; }
+    public int CityId { get; set; }
+    public int ZoneId { get; set; }
+    public int SubzoneId { get; set; }
+    public int EtaMinutes { get; set; }
 }

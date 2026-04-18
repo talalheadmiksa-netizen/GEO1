@@ -10,10 +10,10 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
 
     public async Task UpsertAsync(CaseMapDto @case)
     {
-        var key = RedisKeyBuilder.Case(@case.CaseId);
+        var key = RedisKeyBuilder.Case(@case.Id);
         var entries = new HashEntry[]
         {
-            new("CaseId", @case.CaseId),
+            new("CaseId", @case.Id),
             new("CaseNumber", @case.CaseNumber),
             new("CaseType", @case.CaseType),
             new("Status", @case.Status.ToString()),
@@ -27,18 +27,18 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
 
         await _db.HashSetAsync(key, entries);
 
-        await _db.SetAddAsync(RedisKeyBuilder.ActiveCases(), @case.CaseId);
+        await _db.SetAddAsync(RedisKeyBuilder.ActiveCases(), @case.Id);
         foreach (CaseStatus status in Enum.GetValues<CaseStatus>())
         {
-            await _db.SetRemoveAsync(RedisKeyBuilder.CasesByStatus(status.ToString()), @case.CaseId);
+            await _db.SetRemoveAsync(RedisKeyBuilder.CasesByStatus(status.ToString()), @case.Id);
         }
 
-        await _db.SetAddAsync(RedisKeyBuilder.CasesByStatus(@case.Status.ToString()), @case.CaseId);
-        await _db.SetAddAsync(RedisKeyBuilder.CasesByCity(@case.CityId), @case.CaseId);
+        await _db.SetAddAsync(RedisKeyBuilder.CasesByStatus(@case.Status.ToString()), @case.Id);
+        await _db.SetAddAsync(RedisKeyBuilder.CasesByCity(@case.CityId), @case.Id);
 
         if (!string.IsNullOrWhiteSpace(@case.AssignedSurveyorId))
         {
-            await _db.SetAddAsync(RedisKeyBuilder.SurveyorCases(@case.AssignedSurveyorId), @case.CaseId);
+            await _db.SetAddAsync(RedisKeyBuilder.SurveyorCases(@case.AssignedSurveyorId), @case.Id);
         }
     }
 
@@ -54,10 +54,10 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
 
             list.Add(new CaseMapDto
             {
-                CaseId = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
+                Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
                 CaseNumber = values.FirstOrDefault(x => x.Name == "CaseNumber").Value!,
                 CaseType = values.FirstOrDefault(x => x.Name == "CaseType").Value!,
-                Status = Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered,
+                Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
                 AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
                 Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
                 Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,

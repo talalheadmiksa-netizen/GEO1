@@ -20,5 +20,6 @@ public class CaseEntity
     public int SubzoneId { get; set; }
     public string? SurveyorId { get; set; }
     public virtual SurveyorEntity? Surveyor { get; set; }
+    public virtual ICollection<ReassignmentLog>? ReassignmentLogs { get; set; }
      
 }

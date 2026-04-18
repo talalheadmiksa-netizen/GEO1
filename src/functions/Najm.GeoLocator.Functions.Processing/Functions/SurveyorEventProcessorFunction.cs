@@ -56,7 +56,7 @@ public class SurveyorEventProcessorFunction(
                 {
                     SurveyorId = surveyor.Id,
                     Name = surveyor.Name,
-                    Status = surveyor.Status,
+                    Status = (int)surveyor.Status,
                     VehicleType = surveyor.VehicleType,
                     AssignedCaseCount = payload.AssignedCaseCount,
                     Latitude = surveyor.Latitude,

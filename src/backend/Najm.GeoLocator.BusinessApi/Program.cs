@@ -22,8 +22,7 @@ builder.Services.AddGeoLocatorData(builder.Configuration);
 builder.Services.AddGeoLocatorRedis(builder.Configuration);
 builder.Services.AddGeoLocatorEventHub(builder.Configuration);
 
-builder.Services.AddScoped<CaseCommandService>();
-builder.Services.AddScoped<SurveyorCommandService>();
+builder.Services.AddScoped<CaseCommandService>(); 
 builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
 builder.Services.AddScoped<ILookupLocationService, LookupLocationService>(); 

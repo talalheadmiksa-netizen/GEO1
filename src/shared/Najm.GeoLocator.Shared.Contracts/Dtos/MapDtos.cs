@@ -6,11 +6,11 @@ public class SurveyorMapDto
 {
     public string SurveyorId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
-    public SurveyorStatus Status { get; set; }
+    public int Status { get; set; }
     public string VehicleType { get; set; } = "Car";
-    public int AssignedCaseCount { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
+    public int AssignedCaseCount { get; set; }
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; } 
@@ -19,13 +19,12 @@ public class SurveyorMapDto
 public class SurveyorCaseMapDto
 {
     public string CaseId { get; set; } = string.Empty;
+    public int Status { get; set; } 
     public double Latitude { get; set; }
     public double Longitude { get; set; } 
-    public double DistanceKm { get; set; }
-    public int TimeSinceCreatedMin { get; set; }
-    public string? Status { get; set; }
-    public int Priority { get; set; }
     public int EtaMinutes { get; set; } 
+    public double DistanceFromSurveyorKm { get; set; }
+    public int Priority { get; set; }
 }
 
 
@@ -34,7 +33,7 @@ public class ReassignmentCandidateDto
     public string SurveyorId { get; set; } = string.Empty;
     public int ActiveCasesCount { get; set; }
     public double DistanceToCaseKm { get; set; }
-    public string Status { get; set; } = string.Empty;
+    public int Status { get; set; }
 }
 
 

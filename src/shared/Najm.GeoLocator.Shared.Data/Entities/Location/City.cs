@@ -9,5 +9,5 @@ public class City
     public int CountryId { get; set; } 
     public bool IsActive { get; set; }
 
-    public virtual ICollection<Zone> Zones { get; set; }
+    public virtual ICollection<Zone>? Zones { get; set; }
 }

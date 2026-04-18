@@ -15,7 +15,6 @@ public class CreateCaseRequest
 
 public class CreateSurveyorRequest
 {
-    public string SurveyorId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string VehicleType { get; set; } = "Car";
     public SurveyorStatus Status { get; set; } = SurveyorStatus.Active;

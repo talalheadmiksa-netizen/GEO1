@@ -1,5 +1,6 @@
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 
@@ -16,7 +17,7 @@ public static class TestEndpoints
             {
                 SurveyorId = "surveyor.Id",
                 Name = "surveyor.Name",
-                Status =  Shared.Contracts.Enums.SurveyorStatus.Active,
+                Status =  (int)SurveyorStatus.Active,
                 VehicleType = "surveyor.VehicleType",
                 AssignedCaseCount = 0,
                 Latitude = 0,

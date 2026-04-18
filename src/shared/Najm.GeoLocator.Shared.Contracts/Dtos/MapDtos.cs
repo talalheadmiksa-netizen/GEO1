@@ -18,7 +18,7 @@ public class SurveyorMapDto
   
 public class SurveyorCaseMapDto
 {
-    public string CaseId { get; set; }
+    public string CaseId { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; } 
     public double DistanceKm { get; set; }
@@ -31,10 +31,10 @@ public class SurveyorCaseMapDto
 
 public class ReassignmentCandidateDto
 {
-    public string SurveyorId { get; set; }
+    public string SurveyorId { get; set; } = string.Empty;
     public int ActiveCasesCount { get; set; }
     public double DistanceToCaseKm { get; set; }
-    public string Status { get; set; }
+    public string Status { get; set; } = string.Empty;
 }
 
 
@@ -53,14 +53,14 @@ public class CaseMapDto
     public int SubzoneId { get; set; }
      
     public int MinutesSinceCreated { get; set; }
-    public string ColorCode { get; set; } // Green / Yellow / Red
+    public string ColorCode { get; set; } = string.Empty;// Green / Yellow / Red
 }
 
 public class CaseDetailsDto
 {
-    public string CaseId { get; set; }
+    public string CaseId { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
-    public string AssignedSurveyor { get; set; } 
+    public string AssignedSurveyor { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int EstimatedResponseTimeMin { get; set; }

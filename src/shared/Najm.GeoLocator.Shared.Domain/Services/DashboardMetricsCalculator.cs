@@ -14,12 +14,12 @@ public class DashboardMetricsCalculator
     {
         var surveyorList = surveyors.ToList();
         var caseList = cases.ToList();
-        var activeSurveyors = surveyorList.Count(x => (string?)x.Status == "Active" || (int?)x.Status == 1);
+        var activeSurveyors = surveyorList.Count;
         var totalCases = caseList.Count;
         var totalSurveyors = surveyorList.Count;
         var averageResponse = caseList
-            .Where(x => x.AssignmentTimeUtc is DateTime && x.CreatedTimeUtc is DateTime)
-            .Select(x => (int)(((DateTime)x.AssignmentTimeUtc - (DateTime)x.CreatedTimeUtc).TotalSeconds))
+            .Where(x => x.RegistrationDateTime is DateTime)
+            .Select(x => (int)(((DateTime)x.RegistrationDateTime)).Second)
             .DefaultIfEmpty(0)
             .Average();
 

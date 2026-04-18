@@ -1,5 +1,5 @@
 using Najm.GeoLocator.BusinessApi.Interfaces;
-using Najm.GeoLocator.BusinessApi.Services;
+using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
@@ -16,21 +16,34 @@ public static class CaseEndpoints
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
-        group.MapPost("/assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        group.MapPost("/Assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
-        group.MapPost("/reassign", async (ReassignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        group.MapPost("/Reassign", async (ReassignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.ReassignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
-   
-        group.MapGet("/getAll", (ICaseMapService s) => s.GetCasesOnMapAsync());
+
+        group.MapGet("/GetAll", (ICaseMapService s) => s.GetCasesOnMapAsync());
 
         group.MapGet("/Details/{id}", (string id, ICaseMapService s) => s.GetCaseDetailsAsync(id));
+
+        group.MapGet("/GetCaseTypesLookups", () =>
+        {
+            var result = Enum.GetValues(typeof(CaseType))
+                .Cast<CaseType>()
+                .Select(caseType => new
+                {
+                    Id = (int)caseType,
+                    Name = caseType.ToString()
+                });
+
+            return Results.Ok(result);
+        });
 
         return app;
     }

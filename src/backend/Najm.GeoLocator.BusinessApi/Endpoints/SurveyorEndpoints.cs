@@ -9,18 +9,18 @@ public static class SurveyorEndpoints
     {
         var group = app.MapGroup("/api/surveyors").WithTags("Surveyors");
 
-        group.MapPost("/create", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
+        group.MapPost("/Create", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
         {
             var result = await service.CreateSurveyorAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
           
-        group.MapGet("/getAll", (ISurveyorMapService s) => s.GetAllSurveyorsAsync());
+        group.MapGet("/GetAll", (ISurveyorMapService s) => s.GetAllSurveyorsAsync());
 
-        group.MapGet("/{id}/getCases", (string id, ISurveyorMapService service) =>
+        group.MapGet("/{id}/GetCases", (string id, ISurveyorMapService service) =>
             service.GetSurveyorCasesAsync(id));
 
-        group.MapGet("/getAvailableSurveyors/{caseId}", (string caseId, ISurveyorMapService service) =>
+        group.MapGet("/GetAvailableSurveyors/{caseId}", (string caseId, ISurveyorMapService service) =>
             service.GetAvailableSurveyorsForReassignmentAsync(caseId));
          
 

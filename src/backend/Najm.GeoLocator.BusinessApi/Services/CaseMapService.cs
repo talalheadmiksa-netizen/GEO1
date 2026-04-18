@@ -56,7 +56,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         {
             var entity = new CaseEntity
             {
-                Id = request.CaseNumber,
+                Id = Guid.NewGuid().ToString(),
                 CaseNumber = request.CaseNumber,
                 CaseType = request.CaseType,
                 Latitude = request.Latitude,

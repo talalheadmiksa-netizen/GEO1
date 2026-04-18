@@ -1,5 +1,5 @@
 using Najm.GeoLocator.BusinessApi.Interfaces; 
-using Najm.GeoLocator.Shared.Contracts.Requests;
+using Najm.GeoLocator.Shared.Contracts.Requests; 
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
@@ -9,7 +9,7 @@ public static class SurveyorEndpoints
     {
         var group = app.MapGroup("/api/surveyors").WithTags("Surveyors");
 
-        group.MapPost("/", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
+        group.MapPost("/create", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
         {
             var result = await service.CreateSurveyorAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
@@ -17,18 +17,19 @@ public static class SurveyorEndpoints
           
         group.MapGet("/getAll", (ISurveyorMapService s) => s.GetAllSurveyorsAsync());
 
-        group.MapGet("/{id}/cases", (string id, ISurveyorMapService service) =>
+        group.MapGet("/{id}/getCases", (string id, ISurveyorMapService service) =>
             service.GetSurveyorCasesAsync(id));
 
-        group.MapGet("/reassignment/{caseId}", (string caseId, ISurveyorMapService service) =>
+        group.MapGet("/getAvailableSurveyors/{caseId}", (string caseId, ISurveyorMapService service) =>
             service.GetAvailableSurveyorsForReassignmentAsync(caseId));
+         
 
         //group.MapPost("/reassign", async (string caseId, string newSurveyorId, ISurveyorMapService service) =>
         //{
         //    var result = await service.ReassignCaseAsync(caseId, newSurveyorId);
         //    return result ? Results.Ok() : Results.BadRequest();
         //});
-         
+
         return app;
     }
 }

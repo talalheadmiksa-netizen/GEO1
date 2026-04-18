@@ -33,7 +33,7 @@ import { ModalConfig } from "./modal.config";
         <!-- HEADER -->
         <div class="p-4 border-b flex justify-between items-center">
           <h2 class="text-lg font-semibold">
-            {{ config?.title }}
+            {{ config.title }}
           </h2>
 
           <button

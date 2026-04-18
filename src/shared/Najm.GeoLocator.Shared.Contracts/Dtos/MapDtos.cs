@@ -31,6 +31,7 @@ public class SurveyorCaseMapDto
 public class ReassignmentCandidateDto
 {
     public string SurveyorId { get; set; } = string.Empty;
+    public string SurveyorName { get; set; } = string.Empty;
     public int ActiveCasesCount { get; set; }
     public double DistanceToCaseKm { get; set; }
     public int Status { get; set; }

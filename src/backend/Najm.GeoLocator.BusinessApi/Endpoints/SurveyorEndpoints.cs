@@ -17,7 +17,7 @@ public static class SurveyorEndpoints
           
         group.MapGet("/GetAll", (ISurveyorMapService s) => s.GetAllSurveyorsAsync());
 
-        group.MapGet("/{id}/GetCases", (string id, ISurveyorMapService service) =>
+        group.MapGet("/GetCasesBySurveyorId/{id}", (string id, ISurveyorMapService service) =>
             service.GetSurveyorCasesAsync(id));
 
         group.MapGet("/GetAvailableSurveyors/{caseId}", (string caseId, ISurveyorMapService service) =>

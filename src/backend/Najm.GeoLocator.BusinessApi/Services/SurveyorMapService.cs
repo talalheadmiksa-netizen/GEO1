@@ -57,13 +57,13 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
         {
             return await dbContext.Surveyors
-                .Include(s => s.Cases)
                 .Where(s => s.Status == SurveyorStatus.Active)
                 .Select(s => new ReassignmentCandidateDto
                 {
                     SurveyorId = s.Id,
-                    ActiveCasesCount = s.Cases != null ? s.Cases.Count(c => c.Status == CaseStatus.Assigned) : 0,
-                    DistanceToCaseKm = 0, // geo service later
+                    SurveyorName = s.Name,
+                    ActiveCasesCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned),
+                    DistanceToCaseKm = 0,
                     Status = (int)s.Status
                 })
                 //.OrderBy(x => x.DistanceToCaseKm).ThenBy(x => x.ActiveCasesCount)

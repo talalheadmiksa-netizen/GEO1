@@ -75,7 +75,7 @@ public class SurveyorLocationProcessorFunction(
                     SurveyorId = surveyor.Id,
                     Name = surveyor.Name,
                     Status = (int)surveyor.Status,
-                    VehicleType = surveyor.VehicleType,
+                    VehicleType = (int)surveyor.VehicleType,
                     AssignedCaseCount = payload.AssignedCaseCount,
                     Latitude = payload.Latitude,
                     Longitude = payload.Longitude,

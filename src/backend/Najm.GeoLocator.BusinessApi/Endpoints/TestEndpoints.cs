@@ -19,7 +19,7 @@ public static class TestEndpoints
                 SurveyorId = "surveyor.Id",
                 Name = "surveyor.Name",
                 Status =  (int)SurveyorStatus.Active,
-                VehicleType = "surveyor.VehicleType",
+                VehicleType = (int)VehicleType.Car,
                 AssignedCaseCount = 0,
                 Latitude = 0,
                 Longitude = 0,

@@ -11,7 +11,7 @@ namespace Najm.GeoLocator.BusinessApi.Interfaces
         Task<List<CaseMapDto>> GetAllCasesAsync();
         Task<CaseDetailsDto?> GetCaseDetailsAsync(string caseId);
 
-
+        Task ClearAllAsync();
         //Commands
         Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
         Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken);

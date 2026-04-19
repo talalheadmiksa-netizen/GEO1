@@ -16,7 +16,7 @@ import { SURVEYORS_COLUMNS } from "./surveyors.column";
       <div class="text-base font-extrabold mb-3">Surveyors</div>
 
       <app-shared-table
-        [data]="surveyors1"
+        [data]="surveyors"
         [columns]="columns"
         [loading]="false"
       >

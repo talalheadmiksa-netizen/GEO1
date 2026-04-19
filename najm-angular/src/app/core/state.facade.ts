@@ -63,14 +63,15 @@ export class StateFacade {
   }
 
   private applySurveyorEvent(msg: SurveyorEventMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.cases$.value.find((x) => x.id === msg.SurveyorId);
     if (updated) {
-      this.surveyors$.next(updated);
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
+      return;
     }
     else {
       this.surveyors$.value.push({
         id: msg.SurveyorId,
-        name: msg.Name,
+        name: msg.SurveyorId,
         status: msg.Status,
         VehicleType: msg.VehicleType,
         latitude: msg.Latitude,

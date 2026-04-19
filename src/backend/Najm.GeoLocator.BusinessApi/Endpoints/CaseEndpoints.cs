@@ -30,6 +30,8 @@ public static class CaseEndpoints
 
         group.MapGet("/GetAll", (ICaseMapService s) => s.GetAllCasesAsync());
 
+        group.MapGet("/ClearAllAsync", (ICaseMapService s) => s.ClearAllAsync());
+
         group.MapGet("/Details/{id}", (string id, ICaseMapService s) => s.GetCaseDetailsAsync(id));
 
         group.MapGet("/GetCaseTypesLookups", () =>

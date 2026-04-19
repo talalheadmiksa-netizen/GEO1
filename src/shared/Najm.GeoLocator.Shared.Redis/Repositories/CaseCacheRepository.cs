@@ -76,4 +76,21 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
         }
         return list;
     }
+
+    public async Task ClearAllAsync()
+    {
+        var endpoints = _db.Multiplexer.GetEndPoints();
+
+        foreach (var endpoint in endpoints)
+        {
+            var server = _db.Multiplexer.GetServer(endpoint);
+
+            var keys = server.Keys();
+
+            foreach (var key in keys)
+            {
+                await _db.KeyDeleteAsync(key);
+            }
+        }
+    }
 }

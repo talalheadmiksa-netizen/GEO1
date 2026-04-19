@@ -20,6 +20,7 @@ public class EventHubPublisher(
 
     public async Task PublishAsync<T>(string hubName, T message, CancellationToken cancellationToken = default)
     {
+        Thread.Sleep(2000);
         var correlationId = message?.GetType().GetProperty("CorrelationId")?.GetValue(message)?.ToString() ?? Guid.NewGuid().ToString("N");
         using var scope = logger.BeginCorrelationScope(correlationId);
 

@@ -18,9 +18,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
-    { 
+    {
         public async Task<List<CaseMapDto>> GetAllCasesAsync()
-        { 
+        {
             return await dbContext.Cases
                         .AsNoTracking()
                         .Select(c => new CaseMapDto
@@ -43,7 +43,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                             AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                             EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                         })
-                        .ToListAsync(); 
+                        .ToListAsync();
         }
 
         public async Task<CaseDetailsDto?> GetCaseDetailsAsync(string caseId)
@@ -56,7 +56,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     Id = c.Id,
                     CaseNumber = c.CaseNumber,
                     Status = (int)c.Status,
-                    CaseType = (int)c.CaseType, 
+                    CaseType = (int)c.CaseType,
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,
                     CityId = c.CityId,
@@ -76,7 +76,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                 })
-                .FirstOrDefaultAsync(); 
+                .FirstOrDefaultAsync();
         }
 
 
@@ -234,6 +234,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             return Result<object>.Success(new { entity.Id, request.NewSurveyorId });
         }
-
+        public async Task ClearAllAsync()
+        {
+            await caseCacheRepository.ClearAllAsync();
+        }
     }
 }

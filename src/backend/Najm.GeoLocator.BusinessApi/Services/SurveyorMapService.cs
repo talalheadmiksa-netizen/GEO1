@@ -110,6 +110,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 {
                     SurveyorId = entity.Id,
                     PreviousStatus = request.Status,
+                    Name = entity.Id,
                     NewStatus = request.Status,
                     VehicleType = Enum.TryParse<VehicleType>(request.VehicleType.ToString(), out var vehicleType) ? vehicleType : VehicleType.Car,
                     CityId = request.CityId,

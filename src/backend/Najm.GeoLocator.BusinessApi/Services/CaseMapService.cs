@@ -89,6 +89,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 CaseType = request.CaseType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
+                Status = Shared.Contracts.Enums.CaseStatus.Registered,
                 CityId = request.CityId,
                 ZoneId = request.ZoneId,
                 SubzoneId = request.SubzoneId

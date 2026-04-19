@@ -47,7 +47,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
                         .ToListAsync();
         }
 
-
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
         {
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
@@ -87,7 +86,10 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 TotalCount = totalCount,
                 Items = items
             };
-    {
+        }
+
+
+
         public async Task<List<CaseMapDto>> GetAllCasesAsync()
         {
             return await dbContext.Cases

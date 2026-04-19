@@ -8,7 +8,7 @@ export interface DashboardMetrics {
   activeSurveyors: number;
   onBreakSurveyors: number;
   totalCases: number;
-  avgResponseTimeSeconds: number;
+  averageResponseTimeSeconds: number;
   lastUpdatedUtc: string;
 }
 

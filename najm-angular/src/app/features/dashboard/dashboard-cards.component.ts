@@ -20,7 +20,7 @@ import { DashboardMetrics } from '../../models/domain.models';
       </article>
       <article class="card metric-card accent">
         <div class="metric-label">Average Response Time</div>
-        <div class="metric-value">{{ formatSeconds(metrics.avgResponseTimeSeconds) }}</div>
+        <div class="metric-value">{{ formatSeconds(metrics.averageResponseTimeSeconds) }}</div>
         <div class="metric-foot muted">Updated {{ metrics.lastUpdatedUtc | date:'shortTime' }}</div>
       </article>
     </section>

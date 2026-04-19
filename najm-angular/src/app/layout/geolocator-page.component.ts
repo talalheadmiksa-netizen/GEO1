@@ -39,8 +39,8 @@ import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-
   (zoneChanged)="onZoneChange($event)" />
 
       <section class="grid grid-cols-1">
-        <!-- <app-map-view [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" /> -->
-         <app-map-view  />
+        <!-- <app-map-view  /> -->
+         <app-map-view [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
         <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
           <app-cases-tab [cases]="state.cases$.value" />
           <app-surveyors-tab [surveyors]="state.surveyors$.value" />

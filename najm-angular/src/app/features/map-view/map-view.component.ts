@@ -446,83 +446,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   ];
 
   // ── Mock data ─────────────────────────────────────────────────────────────
-  private _surveyors: Surveyor[] = [
-    {
-      id: "S1",
-      name: "Ahmed Samir",
-      status: 1,
-      VehicleType: 1,
-      latitude: 24.7136,
-      longitude: 46.6753,
-      assignedCaseCount: 3,
-      cityId: 1,
-      zoneId: 101,
-      subzoneId: 1001,
-    },
-    {
-      id: "S2",
-      name: "Mohamed Ali",
-      status: 3,
-      VehicleType: 2,
-      latitude: 24.72,
-      longitude: 46.68,
-      assignedCaseCount: 1,
-      cityId: 1,
-      zoneId: 102,
-      subzoneId: 1002,
-    },
-  ];
+  private _surveyors: Surveyor[] =[];
 
-  private _cases: CaseItem[] = [
-    {
-      id: "C1",
-      caseNumber: "CASE-1001",
-      status: 1,
-      caseType: 1,
-      latitude: 24.71,
-      longitude: 46.67,
-      assignedSurveyorId: null,
-      createdTimeUtc: "2026-04-18T15:35:39.0264458",
-      assignmentTimeUtc: null,
-      arrivalTimeUtc: null,
-      etaMinutes: null,
-      cityId: 1,
-      zoneId: 201,
-      subzoneId: 2001,
-    },
-    {
-      id: "C2",
-      caseNumber: "CASE-1002",
-      status: 2,
-      caseType: 2,
-      latitude: 24.715,
-      longitude: 46.678,
-      assignedSurveyorId: "S1",
-      createdTimeUtc: "2026-04-18T15:35:39.0264458",
-      assignmentTimeUtc: "2026-04-18T15:35:39.0264458",
-      arrivalTimeUtc: null,
-      etaMinutes: 45,
-      cityId: 1,
-      zoneId: 202,
-      subzoneId: 2002,
-    },
-    {
-      id: "C3",
-      caseNumber: "CASE-1003",
-      status: 3,
-      caseType: 1,
-      latitude: 24.718,
-      longitude: 46.682,
-      assignedSurveyorId: "S2",
-      createdTimeUtc: "2026-04-18T15:35:39.0264458",
-      assignmentTimeUtc: "2026-04-18T15:35:39.0264458",
-      arrivalTimeUtc: "2026-04-18T08:00:00Z",
-      etaMinutes: null,
-      cityId: 1,
-      zoneId: 203,
-      subzoneId: 2003,
-    },
-  ];
+  private _cases: CaseItem[] = [];
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -530,7 +456,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     await this.mapsService.load();
     this.TrackerClass = this.buildTrackerClass();
     this.map = new google.maps.Map(this.mapHost.nativeElement, {
-      center: { lat: 24.7136, lng: 46.6753 },
+      center: { lat: 31.953808  , lng: 35.831322 },
       zoom: 13,
       mapId: "najm-geolocator",
     });

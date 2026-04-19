@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { Surveyor } from '../../models/domain.models';
+import { Surveyor, SurveyorTypeEnum } from '../../models/domain.models';
 import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
 
 @Component({
@@ -35,7 +35,7 @@ export class SurveyorManagementPageComponent {
    modalRef = inject(MODAL_REF);
    
   private readonly api = inject(ApiService);
-  model: Surveyor = { name: '', status: 'Active', VehicleType: 'Car', latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, id: "" };
+  model: Surveyor = { name: '', status: 1, VehicleType: SurveyorTypeEnum.Car, latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, id: "" };
 
   submit(): void {
     this.modalRef.close({

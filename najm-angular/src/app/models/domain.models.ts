@@ -3,6 +3,30 @@ export type SurveyorType = 'Car' | 'Motorcycle';
 export type CaseStatus = 'Registered' | 'Assigned' | 'Arrived' | 'Closed' | 'Rejected' | 'Duplicate';
 export type CaseType = 'Normal' | 'RMS';
 
+export enum SurveyorStatusEnum {
+  Active = 1,
+  Inactive = 2,
+  OnBreak = 3
+}
+
+export enum SurveyorTypeEnum {
+  Car = 1,
+  Motorcycle = 2
+}
+
+export enum CaseStatusEnum {
+  Registered = 1,
+  Assigned = 2,
+  Arrived = 3,
+  Closed = 4,
+  Rejected = 5,
+  Duplicate = 6
+}
+
+export enum CaseTypeEnum {
+  Normal = 1,
+  RMS = 2
+}
 export interface DashboardMetrics {
   totalSurveyors: number;
   activeSurveyors: number;
@@ -22,8 +46,8 @@ export interface FiltersModel {
 export interface Surveyor {
   id: string;
   name: string;
-  status: SurveyorStatus;
-  VehicleType: SurveyorType;
+  status: number;
+  VehicleType: number;
   latitude: number;
   longitude: number;
   assignedCaseCount: number;
@@ -35,8 +59,8 @@ export interface Surveyor {
 export interface CaseItem {
   id: string;
   caseNumber: string;
-  status: CaseStatus;
-  caseType: CaseType;
+  status: number;
+  caseType: number;
   latitude: number;
   longitude: number;
   assignedSurveyorId?: string | null;
@@ -46,6 +70,8 @@ export interface CaseItem {
   cityId: number;
   zoneId: number;
   subzoneId: number;
+  registrationDateTime?:Date;
+  etaMinutes?:number | null;
 }
 
 export interface LocationOption {

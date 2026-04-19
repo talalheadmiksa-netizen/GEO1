@@ -1,4 +1,5 @@
 using Najm.GeoLocator.BusinessApi.Interfaces;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 
@@ -28,6 +29,18 @@ public static class CaseEndpoints
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
+        group.MapPost("/Get", async (ICaseMapService service, CaseFilterRequest filter) =>
+        {
+            var result = await service.GetCasesAsync(filter);
+            return Results.Ok(result);
+        });
+
+        group.MapPost("/GetPagination", async (ICaseMapService service, CaseFilterRequest filter) =>
+        {
+            var result = await service.GetCasesPaginationAsync(filter);
+            return Results.Ok(result);
+        });
+         
         group.MapGet("/GetAll", (ICaseMapService s) => s.GetAllCasesAsync());
 
         group.MapGet("/ClearAllAsync", (ICaseMapService s) => s.ClearAllAsync());

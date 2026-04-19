@@ -1,4 +1,16 @@
+using Najm.GeoLocator.Shared.Core.Results;
+
 namespace Najm.GeoLocator.Shared.Contracts.Dtos;
+
+public class SurveyorFilterRequest : PaginationRequest
+{
+    public string? Name { get; set; }
+    public int? Status { get; set; }
+    public int? VehicleType { get; set; }
+    public int? CityId { get; set; }
+    public int? ZoneId { get; set; }
+    public int? SubzoneId { get; set; } 
+} 
 
 public class SurveyorMapDto
 {
@@ -41,7 +53,18 @@ public class ReassignmentCandidateDto
     public int Status { get; set; }
 }
 
-
+public class CaseFilterRequest : PaginationRequest
+{ 
+    public string? CaseNumber { get; set; }
+    public int? CaseType { get; set; }
+    public int? Status { get; set; }
+    public string? AssignedSurveyorId { get; set; } 
+    public int? CityId { get; set; } 
+    public int? ZoneId { get; set; } 
+    public int? SubzoneId { get; set; }
+    public DateTime? FromDateUtc { get; set; }
+    public DateTime? ToDateUtc { get; set; }
+}
 
 public class CaseMapDto
 {

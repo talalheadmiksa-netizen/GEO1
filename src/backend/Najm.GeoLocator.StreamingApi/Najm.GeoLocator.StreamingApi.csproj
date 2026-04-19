@@ -20,7 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Update="wwwroot\simulator\pages\NajmGeoLocatorSimulator.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
 </Project>

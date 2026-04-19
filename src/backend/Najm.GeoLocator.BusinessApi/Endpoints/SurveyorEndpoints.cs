@@ -1,4 +1,6 @@
-using Najm.GeoLocator.BusinessApi.Interfaces; 
+using Azure.Core;
+using Najm.GeoLocator.BusinessApi.Interfaces;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Requests; 
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
@@ -14,8 +16,18 @@ public static class SurveyorEndpoints
             var result = await service.CreateSurveyorAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
-          
-        group.MapGet("/GetAll", (ISurveyorMapService s) => s.GetAllSurveyorsAsync());
+
+        group.MapPost("/Get", async (ISurveyorMapService service, SurveyorFilterRequest filter) =>
+        {
+            var result = await service.GetAllSurveyorsAsync(filter);
+            return Results.Ok(result);
+        });
+
+        group.MapPost("/GetPagination", async (ISurveyorMapService service, SurveyorFilterRequest filter) =>
+        {
+            var result = await service.GetSurveyorsPaginationAsync(filter);
+            return Results.Ok(result);
+        }); 
 
         group.MapGet("/GetCasesBySurveyorId/{id}", (string id, ISurveyorMapService service) =>
             service.GetSurveyorCasesAsync(id));

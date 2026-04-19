@@ -1,4 +1,5 @@
 using Najm.GeoLocator.Shared.Contracts.Enums;
+using Najm.GeoLocator.Shared.Data.Entities.Location;
 
 namespace Najm.GeoLocator.Shared.Data.Entities;
 
@@ -14,5 +15,10 @@ public class SurveyorEntity
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; }
+
+
     public virtual ICollection<CaseEntity>? Cases { get; set; }
+    public virtual City? City { get; set; }
+    public virtual Zone? Zone { get; set; }
+    public virtual Subzone? Subzone { get; set; } 
 }

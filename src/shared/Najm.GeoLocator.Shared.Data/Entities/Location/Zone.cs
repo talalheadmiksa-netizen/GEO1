@@ -7,6 +7,8 @@ public class Zone
     public string? EnglishName { get; set; }
     public int CityId { get; set; }
     public bool IsActive { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
 
     public City City { get; set; }
     public virtual ICollection<Subzone> Subzones { get; set; }

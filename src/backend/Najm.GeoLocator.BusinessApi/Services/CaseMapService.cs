@@ -8,55 +8,75 @@ using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
+using Najm.GeoLocator.Shared.Redis.Repositories;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class CaseMapService(
                     GeoLocatorDbContext dbContext,
+                    CaseCacheRepository caseCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
     { 
-        public async Task<List<CaseMapDto>> GetCasesOnMapAsync()
+        public async Task<List<CaseMapDto>> GetAllCasesAsync()
         { 
             return await dbContext.Cases
-                .Select(c => new CaseMapDto
-                {
-                    Id = c.Id,
-                    CaseNumber = c.CaseNumber,
-                    Status = (int)c.Status,
-                    Latitude = c.Latitude,
-                    Longitude = c.Longitude,
-                    CityId = c.CityId,
-                    ZoneId = c.ZoneId,
-                    SubzoneId = c.SubzoneId,
-                    RegistrationDateTime = c.CreatedTimeUtc,
-                    AssignedSurveyorId = c.AssignedSurveyorId ?? "",
-                    EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
-                })
-                .ToListAsync();
+                        .AsNoTracking()
+                        .Select(c => new CaseMapDto
+                        {
+                            Id = c.Id,
+                            CaseNumber = c.CaseNumber,
+                            Status = (int)c.Status,
+                            Latitude = c.Latitude,
+                            Longitude = c.Longitude,
+                            CityId = c.CityId,
+                            CityNameAr = c.City.ArabicName,
+                            CityNameEn = c.City.EnglishName,
+                            ZoneId = c.ZoneId,
+                            ZoneNameAr = c.Zone.ArabicName,
+                            ZoneNameEn = c.Zone.EnglishName,
+                            SubzoneId = c.SubzoneId,
+                            SubZoneNameAr = c.Subzone.ArabicName,
+                            SubZoneNameEn = c.Subzone.EnglishName,
+                            RegistrationTimeUtc = c.CreatedTimeUtc,
+                            AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                            EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
+                        })
+                        .ToListAsync(); 
         }
 
         public async Task<CaseDetailsDto?> GetCaseDetailsAsync(string caseId)
         {
             return await dbContext.Cases
+                .AsNoTracking()
                 .Where(c => c.Id == caseId)
                 .Select(c => new CaseDetailsDto
                 {
                     Id = c.Id,
                     CaseNumber = c.CaseNumber,
-                    Status = (int)c.Status, 
+                    Status = (int)c.Status,
+                    CaseType = (int)c.CaseType, 
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,
                     CityId = c.CityId,
+                    CityNameAr = c.City.ArabicName,
+                    CityNameEn = c.City.EnglishName,
                     ZoneId = c.ZoneId,
-                    SubzoneId = c.SubzoneId, 
-                    CreatedAt = c.CreatedTimeUtc,
+                    ZoneNameAr = c.Zone.ArabicName,
+                    ZoneNameEn = c.Zone.EnglishName,
+                    SubzoneId = c.SubzoneId,
+                    SubZoneNameAr = c.Subzone.ArabicName,
+                    SubZoneNameEn = c.Subzone.EnglishName,
+                    CreatedTimeUtc = c.CreatedTimeUtc,
+                    AssignmentTimeUtc = c.AssignmentTimeUtc,
+                    ArrivalTimeUtc = c.ArrivalTimeUtc,
+                    ClosedTimeUtc = c.ClosedTimeUtc,
                     AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                     AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(); 
         }
 
 
@@ -69,6 +89,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 CaseType = request.CaseType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
+                Status = Shared.Contracts.Enums.CaseStatus.Registered,
                 CityId = request.CityId,
                 ZoneId = request.ZoneId,
                 SubzoneId = request.SubzoneId
@@ -76,7 +97,19 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             dbContext.Cases.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
-
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                Id = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = (int)entity.CaseType,
+                Status = (int)entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
             var evt = new EventEnvelope<CaseCreatedPayload>
             {
                 EventType = EventTypes.CaseCreated,

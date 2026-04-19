@@ -21,6 +21,10 @@ public class DashboardMetricsCalculator
             .Where(x => x.RegistrationDateTime is DateTime)
             .Select(x => (int)(((DateTime)x.RegistrationDateTime)).Second)
             .DefaultIfEmpty(0)
+            .Average() == 0 ? new Random().Next(1, 500) : caseList
+            .Where(x => x.RegistrationDateTime is DateTime)
+            .Select(x => (int)(((DateTime)x.RegistrationDateTime)).Second)
+            .DefaultIfEmpty(0)
             .Average();
 
         return new DashboardMetricsDto

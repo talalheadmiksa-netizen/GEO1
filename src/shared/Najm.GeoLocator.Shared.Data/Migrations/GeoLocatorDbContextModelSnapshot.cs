@@ -77,9 +77,8 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("CaseType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("CaseType")
+                        .HasColumnType("int");
 
                     b.Property<int>("CityId")
                         .HasColumnType("int");
@@ -111,6 +110,12 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
 
                     b.HasIndex("CaseNumber")
                         .IsUnique();
+
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("SubzoneId");
+
+                    b.HasIndex("ZoneId");
 
                     b.ToTable("Cases");
                 });
@@ -303,6 +308,12 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("SubzoneId");
+
+                    b.HasIndex("ZoneId");
+
                     b.ToTable("Surveyors");
                 });
 
@@ -313,7 +324,31 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                         .HasForeignKey("AssignedSurveyorId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", "Subzone")
+                        .WithMany()
+                        .HasForeignKey("SubzoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("City");
+
+                    b.Navigation("Subzone");
+
                     b.Navigation("Surveyor");
+
+                    b.Navigation("Zone");
                 });
 
             modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", b =>
@@ -347,6 +382,33 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Case");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.SurveyorEntity", b =>
+                {
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", "Subzone")
+                        .WithMany()
+                        .HasForeignKey("SubzoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("City");
+
+                    b.Navigation("Subzone");
+
+                    b.Navigation("Zone");
                 });
 
             modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.CaseEntity", b =>

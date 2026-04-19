@@ -10,7 +10,7 @@ public static class CaseEndpoints
     {
         var group = app.MapGroup("/api/cases").WithTags("Cases");
 
-        group.MapPost("/", async (CreateCaseRequest request, ICaseMapService service , CancellationToken ct) =>
+        group.MapPost("/Create", async (CreateCaseRequest request, ICaseMapService service , CancellationToken ct) =>
         {
             var result = await service.CreateCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);

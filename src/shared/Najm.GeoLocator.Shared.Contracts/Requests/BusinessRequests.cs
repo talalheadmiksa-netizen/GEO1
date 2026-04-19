@@ -5,7 +5,7 @@ namespace Najm.GeoLocator.Shared.Contracts.Requests;
 public class CreateCaseRequest
 {
     public string CaseNumber { get; set; } = string.Empty;
-    public string CaseType { get; set; } = "Normal";
+    public CaseType CaseType { get; set; } = CaseType.Normal;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int CityId { get; set; }
@@ -43,5 +43,5 @@ public class FilterStateRequest
     public int? CityId { get; set; }
     public int? ZoneId { get; set; }
     public int? SubzoneId { get; set; }
-    public string? CaseType { get; set; }
+    public int? CaseType { get; set; }
 }

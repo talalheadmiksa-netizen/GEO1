@@ -56,7 +56,7 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
             {
                 Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
                 CaseNumber = values.FirstOrDefault(x => x.Name == "CaseNumber").Value!,
-                CaseType = values.FirstOrDefault(x => x.Name == "CaseType").Value!,
+                CaseType = (int)values.FirstOrDefault(x => x.Name == "CaseType").Value!,
                 Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
                 AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
                 Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,

@@ -6,7 +6,7 @@ public class CaseCreatedPayload
 {
     public string CaseId { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
-    public string CaseType { get; set; } = "Normal";
+    public CaseType CaseType { get; set; } = CaseType.Normal;
     public CaseStatus Status { get; set; } = CaseStatus.Registered;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
@@ -22,7 +22,7 @@ public class CaseAssignedPayload
 {
     public string CaseId { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
-    public string CaseType { get; set; } = "Normal";
+    public CaseType CaseType { get; set; } = CaseType.Normal;
     public CaseStatus Status { get; set; } = CaseStatus.Assigned;
     public double Latitude { get; set; }
     public double Longitude { get; set; }

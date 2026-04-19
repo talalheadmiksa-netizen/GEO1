@@ -1,5 +1,3 @@
-using Najm.GeoLocator.Shared.Contracts.Enums;
-
 namespace Najm.GeoLocator.Shared.Contracts.Dtos;
 
 public class SurveyorMapDto
@@ -12,8 +10,14 @@ public class SurveyorMapDto
     public double Longitude { get; set; }
     public int AssignedCaseCount { get; set; }
     public int CityId { get; set; }
+    public string CityNameAr { get; set; } = string.Empty;
+    public string CityNameEn { get; set; } = string.Empty;
     public int ZoneId { get; set; }
-    public int SubzoneId { get; set; } 
+    public string ZoneNameAr { get; set; } = string.Empty;
+    public string ZoneNameEn { get; set; } = string.Empty;
+    public int SubzoneId { get; set; }
+    public string SubZoneNameAr { get; set; } = string.Empty;
+    public string SubZoneNameEn { get; set; } = string.Empty;
 }
   
 public class SurveyorCaseMapDto
@@ -43,15 +47,21 @@ public class CaseMapDto
 {
     public string Id { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
-    public string CaseType { get; set; } = "Normal";
+    public int CaseType { get; set; }
     public int Status { get; set; }
     public string AssignedSurveyorId { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int CityId { get; set; }
+    public string CityNameAr { get; set; } = string.Empty;
+    public string CityNameEn { get; set; } = string.Empty;
     public int ZoneId { get; set; }
+    public string ZoneNameAr { get; set; } = string.Empty;
+    public string ZoneNameEn { get; set; } = string.Empty;
     public int SubzoneId { get; set; }
-    public DateTime RegistrationDateTime { get; set; }
+    public string SubZoneNameAr { get; set; } = string.Empty;
+    public string SubZoneNameEn { get; set; } = string.Empty;
+    public DateTime RegistrationTimeUtc { get; set; }
     public int EtaMinutes { get; set; } 
 }
 
@@ -60,13 +70,23 @@ public class CaseDetailsDto
     public string Id { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
     public int Status { get; set; } 
-    public DateTime CreatedAt { get; set; }
     public string AssignedSurveyor { get; set; } = string.Empty;
     public string AssignedSurveyorId { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int CityId { get; set; }
+    public string CityNameAr { get; set; } = string.Empty;
+    public string CityNameEn { get; set; } = string.Empty;
     public int ZoneId { get; set; }
+    public string ZoneNameAr { get; set; } = string.Empty;
+    public string ZoneNameEn { get; set; } = string.Empty;
     public int SubzoneId { get; set; }
-    public int EtaMinutes { get; set; }
+    public string SubZoneNameAr { get; set; } = string.Empty;
+    public string SubZoneNameEn { get; set; } = string.Empty;
+    public int EtaMinutes { get; set; } 
+    public DateTime CreatedTimeUtc { get; set; } 
+    public DateTime? AssignmentTimeUtc { get; set; }
+    public DateTime? ArrivalTimeUtc { get; set; }
+    public DateTime? ClosedTimeUtc { get; set; } 
+    public int CaseType { get; set; }
 }

@@ -39,7 +39,7 @@ public class SurveyorEventProcessorFunction(
                     {
                         Id = payload.SurveyorId,
                         Name = payload.SurveyorId,
-                        VehicleType = payload.VehicleType
+                        VehicleType = payload.VehicleType,
                     };
                     dbContext.Surveyors.Add(surveyor);
                 }
@@ -57,7 +57,7 @@ public class SurveyorEventProcessorFunction(
                     SurveyorId = surveyor.Id,
                     Name = surveyor.Name,
                     Status = (int)surveyor.Status,
-                    VehicleType = surveyor.VehicleType,
+                    VehicleType = (int)surveyor.VehicleType,
                     AssignedCaseCount = payload.AssignedCaseCount,
                     Latitude = surveyor.Latitude,
                     Longitude = surveyor.Longitude,

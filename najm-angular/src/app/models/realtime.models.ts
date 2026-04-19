@@ -15,23 +15,23 @@ export interface SurveyorLocationMessage {
   SurveyorId: string;
   Latitude: number;
   Longitude: number;
-  Status: SurveyorStatus;
-  VehicleType: SurveyorType;
+  Status: number;
+  VehicleType: number;
   AssignedCaseCount: number;
 }
 
 export interface SurveyorEventMessage {
   SurveyorId: string;
-  Status: SurveyorStatus;
+  Status: number;
   AssignedCaseCount: number;
-  VehicleType: SurveyorType;
+  VehicleType: number;
 }
 
 export interface CaseEventMessage {
   CaseId: string;
   CaseNumber: string;
-  Status: CaseStatus;
-  CaseType: CaseType;
+  Status: number;
+  CaseType: number;
   Latitude: number;
   Longitude: number;
   AssignedSurveyorId?: string | null;

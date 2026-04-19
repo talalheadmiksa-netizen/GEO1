@@ -1,0 +1,50 @@
+ 
+     <div class="p-4 card h-full">
+
+     
+ <app-shared-table
+        [data]="surveyors1"
+        [columns]="columns"
+        [loading]="false"
+      >
+      </app-shared-table>
+
+      </div>
+
+
+       <ng-template #statusTpl let-row>
+      <div class="flex items-center gap-2">
+        <p
+          class="px-2 py-1 rounded-full text-xs"
+          [ngClass]="{
+            'bg-green-100 text-green-700': row.status === 'Open',
+            'bg-red-100 text-red-700': row.status === 'Closed',
+          }"
+        >
+          <span
+            class="inline-block w-2 h-2 rounded-full me-1"
+            [ngClass]="{
+              'bg-green-500': row.status === 'Open',
+              'bg-red-500': row.status === 'Closed',
+            }"
+          >
+          </span>
+
+          {{ row.status }}
+        </p>
+      </div>
+    </ng-template>
+
+    <ng-template #actionsTpl let-row>
+      <div class="flex items-center gap-2">
+        <!-- View Eye -->
+        <button
+          class="bg-blue-600 hover:bg-blue-800 text-white rounded-md px-4 py-2"
+          (click)="assignToCase(row)"
+        >
+       Assign
+        </button>
+
+     
+      </div>
+    </ng-template>

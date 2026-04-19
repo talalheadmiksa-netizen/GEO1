@@ -8,7 +8,7 @@ public class SurveyorEntity
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public SurveyorStatus Status { get; set; } = SurveyorStatus.Active;
-    public string VehicleType { get; set; } = "Car";
+    public VehicleType VehicleType { get; set; } = VehicleType.Car;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public DateTime LastLocationUpdateUtc { get; set; } = DateTime.UtcNow;

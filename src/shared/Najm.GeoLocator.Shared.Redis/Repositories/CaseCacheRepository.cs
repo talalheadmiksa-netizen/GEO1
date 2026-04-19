@@ -1,6 +1,7 @@
-using StackExchange.Redis;
+using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
+using StackExchange.Redis;
 
 namespace Najm.GeoLocator.Shared.Redis.Repositories;
 
@@ -49,24 +50,30 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
 
         foreach (var id in ids)
         {
-            var values = await _db.HashGetAllAsync(RedisKeyBuilder.Case(id!));
-            if (values.Length == 0) continue;
-
-            list.Add(new CaseMapDto
+            try
             {
-                Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
-                CaseNumber = values.FirstOrDefault(x => x.Name == "CaseNumber").Value!,
-                CaseType = (int)values.FirstOrDefault(x => x.Name == "CaseType").Value!,
-                Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
-                AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
-                Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
-                Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
-                CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
-                ZoneId = (int)values.FirstOrDefault(x => x.Name == "ZoneId").Value,
-                SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value
-            });
-        }
+                var values = await _db.HashGetAllAsync(RedisKeyBuilder.Case(id!));
+                if (values.Length == 0) continue;
 
+                list.Add(new CaseMapDto
+                {
+                    Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
+                    CaseNumber = values.FirstOrDefault(x => x.Name == "CaseNumber").Value!,
+                    CaseType = (int)values.FirstOrDefault(x => x.Name == "CaseType").Value!,
+                    Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
+                    AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
+                    Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
+                    Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
+                    CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
+                    ZoneId = (int)values.FirstOrDefault(x => x.Name == "ZoneId").Value,
+                    SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message, "Error during dashboard metrics aggregation.");
+            }
+        }
         return list;
     }
 }

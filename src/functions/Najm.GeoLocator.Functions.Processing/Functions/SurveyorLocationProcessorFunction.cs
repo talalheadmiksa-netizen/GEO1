@@ -54,13 +54,13 @@ public class SurveyorLocationProcessorFunction(
                     {
                         Id = payload.SurveyorId,
                         Name = payload.SurveyorId,
-                        VehicleType = payload.VehicleType
+                        VehicleType = payload.VehicleType.ToString()
                     };
                     dbContext.Surveyors.Add(surveyor);
                 }
 
                 surveyor.Status = payload.Status;
-                surveyor.VehicleType = payload.VehicleType;
+                surveyor.VehicleType = payload.VehicleType.ToString();
                 surveyor.Latitude = payload.Latitude;
                 surveyor.Longitude = payload.Longitude;
                 surveyor.LastLocationUpdateUtc = payload.LocationTimestampUtc;

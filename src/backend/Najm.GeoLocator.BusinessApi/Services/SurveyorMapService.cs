@@ -87,7 +87,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 Id = Guid.NewGuid().ToString(),
                 Name = request.Name,
                 Status = request.Status,
-                VehicleType = request.VehicleType,
+                VehicleType = request.VehicleType.ToString(),
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 CityId = request.CityId,
@@ -111,7 +111,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     SurveyorId = entity.Id,
                     PreviousStatus = request.Status,
                     NewStatus = request.Status,
-                    VehicleType = request.VehicleType,
+                    VehicleType = Enum.TryParse<VehicleType>(request.VehicleType.ToString(), out var vehicleType) ? vehicleType : VehicleType.Car,
                     CityId = request.CityId,
                     ZoneId = request.ZoneId,
                     SubzoneId = request.SubzoneId

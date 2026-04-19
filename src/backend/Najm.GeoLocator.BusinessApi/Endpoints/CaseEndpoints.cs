@@ -28,7 +28,7 @@ public static class CaseEndpoints
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
-        group.MapGet("/GetAll", (ICaseMapService s) => s.GetCasesOnMapAsync());
+        group.MapGet("/GetAll", (ICaseMapService s) => s.GetAllCasesAsync());
 
         group.MapGet("/Details/{id}", (string id, ICaseMapService s) => s.GetCaseDetailsAsync(id));
 

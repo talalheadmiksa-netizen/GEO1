@@ -19,7 +19,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
     { 
-        public async Task<List<CaseMapDto>> GetCasesOnMapAsync()
+        public async Task<List<CaseMapDto>> GetAllCasesAsync()
         { 
             return await dbContext.Cases
                         .AsNoTracking()

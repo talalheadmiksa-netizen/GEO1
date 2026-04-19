@@ -18,9 +18,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
-    { 
+    {
         public async Task<List<CaseMapDto>> GetCasesOnMapAsync()
-        { 
+        {
             return await dbContext.Cases
                 .Select(c => new CaseMapDto
                 {
@@ -47,12 +47,12 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 {
                     Id = c.Id,
                     CaseNumber = c.CaseNumber,
-                    Status = (int)c.Status, 
+                    Status = (int)c.Status,
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,
                     CityId = c.CityId,
                     ZoneId = c.ZoneId,
-                    SubzoneId = c.SubzoneId, 
+                    SubzoneId = c.SubzoneId,
                     CreatedAt = c.CreatedTimeUtc,
                     AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                     AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
@@ -71,6 +71,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 CaseType = request.CaseType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
+                Status = Shared.Contracts.Enums.CaseStatus.Registered,
                 CityId = request.CityId,
                 ZoneId = request.ZoneId,
                 SubzoneId = request.SubzoneId

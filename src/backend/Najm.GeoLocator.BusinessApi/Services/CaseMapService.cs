@@ -8,11 +8,13 @@ using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
+using Najm.GeoLocator.Shared.Redis.Repositories;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class CaseMapService(
                     GeoLocatorDbContext dbContext,
+                    CaseCacheRepository caseCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
@@ -94,7 +96,19 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             dbContext.Cases.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
-
+            await caseCacheRepository.UpsertAsync(new CaseMapDto
+            {
+                Id = entity.Id,
+                CaseNumber = entity.CaseNumber,
+                CaseType = entity.CaseType,
+                Status = (int)entity.Status,
+                AssignedSurveyorId = entity.AssignedSurveyorId,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId
+            });
             var evt = new EventEnvelope<CaseCreatedPayload>
             {
                 EventType = EventTypes.CaseCreated,

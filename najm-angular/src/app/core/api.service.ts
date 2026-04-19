@@ -16,7 +16,7 @@ export class ApiService {
   }
 
   getDashboard(): Observable<DashboardMetrics> {
-    return this.endpoint<DashboardMetrics>('/dashboard');
+    return this.endpoint<DashboardMetrics>('/dashboard/metrics');
   }
 
   getLookups(): Observable<GeoFilterLookup> {
@@ -24,11 +24,11 @@ export class ApiService {
   }
 
   getCases(): Observable<CaseItem[]> {
-    return this.endpoint<CaseItem[]>('/cases');
+    return this.endpoint<CaseItem[]>('/cases/GetAll');
   }
 
   getSurveyors(): Observable<Surveyor[]> {
-    return this.endpoint<Surveyor[]>('/surveyors');
+    return this.endpoint<Surveyor[]>('/surveyors/GetAll');
   }
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {

@@ -23,6 +23,7 @@ export interface SurveyorLocationMessage {
 export interface SurveyorEventMessage {
   SurveyorId: string;
   Status: number;
+  NewStatus: number;
   AssignedCaseCount: number;
   Name: string;
   VehicleType: number;

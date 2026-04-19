@@ -58,28 +58,30 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
   private applySurveyorEvent(msg: SurveyorEventMessage): void {
-    const updated = this.cases$.value.find((x) => x.id === msg.SurveyorId);
+    const updated = this.surveyors$.value.find((x) => x.surveyorId === msg.SurveyorId);
+    let updateStatus = msg.Status | msg.NewStatus;
     if (updated) {
-      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
+
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
       return;
     }
     else {
       this.surveyors$.value.push({
-        id: msg.SurveyorId,
+        surveyorId: msg.SurveyorId,
         name: msg.SurveyorId,
-        status: msg.Status,
+        status: updateStatus,
         VehicleType: msg.VehicleType,
         latitude: msg.Latitude,
         longitude: msg.Longitude,
         assignedCaseCount: msg.AssignedCaseCount,
         cityId: msg.CityId,
         zoneId: msg.ZoneId,
-        subzoneId: msg.SubzoneId,
+        subzoneId: msg.SubzoneId, 
       });
       this.surveyors$.next(this.surveyors$.value);
     }

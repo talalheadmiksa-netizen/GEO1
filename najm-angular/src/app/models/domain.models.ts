@@ -44,7 +44,7 @@ export interface FiltersModel {
 }
 
 export interface Surveyor {
-  id: string;
+  surveyorId: string;
   name: string;
   status: number;
   VehicleType: number;

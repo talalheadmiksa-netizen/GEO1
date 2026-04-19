@@ -17,13 +17,14 @@ export const SURVEYORS_COLUMNS = (
     template: statusTpl
   },
   {
-    key: 'address',
+    key: 'zoneNameEn',
     label: 'Address',
     type: 'text'
   },
   {
-    key: 'casesNo',
+    key: 'assignedCaseCount',
     label: 'Number of cases',
+    type: 'text'
   },
   
   {

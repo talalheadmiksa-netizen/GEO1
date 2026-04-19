@@ -85,6 +85,7 @@ public class CaseMapDto
     public string SubZoneNameAr { get; set; } = string.Empty;
     public string SubZoneNameEn { get; set; } = string.Empty;
     public DateTime RegistrationTimeUtc { get; set; }
+    public DateTime CreatedTimeUtc { get; set; }
     public int EtaMinutes { get; set; } 
 }
 

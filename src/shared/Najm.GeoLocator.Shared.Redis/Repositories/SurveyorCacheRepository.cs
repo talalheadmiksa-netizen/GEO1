@@ -55,7 +55,7 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory)
                     SurveyorId = values.FirstOrDefault(x => x.Name == "SurveyorId").Value!,
                     Name = values.FirstOrDefault(x => x.Name == "Name").Value!,
                     Status = (int)(Enum.TryParse<SurveyorStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : SurveyorStatus.Active),
-                    VehicleType = values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
+                    VehicleType = (int)values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
                     AssignedCaseCount = (int)values.FirstOrDefault(x => x.Name == "AssignedCaseCount").Value,
                     Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
                     Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,

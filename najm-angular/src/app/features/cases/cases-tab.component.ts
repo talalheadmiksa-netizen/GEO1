@@ -13,7 +13,7 @@ import { CASES_COLUMNS } from './cases.column';
       <div class="text-base font-extrabold mb-3">Cases</div>
 
       <app-shared-table
-        [data]="cases1"
+        [data]="cases"
         [columns]="columns"
         [loading]="false">
       </app-shared-table>

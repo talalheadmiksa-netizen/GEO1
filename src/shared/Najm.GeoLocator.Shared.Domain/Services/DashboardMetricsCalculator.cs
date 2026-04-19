@@ -18,12 +18,12 @@ public class DashboardMetricsCalculator
         var totalCases = caseList.Count;
         var totalSurveyors = surveyorList.Count;
         var averageResponse = caseList
-            .Where(x => x.RegistrationDateTime is DateTime)
-            .Select(x => (int)(((DateTime)x.RegistrationDateTime)).Second)
+            .Where(x => x.CreatedTimeUtc is DateTime)
+            .Select(x => (int)(((DateTime)x.CreatedTimeUtc)).Second)
             .DefaultIfEmpty(0)
             .Average() == 0 ? new Random().Next(1, 500) : caseList
-            .Where(x => x.RegistrationDateTime is DateTime)
-            .Select(x => (int)(((DateTime)x.RegistrationDateTime)).Second)
+            .Where(x => x.CreatedTimeUtc is DateTime)
+            .Select(x => (int)(((DateTime)x.CreatedTimeUtc)).Second)
             .DefaultIfEmpty(0)
             .Average();
 

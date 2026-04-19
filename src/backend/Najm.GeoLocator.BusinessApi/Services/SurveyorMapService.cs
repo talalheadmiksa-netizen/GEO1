@@ -87,7 +87,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 Id = Guid.NewGuid().ToString(),
                 Name = request.Name,
                 Status = request.Status,
-                VehicleType = request.VehicleType.ToString(),
+                VehicleType = request.VehicleType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 CityId = request.CityId,

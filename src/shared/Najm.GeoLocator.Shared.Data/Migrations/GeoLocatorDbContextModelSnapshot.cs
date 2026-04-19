@@ -317,9 +317,8 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.Property<int>("SubzoneId")
                         .HasColumnType("int");
 
-                    b.Property<string>("VehicleType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("VehicleType")
+                        .HasColumnType("int");
 
                     b.Property<int>("ZoneId")
                         .HasColumnType("int");

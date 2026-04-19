@@ -28,7 +28,38 @@ export const CASE_STATUS_TO_ICON: Record<number, CaseIconKey> = {
   6: 'duplicate'
 };
 
+export const POLICE_CAR_SVG = `
+<svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <rect x="10" y="28" width="44" height="16" rx="4" fill="#1a73e8"/>
+    <rect x="18" y="20" width="28" height="10" rx="3" fill="#4285F4"/>
+    <circle cx="20" cy="48" r="5" fill="#111827"/>
+    <circle cx="44" cy="48" r="5" fill="#111827"/>
+    <rect x="14" y="32" width="36" height="4" fill="#ffffff" opacity="0.6"/>
+    <circle cx="32" cy="18" r="2" fill="#ef4444"/>
+    <circle cx="36" cy="18" r="2" fill="#22c55e"/>
+  </g>
+</svg>
+`;
 
+export const INCIDENT_CASE_SVG = `
+<svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <!-- outer alert circle -->
+    <circle cx="32" cy="32" r="22" fill="#ef4444" opacity="0.15"/>
+
+    <!-- main pin -->
+    <circle cx="32" cy="28" r="14" fill="#ef4444"/>
+
+    <!-- inner warning icon -->
+    <path d="M32 20 L38 34 H26 Z" fill="white"/>
+    <rect x="30.5" y="26" width="3" height="6" fill="white"/>
+
+    <!-- bottom pointer -->
+    <path d="M32 58 L24 40 H40 Z" fill="#ef4444"/>
+  </g>
+</svg>
+`;
 
 export const CASE_ICON_SVG: Record<CaseIconKey, string> = {
   registered: `

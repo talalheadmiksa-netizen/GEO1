@@ -1,0 +1,138 @@
+
+    <section class="card map-shell">
+      <div class="map-toolbar">
+        <div>
+          <div class="title">Live Geo Map</div>
+          <div class="muted">
+            Cases, surveyors, routes and live operational signals
+          </div>
+        </div>
+        <div class="badge success">Push updates enabled</div>
+      </div>
+
+      <!-- ── Test bar (remove in production) ─────────────────────────── -->
+      <div class="test-bar">
+        <span class="test-label">Real-time test:</span>
+        <button class="test-btn" (click)="testMoveMarker()">
+          Move Surveyor S1 → step {{ testStep + 1 }} /
+          {{ testPositions.length }}
+        </button>
+        <button class="test-btn" (click)="testMoveCase()">
+          Move Case C1 → step {{ testCaseStep + 1 }} /
+          {{ testCasePositions.length }}
+        </button>
+        <span class="test-hint"
+          >Open a popup first, then click a move button to see it follow.</span
+        >
+      </div>
+
+      <div class="map-wrapper" #mapWrapper>
+        <div #mapHost class="map-host"></div>
+
+        <!-- popup-host is moved into mapHost on fullscreen so it stays on top -->
+        <div #popupHost class="popup-host">
+        <!-- ── Floating popup ────────────────────────────────────────── -->
+        <div
+          *ngIf="popupVisible"
+          class="map-popup"
+          [style.left.px]="popupX"
+          [style.top.px]="popupY"
+        >
+          <!-- Case popup -->
+          <ng-container *ngIf="popupType === 'case' && selectedCase">
+            <div class="popup-card">
+              <div
+                class="popup-header"
+                [ngStyle]="{ background: caseColor(selectedCase.status) }"
+              >
+                <span class="popup-badge">Case</span>
+                <span class="popup-title">{{ selectedCase.caseNumber }}</span>
+              </div>
+              <div class="popup-body">
+                <div *ngFor="let f of caseFields" class="popup-row">
+                  <span class="popup-label">{{ f.label }}</span>
+                  <span class="popup-value">{{ f.value }}</span>
+                </div>
+                @if (selectedCase.status === caseStatusEnum.Registered) {
+                  <button class="popup-btn" (click)="assignToCase(selectedCase , AssignStatus.Assign)">Assign</button>
+                }
+                @if (selectedCase.status === caseStatusEnum.Assigned) {
+                  <button class="popup-btn" (click)="assignToCase(selectedCase , AssignStatus.ReAssign)">Reassign</button>
+                }
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Surveyor popup -->
+          <ng-container *ngIf="popupType === 'surveyor' && selectedSurveyor">
+            <div class="popup-card">
+              <div
+                class="popup-header"
+                [ngStyle]="{
+                  background: surveyorColor(selectedSurveyor.status),
+                }"
+              >
+                <span class="popup-badge">Surveyor</span>
+                <span class="popup-title">{{ selectedSurveyor.name }}</span>
+              </div>
+              <div class="popup-body--table">
+                <div
+                  class="bg-white rounded-xl shadow-sm border p-3 flex items-center justify-between mb-2"
+                >
+                  <!-- Left -->
+                  <div class="flex items-center gap-3">
+                    <!-- Status Badge -->
+                    <span
+                      class="px-3 py-1 text-xs rounded-full font-medium"
+                      [ngClass]="{
+                        'bg-green-100 text-green-700':
+                          selectedSurveyor.status === surveyorStatusEnum.Active,
+                        'bg-yellow-100 text-yellow-700':
+                          selectedSurveyor.status ===
+                          surveyorStatusEnum.Inactive,
+                        'bg-gray-100 text-gray-600':
+                          selectedSurveyor.status ===
+                          surveyorStatusEnum.OnBreak,
+                      }"
+                    >
+                      {{ getSurveyorStatus(selectedSurveyor.status) }}
+                    </span>
+
+                    <!-- Type -->
+                    <span class="text-sm text-gray-600">
+                      {{
+                        selectedSurveyor.VehicleType === 1
+                          ? "Motorcycle"
+                          : "Car"
+                      }}
+                    </span>
+                  </div>
+
+                  <!-- Right -->
+                  <div class="text-sm font-semibold text-gray-800">
+                    {{ selectedSurveyor.assignedCaseCount }} Cases
+                  </div>
+                </div>
+
+                <app-shared-table
+                  [data]="surveyorTableData"
+                  [columns]="surveyorTableColumns"
+                />
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="popup-arrow"></div>
+        </div>
+        </div> <!-- /popup-host -->
+      </div>
+    </section>
+
+    <ng-template #caseStatusTpl let-row>
+      <span
+        class="px-2 py-1 text-xs rounded-full font-medium"
+        [ngClass]="getCaseStatusFn(row.status)"
+      >
+        {{ getCaseStatusLabel[row.status] }}
+      </span>
+    </ng-template>

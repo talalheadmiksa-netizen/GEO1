@@ -45,6 +45,20 @@ public static class CaseEndpoints
             return Results.Ok(result);
         });
 
+
+        group.MapGet("/GetCaseStatusLookups", () =>
+        {
+            var result = Enum.GetValues(typeof(CaseStatus))
+                .Cast<CaseStatus>()
+                .Select(caseStatus => new
+                {
+                    Id = (int)caseStatus,
+                    Name = caseStatus.ToString()
+                });
+
+            return Results.Ok(result);
+        });
+
         return app;
     }
 }

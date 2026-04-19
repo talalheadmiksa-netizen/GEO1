@@ -22,7 +22,7 @@ import {
 } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import {
-  SURVEYOR_ICON_SVG,
+  SURVEYOR_ICON_PATH,
   SURVEYOR_STATUS_MAP,
   SURVEYOR_STATUS_TO_ICON,
 } from "../../shared/constants/surveyor-status.map";
@@ -157,7 +157,7 @@ type CoordTrackerCtor = new (
                     <!-- Type -->
                     <span class="text-sm text-gray-600">
                       {{
-                        selectedSurveyor.VehicleType === 1
+                        selectedSurveyor.vehicleType === 1
                           ? "Motorcycle"
                           : "Car"
                       }}
@@ -448,10 +448,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   // ── Mock data ─────────────────────────────────────────────────────────────
   private _surveyors: Surveyor[] = [
     {
-      id: "S1",
+      surveyorId: "S1",
       name: "Ahmed Samir",
       status: 1,
-      VehicleType: 1,
+      vehicleType: 1,
       latitude: 24.7136,
       longitude: 46.6753,
       assignedCaseCount: 3,
@@ -460,10 +460,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       subzoneId: 1001,
     },
     {
-      id: "S2",
+      surveyorId: "S2",
       name: "Mohamed Ali",
       status: 3,
-      VehicleType: 2,
+      vehicleType: 2,
       latitude: 24.72,
       longitude: 46.68,
       assignedCaseCount: 1,
@@ -585,7 +585,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   testMoveMarker(): void {
     this.testStep = (this.testStep + 1) % this.testPositions.length;
     const { lat, lng } = this.testPositions[this.testStep];
-    const s = this._surveyors.find((x) => x.id === "S1");
+    const s = this._surveyors.find((x) => x.surveyorId === "S1");
     if (!s) return;
     s.latitude = lat;
     s.longitude = lng;
@@ -852,24 +852,24 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     for (const s of this._surveyors) {
       const newPos = new google.maps.LatLng(s.latitude, s.longitude);
       const marker =
-        this.surveyorMarkers.get(s.id) ??
+        this.surveyorMarkers.get(s.surveyorId) ??
         new google.maps.Marker({ map: this.map, title: s.name });
 
       marker.setPosition(newPos);
       marker.setIcon(
-        this.buildSvgIcon(SURVEYOR_ICON_SVG[SURVEYOR_STATUS_TO_ICON[s.status]]),
+        this.buildSvgIcon(SURVEYOR_ICON_PATH[SURVEYOR_STATUS_TO_ICON[s.status]]),
       );
       google.maps.event.clearListeners(marker, "click");
       marker.addListener("click", () =>
         this.ngZone.run(() =>
-          this.openPopup(s.id, marker.getPosition()!, "surveyor", s),
+          this.openPopup(s.surveyorId, marker.getPosition()!, "surveyor", s),
         ),
       );
-      this.surveyorMarkers.set(s.id, marker);
+      this.surveyorMarkers.set(s.surveyorId, marker);
 
       // If this marker's popup is open, move the tracker to the new position
       // and refresh the popup data (status / case count may have changed too).
-      if (this.activeMarkerId === s.id && this.activeTracker) {
+      if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
         this.activeTracker.updateLatLng(newPos);
         this.selectedSurveyor = s;
         this.surveyorTableData = this.buildSurveyorRows(s);
@@ -886,9 +886,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         new google.maps.Marker({ map: this.map, title: c.caseNumber });
 
       marker.setPosition(newPos);
-      marker.setIcon(
-        this.buildSvgIcon(CASE_ICON_SVG[CASE_STATUS_TO_ICON[c.status]]),
-      );
+      // marker.setIcon(
+      //   this.buildSvgIcon(CASE_ICON_SVG[CASE_STATUS_TO_ICON[c.status]]),
+      // );
       google.maps.event.clearListeners(marker, "click");
       marker.addListener("click", () =>
         this.ngZone.run(() =>
@@ -906,12 +906,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private buildSvgIcon(svg: string): google.maps.Icon {
-    return {
-      url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
-      scaledSize: new google.maps.Size(32, 32),
-    };
-  }
+private buildSvgIcon(url: string): google.maps.Icon {
+  return {
+    url,
+    scaledSize: new google.maps.Size(32, 32)
+  };
+}
 
   getSurveyorStatus(status: number): string {
     return (

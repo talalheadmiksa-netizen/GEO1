@@ -34,11 +34,26 @@ export class StateFacade {
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
-  setFilters(filters: FiltersModel): void {
-    this.filters$.next(filters);
-    this.localStorage.set('najm.filters', filters);
-  }
+  // setFilters(filters: FiltersModel): void {
+  //   this.filters$.next(filters);
+  //   this.localStorage.set('najm.filters', filters);
+  // }
 
+  setFilters(partial: Partial<FiltersModel>): void {
+  const current = this.filters$.value;
+
+  const updated = {
+    ...current,
+    ...partial
+  };
+
+  this.filters$.next(updated);
+  this.localStorage.set('najm.filters', updated);
+}
+
+  getFilters(): FiltersModel {
+  return this.filters$.value;
+}
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
     switch (message.MessageType) {
       case 'SurveyorLocation':
@@ -58,12 +73,12 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
   private applySurveyorEvent(msg: SurveyorEventMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
@@ -75,5 +90,10 @@ export class StateFacade {
     }
     const updated = this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x);
     this.cases$.next(updated);
+  }
+
+  public setSurveyors(surveyors:Surveyor[]) {
+    this.surveyors$.next(surveyors)
+
   }
 }

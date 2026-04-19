@@ -10,6 +10,7 @@ import { CASES_COLUMNS } from './cases.column';
   imports: [CommonModule  , SharedTableComponent],
   template: `
     <div class="p-4 card h-full">
+      
       <div class="text-base font-extrabold mb-3">Cases</div>
 
       <app-shared-table

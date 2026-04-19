@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef, ViewChild } from "@angular/core";
+import { Component, EventEmitter, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Surveyor } from "../../models/domain.models";
 import {
@@ -6,14 +6,22 @@ import {
   TableColumn,
 } from "../../ui-system/shared-table.component";
 import { SURVEYORS_COLUMNS } from "./surveyors.column";
+import { SearchInputComponent } from "../../ui-system/search-input/search-input/search-input.component";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule, SharedTableComponent],
+  imports: [CommonModule, SharedTableComponent , SearchInputComponent],
   template: `
     <div class="p-4 card h-full">
-      <div class="text-base font-extrabold mb-3">Surveyors</div>
+      <div class="mb-3 flex items-center justify-between">
+        <p  class="text-base font-extrabold ">
+          Surveyors
+        </p>
+        <div>
+          <app-search-input (search)="onSearch($event)"></app-search-input>
+        </div>
+      </div>
 
       <app-shared-table
         [data]="surveyors1"
@@ -93,6 +101,7 @@ import { SURVEYORS_COLUMNS } from "./surveyors.column";
 })
 export class SurveyorsTabComponent {
   @Input({ required: true }) surveyors: Surveyor[] = [];
+  @Output() emitSearch = new EventEmitter()
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
@@ -143,4 +152,11 @@ export class SurveyorsTabComponent {
   public openSurveyorsDetails(row: any) {}
 
   viewInMap(row: any) {}
+
+  onSearch(value: string): void {
+  // this.filters.search = value;
+  // this.loadSurveyors();
+
+  this.emitSearch.emit(value)
+}
 }

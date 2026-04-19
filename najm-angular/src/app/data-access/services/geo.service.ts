@@ -8,7 +8,7 @@ import { map, Observable } from 'rxjs';
 })
 export class GeoService {
 
-  private http:HttpRequestService = inject(HttpRequestService)
+private http:HttpRequestService = inject(HttpRequestService)
 
 getCities(): Observable<LocationOption[]> {
   return this.http.get<City[]>('/location/cities').pipe(

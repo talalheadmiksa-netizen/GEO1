@@ -22,20 +22,8 @@ export const SURVEYOR_STATUS_TO_ICON: Record<number, SurveyorIconKey> = {
 };
 
 
- export const SURVEYOR_ICON_SVG: Record<SurveyorIconKey, string> = {
-  active: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <circle cx="16" cy="16" r="10" fill="#22c55e"/>
-    </svg>
-  `,
-  inactive: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <circle cx="16" cy="16" r="10" fill="#ef4444"/>
-    </svg>
-  `,
-  break: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <circle cx="16" cy="16" r="10" fill="#facc15"/>
-    </svg>
-  `
+export const SURVEYOR_ICON_PATH: Record<SurveyorIconKey, string> = {
+  active: 'assets/map-icons/surveyors/active.svg',
+  inactive: 'assets/svgs/surveyor/inactive.png',
+  break: 'assets/svgs/surveyor/break.png',
 };

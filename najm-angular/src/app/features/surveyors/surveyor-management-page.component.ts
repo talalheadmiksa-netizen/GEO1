@@ -17,7 +17,7 @@ import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
         <div class="grid">
           <label><span>Name</span><input [(ngModel)]="model.name"></label>
           <label><span>Status</span><select [(ngModel)]="model.status"><option>Active</option><option>OnBreak</option><option>Inactive</option></select></label>
-          <label><span>Vehicle Type</span><select [(ngModel)]="model.VehicleType"><option>Car</option><option>Motorcycle</option></select></label>
+          <label><span>Vehicle Type</span><select [(ngModel)]="model.vehicleType"><option>Car</option><option>Motorcycle</option></select></label>
           <label><span>Latitude</span><input [(ngModel)]="model.latitude" type="number"></label>
           <label><span>Longitude</span><input [(ngModel)]="model.longitude" type="number"></label>
         </div>
@@ -35,7 +35,7 @@ export class SurveyorManagementPageComponent {
    modalRef = inject(MODAL_REF);
    
   private readonly api = inject(ApiService);
-  model: Surveyor = { name: '', status: 1, VehicleType: SurveyorTypeEnum.Car, latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, id: "" };
+  model: Surveyor = { name: '', status: 1, vehicleType: SurveyorTypeEnum.Car, latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, surveyorId: "" };
 
   submit(): void {
     this.modalRef.close({

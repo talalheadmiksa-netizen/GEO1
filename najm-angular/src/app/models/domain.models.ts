@@ -41,19 +41,44 @@ export interface FiltersModel {
   zoneId: number;
   subzoneId: number;
   caseType: CaseType | 'All';
+  search?: string;
 }
 
+// export interface Surveyor {
+//   id: string;
+//   name: string;
+//   status: number;
+//   VehicleType: number;
+//   latitude: number;
+//   longitude: number;
+//   assignedCaseCount: number;
+//   cityId: number;
+//   zoneId: number;
+//   subzoneId: number;
+// }
+
 export interface Surveyor {
-  id: string;
-  name: string;
-  status: number;
-  VehicleType: number;
+  surveyorId: string;
+  name?: string;
+  status: number ;
+  vehicleType?: number;
+
   latitude: number;
   longitude: number;
-  assignedCaseCount: number;
-  cityId: number;
-  zoneId: number;
-  subzoneId: number;
+
+  assignedCaseCount?: number;
+
+  cityId?: number;
+  cityNameAr?: string;
+  cityNameEn?: string;
+
+  zoneId?: number;
+  zoneNameAr?: string;
+  zoneNameEn?: string;
+
+  subzoneId?: number;
+  subZoneNameAr?: string;
+  subZoneNameEn?: string;
 }
 
 export interface CaseItem {

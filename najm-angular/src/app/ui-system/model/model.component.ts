@@ -17,7 +17,7 @@ import { ModalConfig } from "./modal.config";
   template: `
     <!-- BACKDROP -->
     <div
-      class="fixed inset-0 bg-black/50 flex items-center justify-center z-[999]
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-[999999]
              transition-opacity duration-200 backdrop-blur-sm"
       [ngClass]="isOpen ? 'opacity-100' : 'opacity-0'"
     >

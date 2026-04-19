@@ -17,7 +17,7 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
             new("CaseId", @case.Id),
             new("CaseNumber", @case.CaseNumber),
             new("CaseType", @case.CaseType),
-            new("Status", @case.Status.ToString()),
+            new("Status", @case.Status),
             new("AssignedSurveyorId", @case.AssignedSurveyorId ?? string.Empty),
             new("Latitude", @case.Latitude),
             new("Longitude", @case.Longitude),
@@ -31,10 +31,10 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
         await _db.SetAddAsync(RedisKeyBuilder.ActiveCases(), @case.Id);
         foreach (CaseStatus status in Enum.GetValues<CaseStatus>())
         {
-            await _db.SetRemoveAsync(RedisKeyBuilder.CasesByStatus(status.ToString()), @case.Id);
+            await _db.SetRemoveAsync(RedisKeyBuilder.CasesByStatus((int)status), @case.Id);
         }
 
-        await _db.SetAddAsync(RedisKeyBuilder.CasesByStatus(@case.Status.ToString()), @case.Id);
+        await _db.SetAddAsync(RedisKeyBuilder.CasesByStatus(@case.Status), @case.Id);
         await _db.SetAddAsync(RedisKeyBuilder.CasesByCity(@case.CityId), @case.Id);
 
         if (!string.IsNullOrWhiteSpace(@case.AssignedSurveyorId))
@@ -60,7 +60,8 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory)
                     Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
                     CaseNumber = values.FirstOrDefault(x => x.Name == "CaseNumber").Value!,
                     CaseType = (int)values.FirstOrDefault(x => x.Name == "CaseType").Value!,
-                    Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
+                    Status = (int)values.FirstOrDefault(x => x.Name == "Status").Value,
+                    //Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
                     AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
                     Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
                     Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,

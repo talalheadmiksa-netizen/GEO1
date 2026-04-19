@@ -86,26 +86,26 @@ export class CasesTabComponent implements OnInit {
 
   public getCaseTypeText(status: number): string {
     switch (status) {
-      case 0:
-        return 'Normal';
       case 1:
+        return 'Normal';
+      case 2:
         return 'RMS';
       default:
-        return 'Unknown Type';
+        return 'Normal';
     }
   }
   public getCaseStatusClasses(status: number): string {
     switch (status) {
       case 1:
-        return 'bg-green-100 text-green-700';   // Registered
+        return 'bg-grey-100 text-black-700';   // Registered
       case 2:
-        return 'bg-blue-100 text-blue-700';    // Assigned
+        return 'bg-green-100 text-green-700';    // Assigned
       case 3:
-        return 'bg-yellow-100 text-yellow-700';// Arrived
+        return 'bg-blue-100 text-blue-700';// Arrived
       case 4:
-        return 'bg-gray-100 text-gray-700';    // Closed
+        return 'bg-red-100 text-red-700';    // Closed
       case 5:
-        return 'bg-red-100 text-red-700';      // Rejected
+        return 'bg-purple-100 text-purple-700';      // Rejected
       case 6:
         return 'bg-purple-100 text-purple-700';// Duplicate
       default:

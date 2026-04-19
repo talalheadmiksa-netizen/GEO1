@@ -6,8 +6,8 @@ public class CaseCreatedPayload
 {
     public string CaseId { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
-    public CaseType CaseType { get; set; } = CaseType.Normal;
-    public CaseStatus Status { get; set; } = CaseStatus.Registered;
+    public CaseType CaseType { get; set; }
+    public CaseStatus? Status { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public DateTime CreatedTimeUtc { get; set; } = DateTime.UtcNow;

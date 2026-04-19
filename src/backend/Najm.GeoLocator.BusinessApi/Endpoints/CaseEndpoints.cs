@@ -40,7 +40,8 @@ public static class CaseEndpoints
             var result = await service.GetCasesPaginationAsync(filter);
             return Results.Ok(result);
         });
-         
+        group.MapGet("/GetAll", async (ICaseMapService s) =>  s.GetCasesPaginationAsync(new CaseFilterRequest()).Result.Items);
+
         group.MapGet("/ClearAllAsync", (ICaseMapService s) => s.ClearAllAsync());
 
         group.MapGet("/Details/{id}", (string id, ICaseMapService s) => s.GetCaseDetailsAsync(id));

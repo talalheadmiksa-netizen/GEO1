@@ -28,7 +28,8 @@ public class CaseEventNotificationFunction(
             {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<CaseCreatedPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
-                await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.CaseEvent, cancellationToken);
+                if (envelope.Payload.Status != null)
+                    await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.CaseEvent, cancellationToken);
                 logger.LogInformation("Broadcast case event notification.");
             }
         }
@@ -36,6 +37,6 @@ public class CaseEventNotificationFunction(
         {
             logger.LogError(ex, "Error during case event notification.");
         }
-       
+
     }
 }

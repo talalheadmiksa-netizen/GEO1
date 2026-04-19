@@ -89,7 +89,7 @@ public class CaseEventProcessorFunction(
                     Id = payload.CaseId,
                     CaseNumber = payload.CaseNumber,
                     CaseType = payload.CaseType,
-                    Status = payload.Status,
+                    Status = payload.Status.HasValue ? payload.Status.Value : CaseStatus.Registered,
                     Latitude = payload.Latitude,
                     Longitude = payload.Longitude,
                     CreatedTimeUtc = payload.CreatedTimeUtc,

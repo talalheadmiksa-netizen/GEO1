@@ -14,7 +14,11 @@ export class ApiService {
       switchMap((cfg) => this.http.get<T>(`${cfg.apiBaseUrl}${path}`))
     );
   }
-
+ private postEndpoint<T>(path: string, body: any = null): Observable<T> {
+    return from(this.configService.load()).pipe(
+      switchMap((cfg) => this.http.post<T>(`${cfg.apiBaseUrl}${path}`, body))
+    );
+  }
   getDashboard(): Observable<DashboardMetrics> {
     return this.endpoint<DashboardMetrics>('/dashboard/metrics');
   }

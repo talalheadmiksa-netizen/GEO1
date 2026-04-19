@@ -39,13 +39,13 @@ public class SurveyorEventProcessorFunction(
                     {
                         Id = payload.SurveyorId,
                         Name = payload.SurveyorId,
-                        VehicleType = payload.VehicleType.ToString(),
+                        VehicleType = payload.VehicleType,
                     };
                     dbContext.Surveyors.Add(surveyor);
                 }
 
                 surveyor.Status = payload.NewStatus;
-                surveyor.VehicleType = payload.VehicleType.ToString();
+                surveyor.VehicleType = payload.VehicleType;
                 surveyor.CityId = payload.CityId;
                 surveyor.ZoneId = payload.ZoneId;
                 surveyor.SubzoneId = payload.SubzoneId;

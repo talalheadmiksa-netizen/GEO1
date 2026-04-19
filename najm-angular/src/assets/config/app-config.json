@@ -1,6 +1,6 @@
 {
   "apiBaseUrl": "https://localhost:53480/api",
   "signalRBaseUrl": "https://localhost:53480/hubs/geolocator",
-  "googleMapsApiKey": "AIzaSyA62FohuctH5F3kSA7u4dn5oTZE8h9A4mE",
+  "googleMapsApiKey": "AIzaSyDtOEwsDhugDd0Ovj_gaI1-ELnoQN3opQ0",
   "defaultCityId": "3"
 }

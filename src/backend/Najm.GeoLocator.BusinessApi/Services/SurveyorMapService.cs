@@ -17,31 +17,73 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<SurveyorMapService> logger) : ISurveyorMapService
-    { 
-        public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync()
-        { 
-            return await dbContext.Surveyors
-                    .AsNoTracking()
-                    .Select(s => new SurveyorMapDto
-                    {
-                        SurveyorId = s.Id,
-                        Name = s.Name,
-                        Status = (int)s.Status,
-                        Latitude = s.Latitude,
-                        Longitude = s.Longitude,
-                        CityId = s.CityId,
-                        CityNameAr = s.City.ArabicName,
-                        CityNameEn = s.City.EnglishName,
-                        ZoneId = s.ZoneId,
-                        ZoneNameAr = s.Zone.ArabicName,
-                        ZoneNameEn = s.Zone.EnglishName,
-                        SubzoneId = s.SubzoneId,
-                        SubZoneNameAr = s.Subzone.ArabicName,
-                        SubZoneNameEn = s.Subzone.EnglishName,
-                        AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
-                    })
-                    .ToListAsync();
+    {
+        public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter)
+        {
+            var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
+
+            return await query.Select(s =>
+                            new SurveyorMapDto
+                            {
+                                SurveyorId = s.Id,
+                                Name = s.Name,
+                                Status = (int)s.Status,
+                                Latitude = s.Latitude,
+                                Longitude = s.Longitude,
+                                CityId = s.CityId,
+                                CityNameAr = s.City.ArabicName,
+                                CityNameEn = s.City.EnglishName,
+                                ZoneId = s.ZoneId,
+                                ZoneNameAr = s.Zone.ArabicName,
+                                ZoneNameEn = s.Zone.EnglishName,
+                                SubzoneId = s.SubzoneId,
+                                SubZoneNameAr = s.Subzone.ArabicName,
+                                SubZoneNameEn = s.Subzone.EnglishName,
+                                AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                            })
+                            .ToListAsync();
         }
+
+        public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
+        {
+            int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
+            int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
+
+            var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(s => new SurveyorMapDto
+                {
+                    SurveyorId = s.Id,
+                    Name = s.Name,
+                    Status = (int)s.Status,
+                    Latitude = s.Latitude,
+                    Longitude = s.Longitude,
+                    CityId = s.CityId,
+                    CityNameAr = s.City.ArabicName,
+                    CityNameEn = s.City.EnglishName,
+                    ZoneId = s.ZoneId,
+                    ZoneNameAr = s.Zone.ArabicName,
+                    ZoneNameEn = s.Zone.EnglishName,
+                    SubzoneId = s.SubzoneId,
+                    SubZoneNameAr = s.Subzone.ArabicName,
+                    SubZoneNameEn = s.Subzone.EnglishName,
+                    AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                })
+                .ToListAsync();
+
+            return new PagedResult<SurveyorMapDto>
+            {
+                TotalCount = totalCount,
+                Items = items
+            };
+        }
+
+
 
         public async Task<List<SurveyorCaseMapDto>> GetSurveyorCasesAsync(string surveyorId)
         {
@@ -75,11 +117,11 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     Status = (int)s.Status
                 })
                 //.OrderBy(x => x.DistanceToCaseKm).ThenBy(x => x.ActiveCasesCount)
-                .OrderBy(x => x.ActiveCasesCount) 
+                .OrderBy(x => x.ActiveCasesCount)
                 .ToListAsync();
         }
 
-         
+
         public async Task<Result<object>> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
         {
             var entity = new SurveyorEntity
@@ -110,6 +152,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 {
                     SurveyorId = entity.Id,
                     PreviousStatus = request.Status,
+                    Name = entity.Id,
                     NewStatus = request.Status,
                     VehicleType = Enum.TryParse<VehicleType>(request.VehicleType.ToString(), out var vehicleType) ? vehicleType : VehicleType.Car,
                     CityId = request.CityId,
@@ -121,16 +164,39 @@ namespace Najm.GeoLocator.BusinessApi.Services
             await eventPublisher.PublishAsync(hubNames.SurveyorEvent, evt, cancellationToken);
             return Result<object>.Success(new { entity.Id, entity.Name });
         }
-         
+
 
 
         #region Private Helper Methods
-       
+
+        private IQueryable<SurveyorEntity> ApplyFilters(IQueryable<SurveyorEntity> query, SurveyorFilterRequest request)
+        {
+            if (!string.IsNullOrWhiteSpace(request.Name))
+                query = query.Where(s => s.Name.Contains(request.Name));
+
+            if (request.Status > 0)
+                query = query.Where(s => (int)s.Status == request.Status.Value);
+
+            if (request.VehicleType > 0)
+                query = query.Where(s => (int)s.VehicleType == request.VehicleType.Value);
+
+            if (request.CityId > 0)
+                query = query.Where(s => s.CityId == request.CityId.Value);
+
+            if (request.ZoneId > 0)
+                query = query.Where(s => s.ZoneId == request.ZoneId.Value);
+
+            if (request.SubzoneId > 0)
+                query = query.Where(s => s.SubzoneId == request.SubzoneId.Value);
+
+            return query;
+        }
+
         public static double CalculateDistanceKm(
             double lat1, double lon1,
             double lat2, double lon2)
         {
-            const double R = 6371;  
+            const double R = 6371;
 
             double dLat = ToRadians(lat2 - lat1);
             double dLon = ToRadians(lon2 - lon1);

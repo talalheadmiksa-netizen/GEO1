@@ -13,9 +13,6 @@ public enum CaseStatus
 public enum CaseType
 {
     Normal = 1,
-    RMS = 2,
-    Rejected = 3,
-    Assigned = 4,
-    Arrived = 5,
+    RMS = 2
 }
 

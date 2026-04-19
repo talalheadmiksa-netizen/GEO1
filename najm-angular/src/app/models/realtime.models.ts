@@ -24,7 +24,13 @@ export interface SurveyorEventMessage {
   SurveyorId: string;
   Status: number;
   AssignedCaseCount: number;
+  Name: string;
   VehicleType: number;
+  Latitude: number;
+  Longitude: number;
+  CityId: number;
+  ZoneId: number;
+  SubzoneId: number;
 }
 
 export interface CaseEventMessage {
@@ -37,6 +43,12 @@ export interface CaseEventMessage {
   AssignedSurveyorId?: string | null;
   AssignmentTimeUtc?: string | null;
   ArrivalTimeUtc?: string | null;
+  id: string;
+  CreatedTimeUtc: string;
+  CityId: number;
+  ZoneId: number;
+  SubzoneId: number;
+  EtaMinutes?:number | null;
 }
 
 export type DashboardMetricsMessage = DashboardMetrics;

@@ -95,7 +95,6 @@ export interface CaseItem {
   cityId: number;
   zoneId: number;
   subzoneId: number;
-  registrationDateTime?:Date;
   etaMinutes?:number | null;
 }
 

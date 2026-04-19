@@ -78,8 +78,26 @@ export class StateFacade {
   }
 
   private applySurveyorEvent(msg: SurveyorEventMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
-    this.surveyors$.next(updated);
+    const updated = this.cases$.value.find((x) => x.id === msg.SurveyorId);
+    if (updated) {
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
+      return;
+    }
+    else {
+      this.surveyors$.value.push({
+        surveyorId: msg.SurveyorId,
+        name: msg.SurveyorId,
+        status: msg.Status,
+        vehicleType: msg.VehicleType,
+        latitude: msg.Latitude,
+        longitude: msg.Longitude,
+        assignedCaseCount: msg.AssignedCaseCount,
+        cityId: msg.CityId,
+        zoneId: msg.ZoneId,
+        subzoneId: msg.SubzoneId,
+      });
+      this.surveyors$.next(this.surveyors$.value);
+    }
   }
 
   private applyCaseEvent(msg: CaseEventMessage): void {
@@ -88,8 +106,23 @@ export class StateFacade {
       this.cases$.next(this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x));
       return;
     }
-    const updated = this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x);
-    this.cases$.next(updated);
+
+    this.cases$.value.push({
+      status: msg.Status,
+      assignedSurveyorId: msg.AssignedSurveyorId,
+      assignmentTimeUtc: msg.AssignmentTimeUtc,
+      arrivalTimeUtc: msg.ArrivalTimeUtc,
+      latitude: msg.Latitude,
+      longitude: msg.Longitude,
+      caseType: msg.CaseType,
+      id: msg.CaseId,
+      caseNumber: msg.CaseNumber,
+      createdTimeUtc: msg.CreatedTimeUtc,
+      cityId: msg.CityId,
+      zoneId: msg.ZoneId,
+      subzoneId: msg.SubzoneId,
+    });
+    this.cases$.next(this.cases$.value);
   }
 
   public setSurveyors(surveyors:Surveyor[]) {

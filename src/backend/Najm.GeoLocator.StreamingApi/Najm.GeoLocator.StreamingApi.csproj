@@ -18,4 +18,9 @@
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Utilities\Najm.GeoLocator.Shared.Utilities.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\simulator\pages\NajmGeoLocatorSimulator.js">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>

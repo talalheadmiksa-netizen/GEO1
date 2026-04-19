@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
 using Najm.GeoLocator.Shared.Contracts.Requests;
@@ -18,9 +19,80 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
-    { 
+    {
+        public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
+        {
+            var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
+
+            return await query.Select(c => new CaseMapDto
+            {
+                Id = c.Id,
+                CaseNumber = c.CaseNumber,
+                Status = (int)c.Status,
+                Latitude = c.Latitude,
+                Longitude = c.Longitude,
+                CityId = c.CityId,
+                CityNameAr = c.City.ArabicName,
+                CityNameEn = c.City.EnglishName,
+                ZoneId = c.ZoneId,
+                ZoneNameAr = c.Zone.ArabicName,
+                ZoneNameEn = c.Zone.EnglishName,
+                SubzoneId = c.SubzoneId,
+                SubZoneNameAr = c.Subzone.ArabicName,
+                SubZoneNameEn = c.Subzone.EnglishName,
+                RegistrationTimeUtc = c.CreatedTimeUtc,
+                AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
+            })
+                        .ToListAsync();
+        }
+
+        public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
+        {
+            int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
+            int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
+
+            var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+             .Skip((pageNumber - 1) * pageSize)
+             .Take(pageSize)
+             .Select(c => new CaseMapDto
+             {
+                 Id = c.Id,
+                 CaseNumber = c.CaseNumber,
+                 Status = (int)c.Status,
+                 Latitude = c.Latitude,
+                 Longitude = c.Longitude,
+                 CityId = c.CityId,
+                 CityNameAr = c.City.ArabicName,
+                 CityNameEn = c.City.EnglishName,
+                 ZoneId = c.ZoneId,
+                 ZoneNameAr = c.Zone.ArabicName,
+                 ZoneNameEn = c.Zone.EnglishName,
+                 SubzoneId = c.SubzoneId,
+                 SubZoneNameAr = c.Subzone.ArabicName,
+                 SubZoneNameEn = c.Subzone.EnglishName,
+                 RegistrationTimeUtc = c.CreatedTimeUtc,
+                 CreatedTimeUtc = c.CreatedTimeUtc,
+                 AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                 EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
+             })
+                        .ToListAsync();
+
+            return new PagedResult<CaseMapDto>
+            {
+                TotalCount = totalCount,
+                Items = items
+            };
+        }
+
+
+
         public async Task<List<CaseMapDto>> GetAllCasesAsync()
-        { 
+        {
             return await dbContext.Cases
                         .AsNoTracking()
                         .Select(c => new CaseMapDto
@@ -43,7 +115,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                             AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                             EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                         })
-                        .ToListAsync(); 
+                        .ToListAsync();
         }
 
         public async Task<CaseDetailsDto?> GetCaseDetailsAsync(string caseId)
@@ -56,7 +128,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     Id = c.Id,
                     CaseNumber = c.CaseNumber,
                     Status = (int)c.Status,
-                    CaseType = (int)c.CaseType, 
+                    CaseType = (int)c.CaseType,
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,
                     CityId = c.CityId,
@@ -76,7 +148,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                 })
-                .FirstOrDefaultAsync(); 
+                .FirstOrDefaultAsync();
         }
 
 
@@ -235,5 +307,50 @@ namespace Najm.GeoLocator.BusinessApi.Services
             return Result<object>.Success(new { entity.Id, request.NewSurveyorId });
         }
 
+
+
+
+
+        #region Helper Methods
+
+        private IQueryable<CaseEntity> ApplyCaseFilters(IQueryable<CaseEntity> query, CaseFilterRequest filter)
+        {
+            if (!string.IsNullOrWhiteSpace(filter.CaseNumber))
+                query = query.Where(c => c.CaseNumber.Contains(filter.CaseNumber));
+
+            if (filter.CaseType > 0)
+                query = query.Where(c => (int)c.CaseType == filter.CaseType.Value);
+
+            if (filter.Status > 0)
+                query = query.Where(c => (int)c.Status == filter.Status.Value);
+
+            if (!string.IsNullOrWhiteSpace(filter.AssignedSurveyorId))
+                query = query.Where(c => c.AssignedSurveyorId == filter.AssignedSurveyorId);
+
+            if (filter.CityId > 0)
+                query = query.Where(c => c.CityId == filter.CityId.Value);
+
+            if (filter.ZoneId > 0)
+                query = query.Where(c => c.ZoneId == filter.ZoneId.Value);
+
+            if (filter.SubzoneId > 0)
+                query = query.Where(c => c.SubzoneId == filter.SubzoneId.Value);
+
+            if (filter.FromDateUtc.HasValue)
+                query = query.Where(c => c.CreatedTimeUtc >= filter.FromDateUtc.Value);
+
+            if (filter.ToDateUtc.HasValue)
+                query = query.Where(c => c.CreatedTimeUtc <= filter.ToDateUtc.Value);
+
+            return query;
+        }
+
+
+        #endregion
+
+        public async Task ClearAllAsync()
+        {
+            await caseCacheRepository.ClearAllAsync();
+        }
     }
 }

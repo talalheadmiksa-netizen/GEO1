@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { CaseItem, Surveyor } from '../../models/domain.models';
+import { CaseItem, CaseTypeEnum, Surveyor } from '../../models/domain.models';
 import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
 
 @Component({
@@ -38,8 +38,8 @@ export class CaseManagementPageComponent {
   model: CaseItem = {
     id: 'c1a9f3d2-7b4e-4f9b-9c2a-1a2b3c4d5e6f',
     caseNumber: 'CASE-2026-0001',
-    status: 'Registered', // or 'Closed', 'Rejected', 'Arrived'
-    caseType:  'Normal', // adjust based on your enum
+    status: 1, // or 'Closed', 'Rejected', 'Arrived'
+    caseType:  CaseTypeEnum.Normal, // adjust based on your enum
     latitude: 31.9539,
     longitude: 35.9106,
     assignedSurveyorId: 's12345',

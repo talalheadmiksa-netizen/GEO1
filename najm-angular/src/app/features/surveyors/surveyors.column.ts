@@ -35,3 +35,42 @@ export const SURVEYORS_COLUMNS = (
  
   
 ];
+
+
+export const AVAILABLE_SURVEYORS_COLUMNS = (
+statusTpl:any,
+  actionsTpl:any
+): TableColumn[] => [
+  {
+    key: 'name',
+    label: 'Name',
+  
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    type:'custom',
+    template:statusTpl
+  
+  },
+  {
+    key: 'casesNo',
+    label: 'Number of cases',
+  },
+  {
+    key: 'distance',
+    label: 'Distance',
+  },
+  {
+    key: 'actions',
+    label: 'Action',
+    type: 'custom',
+    template: actionsTpl
+  },
+
+  
+  
+
+ 
+  
+];

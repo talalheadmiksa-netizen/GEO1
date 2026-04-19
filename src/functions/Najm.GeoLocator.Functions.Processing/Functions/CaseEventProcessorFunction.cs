@@ -105,7 +105,7 @@ public class CaseEventProcessorFunction(
             {
                 Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
+                CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
@@ -128,7 +128,7 @@ public class CaseEventProcessorFunction(
             {
                 Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
+                CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
@@ -150,7 +150,7 @@ public class CaseEventProcessorFunction(
             {
                 Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
+                CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
@@ -174,7 +174,7 @@ public class CaseEventProcessorFunction(
             {
                 Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
+                CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
@@ -196,7 +196,7 @@ public class CaseEventProcessorFunction(
             {
                 Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
+                CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,

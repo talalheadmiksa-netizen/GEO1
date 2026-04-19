@@ -19,27 +19,34 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     ILogger<SurveyorMapService> logger) : ISurveyorMapService
     { 
         public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync()
-        {
+        { 
             return await dbContext.Surveyors
-                .Include(s => s.Cases)
-                .Select(s => new SurveyorMapDto
-                {
-                    SurveyorId = s.Id,
-                    Name = s.Name,
-                    Status = (int)s.Status,
-                    Latitude = s.Latitude,
-                    Longitude = s.Longitude,
-                    CityId = s.CityId,
-                    ZoneId = s.ZoneId,
-                    SubzoneId = s.SubzoneId,
-                    AssignedCaseCount = s.Cases != null ? s.Cases.Count(c => c.Status == CaseStatus.Assigned) : 0
-                })
-                .ToListAsync();
+                    .AsNoTracking()
+                    .Select(s => new SurveyorMapDto
+                    {
+                        SurveyorId = s.Id,
+                        Name = s.Name,
+                        Status = (int)s.Status,
+                        Latitude = s.Latitude,
+                        Longitude = s.Longitude,
+                        CityId = s.CityId,
+                        CityNameAr = s.City.ArabicName,
+                        CityNameEn = s.City.EnglishName,
+                        ZoneId = s.ZoneId,
+                        ZoneNameAr = s.Zone.ArabicName,
+                        ZoneNameEn = s.Zone.EnglishName,
+                        SubzoneId = s.SubzoneId,
+                        SubZoneNameAr = s.Subzone.ArabicName,
+                        SubZoneNameEn = s.Subzone.EnglishName,
+                        AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                    })
+                    .ToListAsync();
         }
 
         public async Task<List<SurveyorCaseMapDto>> GetSurveyorCasesAsync(string surveyorId)
         {
             return await dbContext.Cases
+                .AsNoTracking()
                 .Where(c => c.AssignedSurveyorId == surveyorId)
                 .Select(c => new SurveyorCaseMapDto
                 {
@@ -57,6 +64,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
         {
             return await dbContext.Surveyors
+                .AsNoTracking()
                 .Where(s => s.Status == SurveyorStatus.Active)
                 .Select(s => new ReassignmentCandidateDto
                 {

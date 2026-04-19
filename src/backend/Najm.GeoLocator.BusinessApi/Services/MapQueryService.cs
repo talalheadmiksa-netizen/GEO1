@@ -30,9 +30,9 @@ public class MapQueryService(
             cases = cases.Where(x => x.SubzoneId == filter.SubzoneId).ToList();
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.CaseType))
+        if (filter.CaseType.HasValue)
         {
-            cases = cases.Where(x => x.CaseType.Equals(filter.CaseType, StringComparison.OrdinalIgnoreCase)).ToList();
+            cases = cases.Where(x => x.CaseType == filter.CaseType).ToList();
         }
 
         return new { Surveyors = surveyors, Cases = cases };

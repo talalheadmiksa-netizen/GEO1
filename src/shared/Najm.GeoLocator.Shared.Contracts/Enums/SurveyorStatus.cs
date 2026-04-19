@@ -3,8 +3,14 @@ namespace Najm.GeoLocator.Shared.Contracts.Enums;
 public enum SurveyorStatus
 {
     Active = 1,
-    Inactive = 2,
+    Offline = 2,
     OnBreak = 3,
+}
+
+public enum VehicleType
+{
+    Car = 1,
+    Motorcycle = 2,
 }
 
 public enum SurveyorWorkload

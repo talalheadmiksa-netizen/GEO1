@@ -31,10 +31,10 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory)
 
         foreach (SurveyorStatus status in Enum.GetValues<SurveyorStatus>())
         {
-            await _db.SetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus(status.ToString()), surveyor.SurveyorId);
+            await _db.SetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus((int)status), surveyor.SurveyorId);
         }
 
-        await _db.SetAddAsync(RedisKeyBuilder.SurveyorsByStatus(surveyor.Status.ToString()), surveyor.SurveyorId);
+        await _db.SetAddAsync(RedisKeyBuilder.SurveyorsByStatus(surveyor.Status), surveyor.SurveyorId);
         await _db.SetAddAsync(RedisKeyBuilder.SurveyorsByCity(surveyor.CityId), surveyor.SurveyorId);
     }
 
@@ -54,7 +54,8 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory)
                 {
                     SurveyorId = values.FirstOrDefault(x => x.Name == "SurveyorId").Value!,
                     Name = values.FirstOrDefault(x => x.Name == "Name").Value!,
-                    Status = (int)(Enum.TryParse<SurveyorStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : SurveyorStatus.Active),
+                    Status = (int)values.FirstOrDefault(x => x.Name == "Status").Value,
+                    //Status = (int)(Enum.TryParse<SurveyorStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : SurveyorStatus.Active),
                     VehicleType = (int)values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
                     AssignedCaseCount = (int)values.FirstOrDefault(x => x.Name == "AssignedCaseCount").Value,
                     Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,

@@ -8,6 +8,7 @@ namespace Najm.GeoLocator.Shared.Data;
 public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options) : DbContext(options)
 {
     public DbSet<CaseEntity> Cases => Set<CaseEntity>();
+    public DbSet<ReassignmentLog> ReassignmentLogs => Set<ReassignmentLog>(); 
     public DbSet<SurveyorEntity> Surveyors => Set<SurveyorEntity>();
     public DbSet<DashboardMetricEntity> DashboardMetrics => Set<DashboardMetricEntity>();
     public DbSet<AuditTrailEntity> AuditTrail => Set<AuditTrailEntity>();
@@ -17,18 +18,46 @@ public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options) 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<CaseEntity>().HasKey(x => x.Id);
-        modelBuilder.Entity<CaseEntity>().HasIndex(x => x.CaseNumber).IsUnique();
-        modelBuilder.Entity<SurveyorEntity>().HasKey(x => x.Id);
+        modelBuilder.Entity<SurveyorEntity>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+        });
+
+        //Later we sprate these Configs 
+        modelBuilder.Entity<CaseEntity>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasIndex(x => x.CaseNumber)
+                  .IsUnique();
+
+            entity.HasOne(c => c.Surveyor)
+                  .WithMany(s => s.Cases)
+                  .HasForeignKey(c => c.AssignedSurveyorId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ReassignmentLog>(entity =>
+        {
+            entity.HasKey(x => x.Id); 
+
+            entity.HasOne(c => c.Case)
+                  .WithMany(s => s.ReassignmentLogs)
+                  .HasForeignKey(c => c.CaseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+        
         modelBuilder.Entity<AuditTrailEntity>().HasKey(x => x.Id);
         modelBuilder.Entity<DashboardMetricEntity>().HasKey(x => x.Id);
         modelBuilder.Entity<City>().HasKey(x => x.Id);
         modelBuilder.Entity<Zone>().HasKey(x => x.Id);
         modelBuilder.Entity<Subzone>().HasKey(x => x.Id);
+
     }
 }
 
 
+//Later we remove this Factory, not needed and make it Dynamic from appsettings
 public class GeoLocatorDbContextFactory
     : IDesignTimeDbContextFactory<GeoLocatorDbContext>
 {

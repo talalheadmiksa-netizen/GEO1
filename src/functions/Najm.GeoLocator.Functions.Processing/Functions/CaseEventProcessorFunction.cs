@@ -103,10 +103,10 @@ public class CaseEventProcessorFunction(
 
             await caseCacheRepository.UpsertAsync(new CaseMapDto
             {
-                CaseId = entity.Id,
+                Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
-                Status = entity.Status,
+                CaseType = (int)entity.CaseType,
+                Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
@@ -126,10 +126,10 @@ public class CaseEventProcessorFunction(
             await dbContext.SaveChangesAsync(ct);
             await caseCacheRepository.UpsertAsync(new CaseMapDto
             {
-                CaseId = entity.Id,
+                Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
-                Status = entity.Status,
+                CaseType = (int)entity.CaseType,
+                Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
@@ -148,10 +148,10 @@ public class CaseEventProcessorFunction(
             await dbContext.SaveChangesAsync(ct);
             await caseCacheRepository.UpsertAsync(new CaseMapDto
             {
-                CaseId = entity.Id,
+                Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
-                Status = entity.Status,
+                CaseType = (int)entity.CaseType,
+                Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
@@ -172,10 +172,10 @@ public class CaseEventProcessorFunction(
             await dbContext.SaveChangesAsync(ct);
             await caseCacheRepository.UpsertAsync(new CaseMapDto
             {
-                CaseId = entity.Id,
+                Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
-                Status = entity.Status,
+                CaseType = (int)entity.CaseType,
+                Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
@@ -194,10 +194,10 @@ public class CaseEventProcessorFunction(
             await dbContext.SaveChangesAsync(ct);
             await caseCacheRepository.UpsertAsync(new CaseMapDto
             {
-                CaseId = entity.Id,
+                Id = entity.Id,
                 CaseNumber = entity.CaseNumber,
-                CaseType = entity.CaseType,
-                Status = entity.Status,
+                CaseType = (int)entity.CaseType,
+                Status = (int)entity.Status,
                 AssignedSurveyorId = entity.AssignedSurveyorId,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,

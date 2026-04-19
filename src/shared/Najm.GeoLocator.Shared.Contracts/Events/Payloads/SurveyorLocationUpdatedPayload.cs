@@ -12,7 +12,7 @@ public class SurveyorLocationUpdatedPayload
     public int? AccuracyMeters { get; set; }
     public DateTime LocationTimestampUtc { get; set; } = DateTime.UtcNow;
     public SurveyorStatus Status { get; set; } = SurveyorStatus.Active;
-    public string VehicleType { get; set; } = "Car";
+    public VehicleType VehicleType { get; set; } = VehicleType.Car;
     public int AssignedCaseCount { get; set; }
     public string? CurrentCaseId { get; set; }
     public int CityId { get; set; }

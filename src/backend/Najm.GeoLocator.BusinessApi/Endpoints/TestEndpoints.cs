@@ -1,5 +1,7 @@
+using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 
@@ -16,8 +18,8 @@ public static class TestEndpoints
             {
                 SurveyorId = "surveyor.Id",
                 Name = "surveyor.Name",
-                Status =  Shared.Contracts.Enums.SurveyorStatus.Active,
-                VehicleType = "surveyor.VehicleType",
+                Status =  (int)SurveyorStatus.Active,
+                VehicleType = (int)VehicleType.Car,
                 AssignedCaseCount = 0,
                 Latitude = 0,
                 Longitude = 0,
@@ -30,7 +32,7 @@ public static class TestEndpoints
         });
 
 
-        group.MapPost("/signalR ", async (AssignCaseRequest request, CaseCommandService service, CancellationToken ct) =>
+        group.MapPost("/signalR ", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);

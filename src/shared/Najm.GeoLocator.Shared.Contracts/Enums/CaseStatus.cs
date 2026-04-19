@@ -9,3 +9,13 @@ public enum CaseStatus
     Rejected = 5,
     Duplicate = 6
 }
+
+public enum CaseType
+{
+    Normal = 1,
+    RMS = 2,
+    Rejected = 3,
+    Assigned = 4,
+    Arrived = 5,
+}
+

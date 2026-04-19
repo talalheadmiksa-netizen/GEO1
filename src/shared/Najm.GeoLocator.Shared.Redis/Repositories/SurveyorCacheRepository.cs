@@ -1,6 +1,7 @@
-using StackExchange.Redis;
+using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
+using StackExchange.Redis;
 
 namespace Najm.GeoLocator.Shared.Redis.Repositories;
 
@@ -15,7 +16,7 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory)
         {
             new("SurveyorId", surveyor.SurveyorId),
             new("Name", surveyor.Name),
-            new("Status", surveyor.Status.ToString()),
+            new("Status", (int)surveyor.Status),
             new("VehicleType", surveyor.VehicleType),
             new("AssignedCaseCount", surveyor.AssignedCaseCount),
             new("Latitude", surveyor.Latitude),
@@ -44,22 +45,31 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory)
 
         foreach (var id in ids)
         {
-            var values = await _db.HashGetAllAsync(RedisKeyBuilder.Surveyor(id!));
-            if (values.Length == 0) continue;
-
-            list.Add(new SurveyorMapDto
+            try
             {
-                SurveyorId = values.FirstOrDefault(x => x.Name == "SurveyorId").Value!,
-                Name = values.FirstOrDefault(x => x.Name == "Name").Value!,
-                Status = Enum.TryParse<SurveyorStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : SurveyorStatus.Active,
-                VehicleType = values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
-                AssignedCaseCount = (int)values.FirstOrDefault(x => x.Name == "AssignedCaseCount").Value,
-                Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
-                Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
-                CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
-                ZoneId = (int)values.FirstOrDefault(x => x.Name == "ZoneId").Value,
-                SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value
-            });
+                var values = await _db.HashGetAllAsync(RedisKeyBuilder.Surveyor(id!));
+                if (values.Length == 0) continue;
+
+                list.Add(new SurveyorMapDto
+                {
+                    SurveyorId = values.FirstOrDefault(x => x.Name == "SurveyorId").Value!,
+                    Name = values.FirstOrDefault(x => x.Name == "Name").Value!,
+                    Status = (int)(Enum.TryParse<SurveyorStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : SurveyorStatus.Active),
+                    VehicleType = (int)values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
+                    AssignedCaseCount = (int)values.FirstOrDefault(x => x.Name == "AssignedCaseCount").Value,
+                    Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
+                    Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
+                    CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
+                    ZoneId = (int)values.FirstOrDefault(x => x.Name == "ZoneId").Value,
+                    SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value
+                });
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine("Error In SurveyorCacheRepository while retrieving active surveyors: " + ex.Message);
+            }
+
+
         }
 
         return list;

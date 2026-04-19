@@ -68,7 +68,7 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("AssignedSurveyorId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("AssignmentTimeUtc")
                         .HasColumnType("datetime2");
@@ -77,9 +77,8 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("CaseType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("CaseType")
+                        .HasColumnType("int");
 
                     b.Property<int>("CityId")
                         .HasColumnType("int");
@@ -107,38 +106,18 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssignedSurveyorId");
+
                     b.HasIndex("CaseNumber")
                         .IsUnique();
 
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("SubzoneId");
+
+                    b.HasIndex("ZoneId");
+
                     b.ToTable("Cases");
-                });
-
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.City", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ArabicName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("CountryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("EnglishName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ShortName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Cities");
                 });
 
             modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.DashboardMetricEntity", b =>
@@ -181,7 +160,41 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.ToTable("DashboardMetrics");
                 });
 
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Subzone", b =>
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArabicName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CountryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EnglishName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("ShortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Cities");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -195,10 +208,16 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.Property<string>("EnglishName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool?>("IsActive")
+                    b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ZoneId")
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<int>("ZoneId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -206,6 +225,69 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.HasIndex("ZoneId");
 
                     b.ToTable("Subzones");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArabicName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EnglishName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("Zones");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.ReassignmentLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CaseId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FromSurveyorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ReassignedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ToSurveyorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId");
+
+                    b.ToTable("ReassignmentLogs");
                 });
 
             modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.SurveyorEntity", b =>
@@ -235,57 +317,71 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.Property<int>("SubzoneId")
                         .HasColumnType("int");
 
-                    b.Property<string>("VehicleType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("VehicleType")
+                        .HasColumnType("int");
 
                     b.Property<int>("ZoneId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("SubzoneId");
+
+                    b.HasIndex("ZoneId");
+
                     b.ToTable("Surveyors");
                 });
 
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Zone", b =>
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.CaseEntity", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.SurveyorEntity", "Surveyor")
+                        .WithMany("Cases")
+                        .HasForeignKey("AssignedSurveyorId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<string>("ArabicName")
-                        .HasColumnType("nvarchar(max)");
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", "Subzone")
+                        .WithMany()
+                        .HasForeignKey("SubzoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<int>("CityId")
-                        .HasColumnType("int");
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<string>("EnglishName")
-                        .HasColumnType("nvarchar(max)");
+                    b.Navigation("City");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                    b.Navigation("Subzone");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("CityId");
-
-                    b.ToTable("Zones");
-                });
-
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Subzone", b =>
-                {
-                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Zone", "Zone")
-                        .WithMany("Subzones")
-                        .HasForeignKey("ZoneId");
+                    b.Navigation("Surveyor");
 
                     b.Navigation("Zone");
                 });
 
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Zone", b =>
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", b =>
                 {
-                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.City", "City")
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", "Zone")
+                        .WithMany("Subzones")
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Zone");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", b =>
+                {
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.City", "City")
                         .WithMany("Zones")
                         .HasForeignKey("CityId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -294,14 +390,62 @@ namespace Najm.GeoLocator.Shared.Data.Migrations
                     b.Navigation("City");
                 });
 
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.City", b =>
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.ReassignmentLog", b =>
+                {
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.CaseEntity", "Case")
+                        .WithMany("ReassignmentLogs")
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Case");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.SurveyorEntity", b =>
+                {
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Subzone", "Subzone")
+                        .WithMany()
+                        .HasForeignKey("SubzoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("City");
+
+                    b.Navigation("Subzone");
+
+                    b.Navigation("Zone");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.CaseEntity", b =>
+                {
+                    b.Navigation("ReassignmentLogs");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.City", b =>
                 {
                     b.Navigation("Zones");
                 });
 
-            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Zone", b =>
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.Location.Zone", b =>
                 {
                     b.Navigation("Subzones");
+                });
+
+            modelBuilder.Entity("Najm.GeoLocator.Shared.Data.Entities.SurveyorEntity", b =>
+                {
+                    b.Navigation("Cases");
                 });
 #pragma warning restore 612, 618
         }

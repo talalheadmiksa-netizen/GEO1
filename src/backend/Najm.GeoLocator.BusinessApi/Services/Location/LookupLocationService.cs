@@ -12,7 +12,6 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                     IEventPublisher eventPublisher,
                     ILogger<LookupLocationService> logger) : ILookupLocationService
     {
- 
 
         public async Task<List<CityDto>> GetCitiesAsync()
         {
@@ -23,7 +22,9 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                     Id = x.Id,
                     EnglishName = x.EnglishName,
                     ArabicName = x.ArabicName,
-                    ShortName = x.ShortName
+                    ShortName = x.ShortName,
+                    Latitude = x.Latitude,
+                    Longitude = x.Longitude,
                 })
                 .OrderBy(x => x.EnglishName)
                 .ToListAsync();
@@ -37,11 +38,13 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                 {
                     Id = x.Id,
                     EnglishName = x.EnglishName,
-                    ArabicName = x.ArabicName, 
+                    ArabicName = x.ArabicName,
+                    Latitude = x.Latitude,
+                    Longitude = x.Longitude,
                 })
                 .OrderBy(x => x.EnglishName)
                 .ToListAsync();
-        } 
+        }
 
         public async Task<List<SubzoneDto>> GetSubzonesAsync()
         {
@@ -51,7 +54,9 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                 {
                     Id = x.Id,
                     EnglishName = x.EnglishName,
-                    ArabicName = x.ArabicName, 
+                    ArabicName = x.ArabicName,
+                    Latitude = x.Latitude,
+                    Longitude = x.Longitude,
                 })
                 .OrderBy(x => x.EnglishName)
                 .ToListAsync();
@@ -65,7 +70,9 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                 {
                     Id = x.Id,
                     EnglishName = x.EnglishName,
-                    ArabicName = x.ArabicName
+                    ArabicName = x.ArabicName,
+                    Latitude = x.Latitude,
+                    Longitude = x.Longitude
                 })
                 .OrderBy(x => x.EnglishName)
                 .ToListAsync();
@@ -79,7 +86,9 @@ namespace Najm.GeoLocator.BusinessApi.Services.Location
                 {
                     Id = x.Id,
                     EnglishName = x.EnglishName,
-                    ArabicName = x.ArabicName
+                    ArabicName = x.ArabicName,
+                    Latitude = x.Latitude,
+                    Longitude = x.Longitude,
                 })
                 .OrderBy(x => x.EnglishName)
                 .ToListAsync();

@@ -72,8 +72,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     AssignmentTimeUtc = c.AssignmentTimeUtc,
                     ArrivalTimeUtc = c.ArrivalTimeUtc,
                     ClosedTimeUtc = c.ClosedTimeUtc,
-                    SubzoneId = c.SubzoneId,
-                    CreatedAt = c.CreatedTimeUtc,
                     AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                     AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,

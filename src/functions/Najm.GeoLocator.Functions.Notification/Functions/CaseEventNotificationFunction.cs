@@ -26,10 +26,9 @@ public class CaseEventNotificationFunction(
 
             foreach (var eventData in events)
             {
-                var envelope = JsonSerializer.Deserialize<EventEnvelope<CaseCreatedPayload>>(eventData.EventBody, options);
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<CaseEventPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
-                if (envelope.Payload.Status != null)
-                    await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.CaseEvent, cancellationToken);
+                await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.CaseEvent, cancellationToken);
                 logger.LogInformation("Broadcast case event notification.");
             }
         }

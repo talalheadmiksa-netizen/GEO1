@@ -185,14 +185,14 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 ZoneId = entity.ZoneId,
                 SubzoneId = entity.SubzoneId
             });
-            var evt = new EventEnvelope<CaseCreatedPayload>
+            var evt = new EventEnvelope<CaseEventPayload>
             {
                 EventType = EventTypes.CaseCreated,
                 PartitionKey = $"case-{entity.Id}",
                 EntityType = "Case",
                 EntityId = entity.Id,
                 Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
-                Payload = new CaseCreatedPayload
+                Payload = new CaseEventPayload
                 {
                     CaseId = entity.Id,
                     CaseNumber = entity.CaseNumber,

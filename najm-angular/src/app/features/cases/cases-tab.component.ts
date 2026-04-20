@@ -139,43 +139,7 @@ export class CasesTabComponent implements OnInit {
     }
   }
 
-  cases1 = [
-    {
-      caseNumber: 'C-1001',
-      status: 'Open',
-      caseType: 'Inspection',
-      assignedSurveyorId: '123',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Closed',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Open',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Open',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Closed',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    }
-  ];
+ 
 
 
   onSearch(value: string): void {

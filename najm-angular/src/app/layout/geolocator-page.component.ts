@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardCardsComponent } from '../features/dashboard/dashboard-cards.component';
@@ -43,7 +43,7 @@ import { CasesService } from '../features/cases/services/cases.service';
 
       <section #mapContainer class="grid grid-cols-1">
         <!-- <app-map-view  /> -->
-        <app-map-view
+        <app-map-view #map
           [latLongCoordinate] = "state.latLongCoordinate$.value" [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
         <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
           <app-cases-tab
@@ -70,11 +70,13 @@ import { CasesService } from '../features/cases/services/cases.service';
   styles: [`.shell{padding:20px;display:grid;gap:16px}.topbar{display:flex;justify-content:space-between;align-items:end}.eyebrow{text-transform:uppercase;font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.12em}h1{margin:4px 0 0;font-size:30px}nav{display:flex;gap:10px}nav a, nav button{text-decoration:none;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--text);font-weight:700}nav a.active{background:var(--brand);color:#fff}.grid-1{display:grid;grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:16px;align-items:start}.tabs{display:grid;gap:16px}@media(max-width:1200px){.grid-1{grid-template-columns:1fr}.topbar{align-items:start;gap:16px;flex-direction:column}}`]
 })
 export class GeoLocatorPageComponent implements OnInit {
+  @ViewChild('map') mapComponent!: MapViewComponent;
+
   readonly state = inject(StateFacade);
   private readonly api = inject(ApiService);
   private geoService: GeoService = inject(GeoService);
   private modal: ModelService = inject(ModelService);
-    private casesServices: CasesService = inject(CasesService);
+  private casesServices: CasesService = inject(CasesService);
 
 
   filters: FiltersModel = this.state.filters$.value;
@@ -84,7 +86,7 @@ export class GeoLocatorPageComponent implements OnInit {
     await this.loadCasesType();
 
     await this.loadCities();
-        await this.loadCasesTypes();
+    await this.loadCasesTypes();
 
     await this.restoreFiltersFromState();
     await this.state.initialize();
@@ -97,7 +99,7 @@ export class GeoLocatorPageComponent implements OnInit {
     this.lookups.cities = await firstValueFrom(this.geoService.getCities());
   }
 
-   private async loadCasesTypes(): Promise<void> {
+  private async loadCasesTypes(): Promise<void> {
     this.lookups.casesType = await firstValueFrom(this.casesServices.getCasesType());
   }
 
@@ -207,8 +209,9 @@ export class GeoLocatorPageComponent implements OnInit {
       this.state.latLongCoordinate$.next({ lat: defaultCity.latitude, long: defaultCity.longitude });
       this.lookups.zones = await firstValueFrom(this.geoService.getZones(3));
     }
-
     await this.state.applyFilters();
+    this.state.latLongCoordinate$.next({ selectedSurveyorId: "", lat: 24.7136, long: 46.6753 });
+
   }
 
   async createCase() {

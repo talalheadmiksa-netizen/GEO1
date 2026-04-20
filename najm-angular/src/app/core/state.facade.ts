@@ -86,7 +86,7 @@ export class StateFacade {
 
   private applyPagedCases(result: PagedResult<CaseItem>, page: number): void {
     const r = result as any;
-    const items: CaseItem[] = r.items  ?? [];
+    const items: CaseItem[] = r.items ?? [];
     const total: number = r.totalCount ?? items.length;
     const totalPages = Math.ceil(total / this.pageSize) || 1;
     this.cases$.next(items);
@@ -152,7 +152,9 @@ export class StateFacade {
         this.applySurveyorEvent(message.Payload as SurveyorEventMessage);
         break;
       case 'CaseEvent':
-        this.applyCaseEvent(message.Payload as CaseEventMessage);
+        let msg = message.Payload as CaseEventMessage
+        if (msg.CaseType > 0 && msg.Status > 0)
+          this.applyCaseEvent(msg);
         break;
       case 'DashboardMetrics':
         const result = camelcaseKeys(<any>message.Payload, { deep: true });

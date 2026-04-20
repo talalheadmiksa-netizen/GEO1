@@ -8,38 +8,44 @@ import { map, Observable } from 'rxjs';
 })
 export class GeoService {
 
-  private http:HttpRequestService = inject(HttpRequestService)
+  private http: HttpRequestService = inject(HttpRequestService)
 
-getCities(): Observable<LocationOption[]> {
-  return this.http.get<City[]>('/location/cities').pipe(
-    map(cities =>
-      cities.map(city => ({
-        id: city.id,
-        name: city.englishName
-      }))
-    )
-  );
-}
+  getCities(): Observable<LocationOption[]> {
+    return this.http.get<City[]>('/location/cities').pipe(
+      map(cities =>
+        cities.map(city => ({
+          id: city.id,
+          name: city.englishName,
+          latitude: city.latitude,
+          longitude: city.longitude
+        }))
+      )
+    );
+  }
 
- getZones(cityId: number): Observable<LocationOption[]> {
-  return this.http.get<Zone[]>(`/location/zones/${cityId}`).pipe(
-    map(zones =>
-      zones.map(zone => ({
-        id: zone.id,
-        name: zone.englishName 
-      }))
-    )
-  );
-}
+  getZones(cityId: number): Observable<LocationOption[]> {
+    return this.http.get<Zone[]>(`/location/zones/${cityId}`).pipe(
+      map(zones =>
+        zones.map(zone => ({
+          id: zone.id,
+          name: zone.englishName,
+          latitude: zone.latitude,
+          longitude: zone.longitude
+        }))
+      )
+    );
+  }
 
- getSubzones(zoneId: number): Observable<LocationOption[]> {
-  return this.http.get<Subzone[]>(`/location/subzones/${zoneId}`).pipe(
-    map(subzones =>
-      subzones.map(subzone => ({
-        id: subzone.id,
-        name: subzone.englishName
-      }))
-    )
-  );
-}
+  getSubzones(zoneId: number): Observable<LocationOption[]> {
+    return this.http.get<Subzone[]>(`/location/subzones/${zoneId}`).pipe(
+      map(subzones =>
+        subzones.map(subzone => ({
+          id: subzone.id,
+          name: subzone.englishName,
+          latitude: subzone.latitude,
+          longitude: subzone.longitude
+        }))
+      )
+    );
+  }
 }

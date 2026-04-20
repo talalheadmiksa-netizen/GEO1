@@ -27,6 +27,10 @@ export enum CaseTypeEnum {
   Normal = 1,
   RMS = 2
 }
+export interface LatLongCoordinate {
+  long: number;
+  lat: number;
+}
 export interface DashboardMetrics {
   totalSurveyors: number;
   activeSurveyors: number;
@@ -41,6 +45,10 @@ export interface FiltersModel {
   zoneId: number;
   subzoneId: number;
   caseType: CaseType | 'All';
+
+  city?: City | null;
+  zone?: Zone| null;
+  subzone?: Subzone| null;
 }
 
 export interface Surveyor {
@@ -70,17 +78,19 @@ export interface CaseItem {
   cityId: number;
   zoneId: number;
   subzoneId: number;
-  etaMinutes?:number | null;
+  etaMinutes?: number | null;
 }
 
 export interface LocationOption {
-  id: number | null;
+  id: number;
   name: string;
+  latitude: number;
+  longitude: number;
 }
 export interface AssignCase {
   caseId: string;
   newSurveyorId: string;
-  reasonCode?:string
+  reasonCode?: string
 }
 
 export interface GeoFilterLookup {
@@ -90,10 +100,12 @@ export interface GeoFilterLookup {
 }
 
 export interface City {
-  id: number | null;
+  id: number;
   englishName: string;
   arabicName: string;
   shortName: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface Zone {
@@ -101,6 +113,8 @@ export interface Zone {
   cityId: number;
   englishName: string;
   arabicName: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface Subzone {
@@ -108,4 +122,6 @@ export interface Subzone {
   zoneId: number;
   englishName: string;
   arabicName: string;
+  latitude: number;
+  longitude: number;
 }

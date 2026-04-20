@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, TemplateRef, ViewChild, inject, } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { CaseItem, CaseStatusEnum, CaseTypeEnum, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
+import { CaseItem, CaseStatusEnum, CaseTypeEnum, LatLongCoordinate, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_STATUS_MAP, } from "../../shared/constants/surveyor-status.map";
 import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, POLICE_CAR_SVG, INCIDENT_CASE_SVG, } from "../../shared/constants/case-status.map";
@@ -37,6 +37,24 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     @ViewChild("popupHost", { static: true })
     private readonly popupHost!: ElementRef<HTMLDivElement>;
     @ViewChild("caseStatusTpl", { static: true }) statusTpl!: TemplateRef<any>;
+
+    private _surveyors: Surveyor[] = [];
+    private _cases: CaseItem[] = [];
+    private _latLongCoordinate: LatLongCoordinate = { lat: 31.953808, long: 35.831322 };
+    
+    @Input() set latLongCoordinate(value: LatLongCoordinate) {
+    this._latLongCoordinate = value;
+    if (this.map) {
+        const newCenter = {
+            lat: value.lat,
+            lng: value.long,
+        };
+        this.map.panTo(newCenter);   // smooth move
+        this.map.setZoom(13);        // optional (adjust as needed)
+    }
+
+    this.renderSurveyors();
+}
 
     @Input() set surveyors(value: Surveyor[]) {
         this._surveyors = value;
@@ -83,8 +101,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     };
     public caseStatusEnum = CaseStatusEnum;
     public surveyorStatusEnum = SurveyorStatusEnum;
-    private _surveyors: Surveyor[] = [];
-    private _cases: CaseItem[] = [];
+
     SURVEYOR_STATUS_MAP = SURVEYOR_STATUS_MAP;
     getCaseStatusFn = getCaseStatusClass;
     getCaseStatusLabel = CASE_STATUS_TO_ICON;
@@ -151,7 +168,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.TrackerClass = this.buildTrackerClass();
 
         this.map = new google.maps.Map(this.mapHost.nativeElement, {
-            center: { lat: 31.953808, lng: 35.831322 },
+            center: { lat: this._latLongCoordinate.lat, lng: this._latLongCoordinate.long },
             zoom: 13,
             mapId: "najm-geolocator",
         });
@@ -320,7 +337,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.selectedCase = data as CaseItem;
             this.caseFields = this.buildCaseFields(data as CaseItem);
         } else {
-            debugger;
             this.selectedSurveyor = data as Surveyor;
             this.surveyorTableData = await this.buildSurveyorRows(data as any);
         }
@@ -391,7 +407,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const res = await firstValueFrom(
                 this.apiService.GetCasesBySurveyorId(s.surveyorId)
             );
-            debugger;
             // map API response to your UI format if needed
             var data = res.map((item: any) => ({
                 caseNumber: item.caseMap.caseNumber,

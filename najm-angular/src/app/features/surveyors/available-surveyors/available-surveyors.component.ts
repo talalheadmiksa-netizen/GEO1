@@ -34,7 +34,6 @@ export class AvailableSurveyorsComponent implements OnInit {
   }
 
   public assignToCase(row: any) {
-    debugger;
     const selectedSurveyor = row;
     console.log(this.caseId, selectedSurveyor.surveyorId)
     this.apiService.assignCase({ caseId: this.caseId, newSurveyorId: selectedSurveyor.surveyorId }).subscribe(res => {

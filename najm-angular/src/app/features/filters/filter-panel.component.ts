@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { FiltersModel, GeoFilterLookup } from '../../models/domain.models';
+import { City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../../models/domain.models';
 
 @Component({
   selector: 'app-filter-panel',
@@ -13,22 +13,22 @@ import { FiltersModel, GeoFilterLookup } from '../../models/domain.models';
       <div class="row">
         <label>
           <span>City</span>
-          <select [(ngModel)]="model.cityId" (ngModelChange)="cityChanged.emit($event)">
-            <option *ngFor="let city of lookups.cities" [ngValue]="city.id">{{ city.name }}</option>
+          <select [(ngModel)]="model.city" (ngModelChange)="cityChanged.emit($event)">
+            <option *ngFor="let city of lookups.cities" [ngValue]="city">{{ city.name }}</option>
           </select>
         </label>
         <label>
           <span>Zone</span>
-          <select [(ngModel)]="model.zoneId" (ngModelChange)="zoneChanged.emit($event)">
+          <select [(ngModel)]="model.zone" (ngModelChange)="zoneChanged.emit($event)">
             <option value="all">All</option>
-            <option *ngFor="let zone of lookups.zones" [value]="zone.id">{{ zone.name }}</option>
+            <option *ngFor="let zone of lookups.zones" [ngValue]="zone">{{ zone.name }}</option>
           </select>
         </label>
         <label>
           <span>Subzone</span>
-          <select [(ngModel)]="model.subzoneId" (ngModelChange)="emitChange()">
+          <select [(ngModel)]="model.subzone" (ngModelChange)="subZoneChanged.emit($event)">
             <option value="all">All</option>
-            <option *ngFor="let subzone of lookups.subzones" [value]="subzone.id">{{ subzone.name }}</option>
+            <option *ngFor="let subzone of lookups.subzones" [ngValue]="subzone">{{ subzone.name }}</option>
           </select>
         </label>
         <label>
@@ -50,8 +50,9 @@ export class FilterPanelComponent {
   @Input({ required: true }) lookups!: GeoFilterLookup;
   @Output() readonly changed = new EventEmitter<FiltersModel>();
   @Output() readonly reset = new EventEmitter<void>();
-  @Output() cityChanged = new EventEmitter<number>();
- @Output() zoneChanged = new EventEmitter<number>();
+  @Output() cityChanged = new EventEmitter<City>();
+  @Output() zoneChanged = new EventEmitter<Zone>();
+  @Output() subZoneChanged = new EventEmitter<Subzone>();
 
   emitChange(): void {
     this.changed.emit({ ...this.model });

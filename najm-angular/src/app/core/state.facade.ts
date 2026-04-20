@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, combineLatest, firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
-import { DashboardMetrics, FiltersModel, CaseItem, Surveyor } from '../models/domain.models';
+import { DashboardMetrics, FiltersModel, CaseItem, Surveyor, LatLongCoordinate } from '../models/domain.models';
 import { LocalStorageService } from './local-storage.service';
 import { SignalRService } from './signalr.service';
 import { CaseEventMessage, DashboardMetricsMessage, RealtimeEnvelope, SurveyorEventMessage, SurveyorLocationMessage } from '../models/realtime.models';
@@ -20,6 +20,7 @@ export class StateFacade {
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
+  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({lat: 31.953808, long: 35.831322});
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
   async initialize(): Promise<void> {
     const [metrics, cases, surveyors] = await Promise.all([

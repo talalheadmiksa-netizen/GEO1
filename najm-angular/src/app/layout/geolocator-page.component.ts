@@ -9,7 +9,7 @@ import { SurveyorsTabComponent } from '../features/surveyors/surveyors-tab.compo
 import { LegendTabComponent } from '../features/legend/legend-tab.component';
 import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
-import { FiltersModel, GeoFilterLookup } from '../models/domain.models';
+import { City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../models/domain.models';
 import { firstValueFrom } from 'rxjs';
 import { GeoService } from '../data-access/services/geo.service';
 import { ModelService } from '../ui-system/model/model.service';
@@ -35,12 +35,14 @@ import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-
       </header>
 
       <app-dashboard-cards [metrics]="state.metrics$.value" />
-      <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()" (cityChanged)="onCityChange($event)"
-  (zoneChanged)="onZoneChange($event)" />
+      <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()"
+       (cityChanged)="onCityChange($event)"
+      (zoneChanged)="onZoneChange($event)" 
+      (subZoneChanged)="onSubZoneChange($event)" />
 
       <section class="grid grid-cols-1">
         <!-- <app-map-view  /> -->
-         <app-map-view [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
+         <app-map-view [latLongCoordinate] = "state.latLongCoordinate$.value" [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
         <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
           <app-cases-tab [cases]="state.cases$.value" />
           <app-surveyors-tab [surveyors]="state.surveyors$.value" />
@@ -54,10 +56,10 @@ import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-
 export class GeoLocatorPageComponent implements OnInit {
   readonly state = inject(StateFacade);
   private readonly api = inject(ApiService);
-  private geoService:GeoService = inject(GeoService)
+  private geoService: GeoService = inject(GeoService)
   private modal: ModelService = inject(ModelService)
   filters: FiltersModel = this.state.filters$.value;
-  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh' }], zones: [], subzones: [] };
+  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh', latitude: 31.953808, longitude: 35.831322 }], zones: [], subzones: [] };
 
   async ngOnInit(): Promise<void> {
     await this.loadCities();
@@ -65,10 +67,8 @@ export class GeoLocatorPageComponent implements OnInit {
   }
 
   private async loadCities(): Promise<void> {
-  this.lookups.cities = await firstValueFrom(
-    this.geoService.getCities()
-  );
-}
+    this.lookups.cities = await firstValueFrom(this.geoService.getCities());
+  }
 
   onFiltersChanged(filters: FiltersModel): void {
     this.filters = filters;
@@ -76,66 +76,77 @@ export class GeoLocatorPageComponent implements OnInit {
   }
 
 
-  async onCityChange(cityId: number): Promise<void> {
-  this.filters.cityId = cityId;
+  async onCityChange(city: City): Promise<void> {
+    this.filters.cityId = city.id;
 
-  this.lookups.zones = [];
-  this.lookups.subzones = [];
+    this.lookups.zones = [];
+    this.lookups.subzones = [];
 
-  this.filters.zoneId = 0;
-  this.filters.subzoneId = 0;
+    this.filters.zoneId = 0;
+    this.filters.subzoneId = 0;
 
-  if (!cityId) return;
+    if (!city.id) return;
 
-  this.lookups.zones = await firstValueFrom(
-    this.geoService.getZones(cityId)
-  );
-}
+    this.state.latLongCoordinate$.next({ lat: city.latitude, long: city.longitude });
+    this.lookups.zones = await firstValueFrom(
+      this.geoService.getZones(city.id)
+    );
+  }
 
-async onZoneChange(zoneId: number): Promise<void> {
-  this.filters.zoneId = zoneId;
+  async onZoneChange(zone: Zone): Promise<void> {
+    this.filters.zoneId = zone.id;
 
-  this.lookups.subzones = [];
-  this.filters.subzoneId = 0;
+    this.lookups.subzones = [];
+    this.filters.subzoneId = 0;
 
-  if (!zoneId || zoneId === 0) return;
+    if (!zone?.id || zone?.id === 0) return;
+    this.state.latLongCoordinate$.next({ lat: zone.latitude, long: zone.longitude });
+    this.lookups.subzones = await firstValueFrom(
+      this.geoService.getSubzones(zone.id)
+    );
+  }
+  async onSubZoneChange(subZone: Subzone): Promise<void> {
+    this.filters.subzoneId = subZone.id;
 
-  this.lookups.subzones = await firstValueFrom(
-    this.geoService.getSubzones(zoneId)
-  );
-}
+
+    if (!subZone?.id || subZone?.id === 0) return;
+    this.state.latLongCoordinate$.next({ lat: subZone.latitude, long: subZone.longitude });
+
+  }
+
   onReset(): void {
-    this.filters = { cityId: 3, zoneId: 0 , subzoneId: 0, caseType: 'Normal' };
+    this.filters = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 'Normal' };
     this.state.setFilters(this.filters);
   }
 
-async createCase() {
+  async createCase() {
 
-  const modalRef = this.modal.open({
-    title: 'Create Case',
-    component: CaseManagementPageComponent,
-    size: 'lg',
-    data: { }
-  });
+    const modalRef = this.modal.open({
+      title: 'Create Case',
+      component: CaseManagementPageComponent,
+      size: 'lg',
+      data: {}
+    });
 
-  const result = await modalRef.result;
+    const result = await modalRef.result;
 
-  if (result) {
-    console.log('NEW CASE:', result);
+    if (result) {
+      console.log('NEW CASE:', result);
+    }
   }
-}
 
-async createSurveyor() {
+  async createSurveyor() {
 
-  const modalRef = this.modal.open({
-    title: 'Create Surveyor',
-    component: SurveyorManagementPageComponent,
-    size: 'lg'  });
+    const modalRef = this.modal.open({
+      title: 'Create Surveyor',
+      component: SurveyorManagementPageComponent,
+      size: 'lg'
+    });
 
-  const result = await modalRef.result;
+    const result = await modalRef.result;
 
-  if (result) {
-    console.log('NEW Sur:', result);
+    if (result) {
+      console.log('NEW Sur:', result);
+    }
   }
-}
 }

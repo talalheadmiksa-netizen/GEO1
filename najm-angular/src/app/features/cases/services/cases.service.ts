@@ -8,6 +8,7 @@ export interface GetCasesParams {
   cityId?: number;
   zoneId?: number;
   subZoneId?: number;
+  caseType?: string | number;
   search?: string;
 }
 

@@ -139,6 +139,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     surveyorTableColumns: TableColumn<any>[] = [];
     surveyorTableData: Array<any> = [];
 
+
     ngOnDestroy(): void {
         this.closePopup();
         this.mapClickListener?.remove();
@@ -410,7 +411,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return [];
         }
     }
-
+  
 
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";

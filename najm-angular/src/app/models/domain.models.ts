@@ -47,7 +47,7 @@ export interface FiltersModel {
   cityId: number;
   zoneId: number;
   subzoneId: number;
-  caseType: CaseTypes | 'All';
+  caseType?: number ;
 
   city?: City | null;
   zone?: Zone| null;

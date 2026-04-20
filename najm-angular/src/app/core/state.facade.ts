@@ -13,7 +13,9 @@ export class StateFacade {
   private readonly localStorage = inject(LocalStorageService);
   private readonly signalr = inject(SignalRService);
 
-  private readonly defaultFilters: FiltersModel = { cityId: 3, city: { id: 3, arabicName: 'Riyadh', englishName: 'Riyadh', shortName: 'Riyadh', latitude: 24.7136, longitude: 46.6753 }, zoneId: 0, subzoneId: 0, caseType: 'All' };
+  private readonly defaultFilters: FiltersModel = {
+    cityId: 3, zoneId: 0, subzoneId: 0, caseType: 1
+  };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
@@ -23,8 +25,8 @@ export class StateFacade {
   async initialize(): Promise<void> {
     const [metrics, cases, surveyors] = await Promise.all([
       firstValueFrom(this.api.getDashboard()),
-      firstValueFrom(this.api.getCases()),
-      firstValueFrom(this.api.getSurveyors())
+      firstValueFrom(this.api.getCases(this.toCasesParams(this.filters$.value))),
+      firstValueFrom(this.api.getSurveyors(this.toGeoParams(this.filters$.value))),
     ]);
     this.metrics$.next(metrics);
     this.cases$.next(cases);
@@ -32,6 +34,50 @@ export class StateFacade {
     await this.signalr.connect();
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
+
+  async applyFilters(): Promise<void> {
+    const [cases, surveyors] = await Promise.all([
+      firstValueFrom(this.api.getCases(this.toCasesParams(this.filters$.value))),
+      firstValueFrom(this.api.getSurveyors(this.toGeoParams(this.filters$.value))),
+    ]);
+    this.cases$.next(cases);
+    this.surveyors$.next(surveyors);
+  }
+
+  async applyCasesFilter(search?: string): Promise<void> {
+    const cases = await firstValueFrom(
+      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: search || undefined })
+    );
+    this.cases$.next(cases);
+  }
+
+  async applySurveyorsFilter(search?: string): Promise<void> {
+    const surveyors = await firstValueFrom(
+      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: search || undefined })
+    );
+    this.surveyors$.next(surveyors);
+  }
+
+  private toGeoParams(filters: FiltersModel) {
+    return {
+      cityId: filters.cityId || undefined,
+      zoneId: filters.zoneId || undefined,
+      subZoneId: filters.subzoneId || undefined,
+       caseType : filters.caseType || undefined,
+
+    };
+  }
+
+  private toCasesParams(filters: FiltersModel) {
+    return {
+      ...this.toGeoParams(filters)
+    };
+  }
+
+  // setFilters(filters: FiltersModel): void {
+  //   this.filters$.next(filters);
+  //   this.localStorage.set('najm.filters', filters);
+  // }
 
   setFilters(partial: Partial<FiltersModel>): void {
     const current = this.filters$.value;
@@ -47,6 +93,12 @@ export class StateFacade {
 
   getFilters(): FiltersModel {
     return this.filters$.value;
+  }
+
+  resetFilters(): void {
+    const reset = { ...this.defaultFilters };
+    this.filters$.next(reset);
+    this.localStorage.set('najm.filters', reset);
   }
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
     switch (message.MessageType) {

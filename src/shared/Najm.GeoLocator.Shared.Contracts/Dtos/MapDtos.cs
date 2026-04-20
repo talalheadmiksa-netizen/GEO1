@@ -35,12 +35,16 @@ public class SurveyorMapDto
 public class SurveyorCaseMapDto
 {
     public string CaseId { get; set; } = string.Empty;
+    public string CaseNumber { get; set; } = string.Empty;
     public int Status { get; set; } 
     public double Latitude { get; set; }
     public double Longitude { get; set; } 
     public int EtaMinutes { get; set; } 
     public double DistanceFromSurveyorKm { get; set; }
     public int Priority { get; set; }
+    public DateTime RegistrationTimeUtc { get; set; }
+    public DateTime? AssignmentTimeUtc { get; set; }
+    public DateTime? ArrivalTimeUtc { get; set; } 
 }
 
 

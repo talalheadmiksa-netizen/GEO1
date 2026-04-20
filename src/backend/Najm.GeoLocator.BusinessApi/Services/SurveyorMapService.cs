@@ -93,12 +93,16 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 .Select(c => new SurveyorCaseMapDto
                 {
                     CaseId = c.Id,
+                    CaseNumber = c.CaseNumber,
                     Status = (int)c.Status,
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                     DistanceFromSurveyorKm = 0, //Front
                     Priority = 0,//
+                    RegistrationTimeUtc = c.CreatedTimeUtc,
+                    AssignmentTimeUtc = c.AssignmentTimeUtc,
+                    ArrivalTimeUtc = c.ArrivalTimeUtc,
                 })
                 .ToListAsync();
         }

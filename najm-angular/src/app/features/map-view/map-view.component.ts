@@ -44,16 +44,18 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     @Input() set latLongCoordinate(value: LatLongCoordinate) {
         this._latLongCoordinate = value;
+        let zoom = 13;
         if (this.map) {
             const newCenter = {
                 lat: value.lat,
                 lng: value.long,
             };
-            if(value.selectedSurveyorId){
-                 this.updateRouteHighlights(value.selectedSurveyorId);
+            if (value.selectedSurveyorId) {
+                this.updateRouteHighlights(value.selectedSurveyorId);
+                zoom = 16;
             }
             this.map.panTo(newCenter);   // smooth move
-            this.map.setZoom(16);        // optional (adjust as needed)
+            this.map.setZoom(zoom);        // optional (adjust as needed)
         }
 
         this.renderSurveyors();
@@ -104,7 +106,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     };
     public caseStatusEnum = CaseStatusEnum;
     public surveyorStatusEnum = SurveyorStatusEnum;
-    private updateRouteHighlights(selectedSurveyorId:string): void {
+    private updateRouteHighlights(selectedSurveyorId: string): void {
         const normalStyle = {
             strokeColor: this.ROUTE_COLOR,
             strokeOpacity: 0.6,
@@ -411,7 +413,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return [];
         }
     }
-  
+
 
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";

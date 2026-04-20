@@ -120,6 +120,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                     DistanceFromSurveyorKm = 0, //Front
                     Priority = 0,//
+                    RegistrationTimeUtc = c.CreatedTimeUtc,
+                    AssignmentTimeUtc = c.AssignmentTimeUtc,
+                    ArrivalTimeUtc = c.ArrivalTimeUtc,
                 })
                 .ToListAsync();
         }

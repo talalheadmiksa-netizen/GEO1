@@ -26,8 +26,7 @@ import {
   getSurveyorStatusClasses,
   getSurveyorStatusText,
   SURVEYOR_ICON_PATH,
-  SURVEYOR_STATUS_MAP,
-  SURVEYOR_STATUS_TO_ICON,
+  SURVEYOR_STATUS_MAP,SurveyorIconKey
 } from "../../shared/constants/surveyor-status.map";
 import {
   CASE_STATUS_TO_ICON,
@@ -834,7 +833,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy , OnInit {
       marker.setPosition(newPos);
       marker.setIcon(
         this.buildSvgIcon(
-          SURVEYOR_ICON_PATH[SURVEYOR_STATUS_TO_ICON[s.status]],
+           this.getSurveyorIcon(s.vehicleType, s.status),
         ),
       );
       google.maps.event.clearListeners(marker, "click");
@@ -864,9 +863,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy , OnInit {
         new google.maps.Marker({ map: this.map, title: c.caseNumber });
 
       marker.setPosition(newPos);
-      // marker.setIcon(
-      //   this.buildSvgIcon(CASE_ICON_SVG[CASE_STATUS_TO_ICON[c.status]]),
-      // );
+      marker.setIcon(
+        this.buildSvgIcon(CASE_ICON_SVG[CASE_STATUS_TO_ICON[c.status]]),
+      );
       google.maps.event.clearListeners(marker, "click");
       marker.addListener("click", () =>
         this.ngZone.run(() =>
@@ -887,7 +886,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy , OnInit {
   private buildSvgIcon(url: string): google.maps.Icon {
     return {
       url,
-      scaledSize: new google.maps.Size(32, 32),
+      scaledSize: new google.maps.Size(50, 50),
     };
   }
 
@@ -974,4 +973,25 @@ export class MapViewComponent implements AfterViewInit, OnDestroy , OnInit {
   getClass(status: number) {
     return getSurveyorStatusClasses(status);
   }
+
+  getSurveyorIcon(vehicleType: number, status: number): string {
+  const vehicle = vehicleType === 1 ? 'car' : 'motor';
+
+  let statusKey = 'inactive';
+
+  switch (status) {
+    case 1:
+      statusKey = 'active';
+      break;
+    case 2:
+      statusKey = 'inactive';
+      break;
+    case 3:
+      statusKey = 'break';
+      break;
+  }
+
+  const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
+  return SURVEYOR_ICON_PATH[key];
+}
 }

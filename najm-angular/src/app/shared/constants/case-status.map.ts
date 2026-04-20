@@ -31,41 +31,22 @@ export const CASE_STATUS_TO_ICON: Record<number, CaseIconKey> = {
 
 
 export const CASE_ICON_SVG: Record<CaseIconKey, string> = {
-  registered: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <rect x="8" y="8" width="16" height="16" fill="#3b82f6"/>
-    </svg>
-  `,
+  registered: 'assets/map-icons/car/active.svg',
 
-  assigned: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <rect x="8" y="8" width="16" height="16" fill="#f59e0b"/>
-    </svg>
-  `,
+  assigned: 'assets/map-icons/car/active.svg',
 
-  arrived: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <rect x="8" y="8" width="16" height="16" fill="#22c55e"/>
-    </svg>
-  `,
+  arrived: 'assets/map-icons/car/active.svg',
 
-  closed: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <rect x="8" y="8" width="16" height="16" fill="#6b7280"/>
-    </svg>
-  `,
+  closed: 'assets/map-icons/car/active.svg'
+  ,
 
-  rejected: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <rect x="8" y="8" width="16" height="16" fill="#ef4444"/>
-    </svg>
-  `,
+  rejected: 
+    'assets/map-icons/car/active.svg'
+  ,
 
-  duplicate: `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-      <rect x="8" y="8" width="16" height="16" fill="#a855f7"/>
-    </svg>
-  `
+  duplicate: 
+ 'assets/map-icons/car/active.svg'
+  
 };
 
 

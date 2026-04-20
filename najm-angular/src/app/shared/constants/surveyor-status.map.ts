@@ -1,6 +1,6 @@
 import { SurveyorStatusEnum, SurveyorTypeEnum } from "../../models/domain.models";
 
-type SurveyorIconKey = 'active' | 'inactive' | 'break';
+// type SurveyorIconKey = 'active' | 'inactive' | 'break';
 
 export const SURVEYOR_STATUS_MAP = {
   [SurveyorStatusEnum.Active]: 'Active',
@@ -10,19 +10,31 @@ export const SURVEYOR_STATUS_MAP = {
 } as const satisfies Record<SurveyorStatusEnum, string>;
 
 
-export const SURVEYOR_STATUS_TO_ICON: Record<number, SurveyorIconKey> = {
-  1: 'active',
-  2: 'inactive',
-  3: 'break'
-};
 
+
+export type SurveyorIconKey =
+  | 'car_active'
+  | 'car_inactive'
+  | 'car_break'
+  | 'motor_active'
+  | 'motor_inactive'
+  | 'motor_break'; 
+
+// export const SURVEYOR_ICON_PATH: Record<SurveyorIconKey, string> = {
+//   active: 'assets/map-icons/surveyors/active.svg',
+//   inactive: 'assets/svgs/surveyor/inactive.png',
+//   break: 'assets/svgs/surveyor/break.png',
+// };
 
 export const SURVEYOR_ICON_PATH: Record<SurveyorIconKey, string> = {
-  active: 'assets/map-icons/surveyors/active.svg',
-  inactive: 'assets/svgs/surveyor/inactive.png',
-  break: 'assets/svgs/surveyor/break.png',
-};
+  car_active: 'assets/map-icons/car/active.svg',
+  car_inactive: 'assets/map-icons/car/inactive.svg',
+  car_break: 'assets/map-icons/car/break.svg',
 
+  motor_active: 'assets/map-icons/motor/active.svg',
+  motor_inactive: 'assets/map-icons/motor/inactive.svg',
+  motor_break: 'assets/map-icons/motor/break.svg',
+};
 export function getSurveyorTypeClass(type: number): string {
   switch (type) {
     case 1:

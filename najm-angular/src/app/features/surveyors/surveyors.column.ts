@@ -43,7 +43,7 @@ statusTpl:any,
   actionsTpl:any
 ): TableColumn[] => [
   {
-    key: 'name',
+    key: 'surveyorName',
     label: 'Name',
   
   },
@@ -55,11 +55,11 @@ statusTpl:any,
   
   },
   {
-    key: 'casesNo',
+    key: 'activeCasesCount',
     label: 'Number of cases',
   },
   {
-    key: 'distance',
+    key: 'distanceToCaseKm',
     label: 'Distance',
   },
   {

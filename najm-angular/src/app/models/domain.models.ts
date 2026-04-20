@@ -77,6 +77,11 @@ export interface LocationOption {
   id: number | null;
   name: string;
 }
+export interface AssignCase {
+  caseId: string;
+  newSurveyorId: string;
+  reasonCode?:string
+}
 
 export interface GeoFilterLookup {
   cities: LocationOption[];

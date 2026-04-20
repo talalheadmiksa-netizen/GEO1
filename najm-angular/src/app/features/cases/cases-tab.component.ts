@@ -91,7 +91,7 @@ export class CasesTabComponent implements OnInit {
       case 2:
         return 'RMS';
       default:
-        return 'Normal';
+        return 'Unknown';
     }
   }
   public getCaseStatusClasses(status: number): string {

@@ -35,6 +35,8 @@ public class SurveyorMapDto
 public class SurveyorCaseMapDto
 {
     public string CaseId { get; set; } = string.Empty;
+
+    public CaseMapDto CaseMap { get; set; }
     public int Status { get; set; } 
     public double Latitude { get; set; }
     public double Longitude { get; set; } 

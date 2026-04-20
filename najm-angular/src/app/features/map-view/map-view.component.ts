@@ -3,10 +3,13 @@ import { CommonModule } from "@angular/common";
 import { CaseItem, CaseStatusEnum, CaseTypeEnum, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_STATUS_MAP, } from "../../shared/constants/surveyor-status.map";
-import { CASE_STATUS_TO_ICON, CASE_ICON_SVG, getCaseStatusClass, AssignStatus, POLICE_CAR_SVG, INCIDENT_CASE_SVG, } from "../../shared/constants/case-status.map";
+import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, POLICE_CAR_SVG, INCIDENT_CASE_SVG, } from "../../shared/constants/case-status.map";
 import { SharedTableComponent, TableColumn, } from "../../ui-system/shared-table.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
+import { ApiService } from "../../core/api.service";
+import { firstValueFrom } from "rxjs";
+import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
 
 type CoordTracker = google.maps.OverlayView & {
     dismiss(): void;
@@ -26,6 +29,7 @@ type CoordTrackerCtor = new (
     styleUrl: "./map-view.component.css"
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
+    private readonly apiService = inject(ApiService);
     @ViewChild("mapHost", { static: true })
     private readonly mapHost!: ElementRef<HTMLDivElement>;
     @ViewChild("mapWrapper", { static: true })
@@ -152,7 +156,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             mapId: "najm-geolocator",
         });
         this.directionsService = new google.maps.DirectionsService();
-
+        this.directionsRenderer = new google.maps.DirectionsRenderer({
+            map: this.map, // attach it to the map
+        });
         this.directionsRenderer.setOptions({
             suppressMarkers: true,
             preserveViewport: true,
@@ -180,10 +186,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 type: "custom",
                 template: this.statusTpl,
             },
-            { key: "caseType", label: "Type" },
-            { key: "createdDate", label: "Created At" },
-            { key: "lat", label: "latitude" },
-            { key: "long", label: "longitude" },
+            { key: "caseType", label: "Case Type" },
+            { key: "createdAt", label: "Created At" },
+            { key: "city", label: "City" },
+            { key: "zone", label: "Zone" },
             { key: "etaMinutes", label: "Est Time" },
         ];
     }
@@ -299,12 +305,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId);
     }
-    private openPopup(
+    private async openPopup(
         id: string,
         latLng: google.maps.LatLng,
         type: "case" | "surveyor",
         data: CaseItem | Surveyor,
-    ): void {
+    ): Promise<void> {
         if (!this.map || !this.TrackerClass) return;
         this.closePopup();
 
@@ -314,8 +320,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.selectedCase = data as CaseItem;
             this.caseFields = this.buildCaseFields(data as CaseItem);
         } else {
+            debugger;
             this.selectedSurveyor = data as Surveyor;
-            this.surveyorTableData = this.buildSurveyorRows(data as Surveyor);
+            this.surveyorTableData = await this.buildSurveyorRows(data as any);
         }
         this.popupVisible = true;
 
@@ -379,88 +386,117 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             rows.push({ label: "ES.Time", value: c.etaMinutes ? c.etaMinutes : 0 });
         return rows;
     }
+    private async buildSurveyorRows(s: Surveyor): Promise<any[]> {
+        try {
+            const res = await firstValueFrom(
+                this.apiService.GetCasesBySurveyorId(s.surveyorId)
+            );
+            debugger;
+            // map API response to your UI format if needed
+            var data = res.map((item: any) => ({
+                caseNumber: item.caseMap.caseNumber,
+                status: item.caseMap.status,
+                caseType: UIHelper.getCaseTypeText(item.caseMap.caseType),
+                createdDate: item.caseMap.createdDate,
+                city: item.caseMap.cityNameEn,
+                zone: item.caseMap.zoneNameEn,
+                etaMinutes: item.etaMinutes,
+                createdAt: item.caseMap.registrationTimeUtc,
+            }));
+            return data;
 
-    private buildSurveyorRows(s: Surveyor): Array<any> {
-        // To do call api to get the case details by id to show it in the  popup
-        const statusLabels: Record<number, string> = {
-            1: "Active",
-            2: "Inactive",
-            3: "On Break",
-        };
-
-        return [
-            {
-                caseNumber: "C-1001",
-                status: 1,
-                caseType: "Accident",
-                createdDate: "2026-04-18",
-                lat: "30.0444",
-                long: "31.2357",
-                etaMinutes: "15",
-                createdAt: "2026-04-18 10:30",
-            },
-            {
-                caseNumber: "C-1002",
-                status: 3,
-                caseType: "Breakdown",
-                createdDate: "2026-04-17",
-                lat: "29.9792",
-                long: "31.1342",
-                etaMinutes: "0",
-                createdAt: "2026-04-17 08:15",
-            },
-            {
-                caseNumber: "C-1002",
-                status: 3,
-                caseType: "Breakdown",
-                createdDate: "2026-04-17",
-                lat: "29.9792",
-                long: "31.1342",
-                etaMinutes: "0",
-                createdAt: "2026-04-17 08:15",
-            },
-            {
-                caseNumber: "C-1002",
-                status: 3,
-                caseType: "Breakdown",
-                createdDate: "2026-04-17",
-                lat: "29.9792",
-                long: "31.1342",
-                etaMinutes: "0",
-                createdAt: "2026-04-17 08:15",
-            },
-            {
-                caseNumber: "C-1002",
-                status: 3,
-                caseType: "Breakdown",
-                createdDate: "2026-04-17",
-                lat: "29.9792",
-                long: "31.1342",
-                etaMinutes: "0",
-                createdAt: "2026-04-17 08:15",
-            },
-            {
-                caseNumber: "C-1002",
-                status: 3,
-                caseType: "Breakdown",
-                createdDate: "2026-04-17",
-                lat: "29.9792",
-                long: "31.1342",
-                etaMinutes: "0",
-                createdAt: "2026-04-17 08:15",
-            },
-            {
-                caseNumber: "C-1002",
-                status: 3,
-                caseType: "Breakdown",
-                createdDate: "2026-04-17",
-                lat: "29.9792",
-                long: "31.1342",
-                etaMinutes: "0",
-                createdAt: "2026-04-17 08:15",
-            },
-        ];
+        } catch (error) {
+            console.error('Error fetching surveyor cases', error);
+            return [];
+        }
     }
+    //     private async buildSurveyorRows(s: Surveyor): Promise<Array<any>> {
+    //         // To do call api to get the case details by id to show it in the  popup
+    //         const statusLabels: Record<number, string> = {
+    //             1: "Active",
+    //             2: "Inactive",
+    //             3: "On Break",
+    //         };
+    // return Promise.resolve(()=>{
+    //  this.apiService.GetCasesBySurveyorId(s.surveyorId).subscribe(res => {
+    //             return res;
+    //         });
+    // })
+
+
+    //         return [
+    //             {
+    //                 caseNumber: "C-1001",
+    //                 status: 1,
+    //                 caseType: "Accident",
+    //                 createdDate: "2026-04-18",
+    //                 lat: "30.0444",
+    //                 long: "31.2357",
+    //                 etaMinutes: "15",
+    //                 createdAt: "2026-04-18 10:30",
+    //             },
+    //             {
+    //                 caseNumber: "C-1002",
+    //                 status: 3,
+    //                 caseType: "Breakdown",
+    //                 createdDate: "2026-04-17",
+    //                 lat: "29.9792",
+    //                 long: "31.1342",
+    //                 etaMinutes: "0",
+    //                 createdAt: "2026-04-17 08:15",
+    //             },
+    //             {
+    //                 caseNumber: "C-1002",
+    //                 status: 3,
+    //                 caseType: "Breakdown",
+    //                 createdDate: "2026-04-17",
+    //                 lat: "29.9792",
+    //                 long: "31.1342",
+    //                 etaMinutes: "0",
+    //                 createdAt: "2026-04-17 08:15",
+    //             },
+    //             {
+    //                 caseNumber: "C-1002",
+    //                 status: 3,
+    //                 caseType: "Breakdown",
+    //                 createdDate: "2026-04-17",
+    //                 lat: "29.9792",
+    //                 long: "31.1342",
+    //                 etaMinutes: "0",
+    //                 createdAt: "2026-04-17 08:15",
+    //             },
+    //             {
+    //                 caseNumber: "C-1002",
+    //                 status: 3,
+    //                 caseType: "Breakdown",
+    //                 createdDate: "2026-04-17",
+    //                 lat: "29.9792",
+    //                 long: "31.1342",
+    //                 etaMinutes: "0",
+    //                 createdAt: "2026-04-17 08:15",
+    //             },
+    //             {
+    //                 caseNumber: "C-1002",
+    //                 status: 3,
+    //                 caseType: "Breakdown",
+    //                 createdDate: "2026-04-17",
+    //                 lat: "29.9792",
+    //                 long: "31.1342",
+    //                 etaMinutes: "0",
+    //                 createdAt: "2026-04-17 08:15",
+    //             },
+    //             {
+    //                 caseNumber: "C-1002",
+    //                 status: 3,
+    //                 caseType: "Breakdown",
+    //                 createdDate: "2026-04-17",
+    //                 lat: "29.9792",
+    //                 long: "31.1342",
+    //                 etaMinutes: "0",
+    //                 createdAt: "2026-04-17 08:15",
+    //             },
+    //         ];
+    //     }
 
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";
@@ -478,7 +514,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
     }
 
-    private renderSurveyors(): void {
+    private async renderSurveyors(): Promise<void> {
         if (!this.map) return;
 
         for (const s of this._surveyors) {
@@ -519,7 +555,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
-                this.surveyorTableData = this.buildSurveyorRows(s);
+                this.surveyorTableData = await this.buildSurveyorRows(s);
             }
         }
     }
@@ -610,13 +646,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const updatedCase = this._cases.find(c => c.id === caseId);
         if (!updatedCase) return;
-
-        marker.setIcon(
-            this.buildSvgIcon(
-                CASE_ICON_SVG[CASE_STATUS_TO_ICON[updatedCase.status]]
-            )
-        );
-
+        marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG));
         if (this.map && marker.getPosition()) {
             this.map.panTo(marker.getPosition()!);
             this.map.setZoom(15);

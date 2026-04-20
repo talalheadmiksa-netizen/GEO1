@@ -65,6 +65,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                  CaseNumber = c.CaseNumber,
                  Status = (int)c.Status,
                  Latitude = c.Latitude,
+                 CaseType = (int)c.CaseType,
                  Longitude = c.Longitude,
                  CityId = c.CityId,
                  CityNameAr = c.City.ArabicName,
@@ -259,6 +260,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
             var previousSurveyorId = entity.AssignedSurveyorId;
             entity.AssignedSurveyorId = request.NewSurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
+            entity.Status = Shared.Contracts.Enums.CaseStatus.Assigned;
             await dbContext.SaveChangesAsync(cancellationToken);
 
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>
@@ -275,10 +277,15 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     PreviousSurveyorId = previousSurveyorId ?? string.Empty,
                     NewSurveyorId = request.NewSurveyorId,
                     ReassignedAtUtc = DateTime.UtcNow,
+                    CaseType = entity.CaseType,
+                    AssignedSurveyorId = entity.AssignedSurveyorId,
                     ReasonCode = request.ReasonCode,
                     CityId = entity.CityId,
                     ZoneId = entity.ZoneId,
-                    SubzoneId = entity.SubzoneId
+                    SubzoneId = entity.SubzoneId,
+                    Status = entity.Status,
+                    Latitude = entity.Latitude,
+                    Longitude = entity.Longitude,
                 }
             };
 

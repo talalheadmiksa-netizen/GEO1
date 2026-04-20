@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, from, switchMap } from 'rxjs';
 import { AppConfigService } from './app-config.service';
-import { CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, Surveyor } from '../models/domain.models';
+import { AssignCase, CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, Surveyor } from '../models/domain.models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -14,7 +14,7 @@ export class ApiService {
       switchMap((cfg) => this.http.get<T>(`${cfg.apiBaseUrl}${path}`))
     );
   }
- private postEndpoint<T>(path: string, body: any = null): Observable<T> {
+  private postEndpoint<T>(path: string, body: any = null): Observable<T> {
     return from(this.configService.load()).pipe(
       switchMap((cfg) => this.http.post<T>(`${cfg.apiBaseUrl}${path}`, body))
     );
@@ -31,6 +31,14 @@ export class ApiService {
     return this.endpoint<CaseItem[]>('/cases/GetAll');
   }
 
+  getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
+    return this.endpoint<Surveyor[]>('/surveyors/GetAvailableSurveyors/' + caseId);
+  }
+
+  GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
+    return this.endpoint<CaseItem[]>('/surveyors/GetCasesBySurveyorId/' + id);
+  }
+
   getSurveyors(): Observable<Surveyor[]> {
     return this.endpoint<Surveyor[]>('/surveyors/GetAll');
   }
@@ -38,6 +46,12 @@ export class ApiService {
   createCase(payload: Partial<CaseItem>): Observable<unknown> {
     return from(this.configService.load()).pipe(
       switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/cases`, payload))
+    );
+  }
+
+   assignCase(payload: Partial<AssignCase>): Observable<unknown> {
+    return from(this.configService.load()).pipe(
+      switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/cases/reassign `, payload))
     );
   }
 

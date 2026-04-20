@@ -93,6 +93,27 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 .Select(c => new SurveyorCaseMapDto
                 {
                     CaseId = c.Id,
+                    CaseMap = new CaseMapDto
+                    {
+                        Id = c.Id,
+                        CaseNumber = c.CaseNumber,
+                        Status = (int)c.Status,
+                        Latitude = c.Latitude,
+                        CaseType = (int)c.CaseType,
+                        Longitude = c.Longitude,
+                        CityId = c.CityId,
+                        CityNameAr = c.City.ArabicName,
+                        CityNameEn = c.City.EnglishName,
+                        ZoneId = c.ZoneId,
+                        ZoneNameAr = c.Zone.ArabicName,
+                        ZoneNameEn = c.Zone.EnglishName,
+                        SubzoneId = c.SubzoneId,
+                        SubZoneNameAr = c.Subzone.ArabicName,
+                        SubZoneNameEn = c.Subzone.EnglishName,
+                        RegistrationTimeUtc = c.CreatedTimeUtc,
+                        AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                        EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
+                    },
                     Status = (int)c.Status,
                     Latitude = c.Latitude,
                     Longitude = c.Longitude,

@@ -6,7 +6,7 @@ import {
   TableColumn,
 } from "../../ui-system/shared-table.component";
 import { SURVEYORS_COLUMNS } from "./surveyors.column";
-
+import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
@@ -25,11 +25,11 @@ import { SURVEYORS_COLUMNS } from "./surveyors.column";
 
     <ng-template #statusTpl let-row>
       <div class="flex items-center gap-2">
-   <p
-      class="px-2 py-1 rounded-full text-xs"
-      ngClass="{{getSurveryStatusClasses( row.status)}}">
-      {{ getSurveryStatusText(row.status)}}
-    </p>
+ <p
+  class="px-2 py-1 rounded-full text-xs"
+  [ngClass]="UIHelper.getSurveryStatusClasses(row.status)">
+  {{ UIHelper.getSurveryStatusText(row.status) }}
+</p>
       </div>
     </ng-template>
 
@@ -79,6 +79,7 @@ import { SURVEYORS_COLUMNS } from "./surveyors.column";
   `,
 })
 export class SurveyorsTabComponent {
+  UIHelper = UIHelper; 
   @Input({ required: true }) surveyors: Surveyor[] = [];
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
@@ -94,65 +95,8 @@ export class SurveyorsTabComponent {
     );
   }
 
-  // surveyors1 = [
-  //   {
-  //     name: "Mohammad",
-  //     status: "Closed",
-  //     casesNo: 25,
-  //     address: "AL-Reyad",
-  //   },
-  //   {
-  //     name: "Ahmad",
-  //     status: "Closed",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  //   {
-  //     name: "Mahmoud",
-  //     status: "Open",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  //   {
-  //     name: "Mostafa",
-  //     status: "Closed",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  //   {
-  //     name: "shahd",
-  //     status: "Open",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  // ];
 
- public getSurveryStatusClasses(status: number): string {
-    switch (status) {
-      case 1:
-        return 'bg-green-100 text-green-700';   // Registered
-      case 2:
-        return 'bg-blue-100 text-blue-700';    // Assigned
-      case 3:
-        return 'bg-yellow-100 text-yellow-700';// Arrived
-      default:
-        return 'bg-gray-50 text-gray-500';     // Unknown / default
-    }
-  }
-public getSurveryStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Active';
-      case 2:
-        return 'Offline';
-      case 3:
-        return 'OnBreak';
-      default:
-        return 'Unknown Status';
-    }
-  }
+  public openSurveyorsDetails(row: any) { }
 
-  public openSurveyorsDetails(row: any) {}
-
-  viewInMap(row: any) {}
+  viewInMap(row: any) { }
 }

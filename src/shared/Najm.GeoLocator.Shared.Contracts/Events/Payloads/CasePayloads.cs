@@ -39,14 +39,19 @@ public class CaseReassignedPayload
 {
     public string CaseId { get; set; } = string.Empty;
     public string CaseNumber { get; set; } = string.Empty;
+    public CaseType CaseType { get; set; } = CaseType.Normal;
     public CaseStatus Status { get; set; } = CaseStatus.Assigned;
     public string PreviousSurveyorId { get; set; } = string.Empty;
     public string NewSurveyorId { get; set; } = string.Empty;
+    public string AssignedSurveyorId { get; set; } = string.Empty;
+    public string? AssignedSurveyorName { get; set; }
     public DateTime ReassignedAtUtc { get; set; } = DateTime.UtcNow;
     public string? ReasonCode { get; set; }
     public int CityId { get; set; }
     public int ZoneId { get; set; }
     public int SubzoneId { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
 }
 
 public class CaseStatusChangedPayload

@@ -1,0 +1,11 @@
+.feature-item {
+  @apply text-lg font-medium;
+}
+
+.stat-card {
+  @apply border border-white/20 rounded-2xl p-6 backdrop-blur;
+}
+
+.stat-card h3 {
+  @apply text-2xl font-bold;
+}

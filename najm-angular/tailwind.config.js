@@ -84,7 +84,11 @@ module.exports = {
           700: '#7E22CE',
           800: '#6B21A8',
           900: '#581C87',
-        }
+        },
+          primary: '#0f3d2e',
+      primaryLight: '#1f7a5a',
+      accent: '#22c55e'
+    
     }
 
     },

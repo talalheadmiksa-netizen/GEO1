@@ -1,0 +1,74 @@
+<header
+  class="fixed top-0 left-0 w-full z-50 transition-all duration-300"
+  [ngClass]="
+    isScrolled
+      ? 'bg-[#0f3d2e]/95 shadow-lg backdrop-blur border-b border-white/10'
+      : 'bg-transparent'
+  "
+>
+  <div class="flex items-center justify-between px-6 md:px-20 py-4">
+
+    <!-- LOGO -->
+    <div class="text-xl font-bold text-white tracking-wide">
+      najm
+    </div>
+
+    <!-- NAV -->
+    <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <a
+        routerLink="/"
+       
+      >Home</a>
+
+      <a
+        href="#services"
+        class="nav-link"
+      >Services</a>
+
+      <a class="nav-link">About</a>
+      <a class="nav-link">Contact</a>
+    </nav>
+
+    <!-- RIGHT -->
+    <div class="flex items-center gap-3">
+
+      <!-- Search -->
+      <button class="icon-btn">🔍</button>
+
+      <!-- Theme -->
+      <button class="icon-btn">🌙</button>
+
+      <!-- Language -->
+      <div class="hidden md:flex items-center gap-1 text-sm cursor-pointer text-gray-200">
+        🌐 Eng
+      </div>
+
+      <!-- Login -->
+      <button
+        class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-xl text-sm font-medium transition shadow-lg"
+      >
+        Login
+      </button>
+
+      <!-- Mobile menu -->
+      <button class="md:hidden icon-btn" (click)="toggleMenu()">
+        ☰
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- 🔥 Mobile Menu -->
+  <div
+    class="md:hidden overflow-hidden transition-all duration-300"
+    [ngClass]="menuOpen ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'"
+  >
+    <div class="px-6 pb-4 flex flex-col gap-4 text-sm bg-[#0f3d2e]/95">
+      <a routerLink="/" (click)="toggleMenu()">Home</a>
+      <a (click)="toggleMenu()">Services</a>
+      <a (click)="toggleMenu()">About</a>
+      <a (click)="toggleMenu()">Contact</a>
+    </div>
+  </div>
+</header>

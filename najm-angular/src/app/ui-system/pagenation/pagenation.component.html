@@ -1,45 +1,66 @@
-<div class="flex justify-center mt-6">
+<div *ngIf="totalPages > 0" class="flex items-center justify-between px-1 pt-4 mt-2 border-t border-gray-100">
 
-  <div class="flex items-center gap-2 bg-white border shadow-sm rounded-full px-3 py-2">
+  <!-- Items count -->
+  <span class="text-xs text-gray-500 font-medium">
+    Showing <span class="font-semibold text-gray-700">{{ fromItem }}–{{ toItem }}</span> of <span class="font-semibold text-gray-700">{{ totalCount }}</span>
+  </span>
 
-    <!-- Prev (bigger arrow) -->
+  <!-- Controls -->
+  <div class="flex items-center gap-1">
+
+    <!-- First page -->
     <button
-      class="w-11 h-11 flex items-center justify-center rounded-full
-             text-lg font-bold hover:bg-gray-100
-             disabled:opacity-40 disabled:cursor-not-allowed"
+      class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
+      (click)="goToPage(1)"
+      [disabled]="currentPage === 1"
+      title="First page"
+    >
+      «
+    </button>
+
+    <!-- Prev -->
+    <button
+      class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
       (click)="goToPage(currentPage - 1)"
       [disabled]="currentPage === 1"
+      title="Previous"
     >
       ‹
     </button>
 
-    <!-- Pages -->
+    <!-- Page numbers -->
     <ng-container *ngFor="let page of pages">
-
       <button
         (click)="goToPage(page)"
-        class="w-9 h-9 flex items-center justify-center rounded-full text-sm transition"
+        class="w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition"
         [ngClass]="{
-          'bg-blue-600 text-white shadow-md scale-110': page === currentPage,
+          'bg-blue-600 text-white shadow-sm': page === currentPage,
           'text-gray-600 hover:bg-gray-100': page !== currentPage
         }"
       >
         {{ page }}
       </button>
-
     </ng-container>
 
-    <!-- Next (bigger arrow) -->
+    <!-- Next -->
     <button
-      class="w-11 h-11 flex items-center justify-center rounded-full
-             text-lg font-bold hover:bg-gray-100
-             disabled:opacity-40 disabled:cursor-not-allowed"
+      class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
       (click)="goToPage(currentPage + 1)"
       [disabled]="currentPage === totalPages"
+      title="Next"
     >
       ›
     </button>
 
-  </div>
+    <!-- Last page -->
+    <button
+      class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
+      (click)="goToPage(totalPages)"
+      [disabled]="currentPage === totalPages"
+      title="Last page"
+    >
+      »
+    </button>
 
+  </div>
 </div>

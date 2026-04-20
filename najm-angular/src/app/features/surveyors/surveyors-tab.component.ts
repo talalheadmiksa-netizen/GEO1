@@ -17,27 +17,29 @@ import { PagenationComponent } from "../../ui-system/pagenation/pagenation.compo
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
-    <div class="p-4 card h-full">
+    <div class="p-4 card h-full flex flex-col">
       <div class="mb-3 flex items-center justify-between">
-        <p  class="text-base font-extrabold ">
-          Surveyors
-        </p>
+        <p class="text-base font-extrabold">Surveyors</p>
         <div>
           <app-search-input (search)="onSearch($event)"></app-search-input>
         </div>
       </div>
 
-      <app-shared-table
-        [data]="surveyors"
-        [columns]="columns"
-        [loading]="false"
-      >
-      </app-shared-table>
-      <!-- <app-pagenation
-      [currentPage]="page"
-  [totalPages]="totalPages"
-  (pageChange)="onPageChange($event)"
-      ></app-pagenation> -->
+      <div class="flex-1 min-h-0 overflow-auto">
+        <app-shared-table
+          [data]="surveyors"
+          [columns]="columns"
+          [loading]="false">
+        </app-shared-table>
+      </div>
+
+      <app-pagenation
+        [currentPage]="page"
+        [totalPages]="totalPages"
+        [totalCount]="totalCount"
+        [pageSize]="pageSize"
+        (pageChange)="onPageChange($event)">
+      </app-pagenation>
     </div>
 
     <ng-template #statusTpl let-row>
@@ -105,12 +107,13 @@ export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
   readonly state = inject(StateFacade);
-  @Input({ required: false }) page: number = 1
+  @Input() page: number = 1;
+  @Input() totalPages: number = 1;
+  @Input() totalCount: number = 0;
+  @Input() pageSize: number = 10;
 
-  @Input({ required: false }) totalPages: number = 1;
-
-  @Output() emitSearch = new EventEmitter()
-  @Output() pageChangEmitter = new EventEmitter()
+  @Output() emitSearch = new EventEmitter<string>();
+  @Output() pageChangEmitter = new EventEmitter<number>();
 
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;

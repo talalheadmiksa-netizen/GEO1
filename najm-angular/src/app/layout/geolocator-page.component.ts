@@ -46,8 +46,22 @@ import { CasesService } from '../features/cases/services/cases.service';
         <app-map-view
           [latLongCoordinate] = "state.latLongCoordinate$.value" [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
         <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
-          <app-cases-tab [cases]="(state.cases$ | async) ?? []" (emitSearch)="onCasesSearch($event)" />
-          <app-surveyors-tab [surveyors]="state.surveyors$.value" (emitSearch)="onSurveyorsSearch($event)" />
+          <app-cases-tab
+            [cases]="(state.cases$ | async) ?? []"
+            [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
+            [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
+            [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
+            [pageSize]="state.pageSize"
+            (emitSearch)="onCasesSearch($event)"
+            (pageChange)="onCasesPageChange($event)" />
+          <app-surveyors-tab
+            [surveyors]="(state.surveyors$ | async) ?? []"
+            [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
+            [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
+            [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
+            [pageSize]="state.pageSize"
+            (emitSearch)="onSurveyorsSearch($event)"
+            (pageChangEmitter)="onSurveyorsPageChange($event)" />
           <app-legend-tab />
         </div>
       </section>
@@ -170,6 +184,14 @@ export class GeoLocatorPageComponent implements OnInit {
 
   async onSurveyorsSearch(query: string): Promise<void> {
     await this.state.applySurveyorsFilter(query);
+  }
+
+  async onCasesPageChange(page: number): Promise<void> {
+    await this.state.changeCasesPage(page);
+  }
+
+  async onSurveyorsPageChange(page: number): Promise<void> {
+    await this.state.changeSurveyorsPage(page);
   }
 
   async onReset(): Promise<void> {

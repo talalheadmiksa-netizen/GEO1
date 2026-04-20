@@ -5,13 +5,14 @@ import { SharedTableComponent, TableColumn } from '../../ui-system/shared-table.
 import { CASES_COLUMNS } from './cases.column';
 import { StateFacade } from '../../core/state.facade';
 import { SearchInputComponent } from '../../ui-system/search-input/search-input/search-input.component';
+import { PagenationComponent } from '../../ui-system/pagenation/pagenation.component';
 
 @Component({
   selector: 'app-cases-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
-    <div class="p-4 card h-full">
+    <div class="p-4 card h-full flex flex-col">
 
       <div class="mb-3 flex items-center justify-between">
         <p class="text-base font-extrabold">Cases</p>
@@ -20,11 +21,21 @@ import { SearchInputComponent } from '../../ui-system/search-input/search-input/
         </div>
       </div>
 
-      <app-shared-table
-        [data]="cases"
-        [columns]="columns"
-        [loading]="false">
-      </app-shared-table>
+      <div class="flex-1 min-h-0 overflow-auto">
+        <app-shared-table
+          [data]="cases"
+          [columns]="columns"
+          [loading]="false">
+        </app-shared-table>
+      </div>
+
+      <app-pagenation
+        [currentPage]="currentPage"
+        [totalPages]="totalPages"
+        [totalCount]="totalCount"
+        [pageSize]="pageSize"
+        (pageChange)="onPageChange($event)">
+      </app-pagenation>
 
     </div>
 
@@ -58,8 +69,13 @@ import { SearchInputComponent } from '../../ui-system/search-input/search-input/
 export class CasesTabComponent implements OnInit {
   readonly state = inject(StateFacade);
   @Input({ required: true }) cases: CaseItem[] = [];
+  @Input() currentPage: number = 1;
+  @Input() totalPages: number = 1;
+  @Input() totalCount: number = 0;
+  @Input() pageSize: number = 6;
 
   @Output() emitSearch = new EventEmitter<string>();
+  @Output() pageChange = new EventEmitter<number>();
 
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
@@ -164,6 +180,10 @@ export class CasesTabComponent implements OnInit {
 
   onSearch(value: string): void {
     this.emitSearch.emit(value);
+  }
+
+  onPageChange(page: number): void {
+    this.pageChange.emit(page);
   }
 
   public openCase(row: CaseItem) {

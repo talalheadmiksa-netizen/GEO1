@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, combineLatest, firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
-import { DashboardMetrics, FiltersModel, CaseItem, Surveyor, LatLongCoordinate } from '../models/domain.models';
+import { DashboardMetrics, FiltersModel, CaseItem, Surveyor, LatLongCoordinate, PagedResult } from '../models/domain.models';
 import { LocalStorageService } from './local-storage.service';
 import { SignalRService } from './signalr.service';
 import { CaseEventMessage, DashboardMetricsMessage, RealtimeEnvelope, SurveyorEventMessage, SurveyorLocationMessage } from '../models/realtime.models';
@@ -22,40 +22,84 @@ export class StateFacade {
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
   readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({ lat: 24.7136, long: 46.6753 });
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
+
+  readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
+  readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
+
+  readonly pageSize = 6;
+  private casesSearch = '';
+  private surveyorsSearch = '';
+
   async initialize(): Promise<void> {
-    const [metrics, cases, surveyors] = await Promise.all([
+    const [metrics, casesResult, surveyorsResult] = await Promise.all([
       firstValueFrom(this.api.getDashboard()),
-      firstValueFrom(this.api.getCases(this.toCasesParams(this.filters$.value))),
-      firstValueFrom(this.api.getSurveyors(this.toGeoParams(this.filters$.value))),
+      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
+      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
     ]);
     this.metrics$.next(metrics);
-    this.cases$.next(cases);
-    this.surveyors$.next(surveyors);
+    this.applyPagedCases(casesResult, 1);
+    this.applyPagedSurveyors(surveyorsResult, 1);
     await this.signalr.connect();
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
   async applyFilters(): Promise<void> {
-    const [cases, surveyors] = await Promise.all([
-      firstValueFrom(this.api.getCases(this.toCasesParams(this.filters$.value))),
-      firstValueFrom(this.api.getSurveyors(this.toGeoParams(this.filters$.value))),
+    this.casesSearch = '';
+    this.surveyorsSearch = '';
+    const [casesResult, surveyorsResult] = await Promise.all([
+      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
+      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
     ]);
-    this.cases$.next(cases);
-    this.surveyors$.next(surveyors);
+    this.applyPagedCases(casesResult, 1);
+    this.applyPagedSurveyors(surveyorsResult, 1);
   }
 
   async applyCasesFilter(search?: string): Promise<void> {
-    const cases = await firstValueFrom(
-      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: search || undefined })
+    this.casesSearch = search || '';
+    const result = await firstValueFrom(
+      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: 1, pageSize: this.pageSize })
     );
-    this.cases$.next(cases);
+    this.applyPagedCases(result, 1);
   }
 
   async applySurveyorsFilter(search?: string): Promise<void> {
-    const surveyors = await firstValueFrom(
-      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: search || undefined })
+    this.surveyorsSearch = search || '';
+    const result = await firstValueFrom(
+      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.pageSize })
     );
-    this.surveyors$.next(surveyors);
+    this.applyPagedSurveyors(result, 1);
+  }
+
+  async changeCasesPage(page: number): Promise<void> {
+    const result = await firstValueFrom(
+      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: page, pageSize: this.pageSize })
+    );
+    this.applyPagedCases(result, page);
+  }
+
+  async changeSurveyorsPage(page: number): Promise<void> {
+    const result = await firstValueFrom(
+      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: page, pageSize: this.pageSize })
+    );
+    this.applyPagedSurveyors(result, page);
+  }
+
+  private applyPagedCases(result: PagedResult<CaseItem>, page: number): void {
+    const r = result as any;
+    const items: CaseItem[] = r.items  ?? [];
+    const total: number = r.totalCount ?? items.length;
+    const totalPages = Math.ceil(total / this.pageSize) || 1;
+    this.cases$.next(items);
+    this.casesPagination$.next({ currentPage: page, totalPages, totalCount: total });
+  }
+
+  private applyPagedSurveyors(result: PagedResult<Surveyor>, page: number): void {
+    const r = result as any;
+    const items: Surveyor[] = r.items ?? [];
+    const total: number = r.totalCount ?? items.length;
+    const totalPages = Math.ceil(total / this.pageSize) || 1;
+    this.surveyors$.next(items);
+    this.surveyorsPagination$.next({ currentPage: page, totalPages, totalCount: total });
   }
 
   private toGeoParams(filters: FiltersModel) {
@@ -63,14 +107,13 @@ export class StateFacade {
       cityId: filters.cityId || undefined,
       zoneId: filters.zoneId || undefined,
       subZoneId: filters.subzoneId || undefined,
-       caseType : filters.caseType || undefined,
-
     };
   }
 
   private toCasesParams(filters: FiltersModel) {
     return {
-      ...this.toGeoParams(filters)
+      ...this.toGeoParams(filters),
+      caseType: filters.caseType || undefined,
     };
   }
 

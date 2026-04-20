@@ -121,6 +121,11 @@ export interface AssignCase {
   reasonCode?: string
 }
 
+export interface PagedResult<T> {
+  items: T[];
+  total: number;
+}
+
 export interface GeoFilterLookup {
   cities: LocationOption[];
   zones: LocationOption[];

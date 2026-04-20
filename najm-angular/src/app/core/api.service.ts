@@ -2,13 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, from, switchMap } from 'rxjs';
 import { AppConfigService } from './app-config.service';
-import { AssignCase, CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, Surveyor } from '../models/domain.models';
+import { AssignCase, CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, PagedResult, Surveyor } from '../models/domain.models';
 
 export interface GeoFilterPayload {
   cityId?: number;
   zoneId?: number;
   subZoneId?: number;
   search?: string;
+  pageNumber?: number;
+  pageSize?: number;
 }
 
 export interface CaseFilterPayload extends GeoFilterPayload {
@@ -45,8 +47,8 @@ export class ApiService {
     return this.endpoint<GeoFilterLookup>('/lookups/geography');
   }
 
-  getCases(filters: CaseFilterPayload = {}): Observable<CaseItem[]> {
-    return this.postEndpoint<CaseItem[]>('/cases/Get', this.cleanPayload(filters));
+  getCases(filters: CaseFilterPayload = {}): Observable<PagedResult<CaseItem>> {
+    return this.postEndpoint<PagedResult<CaseItem>>('/cases/GetPagination', this.cleanPayload(filters));
   }
 
   getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
@@ -57,8 +59,8 @@ export class ApiService {
     return this.endpoint<CaseItem[]>('/surveyors/GetCasesBySurveyorId/' + id);
   }
 
-  getSurveyors(filters: GeoFilterPayload = {}): Observable<Surveyor[]> {
-    return this.postEndpoint<Surveyor[]>('/surveyors/Get', this.cleanPayload(filters));
+  getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
+    return this.postEndpoint<PagedResult<Surveyor>>('/surveyors/GetPagination', this.cleanPayload(filters));
   }
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {

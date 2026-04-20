@@ -11,7 +11,7 @@ public static class CaseEndpoints
     {
         var group = app.MapGroup("/api/cases").WithTags("Cases");
 
-        group.MapPost("/Create", async (CreateCaseRequest request, ICaseMapService service , CancellationToken ct) =>
+        group.MapPost("/Create", async (CreateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.CreateCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
@@ -40,7 +40,7 @@ public static class CaseEndpoints
             var result = await service.GetCasesPaginationAsync(filter);
             return Results.Ok(result);
         });
-        group.MapGet("/GetAll", async (ICaseMapService s) =>  s.GetCasesPaginationAsync(new CaseFilterRequest()).Result.Items);
+        group.MapGet("/GetAll", async (ICaseMapService s) => s.GetCasesPaginationAsync(new CaseFilterRequest() { PageSize = 1000, PageNumber = 0 }).Result.Items);
 
         group.MapGet("/ClearAllAsync", (ICaseMapService s) => s.ClearAllAsync());
 

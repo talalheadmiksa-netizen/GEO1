@@ -28,6 +28,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
             {
                 Id = c.Id,
                 CaseNumber = c.CaseNumber,
+                CaseType = (int)c.CaseType,
                 Status = (int)c.Status,
                 Latitude = c.Latitude,
                 Longitude = c.Longitude,
@@ -44,7 +45,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                 EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
             })
-                        .ToListAsync();
+            .OrderByDescending(c=>c.CaseType)
+            .ToListAsync();
         }
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
@@ -81,7 +83,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                  AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                  EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
              })
-                        .ToListAsync();
+             .ToListAsync();
 
             return new PagedResult<CaseMapDto>
             {

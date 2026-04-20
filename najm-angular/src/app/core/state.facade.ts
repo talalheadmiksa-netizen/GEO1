@@ -20,7 +20,7 @@ export class StateFacade {
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
-  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({lat: 31.953808, long: 35.831322});
+  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({lat: 24.7136, long: 46.6753});
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
   async initialize(): Promise<void> {
     const [metrics, cases, surveyors] = await Promise.all([

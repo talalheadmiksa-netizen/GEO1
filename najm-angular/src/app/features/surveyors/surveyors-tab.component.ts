@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef, ViewChild } from "@angular/core";
+import { Component, inject, Input, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Surveyor } from "../../models/domain.models";
 import {
@@ -7,6 +7,7 @@ import {
 } from "../../ui-system/shared-table.component";
 import { SURVEYORS_COLUMNS } from "./surveyors.column";
 import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
+import { StateFacade } from "../../core/state.facade";
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
@@ -79,9 +80,9 @@ import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
   `,
 })
 export class SurveyorsTabComponent {
-  UIHelper = UIHelper; 
+  UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
-
+  readonly state = inject(StateFacade);
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
 
@@ -98,5 +99,8 @@ export class SurveyorsTabComponent {
 
   public openSurveyorsDetails(row: any) { }
 
-  viewInMap(row: any) { }
+  viewInMap(row: any) {
+    debugger;
+    this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
+  }
 }

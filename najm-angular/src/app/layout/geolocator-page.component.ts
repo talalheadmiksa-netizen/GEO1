@@ -59,7 +59,7 @@ export class GeoLocatorPageComponent implements OnInit {
   private geoService: GeoService = inject(GeoService)
   private modal: ModelService = inject(ModelService)
   filters: FiltersModel = this.state.filters$.value;
-  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh', latitude: 31.953808, longitude: 35.831322 }], zones: [], subzones: [] };
+  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh', latitude: 24.7136, longitude: 46.6753 }], zones: [], subzones: [] };
 
   async ngOnInit(): Promise<void> {
     await this.loadCities();

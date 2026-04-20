@@ -39,8 +39,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     @ViewChild("caseStatusTpl", { static: true }) statusTpl!: TemplateRef<any>;
 
     private _surveyors: Surveyor[] = [];
-    private _cases: CaseItem[] = [];
-    private _latLongCoordinate: LatLongCoordinate = { lat: 31.953808, long: 35.831322 };
+    private _cases: CaseItem[] = []; 
+    private _latLongCoordinate: LatLongCoordinate = { lat: 24.7136, long: 46.6753 };
     
     @Input() set latLongCoordinate(value: LatLongCoordinate) {
     this._latLongCoordinate = value;

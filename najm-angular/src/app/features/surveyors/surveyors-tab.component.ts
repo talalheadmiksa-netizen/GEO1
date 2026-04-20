@@ -100,7 +100,6 @@ export class SurveyorsTabComponent {
   public openSurveyorsDetails(row: any) { }
 
   viewInMap(row: any) {
-    debugger;
     this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
   }
 }

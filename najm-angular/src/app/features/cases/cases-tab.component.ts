@@ -1,8 +1,9 @@
-import { Component, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, inject, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CaseItem } from '../../models/domain.models';
 import { SharedTableComponent, TableColumn } from '../../ui-system/shared-table.component';
 import { CASES_COLUMNS } from './cases.column';
+import { StateFacade } from '../../core/state.facade';
 
 @Component({
   selector: 'app-cases-tab',
@@ -48,7 +49,7 @@ import { CASES_COLUMNS } from './cases.column';
   `,
 })
 export class CasesTabComponent implements OnInit {
-
+  readonly state = inject(StateFacade);
   @Input({ required: true }) cases: CaseItem[] = [];
 
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
@@ -153,7 +154,7 @@ export class CasesTabComponent implements OnInit {
 
 
   public openCase(row: any) {
-    alert("hello case " + row.caseNumber)
+    this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
   }
 
 }

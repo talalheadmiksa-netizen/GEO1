@@ -4,6 +4,17 @@ import { Observable, from, switchMap } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 import { AssignCase, CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, Surveyor } from '../models/domain.models';
 
+export interface GeoFilterPayload {
+  cityId?: number;
+  zoneId?: number;
+  subZoneId?: number;
+  search?: string;
+}
+
+export interface CaseFilterPayload extends GeoFilterPayload {
+  caseType?: string | number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
@@ -19,6 +30,13 @@ export class ApiService {
       switchMap((cfg) => this.http.post<T>(`${cfg.apiBaseUrl}${path}`, body))
     );
   }
+
+  private cleanPayload(payload: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(payload).filter(([_, v]) => v != null && v !== '' && v !== 0)
+    );
+  }
+
   getDashboard(): Observable<DashboardMetrics> {
     return this.endpoint<DashboardMetrics>('/dashboard/metrics');
   }
@@ -27,8 +45,8 @@ export class ApiService {
     return this.endpoint<GeoFilterLookup>('/lookups/geography');
   }
 
-  getCases(): Observable<CaseItem[]> {
-    return this.endpoint<CaseItem[]>('/cases/GetAll');
+  getCases(filters: CaseFilterPayload = {}): Observable<CaseItem[]> {
+    return this.postEndpoint<CaseItem[]>('/cases/Get', this.cleanPayload(filters));
   }
 
   getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
@@ -39,8 +57,8 @@ export class ApiService {
     return this.endpoint<CaseItem[]>('/surveyors/GetCasesBySurveyorId/' + id);
   }
 
-  getSurveyors(): Observable<Surveyor[]> {
-    return this.endpoint<Surveyor[]>('/surveyors/GetAll');
+  getSurveyors(filters: GeoFilterPayload = {}): Observable<Surveyor[]> {
+    return this.postEndpoint<Surveyor[]>('/surveyors/Get', this.cleanPayload(filters));
   }
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {

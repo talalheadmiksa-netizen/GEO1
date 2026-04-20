@@ -20,21 +20,19 @@ import { City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../../models
         <label>
           <span>Zone</span>
           <select [(ngModel)]="model.zone" (ngModelChange)="zoneChanged.emit($event)">
-            <option value="all">All</option>
             <option *ngFor="let zone of lookups.zones" [ngValue]="zone">{{ zone.name }}</option>
           </select>
         </label>
         <label>
           <span>Subzone</span>
           <select [(ngModel)]="model.subzone" (ngModelChange)="subZoneChanged.emit($event)">
-            <option value="all">All</option>
             <option *ngFor="let subzone of lookups.subzones" [ngValue]="subzone">{{ subzone.name }}</option>
           </select>
         </label>
         <label>
           <span>Case Type</span>
           <select [(ngModel)]="model.caseType" (ngModelChange)="emitChange()">
-             <option *ngFor="let caseType of lookups.casesType" [value]="caseType.id">{{ caseType.name }}</option>
+            <option *ngFor="let caseType of lookups.casesType" [value]="caseType.id">{{ caseType.name }}</option>
           </select>
         </label>
         <button type="button" class="reset" (click)="reset.emit()">Reset</button>

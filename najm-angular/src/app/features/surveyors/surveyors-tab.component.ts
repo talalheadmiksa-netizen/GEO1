@@ -94,11 +94,10 @@ import { PagenationComponent } from "../../ui-system/pagenation/pagenation.compo
       </div>
     </ng-template>
 
-    <ng-template #statusTpl let-row>
+    <ng-template #vehicleType let-row>
   <span [ngClass]="typeClassMap(row.vehicleType)">
-{{ SurveyorTypeEnum[row.vehicleType] }}
+    {{ SurveyorTypeEnum[row.vehicleType] }}
   </span>
-  
 </ng-template>
   `,
 })

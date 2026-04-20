@@ -2,8 +2,8 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnDe
 import { CommonModule } from "@angular/common";
 import { CaseItem, CaseStatusEnum, CaseTypeEnum, LatLongCoordinate, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
-import { SURVEYOR_STATUS_MAP, } from "../../shared/constants/surveyor-status.map";
-import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, POLICE_CAR_SVG, INCIDENT_CASE_SVG, } from "../../shared/constants/case-status.map";
+import { SURVEYOR_ICON_PATH, SURVEYOR_STATUS_MAP, SurveyorIconKey, } from "../../shared/constants/surveyor-status.map";
+import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, INCIDENT_CASE_SVG } from "../../shared/constants/case-status.map";
 import { SharedTableComponent, TableColumn, } from "../../ui-system/shared-table.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
@@ -76,13 +76,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private modal: ModelService = inject(ModelService)
     private routePolylines = new Map<string, google.maps.Polyline>();
     private routeCache = new Map<string, string>();
-    private buildSvgIcon(svg: string): google.maps.Icon {
-        return {
-            url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
-            scaledSize: new google.maps.Size(34, 34), // keep light & sharp
-            anchor: new google.maps.Point(17, 17),
-        };
-    }
+    
+  private buildSvgIcon(url: string): google.maps.Icon {
+    return {
+      url,
+      scaledSize: new google.maps.Size(40, 40),
+    };
+  }
+
     private map?: google.maps.Map;
     private directionsRenderer!: google.maps.DirectionsRenderer;
     private directionsService!: google.maps.DirectionsService;
@@ -456,8 +457,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 );
             }
 
-            // 🚓 POLICE CAR SVG ICON (clean + light)
-            marker.setIcon(this.buildSvgIcon(POLICE_CAR_SVG));
+            marker.setIcon(this.buildSvgIcon( this.getSurveyorIcon(s.vehicleType, s.status)));
 
             google.maps.event.clearListeners(marker, "click");
             marker.addListener("click", () =>
@@ -492,8 +492,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
             marker.setPosition(newPos);
 
-            // 🚨 INCIDENT SVG ICON
-            marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG));
+            const iconKey = CASE_STATUS_TO_ICON[c.status] ?? 'registered';
+
+            marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
 
             google.maps.event.clearListeners(marker, "click");
             marker.addListener("click", () =>
@@ -563,7 +564,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const updatedCase = this._cases.find(c => c.id === caseId);
         if (!updatedCase) return;
-        marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG));
+         const iconKey = CASE_STATUS_TO_ICON[updatedCase.status] ?? 'registered';
+
+        marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
         if (this.map && marker.getPosition()) {
             this.map.panTo(marker.getPosition()!);
             this.map.setZoom(15);
@@ -580,5 +583,29 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
     }
+
+
+      getSurveyorIcon(vehicleType: number, status: number): string {
+
+        const vehicle = vehicleType === 1 ? 'car' : 'motor';
+
+  let statusKey = 'inactive';
+
+  switch (status) {
+    case 1:
+      statusKey = 'active';
+      break;
+    case 2:
+      statusKey = 'inactive';
+      break;
+    case 3:
+      statusKey = 'break';
+      break;
+  }
+
+  const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
+  return SURVEYOR_ICON_PATH[key];
+}
+
 
 }

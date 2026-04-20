@@ -74,7 +74,7 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
@@ -88,10 +88,10 @@ export class StateFacade {
     }
     else {
       this.surveyors$.value.push({
-        id: msg.SurveyorId,
+        surveyorId: msg.SurveyorId,
         name: msg.SurveyorId,
         status: updateStatus,
-        VehicleType: msg.VehicleType,
+        vehicleType: msg.VehicleType,
         latitude: msg.Latitude,
         longitude: msg.Longitude,
         assignedCaseCount: msg.AssignedCaseCount,

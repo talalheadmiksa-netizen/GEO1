@@ -1,5 +1,4 @@
-import { Component, inject, Input, TemplateRef, ViewChild } from "@angular/core";
-import { Component, EventEmitter, Input, Output, TemplateRef, ViewChild } from "@angular/core";
+import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Surveyor, SurveyorTypeEnum } from "../../models/domain.models";
 import {
@@ -107,9 +106,9 @@ export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
   readonly state = inject(StateFacade);
-    @Input({ required: true }) page: number = 1
+    @Input({ required: false }) page: number = 1
 
-      @Input({ required: true }) totalPages: number = 1;
+      @Input({ required: false }) totalPages: number = 1;
 
   @Output() emitSearch = new EventEmitter()
     @Output() pageChangEmitter = new EventEmitter()
@@ -144,52 +143,15 @@ SurveyorTypeEnum = SurveyorTypeEnum;
         this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
     }
 
- public getSurveryStatusClasses(status: number): string {
-    switch (status) {
-      case 1:
-        return 'bg-green-100 text-green-700';   // Registered
-      case 2:
-        return 'bg-blue-100 text-blue-700';    // Assigned
-      case 3:
-        return 'bg-yellow-100 text-yellow-700';// Arrived
-      default:
-        return 'bg-gray-50 text-gray-500';     // Unknown / default
-    }
-    }
+
 
     onSearch(value: string): void {
         this.emitSearch.emit(value)
     }
-public getSurveryStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Active';
-      case 2:
-        return 'Offline';
-      case 3:
-        return 'OnBreak';
-      default:
-        return 'Unknown Status';
-    }
-  //     name: "shahd",
 
-  public openSurveyorsDetails(row: any) {}
 
-  viewInMap(row: any) {}
-  // ];
 
- public getSurveryStatusClasses(status: number): string {
-    switch (status) {
-      case 1:
-        return 'bg-green-100 text-green-700';   // Registered
-      case 2:
-        return 'bg-blue-100 text-blue-700';    // Assigned
-      case 3:
-        return 'bg-yellow-100 text-yellow-700';// Arrived
-      default:
-        return 'bg-gray-50 text-gray-500';     // Unknown / default
-    }
-  }
+
 public getSurveryStatusText(status: number): string {
     switch (status) {
       case 1:
@@ -203,7 +165,4 @@ public getSurveryStatusText(status: number): string {
     }
   }
 
-  public openSurveyorsDetails(row: any) {}
-
-  viewInMap(row: any) {}
 }

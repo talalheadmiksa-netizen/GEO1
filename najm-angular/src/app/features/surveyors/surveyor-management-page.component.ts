@@ -35,7 +35,7 @@ export class SurveyorManagementPageComponent {
    modalRef = inject(MODAL_REF);
    
   private readonly api = inject(ApiService);
-  model: Surveyor = { name: '', status: 1, VehicleType: SurveyorTypeEnum.Car, latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, surveyorId: "" };
+  model: Surveyor = { name: '', status: 1, vehicleType: SurveyorTypeEnum.Car, latitude: 24.7136, longitude: 46.6753, subzoneId: 0, cityId: 0, zoneId: 0, assignedCaseCount: 5, surveyorId: "" };
 
   submit(): void {
     this.modalRef.close({

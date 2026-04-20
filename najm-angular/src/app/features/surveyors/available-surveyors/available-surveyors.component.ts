@@ -21,20 +21,20 @@ import { getSurveyorStatusClasses, getSurveyorStatusText } from "../../../shared
 })
 export class AvailableSurveyorsComponent implements OnInit {
 
-  private caseServices:CasesService = inject(CasesService)
-  private surveyorsService:SurveyorsService = inject(SurveyorsService)
+  private caseServices: CasesService = inject(CasesService)
+  private surveyorsService: SurveyorsService = inject(SurveyorsService)
 
   UIHelper = UIHelper;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
 
-   data = inject(MODAL_DATA);
-   modalRef = inject(MODAL_REF);
-   public isAssigned:boolean = false;
-   availableSurveyors:AvailableSurveyor[] = [];
-   private caseId: string = this.data.selectedCase.id;
-   public disabled:boolean = false;
-   AssignStatus = AssignStatus;
+  data = inject(MODAL_DATA);
+  modalRef = inject(MODAL_REF);
+  public isAssigned: boolean = false;
+  availableSurveyors: AvailableSurveyor[] = [];
+  private caseId: string = this.data.selectedCase.id;
+  public disabled: boolean = false;
+  AssignStatus = AssignStatus;
   private readonly apiService = inject(ApiService);
   surveyors: Surveyor[] = [];
   public columns: TableColumn[] = [];
@@ -47,51 +47,52 @@ export class AvailableSurveyorsComponent implements OnInit {
     });
     console.log(this.data)
     this.isAssigned = this.data.assigned === this.AssignStatus.Assign ? true : false;
-    
+
   }
 
-private getAvailableSurveyors(){
-  this.surveyorsService.getAvailableSurveyors(this.caseId).subscribe({
-    next:(result:AvailableSurveyor[])=>{
-      this.availableSurveyors = result;
+  private getAvailableSurveyors() {
+    this.surveyorsService.getAvailableSurveyors(this.caseId).subscribe({
+      next: (result: AvailableSurveyor[]) => {
+        this.availableSurveyors = result;
 
-    }
-  })
-}
+      }
+    })
+  }
 
   public assignToCase(row: any) {
-     this.disabled = true;
+    this.disabled = true;
     const selectedSurveyor = row;
     const payload = {
-      caseId:this.caseId , surveyorId:selectedSurveyor.id
+      caseId: this.caseId,
+      surveyorId: selectedSurveyor.surveyorId,
+      newSurveyorId: selectedSurveyor.surveyorId
     }
-
-    const api$ = this.isAssigned ? this.caseServices.assignCase(payload) : this.caseServices.reAssignCase(payload);
+    const api$ = this.isAssigned ? this.caseServices.reAssignCase(payload) : this.caseServices.reAssignCase(payload);
 
     api$.subscribe({
-      next:(result:any)=>{
+      next: (result: any) => {
         this.disabled = true;
-this.modalRef.close({
-      surveyorName: selectedSurveyor.name,
-      surveyorId: selectedSurveyor.id
-    });
+        this.modalRef.close({
+          surveyorName: selectedSurveyor.name,
+          surveyorId: selectedSurveyor.id
+        });
       },
-      error:(error:Error)=>{
+      error: (error: Error) => {
         this.disabled = false;
         console.error(error.message)
       }
     })
-     
+
 
   }
 
-getText(status: number) {
-  return getSurveyorStatusText(status);
-}
+  getText(status: number) {
+    return getSurveyorStatusText(status);
+  }
 
-getClass(status: number) {
-  return getSurveyorStatusClasses(status);
-}
- 
+  getClass(status: number) {
+    return getSurveyorStatusClasses(status);
+  }
+
 
 }

@@ -1,5 +1,4 @@
-import { Component, inject, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CaseItem } from '../../models/domain.models';
 import { SharedTableComponent, TableColumn } from '../../ui-system/shared-table.component';

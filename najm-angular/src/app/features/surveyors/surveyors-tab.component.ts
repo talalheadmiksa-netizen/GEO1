@@ -1,17 +1,19 @@
 import { Component, EventEmitter, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { Surveyor } from "../../models/domain.models";
+import { Surveyor, SurveyorTypeEnum } from "../../models/domain.models";
 import {
   SharedTableComponent,
   TableColumn,
 } from "../../ui-system/shared-table.component";
 import { SURVEYORS_COLUMNS } from "./surveyors.column";
 import { SearchInputComponent } from "../../ui-system/search-input/search-input/search-input.component";
+import { getSurveyorTypeClass } from "../../shared/constants/surveyor-status.map";
+import { PagenationComponent } from "../../ui-system/pagenation/pagenation.component";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule, SharedTableComponent , SearchInputComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
     <div class="p-4 card h-full">
       <div class="mb-3 flex items-center justify-between">
@@ -29,6 +31,11 @@ import { SearchInputComponent } from "../../ui-system/search-input/search-input/
         [loading]="false"
       >
       </app-shared-table>
+      <!-- <app-pagenation
+      [currentPage]="page"
+  [totalPages]="totalPages"
+  (pageChange)="onPageChange($event)"
+      ></app-pagenation> -->
     </div>
 
     <ng-template #statusTpl let-row>
@@ -84,70 +91,62 @@ import { SearchInputComponent } from "../../ui-system/search-input/search-input/
         </button>
       </div>
     </ng-template>
+
+    <ng-template #statusTpl let-row>
+  <span [ngClass]="typeClassMap(row.vehicleType)">
+{{ SurveyorTypeEnum[row.vehicleType] }}
+  </span>
+  
+</ng-template>
   `,
 })
 export class SurveyorsTabComponent {
   @Input({ required: true }) surveyors: Surveyor[] = [];
+    @Input({ required: true }) page: number = 1
+
+      @Input({ required: true }) totalPages: number = 1;
+
   @Output() emitSearch = new EventEmitter()
+    @Output() pageChangEmitter = new EventEmitter()
+
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
+  @ViewChild("vehicleType", { static: true }) vehicleType!: TemplateRef<any>;
 
   public columns: TableColumn[] = [];
 
+ 
+onPageChange(newPage: number) {
+  this.page = newPage;
+  this.pageChangEmitter.emit( this.page )
+}
+
+  typeClassMap = getSurveyorTypeClass;
+SurveyorTypeEnum = SurveyorTypeEnum;
   public ngOnInit(): void {
     this.columns = SURVEYORS_COLUMNS(
       this.viewInMap.bind(this),
       this.statusTpl,
-      this.actionsTpl,
+      this.actionsTpl,this.vehicleType
     );
   }
 
-  // surveyors1 = [
-  //   {
-  //     name: "Mohammad",
-  //     status: "Closed",
-  //     casesNo: 25,
-  //     address: "AL-Reyad",
-  //   },
-  //   {
-  //     name: "Ahmad",
-  //     status: "Closed",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  //   {
-  //     name: "Mahmoud",
-  //     status: "Open",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  //   {
-  //     name: "Mostafa",
-  //     status: "Closed",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  //   {
-  //     name: "shahd",
-  //     status: "Open",
-  //     casesNo: 20,
-  //     address: "AL-Madena",
-  //   },
-  // ];
-
+ 
  public getSurveryStatusClasses(status: number): string {
     switch (status) {
       case 1:
-        return 'bg-green-100 text-green-700';   // Registered
+        return 'bg-green-100 text-green-700';   // active
       case 2:
-        return 'bg-blue-100 text-blue-700';    // Assigned
+        return 'bg-blue-100 text-blue-700';    // offline
       case 3:
-        return 'bg-yellow-100 text-yellow-700';// Arrived
+        return 'bg-yellow-100 text-yellow-700';// break
       default:
         return 'bg-gray-50 text-gray-500';     // Unknown / default
     }
   }
+
+  
 public getSurveryStatusText(status: number): string {
     switch (status) {
       case 1:
@@ -166,9 +165,6 @@ public getSurveryStatusText(status: number): string {
   viewInMap(row: any) {}
 
   onSearch(value: string): void {
-  // this.filters.search = value;
-  // this.loadSurveyors();
-
   this.emitSearch.emit(value)
 }
 }

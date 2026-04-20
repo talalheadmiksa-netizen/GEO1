@@ -9,6 +9,11 @@ import {
 } from "../surveyors.column";
 import { NgClass } from "@angular/common";
 import { MODAL_DATA, MODAL_REF } from "../../../ui-system/model/modal.tokens";
+import { AssignStatus } from "../../../shared/constants/case-status.map";
+import { CasesService } from "../../cases/services/cases.service";
+import { SurveyorsService } from "../services/surveyors.service";
+import { AvailableSurveyor } from "../models/available-surveyor.mode";
+import { getSurveyorStatusClasses, getSurveyorStatusText } from "../../../shared/constants/surveyor-status.map";
 
 @Component({
   selector: "app-available-surveyors",
@@ -18,73 +23,72 @@ import { MODAL_DATA, MODAL_REF } from "../../../ui-system/model/modal.tokens";
   styleUrl: "./available-surveyors.component.css",
 })
 export class AvailableSurveyorsComponent implements OnInit {
+
+  private caseServices:CasesService = inject(CasesService)
+  private surveyorsService:SurveyorsService = inject(SurveyorsService)
+
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
 
    data = inject(MODAL_DATA);
    modalRef = inject(MODAL_REF);
-
-   private caseId: number = this.data.selectedCase.id;
+   public isAssigned:boolean = false;
+   availableSurveyors:AvailableSurveyor[] = [];
+   private caseId: string = this.data.selectedCase.id;
    public disabled:boolean = false;
-
+   AssignStatus = AssignStatus;
   public columns: TableColumn[] = [];
 
   public ngOnInit(): void {
+    this.getAvailableSurveyors()
     this.columns = AVAILABLE_SURVEYORS_COLUMNS(this.statusTpl, this.actionsTpl);
     console.log(this.data)
+    this.isAssigned = this.data.assigned === this.AssignStatus.Assign ? true : false;
+    
   }
 
+private getAvailableSurveyors(){
+  this.surveyorsService.getAvailableSurveyors(this.caseId).subscribe({
+    next:(result:AvailableSurveyor[])=>{
+      this.availableSurveyors = result;
+
+    }
+  })
+}
+
   public assignToCase(row: any) {
-    // should here disable the button once when click on it util response return from backend
-    // this.disabled = true;
+     this.disabled = true;
     const selectedSurveyor = row;
-    // those values for assign/reassign: 
-    console.log(this.caseId , selectedSurveyor.id)
-     this.modalRef.close({
+    const payload = {
+      caseId:this.caseId , surveyorId:selectedSurveyor.id
+    }
+
+    const api$ = this.isAssigned ? this.caseServices.assignCase(payload) : this.caseServices.reAssignCase(payload);
+
+    api$.subscribe({
+      next:(result:any)=>{
+        this.disabled = true;
+this.modalRef.close({
       surveyorName: selectedSurveyor.name,
       surveyorId: selectedSurveyor.id
     });
+      },
+      error:(error:Error)=>{
+        this.disabled = false;
+        console.error(error.message)
+      }
+    })
+     
 
   }
 
+getText(status: number) {
+  return getSurveyorStatusText(status);
+}
 
+getClass(status: number) {
+  return getSurveyorStatusClasses(status);
+}
  
 
-  surveyors1 = [
-    {
-    id:1,
-      name: "Mohammad",
-      status: 1,
-      casesNo: 25,
-      distance: "1 km",
-    },
-    {
-      id:2,
-      name: "Ahmad",
-      status: 2,
-      casesNo: 20,
-      distance: "1 km",
-    },
-    {
-      id:3,
-      name: "Mahmoud",
-      status: 3,
-      casesNo: 20,
-      distance: "1 km",
-    },
-    {
-      id:4,
-      name: "Mostafa",
-      status: 2,
-      casesNo: 2,
-      distance: "1 km",
-    },
-    {
-      id:5,
-      name: "shahd",
-      status: 1,
-      casesNo: 20,
-      distance: "1 km",
-    },
-  ];
 }

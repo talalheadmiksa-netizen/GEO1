@@ -16,6 +16,7 @@ import { ModelService } from '../ui-system/model/model.service';
 import { CaseManagementPageComponent } from '../features/cases/case-management-page.component';
 import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-management-page.component';
 import { GetSurveyorsParams, SurveyorsService } from '../features/surveyors/services/surveyors.service';
+import { CasesService, GetCasesParams } from '../features/cases/services/cases.service';
 
 @Component({
   selector: 'app-geolocator-page',
@@ -43,8 +44,8 @@ import { GetSurveyorsParams, SurveyorsService } from '../features/surveyors/serv
         <!-- <app-map-view [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" /> -->
          <app-map-view  />
         <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
-          <app-cases-tab [cases]="state.cases$.value" />
-          <app-surveyors-tab [surveyors]="state.surveyors$.value" (emitSearch)="search($event)" />
+          <app-cases-tab [cases]="state.cases$.value" (emitSearch)="searchCases($event)" />
+          <app-surveyors-tab [surveyors]="state.surveyors$.value" (emitSearch)="search($event)" [page]="page" [totalPages]="totalPages" (pageChangEmitter)="onPageChange($event)" />
           <app-legend-tab />
         </div>
       </section>
@@ -54,25 +55,24 @@ import { GetSurveyorsParams, SurveyorsService } from '../features/surveyors/serv
 })
 export class GeoLocatorPageComponent implements OnInit {
   readonly state = inject(StateFacade);
-  private readonly api = inject(ApiService);
   private geoService:GeoService = inject(GeoService)
   private modal: ModelService = inject(ModelService)
   private surveyorsService = inject(SurveyorsService);
+  private casesService = inject(CasesService);
   filters: FiltersModel = this.state.filters$.value;
-  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh' }], zones: [], subzones: [] };
+  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh' }], zones: [], subzones: [] , casesType:[] };
 
+  allSurveyors: any[] = [];
+surveyors: any[] = [];
+
+page = 1;
+pageSize = 10;
+totalItems = 0;
+totalPages = 0;
   async ngOnInit(): Promise<void> {
     await this.loadCities();
+    await this.loadCasesTypes()
     await this.state.initialize();
-
-    this.state.filters$.pipe(
-  switchMap(filters => {
-    const params = this.buildSurveyorsParams(filters);
-    return this.surveyorsService.getSurveyors(params);
-  })
-).subscribe(res => {
-  // this.surveyors = res.items;
-});
   }
 
   private async loadCities(): Promise<void> {
@@ -81,6 +81,11 @@ export class GeoLocatorPageComponent implements OnInit {
   );
 }
 
+ private async loadCasesTypes(): Promise<void> {
+  this.lookups.casesType = await firstValueFrom(
+    this.casesService.getCasesType()
+  );
+}
 onFiltersChanged(filters: FiltersModel) {
   this.state.setFilters(filters);
   this.triggerSurveyorsLoad()
@@ -165,54 +170,68 @@ async createSurveyor() {
 
 private searchText = '';
 search(text: string) {
-   this.searchText = text;
+  this.searchText = text;
   this.triggerSurveyorsLoad();
+}
+
+private casesSearchText = '';
+searchCases(text: string) {
+  this.casesSearchText = text;
+  this.triggerCasesLoad();
+}
+
+private triggerCasesLoad(): void {
+  this.state.filters$.pipe(take(1)).subscribe(filters => {
+    const params: GetCasesParams = {
+      cityId: filters.cityId ?? undefined,
+      zoneId: filters.zoneId || undefined,
+      subZoneId: filters.subzoneId || undefined,
+      search: this.casesSearchText || undefined
+    };
+
+    this.casesService.getCases(params).subscribe(res => {
+      this.state.setCases(res);
+    });
+  });
 }
 
 private triggerSurveyorsLoad(): void {
   this.state.filters$.pipe(take(1)).subscribe(filters => {
 
     const params: GetSurveyorsParams = {
-      page: 1,
-      pageSize: 10,
       cityId: filters.cityId ?? undefined,
       zoneId: filters.zoneId || undefined,
       subZoneId: filters.subzoneId || undefined,
-      search: this.searchText || undefined // 👈 local
+      search: this.searchText || undefined 
     };
 
     this.surveyorsService.getSurveyors(params)
       .subscribe(res => {
         // this.surveyors = res.items;
+        this.state.setSurveyors(res)
+         this.allSurveyors = res.items; 
+        this.totalItems = res.items.length;
+
+        this.applyPagination()
+
       });
 
   });
+
+  
 }
 
-private loadSurveyors(filters: FiltersModel): void {
-  const params: GetSurveyorsParams = {
-    page: 1,
-    pageSize: 10,
-    cityId: filters.cityId ?? undefined,
-    zoneId: filters.zoneId || undefined,
-    subZoneId: filters.subzoneId || undefined,
-    search: filters.search || undefined
-  };
+applyPagination(): void {
+  const start = (this.page - 1) * this.pageSize;
+  const end = start + this.pageSize;
 
-  this.surveyorsService.getSurveyors(params)
-    .subscribe(res => {
-      // this.surveyors = res.items;
-    });
+  this.surveyors = this.allSurveyors.slice(start, end);
 }
 
-private buildSurveyorsParams(filters: FiltersModel): GetSurveyorsParams {
-  return {
-    page: 1,
-    pageSize: 10,
-    cityId: filters.cityId ?? undefined,
-    zoneId: filters.zoneId || undefined,
-    subZoneId: filters.subzoneId || undefined,
-    search: filters.search || undefined
-  };
+onPageChange(page: number) {
+  this.page = page;
+  this.applyPagination();
 }
+
+
 }

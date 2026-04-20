@@ -34,9 +34,7 @@ import { FiltersModel, GeoFilterLookup } from '../../models/domain.models';
         <label>
           <span>Case Type</span>
           <select [(ngModel)]="model.caseType" (ngModelChange)="emitChange()">
-            <option value="Normal">Normal</option>
-            <option value="RMS">RMS</option>
-            <option value="All">All</option>
+             <option *ngFor="let caseType of lookups.casesType" [value]="caseType.id">{{ caseType.name }}</option>
           </select>
         </label>
         <button type="button" class="reset" (click)="reset.emit()">Reset</button>

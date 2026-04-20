@@ -1,17 +1,23 @@
-import { Component, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CaseItem } from '../../models/domain.models';
 import { SharedTableComponent, TableColumn } from '../../ui-system/shared-table.component';
 import { CASES_COLUMNS } from './cases.column';
+import { SearchInputComponent } from '../../ui-system/search-input/search-input/search-input.component';
 
 @Component({
   selector: 'app-cases-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent],
   template: `
     <div class="p-4 card h-full">
-      
-      <div class="text-base font-extrabold mb-3">Cases</div>
+
+      <div class="mb-3 flex items-center justify-between">
+        <p class="text-base font-extrabold">Cases</p>
+        <div>
+          <app-search-input (search)="onSearch($event)"></app-search-input>
+        </div>
+      </div>
 
       <app-shared-table
         [data]="cases"
@@ -51,6 +57,8 @@ import { CASES_COLUMNS } from './cases.column';
 export class CasesTabComponent implements OnInit {
 
   @Input({ required: true }) cases: CaseItem[] = [];
+
+  @Output() emitSearch = new EventEmitter<string>();
 
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
@@ -152,6 +160,10 @@ export class CasesTabComponent implements OnInit {
     }
   ];
 
+
+  onSearch(value: string): void {
+    this.emitSearch.emit(value);
+  }
 
   public openCase(row: any) {
     alert("hello case " + row.caseNumber)

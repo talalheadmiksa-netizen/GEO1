@@ -61,7 +61,7 @@ export interface Surveyor {
   surveyorId: string;
   name?: string;
   status: number ;
-  vehicleType?: number;
+  vehicleType: number;
 
   latitude: number;
   longitude: number;
@@ -107,6 +107,7 @@ export interface GeoFilterLookup {
   cities: LocationOption[];
   zones: LocationOption[];
   subzones: LocationOption[];
+  casesType?:LocationOption[]
 }
 
 export interface City {

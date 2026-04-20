@@ -125,8 +125,11 @@ export class StateFacade {
     this.cases$.next(this.cases$.value);
   }
 
-  public setSurveyors(surveyors:Surveyor[]) {
-    this.surveyors$.next(surveyors)
+  public setSurveyors(surveyors: Surveyor[]) {
+    this.surveyors$.next(surveyors);
+  }
 
+  public setCases(cases: CaseItem[]) {
+    this.cases$.next(cases);
   }
 }

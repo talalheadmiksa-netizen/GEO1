@@ -2,7 +2,7 @@ import { TableColumn } from '../../ui-system/shared-table.component';
 
 export const SURVEYORS_COLUMNS = (
   viewInMap: (row: any) => void,
-  statusTpl: any , actionsTpl:any
+  statusTpl: any , actionsTpl:any , vehicleTpl:any
 ): TableColumn[] => [
   {
     key: 'name',
@@ -26,6 +26,11 @@ export const SURVEYORS_COLUMNS = (
     label: 'Number of cases',
     type: 'text'
   },
+  {
+    key: 'vehicleType',
+    label: 'Vehicle Type',
+    type: 'custom',template:vehicleTpl
+  },
   
   {
     key: 'actions',
@@ -43,7 +48,7 @@ statusTpl:any,
   actionsTpl:any
 ): TableColumn[] => [
   {
-    key: 'name',
+    key: 'surveyorName',
     label: 'Name',
   
   },
@@ -55,11 +60,11 @@ statusTpl:any,
   
   },
   {
-    key: 'casesNo',
+    key: 'activeCasesCount',
     label: 'Number of cases',
   },
   {
-    key: 'distance',
+    key: 'distanceToCaseKm',
     label: 'Distance',
   },
   {

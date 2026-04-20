@@ -6,6 +6,7 @@ import {
   Input,
   NgZone,
   OnDestroy,
+  OnInit,
   Output,
   TemplateRef,
   ViewChild,
@@ -22,6 +23,8 @@ import {
 } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import {
+  getSurveyorStatusClasses,
+  getSurveyorStatusText,
   SURVEYOR_ICON_PATH,
   SURVEYOR_STATUS_MAP,
   SURVEYOR_STATUS_TO_ICON,
@@ -38,7 +41,9 @@ import {
 } from "../../ui-system/shared-table.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
-
+import { SurveyorsService } from "../surveyors/services/surveyors.service";
+import { SurveyorCases } from "../cases/models/surveyoe-cases.model";
+import { CASES_SURVEYOR_COLUMNS } from "../cases/cases.column";
 
 type CoordTracker = google.maps.OverlayView & {
   dismiss(): void;
@@ -66,121 +71,122 @@ type CoordTrackerCtor = new (
         <div class="badge success">Push updates enabled</div>
       </div>
 
-      <!-- ── Test bar (remove in production) ─────────────────────────── -->
-      <div class="test-bar">
-        <span class="test-label">Real-time test:</span>
-        <button class="test-btn" (click)="testMoveMarker()">
-          Move Surveyor S1 → step {{ testStep + 1 }} /
-          {{ testPositions.length }}
-        </button>
-        <button class="test-btn" (click)="testMoveCase()">
-          Move Case C1 → step {{ testCaseStep + 1 }} /
-          {{ testCasePositions.length }}
-        </button>
-        <span class="test-hint"
-          >Open a popup first, then click a move button to see it follow.</span
-        >
-      </div>
+     
 
       <div class="map-wrapper" #mapWrapper>
         <div #mapHost class="map-host"></div>
 
         <!-- popup-host is moved into mapHost on fullscreen so it stays on top -->
         <div #popupHost class="popup-host">
-        <!-- ── Floating popup ────────────────────────────────────────── -->
-        <div
-          *ngIf="popupVisible"
-          class="map-popup"
-          [style.left.px]="popupX"
-          [style.top.px]="popupY"
-        >
-          <!-- Case popup -->
-          <ng-container *ngIf="popupType === 'case' && selectedCase">
-            <div class="popup-card">
-              <div
-                class="popup-header"
-                [ngStyle]="{ background: caseColor(selectedCase.status) }"
-              >
-                <span class="popup-badge">Case</span>
-                <span class="popup-title">{{ selectedCase.caseNumber }}</span>
-              </div>
-              <div class="popup-body">
-                <div *ngFor="let f of caseFields" class="popup-row">
-                  <span class="popup-label">{{ f.label }}</span>
-                  <span class="popup-value">{{ f.value }}</span>
-                </div>
-                @if (selectedCase.status === caseStatusEnum.Registered) {
-                  <button class="popup-btn" (click)="assignToCase(selectedCase , AssignStatus.Assign)">Assign</button>
-                }
-                @if (selectedCase.status === caseStatusEnum.Assigned) {
-                  <button class="popup-btn" (click)="assignToCase(selectedCase , AssignStatus.ReAssign)">Reassign</button>
-                }
-              </div>
-            </div>
-          </ng-container>
-
-          <!-- Surveyor popup -->
-          <ng-container *ngIf="popupType === 'surveyor' && selectedSurveyor">
-            <div class="popup-card">
-              <div
-                class="popup-header"
-                [ngStyle]="{
-                  background: surveyorColor(selectedSurveyor.status),
-                }"
-              >
-                <span class="popup-badge">Surveyor</span>
-                <span class="popup-title">{{ selectedSurveyor.name }}</span>
-              </div>
-              <div class="popup-body--table">
+          <!-- ── Floating popup ────────────────────────────────────────── -->
+          <div
+            *ngIf="popupVisible"
+            class="map-popup"
+            [style.left.px]="popupX"
+            [style.top.px]="popupY"
+          >
+            <!-- Case popup -->
+            <ng-container *ngIf="popupType === 'case' && selectedCase">
+              <div class="popup-card">
                 <div
-                  class="bg-white rounded-xl shadow-sm border p-3 flex items-center justify-between mb-2"
+                  class="popup-header"
+                  [ngStyle]="{ background: caseColor(selectedCase.status) }"
                 >
-                  <!-- Left -->
-                  <div class="flex items-center gap-3">
-                    <!-- Status Badge -->
-                    <span
-                      class="px-3 py-1 text-xs rounded-full font-medium"
-                      [ngClass]="{
-                        'bg-green-100 text-green-700':
-                          selectedSurveyor.status === surveyorStatusEnum.Active,
-                        'bg-yellow-100 text-yellow-700':
-                          selectedSurveyor.status ===
-                          surveyorStatusEnum.Inactive,
-                        'bg-gray-100 text-gray-600':
-                          selectedSurveyor.status ===
-                          surveyorStatusEnum.OnBreak,
-                      }"
-                    >
-                      {{ getSurveyorStatus(selectedSurveyor.status) }}
-                    </span>
-
-                    <!-- Type -->
-                    <span class="text-sm text-gray-600">
-                      {{
-                        selectedSurveyor.vehicleType === 1
-                          ? "Motorcycle"
-                          : "Car"
-                      }}
-                    </span>
-                  </div>
-
-                  <!-- Right -->
-                  <div class="text-sm font-semibold text-gray-800">
-                    {{ selectedSurveyor.assignedCaseCount }} Cases
-                  </div>
+                  <span class="popup-badge">Case</span>
+                  <span class="popup-title">{{ selectedCase.caseNumber }}</span>
                 </div>
-
-                <app-shared-table
-                  [data]="surveyorTableData"
-                  [columns]="surveyorTableColumns"
-                />
+                <div class="popup-body">
+                  <div *ngFor="let f of caseFields" class="popup-row">
+                    <span class="popup-label">{{ f.label }}</span>
+                    <span class="popup-value">{{ f.value }}</span>
+                  </div>
+                  @if (selectedCase.status === caseStatusEnum.Registered) {
+                    <button
+                      class="popup-btn"
+                      (click)="assignToCase(selectedCase, AssignStatus.Assign)"
+                    >
+                      Assign
+                    </button>
+                  }
+                  @if (selectedCase.status === caseStatusEnum.Assigned) {
+                    <button
+                      class="popup-btn"
+                      (click)="
+                        assignToCase(selectedCase, AssignStatus.ReAssign)
+                      "
+                    >
+                      Reassign
+                    </button>
+                  }
+                </div>
               </div>
-            </div>
-          </ng-container>
+            </ng-container>
 
-          <div class="popup-arrow"></div>
+            <!-- Surveyor popup -->
+            <ng-container *ngIf="popupType === 'surveyor' && selectedSurveyor">
+              <div class="popup-card">
+                <div
+                  class="popup-header"
+                  [ngStyle]="{
+                    background: surveyorColor(selectedSurveyor.status),
+                  }"
+                >
+                  <span class="popup-badge">Surveyor</span>
+                  <span class="popup-title">{{ selectedSurveyor.name }}</span>
+                </div>
+                <div class="popup-body--table">
+                  <div
+                    class="bg-white rounded-xl shadow-sm border p-3 flex items-center justify-between mb-2"
+                  >
+                    <!-- Left -->
+                    <div class="flex items-center gap-4">
+                      <!-- Status -->
+                      <div class="flex flex-col">
+                        <span class="text-[10px] text-gray-400">Status</span>
+
+                        <span  class="px-3 py-1 text-xs font-medium rounded-full" [ngClass]="getClass(selectedSurveyor.status)">
+                          {{ getText(selectedSurveyor.status) }}
+                        </span>
+                      </div>
+
+                      <!-- Type -->
+                      <div class="flex flex-col">
+                        <span class="text-[10px] text-gray-400"
+                          >Vehicle Type</span
+                        >
+                        <span class="text-sm text-gray-700 font-medium">
+                          {{
+                            selectedSurveyor.vehicleType === 1
+                              ? "Car"
+                              : "Motorcycle"
+                          }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Right -->
+                    <div class="flex flex-col items-end">
+                      <span class="text-[10px] text-gray-400"
+                        >Assigned Cases</span
+                      >
+                      <span class="text-sm font-semibold text-gray-800">
+                        {{ selectedSurveyor.assignedCaseCount }} Cases
+                      </span>
+                    </div>
+                  </div>
+
+                  <app-shared-table
+                    [data]="surveyorTableData"
+                    [columns]="surveyorTableColumns"
+                  />
+                </div>
+              </div>
+            </ng-container>
+
+            <div class="popup-arrow"></div>
+          </div>
         </div>
-        </div> <!-- /popup-host -->
+        <!-- /popup-host -->
       </div>
     </section>
 
@@ -361,7 +367,7 @@ type CoordTrackerCtor = new (
     `,
   ],
 })
-export class MapViewComponent implements AfterViewInit, OnDestroy {
+export class MapViewComponent implements AfterViewInit, OnDestroy , OnInit {
   @ViewChild("mapHost", { static: true })
   private readonly mapHost!: ElementRef<HTMLDivElement>;
   @ViewChild("mapWrapper", { static: true })
@@ -383,8 +389,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private readonly mapsService = inject(GoogleMapsService);
   private readonly ngZone = inject(NgZone);
-  private modal: ModelService = inject(ModelService)
-  
+  private modal: ModelService = inject(ModelService);
+  private surveyorService:SurveyorsService = inject(SurveyorsService)
 
   private map?: google.maps.Map;
   private readonly surveyorMarkers = new Map<string, google.maps.Marker>();
@@ -395,13 +401,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private readonly fullscreenChangeHandler = (): void => {
     this.ngZone.run(() => {
-      const fsEl = document.fullscreenElement ?? (document as any).webkitFullscreenElement;
+      const fsEl =
+        document.fullscreenElement ?? (document as any).webkitFullscreenElement;
       if (fsEl) {
         fsEl.appendChild(this.popupHost.nativeElement);
-        this.mapHost.nativeElement.classList.add('fs-active');
+        this.mapHost.nativeElement.classList.add("fs-active");
       } else {
         this.mapWrapper.nativeElement.appendChild(this.popupHost.nativeElement);
-        this.mapHost.nativeElement.classList.remove('fs-active');
+        this.mapHost.nativeElement.classList.remove("fs-active");
       }
       setTimeout(() => this.refreshPopupPosition(), 150);
     });
@@ -428,22 +435,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   surveyorTableColumns: TableColumn<any>[] = [];
   surveyorTableData: Array<any> = [];
 
-  // ── Test helpers ──────────────────────────────────────────────────────────
-  testStep = 0;
-  readonly testPositions = [
-    { lat: 24.7136, lng: 46.6753 },
-    { lat: 24.725, lng: 46.69 },
-    { lat: 24.705, lng: 46.66 },
-    { lat: 24.719, lng: 46.682 },
-  ];
-
-  testCaseStep = 0;
-  readonly testCasePositions = [
-    { lat: 24.71, lng: 46.67 },
-    { lat: 24.723, lng: 46.695 },
-    { lat: 24.706, lng: 46.664 },
-    { lat: 24.717, lng: 46.686 },
-  ];
 
   // ── Mock data ─────────────────────────────────────────────────────────────
   private _surveyors: Surveyor[] = [
@@ -526,6 +517,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
+  ngOnInit(): void {
+    this.surveyorTableColumns = CASES_SURVEYOR_COLUMNS(
+          this.statusTpl,
+        );
+  }
   async ngAfterViewInit(): Promise<void> {
     await this.mapsService.load();
     this.TrackerClass = this.buildTrackerClass();
@@ -538,69 +534,44 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       this.ngZone.run(() => this.closePopup()),
     );
 
-  window.addEventListener('resize', this.onResize);
-  document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
-  document.addEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
-
+    window.addEventListener("resize", this.onResize);
+    document.addEventListener("fullscreenchange", this.fullscreenChangeHandler);
+    document.addEventListener(
+      "webkitfullscreenchange",
+      this.fullscreenChangeHandler,
+    );
 
     this.renderSurveyors();
     this.renderCases();
 
-    this.surveyorTableColumns = [
-      { key: "caseNumber", label: "Case #" },
-      {
-        key: "status",
-        label: "Status",
-        type: "custom",
-        template: this.statusTpl,
-      },
-      { key: "caseType", label: "Type" },
-      { key: "createdDate", label: "Created At" },
-      { key: "lat", label: "latitude" },
-      { key: "long", label: "longitude" },
-      { key: "etaMinutes", label: "Est Time" },
-    ];
+    
   }
 
   private onResize = () => {
-  if (!this.map) return;
+    if (!this.map) return;
 
-  google.maps.event.trigger(this.map, 'resize');
+    google.maps.event.trigger(this.map, "resize");
 
-  setTimeout(() => {
-    this.refreshPopupPosition();
-  }, 100);
-};
+    setTimeout(() => {
+      this.refreshPopupPosition();
+    }, 100);
+  };
 
   ngOnDestroy(): void {
     this.closePopup();
     this.mapClickListener?.remove();
-    window.removeEventListener('resize', this.onResize);
-    document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
-    document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
+    window.removeEventListener("resize", this.onResize);
+    document.removeEventListener(
+      "fullscreenchange",
+      this.fullscreenChangeHandler,
+    );
+    document.removeEventListener(
+      "webkitfullscreenchange",
+      this.fullscreenChangeHandler,
+    );
   }
 
-  // ── Test actions ──────────────────────────────────────────────────────────
 
-  testMoveMarker(): void {
-    this.testStep = (this.testStep + 1) % this.testPositions.length;
-    const { lat, lng } = this.testPositions[this.testStep];
-    const s = this._surveyors.find((x) => x.surveyorId === "S1");
-    if (!s) return;
-    s.latitude = lat;
-    s.longitude = lng;
-    this.renderSurveyors();
-  }
-
-  testMoveCase(): void {
-    this.testCaseStep = (this.testCaseStep + 1) % this.testCasePositions.length;
-    const { lat, lng } = this.testCasePositions[this.testCaseStep];
-    const c = this._cases.find((x) => x.id === "C1");
-    if (!c) return;
-    c.latitude = lat;
-    c.longitude = lng;
-    this.renderCases();
-  }
 
   // ── CoordTracker factory ──────────────────────────────────────────────────
 
@@ -675,7 +646,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       this.caseFields = this.buildCaseFields(data as CaseItem);
     } else {
       this.selectedSurveyor = data as Surveyor;
-      this.surveyorTableData = this.buildSurveyorRows(data as Surveyor);
+    this.getCasesBySurveyorsId(this.selectedSurveyor.surveyorId)
     }
     this.popupVisible = true;
 
@@ -748,12 +719,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   }
 
   private buildSurveyorRows(s: Surveyor): Array<any> {
-    // To do call api to get the case details by id to show it in the  popup
-    const statusLabels: Record<number, string> = {
-      1: "Active",
-      2: "Inactive",
-      3: "On Break",
-    };
+
+    
 
     return [
       {
@@ -829,6 +796,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     ];
   }
 
+  private getCasesBySurveyorsId(surveyorId:string){
+    this.surveyorService.getCasesBySurveyorId(surveyorId).subscribe({
+      next:(result:SurveyorCases[])=>{
+        this.surveyorTableData = result;
+
+      }
+    })
+  }
+
   private fmtTime(iso: string | null | undefined): string {
     if (!iso) return "—";
 
@@ -857,7 +833,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
       marker.setPosition(newPos);
       marker.setIcon(
-        this.buildSvgIcon(SURVEYOR_ICON_PATH[SURVEYOR_STATUS_TO_ICON[s.status]]),
+        this.buildSvgIcon(
+          SURVEYOR_ICON_PATH[SURVEYOR_STATUS_TO_ICON[s.status]],
+        ),
       );
       google.maps.event.clearListeners(marker, "click");
       marker.addListener("click", () =>
@@ -906,12 +884,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-private buildSvgIcon(url: string): google.maps.Icon {
-  return {
-    url,
-    scaledSize: new google.maps.Size(32, 32)
-  };
-}
+  private buildSvgIcon(url: string): google.maps.Icon {
+    return {
+      url,
+      scaledSize: new google.maps.Size(32, 32),
+    };
+  }
 
   getSurveyorStatus(status: number): string {
     return (
@@ -920,76 +898,80 @@ private buildSvgIcon(url: string): google.maps.Icon {
     );
   }
 
-
-   async assignToCase(selectedCase: CaseItem , assign:number) {
-  
-    const title = assign === this.AssignStatus.Assign ? `Assign ${selectedCase.caseNumber}` : `Re-assign ${selectedCase.caseNumber}`
+  async assignToCase(selectedCase: CaseItem, assign: number) {
+    const title =
+      assign === this.AssignStatus.Assign
+        ? `Assign ${selectedCase.caseNumber}`
+        : `Re-assign ${selectedCase.caseNumber}`;
     const modalRef = this.modal.open({
       title: title,
       component: AvailableSurveyorsComponent,
-      size: 'lg',
+      size: "lg",
       data: {
         selectedCase: selectedCase,
-        assigned: assign
-      }
+        assigned: assign,
+      },
     });
-  
+
     const result = await modalRef.result;
-  
-  if (result && this.selectedCase) {
-  const caseId = this.selectedCase.id;
 
-  this.selectedCase.status = 2;
-  this.selectedCase.assignedSurveyorId = result.surveyorId;
+    if (result && this.selectedCase) {
+      const caseId = this.selectedCase.id;
 
-  const c = this._cases.find(x => x.id === caseId);
-if (c) {
-  c.status = 2;
-  c.assignedSurveyorId = result.surveyorId;
-}
+      this.selectedCase.status = 2;
+      this.selectedCase.assignedSurveyorId = result.surveyorId;
 
-this.renderCases()
-  this.animateCaseUpdate(caseId);
-}
+      const c = this._cases.find((x) => x.id === caseId);
+      if (c) {
+        c.status = 2;
+        c.assignedSurveyorId = result.surveyorId;
+      }
+
+      this.renderCases();
+      this.animateCaseUpdate(caseId);
+    }
   }
 
   private animateCaseUpdate(caseId: string) {
-  const marker = this.caseMarkers.get(caseId);
-  if (!marker) return;
+    const marker = this.caseMarkers.get(caseId);
+    if (!marker) return;
 
-  marker.setAnimation(google.maps.Animation.BOUNCE);
+    marker.setAnimation(google.maps.Animation.BOUNCE);
 
-  setTimeout(() => {
-    marker.setAnimation(null);
-  }, 1200);
+    setTimeout(() => {
+      marker.setAnimation(null);
+    }, 1200);
 
-  const updatedCase = this._cases.find(c => c.id === caseId);
-  if (!updatedCase) return;
+    const updatedCase = this._cases.find((c) => c.id === caseId);
+    if (!updatedCase) return;
 
-  marker.setIcon(
-    this.buildSvgIcon(
-      CASE_ICON_SVG[CASE_STATUS_TO_ICON[updatedCase.status]]
-    )
-  );
+    marker.setIcon(
+      this.buildSvgIcon(CASE_ICON_SVG[CASE_STATUS_TO_ICON[updatedCase.status]]),
+    );
 
-  if (this.map && marker.getPosition()) {
-    this.map.panTo(marker.getPosition()!);
-    this.map.setZoom(15);
-  }
-}
-
-
-private refreshPopupPosition() {
-  if (this.activeTracker && this.activeMarkerId) {
-    const marker = this.caseMarkers.get(this.activeMarkerId) 
-      || this.surveyorMarkers.get(this.activeMarkerId);
-
-    if (marker?.getPosition()) {
-      this.activeTracker.updateLatLng(marker.getPosition()!);
+    if (this.map && marker.getPosition()) {
+      this.map.panTo(marker.getPosition()!);
+      this.map.setZoom(15);
     }
   }
-}
 
+  private refreshPopupPosition() {
+    if (this.activeTracker && this.activeMarkerId) {
+      const marker =
+        this.caseMarkers.get(this.activeMarkerId) ||
+        this.surveyorMarkers.get(this.activeMarkerId);
 
+      if (marker?.getPosition()) {
+        this.activeTracker.updateLatLng(marker.getPosition()!);
+      }
+    }
+  }
 
+  getText(status: number) {
+    return getSurveyorStatusText(status);
+  }
+
+  getClass(status: number) {
+    return getSurveyorStatusClasses(status);
+  }
 }

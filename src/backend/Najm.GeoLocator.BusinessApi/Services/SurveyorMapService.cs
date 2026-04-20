@@ -129,9 +129,15 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
         {
+            var assignedSurveyorId = await dbContext.Cases.AsNoTracking()
+                                            .Where(c=>c.Id == caseId)
+                                            .Select(c=>c.AssignedSurveyorId)
+                                            .FirstOrDefaultAsync();
+
             return await dbContext.Surveyors
                 .AsNoTracking()
-                .Where(s => s.Status == SurveyorStatus.Active)
+                .Where(s => s.Status == SurveyorStatus.Active
+                       && (string.IsNullOrEmpty(assignedSurveyorId) || s.Id != assignedSurveyorId))
                 .Select(s => new ReassignmentCandidateDto
                 {
                     SurveyorId = s.Id,

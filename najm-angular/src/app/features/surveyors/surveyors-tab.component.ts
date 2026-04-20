@@ -106,12 +106,12 @@ export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
   readonly state = inject(StateFacade);
-    @Input({ required: false }) page: number = 1
+  @Input({ required: false }) page: number = 1
 
-      @Input({ required: false }) totalPages: number = 1;
+  @Input({ required: false }) totalPages: number = 1;
 
   @Output() emitSearch = new EventEmitter()
-    @Output() pageChangEmitter = new EventEmitter()
+  @Output() pageChangEmitter = new EventEmitter()
 
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
@@ -120,39 +120,44 @@ export class SurveyorsTabComponent {
 
   public columns: TableColumn[] = [];
 
- 
-onPageChange(newPage: number) {
-  this.page = newPage;
-  this.pageChangEmitter.emit( this.page )
-}
+
+  onPageChange(newPage: number) {
+    this.page = newPage;
+    this.pageChangEmitter.emit(this.page)
+  }
 
   typeClassMap = getSurveyorTypeClass;
-SurveyorTypeEnum = SurveyorTypeEnum;
+  SurveyorTypeEnum = SurveyorTypeEnum;
   public ngOnInit(): void {
     this.columns = SURVEYORS_COLUMNS(
       this.viewInMap.bind(this),
       this.statusTpl,
-      this.actionsTpl,this.vehicleType
+      this.actionsTpl, this.vehicleType
     );
   }
 
 
   public openSurveyorsDetails(row: any) { }
 
-    viewInMap(row: any) {
-        this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
+  viewInMap(row: any) {
+    debugger;
+    this.state.latLongCoordinate$.next({ selectedSurveyorId: row.surveyorId, lat: row.latitude, long: row.longitude });
+    const mapElement = document.querySelector('app-map-view');
+    if (mapElement) {
+      mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
 
 
 
-    onSearch(value: string): void {
-        this.emitSearch.emit(value)
-    }
+  onSearch(value: string): void {
+    this.emitSearch.emit(value)
+  }
 
 
 
 
-public getSurveryStatusText(status: number): string {
+  public getSurveryStatusText(status: number): string {
     switch (status) {
       case 1:
         return 'Active';

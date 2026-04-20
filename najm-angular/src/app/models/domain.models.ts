@@ -30,6 +30,7 @@ export enum CaseTypeEnum {
   RMS = 2
 }
 export interface LatLongCoordinate {
+  selectedSurveyorId?:string
   long: number;
   lat: number;
 }

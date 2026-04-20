@@ -39,22 +39,25 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     @ViewChild("caseStatusTpl", { static: true }) statusTpl!: TemplateRef<any>;
 
     private _surveyors: Surveyor[] = [];
-    private _cases: CaseItem[] = []; 
+    private _cases: CaseItem[] = [];
     private _latLongCoordinate: LatLongCoordinate = { lat: 24.7136, long: 46.6753 };
-    
-    @Input() set latLongCoordinate(value: LatLongCoordinate) {
-    this._latLongCoordinate = value;
-    if (this.map) {
-        const newCenter = {
-            lat: value.lat,
-            lng: value.long,
-        };
-        this.map.panTo(newCenter);   // smooth move
-        this.map.setZoom(15);        // optional (adjust as needed)
-    }
 
-    this.renderSurveyors();
-}
+    @Input() set latLongCoordinate(value: LatLongCoordinate) {
+        this._latLongCoordinate = value;
+        if (this.map) {
+            const newCenter = {
+                lat: value.lat,
+                lng: value.long,
+            };
+            if(value.selectedSurveyorId){
+                 this.updateRouteHighlights(value.selectedSurveyorId);
+            }
+            this.map.panTo(newCenter);   // smooth move
+            this.map.setZoom(16);        // optional (adjust as needed)
+        }
+
+        this.renderSurveyors();
+    }
 
     @Input() set surveyors(value: Surveyor[]) {
         this._surveyors = value;
@@ -101,7 +104,24 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     };
     public caseStatusEnum = CaseStatusEnum;
     public surveyorStatusEnum = SurveyorStatusEnum;
+    private updateRouteHighlights(selectedSurveyorId:string): void {
+        const normalStyle = {
+            strokeColor: this.ROUTE_COLOR,
+            strokeOpacity: 0.6,
+            strokeWeight: 4,
+        };
 
+        const highlightStyle = {
+            strokeColor: "#ef4444",
+            strokeOpacity: 1,
+            strokeWeight: 7,
+        };
+
+        this.routePolylines.forEach((polyline, id) => {
+            const isHighlighted = id === selectedSurveyorId;
+            polyline.setOptions(isHighlighted ? highlightStyle : normalStyle);
+        });
+    }
     SURVEYOR_STATUS_MAP = SURVEYOR_STATUS_MAP;
     getCaseStatusFn = getCaseStatusClass;
     getCaseStatusLabel = CASE_STATUS_TO_ICON;
@@ -118,7 +138,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     caseFields: Array<{ label: string; value: string | number }> = [];
     surveyorTableColumns: TableColumn<any>[] = [];
     surveyorTableData: Array<any> = [];
-    
+
     ngOnDestroy(): void {
         this.closePopup();
         this.mapClickListener?.remove();
@@ -126,7 +146,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
         document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
     }
-   
+
     async ngAfterViewInit(): Promise<void> {
         await this.mapsService.load();
 
@@ -390,7 +410,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return [];
         }
     }
- 
+
 
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";

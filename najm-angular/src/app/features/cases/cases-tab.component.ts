@@ -166,8 +166,12 @@ export class CasesTabComponent implements OnInit {
     this.emitSearch.emit(value);
   }
 
-  public openCase(row: any) {
-    this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
+  public openCase(row: CaseItem) {
+    this.state.latLongCoordinate$.next({ selectedSurveyorId: row.assignedSurveyorId?.toString(), lat: row.latitude, long: row.longitude });
+    const mapElement = document.querySelector('app-map-view');
+    if (mapElement) {
+      mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
 }

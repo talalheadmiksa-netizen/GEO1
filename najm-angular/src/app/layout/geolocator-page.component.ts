@@ -43,9 +43,10 @@ import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-
       (caseTypeChanged)="onCaseType($event)" 
       (subZoneChanged)="onSubZoneChange($event)" />
 
-      <section class="grid grid-cols-1">
+      <section #mapContainer class="grid grid-cols-1">
         <!-- <app-map-view  /> -->
-         <app-map-view [latLongCoordinate] = "state.latLongCoordinate$.value" [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
+         <app-map-view [latLongCoordinate] = "state.latLongCoordinate$.value"
+          [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
         <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
           <app-cases-tab [cases]="state.cases$.value" />
           <app-surveyors-tab [surveyors]="state.surveyors$.value" />

@@ -121,22 +121,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     surveyorTableColumns: TableColumn<any>[] = [];
     surveyorTableData: Array<any> = [];
 
-    // ── Test helpers ──────────────────────────────────────────────────────────
-    testStep = 0;
-    readonly testPositions = [
-        { lat: 24.7136, lng: 46.6753 },
-        { lat: 24.725, lng: 46.69 },
-        { lat: 24.705, lng: 46.66 },
-        { lat: 24.719, lng: 46.682 },
-    ];
 
-    testCaseStep = 0;
-    readonly testCasePositions = [
-        { lat: 24.71, lng: 46.67 },
-        { lat: 24.723, lng: 46.695 },
-        { lat: 24.706, lng: 46.664 },
-        { lat: 24.717, lng: 46.686 },
-    ];
     ngOnDestroy(): void {
         this.closePopup();
         this.mapClickListener?.remove();
@@ -144,24 +129,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
         document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
     }
-    testMoveMarker(): void {
-        this.testStep = (this.testStep + 1) % this.testPositions.length;
-        const { lat, lng } = this.testPositions[this.testStep];
-        const s = this._surveyors.find((x) => x.surveyorId === "S1");
-        if (!s) return;
-        s.latitude = lat;
-        s.longitude = lng;
-        this.renderSurveyors();
-    }
-    testMoveCase(): void {
-        this.testCaseStep = (this.testCaseStep + 1) % this.testCasePositions.length;
-        const { lat, lng } = this.testCasePositions[this.testCaseStep];
-        const c = this._cases.find((x) => x.id === "C1");
-        if (!c) return;
-        c.latitude = lat;
-        c.longitude = lng;
-        this.renderCases();
-    }
+
     async ngAfterViewInit(): Promise<void> {
         await this.mapsService.load();
 
@@ -425,93 +393,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return [];
         }
     }
-    //     private async buildSurveyorRows(s: Surveyor): Promise<Array<any>> {
-    //         // To do call api to get the case details by id to show it in the  popup
-    //         const statusLabels: Record<number, string> = {
-    //             1: "Active",
-    //             2: "Inactive",
-    //             3: "On Break",
-    //         };
-    // return Promise.resolve(()=>{
-    //  this.apiService.GetCasesBySurveyorId(s.surveyorId).subscribe(res => {
-    //             return res;
-    //         });
-    // })
-
-
-    //         return [
-    //             {
-    //                 caseNumber: "C-1001",
-    //                 status: 1,
-    //                 caseType: "Accident",
-    //                 createdDate: "2026-04-18",
-    //                 lat: "30.0444",
-    //                 long: "31.2357",
-    //                 etaMinutes: "15",
-    //                 createdAt: "2026-04-18 10:30",
-    //             },
-    //             {
-    //                 caseNumber: "C-1002",
-    //                 status: 3,
-    //                 caseType: "Breakdown",
-    //                 createdDate: "2026-04-17",
-    //                 lat: "29.9792",
-    //                 long: "31.1342",
-    //                 etaMinutes: "0",
-    //                 createdAt: "2026-04-17 08:15",
-    //             },
-    //             {
-    //                 caseNumber: "C-1002",
-    //                 status: 3,
-    //                 caseType: "Breakdown",
-    //                 createdDate: "2026-04-17",
-    //                 lat: "29.9792",
-    //                 long: "31.1342",
-    //                 etaMinutes: "0",
-    //                 createdAt: "2026-04-17 08:15",
-    //             },
-    //             {
-    //                 caseNumber: "C-1002",
-    //                 status: 3,
-    //                 caseType: "Breakdown",
-    //                 createdDate: "2026-04-17",
-    //                 lat: "29.9792",
-    //                 long: "31.1342",
-    //                 etaMinutes: "0",
-    //                 createdAt: "2026-04-17 08:15",
-    //             },
-    //             {
-    //                 caseNumber: "C-1002",
-    //                 status: 3,
-    //                 caseType: "Breakdown",
-    //                 createdDate: "2026-04-17",
-    //                 lat: "29.9792",
-    //                 long: "31.1342",
-    //                 etaMinutes: "0",
-    //                 createdAt: "2026-04-17 08:15",
-    //             },
-    //             {
-    //                 caseNumber: "C-1002",
-    //                 status: 3,
-    //                 caseType: "Breakdown",
-    //                 createdDate: "2026-04-17",
-    //                 lat: "29.9792",
-    //                 long: "31.1342",
-    //                 etaMinutes: "0",
-    //                 createdAt: "2026-04-17 08:15",
-    //             },
-    //             {
-    //                 caseNumber: "C-1002",
-    //                 status: 3,
-    //                 caseType: "Breakdown",
-    //                 createdDate: "2026-04-17",
-    //                 lat: "29.9792",
-    //                 long: "31.1342",
-    //                 etaMinutes: "0",
-    //                 createdAt: "2026-04-17 08:15",
-    //             },
-    //         ];
-    //     }
+  
 
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";

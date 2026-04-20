@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../../models/domain.models';
+import { CaseTypeEnum, City, FiltersModel, GeoFilterLookup, LocationOption, Subzone, Zone } from '../../models/domain.models';
 
 @Component({
   selector: 'app-filter-panel',
@@ -14,27 +14,30 @@ import { City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../../models
         <label>
           <span>City</span>
           <select [(ngModel)]="model.city" (ngModelChange)="cityChanged.emit($event)">
+            <option [ngValue]="null" disabled selected>Please select</option>
             <option *ngFor="let city of lookups.cities" [ngValue]="city">{{ city.name }}</option>
           </select>
         </label>
         <label>
           <span>Zone</span>
           <select [(ngModel)]="model.zone" (ngModelChange)="zoneChanged.emit($event)">
-            <option value="all">All</option>
+            <option [ngValue]="null" disabled selected>Please select</option>
             <option *ngFor="let zone of lookups.zones" [ngValue]="zone">{{ zone.name }}</option>
           </select>
         </label>
         <label>
           <span>Subzone</span>
           <select [(ngModel)]="model.subzone" (ngModelChange)="subZoneChanged.emit($event)">
-            <option value="all">All</option>
+            <option [ngValue]="null" disabled selected>Please select</option>
             <option *ngFor="let subzone of lookups.subzones" [ngValue]="subzone">{{ subzone.name }}</option>
           </select>
         </label>
         <label>
           <span>Case Type</span>
           <select [(ngModel)]="model.caseType" (ngModelChange)="emitChange()">
-             <option *ngFor="let caseType of lookups.casesType" [value]="caseType.id">{{ caseType.name }}</option>
+             <option [ngValue]="'All'" >All</option>
+             <option [ngValue]="null" disabled selected>Please select</option>
+             <option *ngFor="let caseType of lookups.casesType" [ngValue]="caseType.id">{{ caseType.name }}</option>
           </select>
         </label>
         <button type="button" class="reset" (click)="reset.emit()">Reset</button>
@@ -48,10 +51,11 @@ export class FilterPanelComponent {
   @Input({ required: true }) lookups!: GeoFilterLookup;
   @Output() readonly changed = new EventEmitter<FiltersModel>();
   @Output() readonly reset = new EventEmitter<void>();
+  @Output() caseTypeChanged = new EventEmitter<CaseTypeEnum>();
   @Output() cityChanged = new EventEmitter<City>();
   @Output() zoneChanged = new EventEmitter<Zone>();
   @Output() subZoneChanged = new EventEmitter<Subzone>();
-
+  defaultCity: LocationOption = { id: 3, name: 'Riyadh', latitude: 24.7136, longitude: 46.6753 };
   emitChange(): void {
     this.changed.emit({ ...this.model });
   }

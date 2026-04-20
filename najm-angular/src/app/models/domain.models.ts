@@ -1,7 +1,9 @@
 export type SurveyorStatus = 'Active' | 'Inactive' | 'OnBreak';
 export type SurveyorType = 'Car' | 'Motorcycle';
 export type CaseStatus = 'Registered' | 'Assigned' | 'Arrived' | 'Closed' | 'Rejected' | 'Duplicate';
-export type CaseType = 'Normal' | 'RMS';
+export type CaseTypes = 'Normal' | 'RMS';
+
+
 
 export enum SurveyorStatusEnum {
   Active = 1,
@@ -41,10 +43,10 @@ export interface DashboardMetrics {
 }
 
 export interface FiltersModel {
-  cityId: number | null;
+  cityId: number;
   zoneId: number;
   subzoneId: number;
-  caseType: CaseType | 'All';
+  caseType: CaseTypes | 'All';
 
   city?: City | null;
   zone?: Zone| null;

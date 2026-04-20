@@ -1,4 +1,4 @@
-import { DashboardMetrics, SurveyorStatus, SurveyorType, CaseStatus, CaseType } from './domain.models';
+import { DashboardMetrics } from './domain.models';
 
 export type RealtimeMessageType =
   | 'SurveyorLocation'

@@ -10,21 +10,6 @@
         <div class="badge success">Push updates enabled</div>
       </div>
 
-      <!-- ── Test bar (remove in production) ─────────────────────────── -->
-      <div class="test-bar">
-        <span class="test-label">Real-time test:</span>
-        <button class="test-btn" (click)="testMoveMarker()">
-          Move Surveyor S1 → step {{ testStep + 1 }} /
-          {{ testPositions.length }}
-        </button>
-        <button class="test-btn" (click)="testMoveCase()">
-          Move Case C1 → step {{ testCaseStep + 1 }} /
-          {{ testCasePositions.length }}
-        </button>
-        <span class="test-hint"
-          >Open a popup first, then click a move button to see it follow.</span
-        >
-      </div>
 
       <div class="map-wrapper" #mapWrapper>
         <div #mapHost class="map-host"></div>

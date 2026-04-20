@@ -9,7 +9,7 @@ import { SurveyorsTabComponent } from '../features/surveyors/surveyors-tab.compo
 import { LegendTabComponent } from '../features/legend/legend-tab.component';
 import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
-import { City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../models/domain.models';
+import { CaseTypeEnum, City, FiltersModel, GeoFilterLookup, LocationOption, Subzone, Zone } from '../models/domain.models';
 import { firstValueFrom } from 'rxjs';
 import { GeoService } from '../data-access/services/geo.service';
 import { ModelService } from '../ui-system/model/model.service';
@@ -27,17 +27,20 @@ import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-
           <div class="eyebrow">Najm GeoLocator</div>
           <h1>Real-time Accident Operations Console</h1>
         </div>
-        <nav>
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Operations</a>
-          <button (click)="createCase()" >Create Case</button>
-          <button (click)="createSurveyor()">Create Surveyor</button>
-        </nav>
+        // <nav>
+        //   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Operations</a>
+        //   <button (click)="createCase()" >Create Case</button>
+        //   <button (click)="createSurveyor()">Create Surveyor</button>
+        // </nav>
       </header>
 
       <app-dashboard-cards [metrics]="state.metrics$.value" />
-      <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()"
-       (cityChanged)="onCityChange($event)"
+      <app-filter-panel [model]="filters" [lookups]="lookups" 
+      (changed)="onFiltersChanged($event)"
+      (reset)="onReset()"
+      (cityChanged)="onCityChange($event)"
       (zoneChanged)="onZoneChange($event)" 
+      (caseTypeChanged)="onCaseType($event)" 
       (subZoneChanged)="onSubZoneChange($event)" />
 
       <section class="grid grid-cols-1">
@@ -59,29 +62,35 @@ export class GeoLocatorPageComponent implements OnInit {
   private geoService: GeoService = inject(GeoService)
   private modal: ModelService = inject(ModelService)
   filters: FiltersModel = this.state.filters$.value;
-  lookups: GeoFilterLookup = { cities: [{ id: 3, name: 'Riyadh', latitude: 24.7136, longitude: 46.6753 }], zones: [], subzones: [] };
+  lookups: GeoFilterLookup = { cities: [], zones: [], subzones: [], casesType: [] };
 
   async ngOnInit(): Promise<void> {
+    await this.loadCasesType();
+
     await this.loadCities();
     await this.state.initialize();
-  }
 
+  }
+  private async loadCasesType(): Promise<void> {
+    this.lookups.casesType = this.geoService.getCaseTypes();
+  }
   private async loadCities(): Promise<void> {
     this.lookups.cities = await firstValueFrom(this.geoService.getCities());
   }
-
   onFiltersChanged(filters: FiltersModel): void {
     this.filters = filters;
     this.state.setFilters(filters);
+
   }
 
+  onCaseType(caseType: CaseTypeEnum): void {
+
+  }
 
   async onCityChange(city: City): Promise<void> {
     this.filters.cityId = city.id;
-
     this.lookups.zones = [];
     this.lookups.subzones = [];
-
     this.filters.zoneId = 0;
     this.filters.subzoneId = 0;
 
@@ -115,8 +124,10 @@ export class GeoLocatorPageComponent implements OnInit {
   }
 
   onReset(): void {
-    this.filters = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 'Normal' };
+    this.filters = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 'All' };
+    this.filters.caseType = 'All';
     this.state.setFilters(this.filters);
+    this.state.latLongCoordinate$.next({ lat: 24.7136, long: 46.6753 });
   }
 
   async createCase() {

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { City, LocationOption, Subzone, Zone } from '../../models/domain.models';
+import { CaseTypeEnum, City, LocationOption, Subzone, Zone } from '../../models/domain.models';
 import { HttpRequestService } from '../../core/services/http-request.service';
 import { map, Observable } from 'rxjs';
 
@@ -22,7 +22,23 @@ export class GeoService {
       )
     );
   }
+  getCaseTypes(): LocationOption[] {
+    let types: LocationOption[] = [];
+    types.push({
+      id: CaseTypeEnum.Normal,
+      name: 'Normal',
+      latitude: 0,
+      longitude: 0
+    });
+    types.push({
+      id: CaseTypeEnum.RMS,
+      name: 'RMS',
+      latitude: 0,
+      longitude: 0
+    });
+    return types;
 
+  }
   getZones(cityId: number): Observable<LocationOption[]> {
     return this.http.get<Zone[]>(`/location/zones/${cityId}`).pipe(
       map(zones =>

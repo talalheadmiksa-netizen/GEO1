@@ -13,14 +13,12 @@ export class StateFacade {
   private readonly localStorage = inject(LocalStorageService);
   private readonly signalr = inject(SignalRService);
 
-  private readonly defaultFilters: FiltersModel = {
-    cityId: null, zoneId: 0, subzoneId: 0, caseType: 'Normal'
-  };
+  private readonly defaultFilters: FiltersModel = { cityId: 3, city: { id: 3, arabicName: 'Riyadh', englishName: 'Riyadh', shortName: 'Riyadh', latitude: 24.7136, longitude: 46.6753 }, zoneId: 0, subzoneId: 0, caseType: 'All' };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
-  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({lat: 24.7136, long: 46.6753});
+  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({ lat: 24.7136, long: 46.6753 });
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
   async initialize(): Promise<void> {
     const [metrics, cases, surveyors] = await Promise.all([
@@ -35,26 +33,21 @@ export class StateFacade {
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
-  // setFilters(filters: FiltersModel): void {
-  //   this.filters$.next(filters);
-  //   this.localStorage.set('najm.filters', filters);
-  // }
-
   setFilters(partial: Partial<FiltersModel>): void {
-  const current = this.filters$.value;
+    const current = this.filters$.value;
 
-  const updated = {
-    ...current,
-    ...partial
-  };
+    const updated = {
+      ...current,
+      ...partial
+    };
 
-  this.filters$.next(updated);
-  this.localStorage.set('najm.filters', updated);
-}
+    this.filters$.next(updated);
+    this.localStorage.set('najm.filters', updated);
+  }
 
   getFilters(): FiltersModel {
-  return this.filters$.value;
-}
+    return this.filters$.value;
+  }
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
     switch (message.MessageType) {
       case 'SurveyorLocation':
@@ -97,7 +90,7 @@ export class StateFacade {
         assignedCaseCount: msg.AssignedCaseCount,
         cityId: msg.CityId,
         zoneId: msg.ZoneId,
-        subzoneId: msg.SubzoneId, 
+        subzoneId: msg.SubzoneId,
       });
       this.surveyors$.next(this.surveyors$.value);
     }

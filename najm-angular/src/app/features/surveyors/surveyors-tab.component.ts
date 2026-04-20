@@ -1,6 +1,7 @@
 import { Component, inject, Input, TemplateRef, ViewChild } from "@angular/core";
+import { Component, EventEmitter, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { Surveyor } from "../../models/domain.models";
+import { Surveyor, SurveyorTypeEnum } from "../../models/domain.models";
 import {
   SharedTableComponent,
   TableColumn,
@@ -8,13 +9,24 @@ import {
 import { SURVEYORS_COLUMNS } from "./surveyors.column";
 import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 import { StateFacade } from "../../core/state.facade";
+import { SearchInputComponent } from "../../ui-system/search-input/search-input/search-input.component";
+import { getSurveyorTypeClass } from "../../shared/constants/surveyor-status.map";
+import { PagenationComponent } from "../../ui-system/pagenation/pagenation.component";
+
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule, SharedTableComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
     <div class="p-4 card h-full">
-      <div class="text-base font-extrabold mb-3">Surveyors</div>
+      <div class="mb-3 flex items-center justify-between">
+        <p  class="text-base font-extrabold ">
+          Surveyors
+        </p>
+        <div>
+          <app-search-input (search)="onSearch($event)"></app-search-input>
+        </div>
+      </div>
 
       <app-shared-table
         [data]="surveyors"
@@ -22,6 +34,11 @@ import { StateFacade } from "../../core/state.facade";
         [loading]="false"
       >
       </app-shared-table>
+      <!-- <app-pagenation
+      [currentPage]="page"
+  [totalPages]="totalPages"
+  (pageChange)="onPageChange($event)"
+      ></app-pagenation> -->
     </div>
 
     <ng-template #statusTpl let-row>
@@ -77,29 +94,116 @@ import { StateFacade } from "../../core/state.facade";
         </button>
       </div>
     </ng-template>
+
+    <ng-template #statusTpl let-row>
+  <span [ngClass]="typeClassMap(row.vehicleType)">
+{{ SurveyorTypeEnum[row.vehicleType] }}
+  </span>
+  
+</ng-template>
   `,
 })
 export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
   readonly state = inject(StateFacade);
+    @Input({ required: true }) page: number = 1
+
+      @Input({ required: true }) totalPages: number = 1;
+
+  @Output() emitSearch = new EventEmitter()
+    @Output() pageChangEmitter = new EventEmitter()
+
+
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
+  @ViewChild("vehicleType", { static: true }) vehicleType!: TemplateRef<any>;
 
   public columns: TableColumn[] = [];
 
+ 
+onPageChange(newPage: number) {
+  this.page = newPage;
+  this.pageChangEmitter.emit( this.page )
+}
+
+  typeClassMap = getSurveyorTypeClass;
+SurveyorTypeEnum = SurveyorTypeEnum;
   public ngOnInit(): void {
     this.columns = SURVEYORS_COLUMNS(
       this.viewInMap.bind(this),
       this.statusTpl,
-      this.actionsTpl,
+      this.actionsTpl,this.vehicleType
     );
   }
 
 
   public openSurveyorsDetails(row: any) { }
 
-  viewInMap(row: any) {
-    this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
+    viewInMap(row: any) {
+        this.state.latLongCoordinate$.next({ lat: row.latitude, long: row.longitude });
+    }
+
+ public getSurveryStatusClasses(status: number): string {
+    switch (status) {
+      case 1:
+        return 'bg-green-100 text-green-700';   // Registered
+      case 2:
+        return 'bg-blue-100 text-blue-700';    // Assigned
+      case 3:
+        return 'bg-yellow-100 text-yellow-700';// Arrived
+      default:
+        return 'bg-gray-50 text-gray-500';     // Unknown / default
+    }
+    }
+
+    onSearch(value: string): void {
+        this.emitSearch.emit(value)
+    }
+public getSurveryStatusText(status: number): string {
+    switch (status) {
+      case 1:
+        return 'Active';
+      case 2:
+        return 'Offline';
+      case 3:
+        return 'OnBreak';
+      default:
+        return 'Unknown Status';
+    }
+  //     name: "shahd",
+
+  public openSurveyorsDetails(row: any) {}
+
+  viewInMap(row: any) {}
+  // ];
+
+ public getSurveryStatusClasses(status: number): string {
+    switch (status) {
+      case 1:
+        return 'bg-green-100 text-green-700';   // Registered
+      case 2:
+        return 'bg-blue-100 text-blue-700';    // Assigned
+      case 3:
+        return 'bg-yellow-100 text-yellow-700';// Arrived
+      default:
+        return 'bg-gray-50 text-gray-500';     // Unknown / default
+    }
   }
+public getSurveryStatusText(status: number): string {
+    switch (status) {
+      case 1:
+        return 'Active';
+      case 2:
+        return 'Offline';
+      case 3:
+        return 'OnBreak';
+      default:
+        return 'Unknown Status';
+    }
+  }
+
+  public openSurveyorsDetails(row: any) {}
+
+  viewInMap(row: any) {}
 }

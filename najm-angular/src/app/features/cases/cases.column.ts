@@ -33,3 +33,30 @@ export const CASES_COLUMNS = (
       type: 'date'
     }
   ];
+
+  export const CASES_SURVEYOR_COLUMNS = (
+  statusTpl: any,
+ 
+): TableColumn[] => [
+    {
+      key: 'caseNumber',
+      label: 'Case'
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'custom',
+      template: statusTpl
+    },
+    {
+      key: 'createdTimeUtc',
+      label: 'Created at',
+      type: 'date'
+    },
+   
+     {key: "latitude", label: "latitude" },
+      { key: "longitude", label: "longitude" },
+      { key: "etaMinutes", label: "Est Time" }
+  ];
+
+ 

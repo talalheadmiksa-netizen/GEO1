@@ -1,0 +1,45 @@
+<div class="flex justify-center mt-6">
+
+  <div class="flex items-center gap-2 bg-white border shadow-sm rounded-full px-3 py-2">
+
+    <!-- Prev (bigger arrow) -->
+    <button
+      class="w-11 h-11 flex items-center justify-center rounded-full
+             text-lg font-bold hover:bg-gray-100
+             disabled:opacity-40 disabled:cursor-not-allowed"
+      (click)="goToPage(currentPage - 1)"
+      [disabled]="currentPage === 1"
+    >
+      ‹
+    </button>
+
+    <!-- Pages -->
+    <ng-container *ngFor="let page of pages">
+
+      <button
+        (click)="goToPage(page)"
+        class="w-9 h-9 flex items-center justify-center rounded-full text-sm transition"
+        [ngClass]="{
+          'bg-blue-600 text-white shadow-md scale-110': page === currentPage,
+          'text-gray-600 hover:bg-gray-100': page !== currentPage
+        }"
+      >
+        {{ page }}
+      </button>
+
+    </ng-container>
+
+    <!-- Next (bigger arrow) -->
+    <button
+      class="w-11 h-11 flex items-center justify-center rounded-full
+             text-lg font-bold hover:bg-gray-100
+             disabled:opacity-40 disabled:cursor-not-allowed"
+      (click)="goToPage(currentPage + 1)"
+      [disabled]="currentPage === totalPages"
+    >
+      ›
+    </button>
+
+  </div>
+
+</div>

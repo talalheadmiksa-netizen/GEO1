@@ -15,12 +15,16 @@
   </div>
 </ng-template>
 
-<ng-template #actionsTpl let-row>
-  <div class="flex items-center gap-2">
-    <!-- View Eye -->
-    <button class="bg-blue-600 hover:bg-blue-800 text-white rounded-md px-4 py-2" (click)="assignToCase(row)">
-      Assign
-    </button>
+    <ng-template #actionsTpl let-row>
+      <div class="flex items-center gap-2">
+        <!-- View Eye -->
+        <button
+          class="bg-blue-600 hover:bg-blue-800 text-white rounded-md px-4 py-2"
+          (click)="assignToCase(row)"
+          [disabled]="disabled"
+        >
+       {{isAssigned ? 'Assign' : 'Re-assign'}}
+        </button>
 
 
   </div>

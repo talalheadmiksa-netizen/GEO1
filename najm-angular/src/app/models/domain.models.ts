@@ -49,19 +49,44 @@ export interface FiltersModel {
   city?: City | null;
   zone?: Zone| null;
   subzone?: Subzone| null;
+  search?: string;
 }
+
+// export interface Surveyor {
+//   id: string;
+//   name: string;
+//   status: number;
+//   VehicleType: number;
+//   latitude: number;
+//   longitude: number;
+//   assignedCaseCount: number;
+//   cityId: number;
+//   zoneId: number;
+//   subzoneId: number;
+// }
 
 export interface Surveyor {
   surveyorId: string;
-  name: string;
-  status: number;
-  VehicleType: number;
+  name?: string;
+  status: number ;
+  vehicleType: number;
+
   latitude: number;
   longitude: number;
-  assignedCaseCount: number;
-  cityId: number;
-  zoneId: number;
-  subzoneId: number;
+
+  assignedCaseCount?: number;
+
+  cityId?: number;
+  cityNameAr?: string;
+  cityNameEn?: string;
+
+  zoneId?: number;
+  zoneNameAr?: string;
+  zoneNameEn?: string;
+
+  subzoneId?: number;
+  subZoneNameAr?: string;
+  subZoneNameEn?: string;
 }
 
 export interface CaseItem {
@@ -97,6 +122,7 @@ export interface GeoFilterLookup {
   cities: LocationOption[];
   zones: LocationOption[];
   subzones: LocationOption[];
+  casesType?:LocationOption[]
 }
 
 export interface City {

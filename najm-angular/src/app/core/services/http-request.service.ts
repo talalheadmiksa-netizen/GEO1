@@ -16,10 +16,12 @@ export class HttpRequestService {
     return `${cfg.apiBaseUrl}${path}`;
   }
 
-  get<T>(path: string): Observable<T> {
+  get<T>(path: string , options?:any): Observable<T> {
     return this.baseUrl$.pipe(
       switchMap(cfg =>
-        this.http.get<T>(this.buildUrl(cfg, path))
+        this.http.get<T>(this.buildUrl(cfg, path) , {
+        params: options?.params
+      })
       )
     );
   }

@@ -1,18 +1,31 @@
 import { Injectable, inject } from '@angular/core';
-import { Loader } from '@googlemaps/js-api-loader';
 import { AppConfigService } from './app-config.service';
-
+import { Loader, Library } from '@googlemaps/js-api-loader';
 @Injectable({ providedIn: 'root' })
 export class GoogleMapsService {
   private readonly configService = inject(AppConfigService);
-  private mapPromise?: Promise<typeof google>;
 
-  async load(): Promise<typeof google> {
-    if (!this.mapPromise) {
+  private mapPromise?: Promise<typeof google>;
+  private loader?: Loader;
+
+  async load(options?: { libraries?: Library[] }): Promise<typeof google> {
+
+    if (!this.loader) {
       const cfg = await this.configService.load();
-      const loader = new Loader({ apiKey: cfg.googleMapsApiKey, version: 'weekly' });
-      this.mapPromise = loader.importLibrary('maps').then(() => window.google);
+
+      this.loader = new Loader({
+        apiKey: cfg.googleMapsApiKey,
+        version: 'weekly',
+        libraries: ['geometry', ...(options?.libraries ?? [])] // ✅ FIX HERE
+      });
     }
+
+    if (!this.mapPromise) {
+      this.mapPromise = this.loader
+        .load()
+        .then(() => window.google);
+    }
+
     return this.mapPromise;
   }
 }

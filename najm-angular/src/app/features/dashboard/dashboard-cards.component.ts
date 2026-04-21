@@ -7,25 +7,54 @@ import { DashboardMetrics } from '../../models/domain.models';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section class="cards">
-      <article class="card metric-card">
-        <div class="metric-label">Total Surveyors</div>
-        <div class="metric-value">{{ metrics.totalSurveyors }}</div>
-        <div class="metric-foot muted">Active {{ metrics.activeSurveyors }} · On break {{ metrics.onBreakSurveyors }}</div>
+    <section class="grid grid-cols-3 gap-4">
+
+      <!-- Total Surveyors -->
+      <article class="dash-card-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <p class="text-base font-semibold text-gray-500">Total Surveyors</p>
+          <div class="w-10 h-10 rounded-xl bg-[#4365D4] flex items-center justify-center shrink-0">
+            <img src="assets/dashboard/FiUsers.svg" class="w-5 h-5">
+          </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalSurveyors }}</p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 mt-3 border-t border-gray-50 text-xs">
+          <span class="text-gray-400">0 Offline</span>
+          <span class="text-emerald-600 font-semibold">{{ metrics.activeSurveyors }} Active</span>
+          <span class="text-orange-500 font-semibold">{{ metrics.onBreakSurveyors }} On Break</span>
+          <span class="text-purple-500 font-semibold">4 Assigned</span>
+        </div>
       </article>
-      <article class="card metric-card">
-        <div class="metric-label">Total Cases</div>
-        <div class="metric-value">{{ metrics.totalCases }}</div>
-        <div class="metric-foot muted">Live operations view</div>
+
+      <!-- Total Cases -->
+      <article class="dash-card-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <p class="text-base font-semibold text-gray-500">Total Cases</p>
+          <div class="w-10 h-10 rounded-xl bg-[#E36028] flex items-center justify-center shrink-0">
+            <img src="assets/dashboard/CgNotes.svg" class="w-5 h-5">
+          </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalCases }}</p>
+        <p class="text-xs text-gray-400 pt-3 mt-3 border-t border-gray-50">Live operations view</p>
       </article>
-      <article class="card metric-card accent">
-        <div class="metric-label">Average Response Time</div>
-        <div class="metric-value">{{ formatSeconds(metrics.averageResponseTimeSeconds) }}</div>
-        <div class="metric-foot muted">Updated {{ metrics.lastUpdatedUtc | date:'shortTime' }}</div>
+
+      <!-- Avg Response Time -->
+      <article class="dash-card-3 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <p class="text-base font-semibold text-gray-500">Avg Response Time</p>
+          <div class="w-10 h-10 rounded-xl bg-[#287E1D] flex items-center justify-center shrink-0">
+            <img src="assets/dashboard/BiTime.svg" class="w-5 h-5">
+          </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900 mb-auto">{{ formatSeconds(metrics.averageResponseTimeSeconds) }}</p>
+        <p class="text-xs text-gray-400 pt-3 mt-3 border-t border-gray-50">
+          Updated {{ metrics.lastUpdatedUtc | date:'shortTime' }}
+        </p>
       </article>
+
     </section>
   `,
-  styles: [`.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric-card{padding:18px 20px}.metric-card.accent{background:linear-gradient(135deg,#0b5fff,#4c8dff);color:#fff}.metric-label{font-size:13px;font-weight:700;color:inherit;opacity:.85}.metric-value{font-size:34px;font-weight:800;margin:10px 0}.metric-foot{font-size:12px}.metric-card.accent .muted{color:#eaf1ff}@media(max-width:1024px){.cards{grid-template-columns:1fr}}`]
+  styles: []
 })
 export class DashboardCardsComponent {
   @Input({ required: true }) metrics!: DashboardMetrics;

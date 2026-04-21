@@ -351,6 +351,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
     }
+
+    private popupLoadedSurveyorId: string | null = null;
+
     private async openPopup(
         id: string,
         latLng: google.maps.LatLng,
@@ -367,7 +370,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.caseFields = this.buildCaseFields(data as CaseItem);
         } else {
             this.selectedSurveyor = data as Surveyor;
-            this.surveyorTableData = await this.buildSurveyorRows(data as any);
+            const surveyor = data as Surveyor;
+
+            if (this.popupLoadedSurveyorId !== id) {
+                this.popupLoadedSurveyorId = id;
+                this.surveyorTableData = await this.buildSurveyorRows(surveyor);
+            }
         }
         this.popupVisible = true;
 
@@ -519,13 +527,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
 
-                queueMicrotask(async () => {
-                    this.surveyorTableData = await this.buildSurveyorRows(s);
-                });
+                if (this._popupDataLoadedFor !== s.surveyorId) {
+                    this._popupDataLoadedFor = s.surveyorId;
+                }
             }
         }
     }
-
+    private _popupDataLoadedFor: string | null = null;
     private caseIconCache = new Map<number, google.maps.Icon>();
 
     private getCaseIcon(status: number): google.maps.Icon {

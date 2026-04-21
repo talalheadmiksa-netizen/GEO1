@@ -9,7 +9,7 @@ export const APP_ROUTES: Routes = [
   { path: '', redirectTo: 'landing', pathMatch: 'full' },
 
   // Public routes
-  { path: 'landing', component: PublicLayoutComponent },
+  { path: 'landing', canActivate: [noAuthGuard], component: PublicLayoutComponent },
   {
     path: 'login',
     canActivate: [noAuthGuard],

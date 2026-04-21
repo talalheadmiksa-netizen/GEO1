@@ -1,0 +1,22 @@
+.top-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  z-index: 99999;
+  background: transparent;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(
+    90deg,
+    #0b6b3a,
+    #1faa59,
+    #2ecc71
+  );
+
+  transition: width 0.25s ease;
+}

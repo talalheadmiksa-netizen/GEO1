@@ -1,5 +1,5 @@
 .nav-link {
-  @apply relative cursor-pointer text-gray-300 hover:text-white transition;
+  @apply relative cursor-pointer text-white transition;
 }
 
 .nav-link::after {
@@ -12,7 +12,7 @@
 }
 
 .nav-active {
-  @apply text-white;
+  @apply text-[#14F487];
 }
 
 .nav-active::after {

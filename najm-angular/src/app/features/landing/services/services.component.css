@@ -3,7 +3,7 @@
 }
 
 .service-card h3 {
-  @apply font-semibold mt-4 mb-2;
+  @apply font-semibold mt-4 mb-2 text-[20px];
 }
 
 .service-card p {

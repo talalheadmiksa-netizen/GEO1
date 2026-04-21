@@ -100,7 +100,6 @@ export class StateFacade {
     const totalPages = Math.ceil(total / this.pageSize) || 1;
     this.surveyors$.next(items);
     this.surveyorsPagination$.next({ currentPage: page, totalPages, totalCount: total });
-    debugger;
     this.setPaginatorFilters(this.casesPagination$.value?.currentPage, this.surveyorsPagination$.value?.currentPage, this.casesPagination$.value?.totalPages, this.surveyorsPagination$.value?.totalPages);
 
   }

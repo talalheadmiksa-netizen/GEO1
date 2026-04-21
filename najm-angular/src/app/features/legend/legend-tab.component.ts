@@ -47,24 +47,60 @@ import { CommonModule } from '@angular/common';
 
       <!-- Cases label -->
       <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-full">Cases</span>
+
+      <!-- Normal sub-label -->
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Normal</span>
       <div class="flex items-center gap-1">
-        <img src="assets/map-icons/case/normal.svg" class="w-5 h-auto shrink-0" alt="">
-        <span class="text-xs text-gray-500 whitespace-nowrap">Normal</span>
+        <img src="assets/map-icons/case/normal/Registered.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Registered</span>
       </div>
       <div class="flex items-center gap-1">
-        <img src="assets/map-icons/case/rms.svg" class="w-5 h-auto shrink-0" alt="">
-        <span class="text-xs text-gray-500 whitespace-nowrap">RMS</span>
-      </div>
-      <div class="flex items-center gap-1">
-        <img src="assets/map-icons/case/assigned.svg" class="w-5 h-auto shrink-0" alt="">
+        <img src="assets/map-icons/case/normal/assigned.svg" class="w-5 h-auto shrink-0" alt="">
         <span class="text-xs text-gray-500 whitespace-nowrap">Assigned</span>
       </div>
       <div class="flex items-center gap-1">
-        <img src="assets/map-icons/case/arrived.svg" class="w-5 h-auto shrink-0" alt="">
+        <img src="assets/map-icons/case/normal/arraived.svg" class="w-5 h-auto shrink-0" alt="">
         <span class="text-xs text-gray-500 whitespace-nowrap">Arrived</span>
       </div>
       <div class="flex items-center gap-1">
-        <img src="assets/map-icons/case/rejected.svg" class="w-5 h-auto shrink-0" alt="">
+        <img src="assets/map-icons/case/normal/closed.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Closed</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/normal/duplicated.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Duplicated</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/normal/rejected.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Rejected</span>
+      </div>
+
+      <div class="w-px h-4 bg-gray-200 shrink-0"></div>
+
+      <!-- RMS sub-label -->
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">RMS</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms/registered.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Registered</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms/assigned.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Assigned</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms/arraived.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Arrived</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms/closed.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Closed</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms/duplicated.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Duplicated</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms/rejected.svg" class="w-5 h-auto shrink-0" alt="">
         <span class="text-xs text-gray-500 whitespace-nowrap">Rejected</span>
       </div>
 

@@ -35,19 +35,19 @@ export const CASE_STATUS_TO_ICON: Record<number, CaseIconKey> = {
 export const INCIDENT_CASE_SVG: Record<CaseIconKey, string> = {
   registered: 'assets/map-icons/case/rejected.svg',
   assigned: `
-   assets/map-icons/car/assigned.svg
+   assets/map-icons/case/assigned.svg
   `,
   arrived: `
-    assets/map-icons/car/arrived.svg
+    assets/map-icons/case/arrived.svg
   `,
   rejected: `
-   assets/map-icons/car/rejected.svg
+   assets/map-icons/case/rejected.svg
   `,
   duplicate: `
-   assets/map-icons/car/rejected.svg
+   assets/map-icons/case/rejected.svg
   `,
   closed: `
-   assets/map-icons/car/rejected.svg
+   assets/map-icons/case/rejected.svg
   `,
 };
 

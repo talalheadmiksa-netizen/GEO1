@@ -77,13 +77,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private modal: ModelService = inject(ModelService)
     private routePolylines = new Map<string, google.maps.Polyline>();
     private routeCache = new Map<string, string>();
-    
-  private buildSvgIcon(url: string): google.maps.Icon {
-    return {
-      url,
-      scaledSize: new google.maps.Size(40, 40),
-    };
-  }
+
+    private buildSvgIcon(url: string): google.maps.Icon {
+        return {
+            url,
+            scaledSize: new google.maps.Size(40, 40),
+        };
+    }
 
     private map?: google.maps.Map;
     private directionsRenderer!: google.maps.DirectionsRenderer;
@@ -507,8 +507,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     position: newPos,
                     icon: this.buildSvgIcon(this.getSurveyorIcon(s.vehicleType, s.status)),
                 });
-                 marker.setIcon();
-
+                marker.setIcon(this.buildSvgIcon(this.getSurveyorIcon(s.vehicleType, s.status)));
                 marker.addListener("click", () =>
                     this.ngZone.run(() =>
                         this.openPopup(s.surveyorId, newPos, "surveyor", s),
@@ -552,7 +551,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             marker.setPosition(newPos);
 
             const iconKey = CASE_STATUS_TO_ICON[c.status] ?? 'registered';
-
+            console.log(iconKey);
             marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
 
             google.maps.event.clearListeners(marker, "click");
@@ -622,7 +621,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const updatedCase = this._cases.find(c => c.id === caseId);
         if (!updatedCase) return;
-         const iconKey = CASE_STATUS_TO_ICON[updatedCase.status] ?? 'registered';
+        const iconKey = CASE_STATUS_TO_ICON[updatedCase.status] ?? 'registered';
 
         marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
         if (this.map && marker.getPosition()) {
@@ -643,27 +642,30 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
 
-      getSurveyorIcon(vehicleType: number, status: number): string {
+    getSurveyorIcon(vehicleType: number, status: number): string {
 
         const vehicle = vehicleType === 1 ? 'car' : 'motor';
 
-  let statusKey = 'inactive';
+        let statusKey = 'inactive';
 
-  switch (status) {
-    case 1:
-      statusKey = 'active';
-      break;
-    case 2:
-      statusKey = 'inactive';
-      break;
-    case 3:
-      statusKey = 'break';
-      break;
-  }
+        switch (status) {
+            case 1:
+                statusKey = 'active';
+                break;
+            case 2:
+                statusKey = 'inactive';
+                break;
+            case 3:
+                statusKey = 'break';
+                break;
+        }
 
-  const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
-  return SURVEYOR_ICON_PATH[key];
-}
+        const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
+        console.log(key);
+        debugger;
+        let data = SURVEYOR_ICON_PATH[key];
+        return data;
+    }
 
 
 }

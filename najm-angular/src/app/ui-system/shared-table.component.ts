@@ -17,100 +17,106 @@ export interface TableColumn<T = any> {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="w-full overflow-x-auto rounded-2xl border border-gray-100 shadow-sm bg-white">
+    <div
+      class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white"
+    >
       <table class="w-full border-collapse text-sm">
-
-        <!-- Header -->
-        <thead class="sticky top-0 z-10">
-          <tr class="bg-[#33835C0D] border-b border-gray-100">
-            <th *ngFor="let col of columns"
-                [style.width]="col.width"
-                class="text-left px-5 py-3.5 text-sm font-semibold text-black
-                       uppercase tracking-wider whitespace-nowrap select-none">
+        <thead class="sticky top-0 bg-[#33835C0D] z-10">
+          <tr>
+            <th
+              *ngFor="let col of columns"
+              [style.width]="col.width"
+              class="text-left px-4 py-3 font-semibold text-black whitespace-nowrap"
+            >
               {{ col.label }}
             </th>
-            <th *ngIf="actionsTemplate"
-                class="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
+
+            <th
+              *ngIf="actionsTemplate"
+              class="px-4 py-3 text-black font-semibold"
+            >
               Actions
             </th>
           </tr>
         </thead>
 
-        <!-- Body -->
-        <tbody class="divide-y divide-gray-50">
-
-          <!-- Loading state -->
+        <tbody>
+          <!-- Loading -->
           <tr *ngIf="loading">
-            <td [attr.colspan]="columns.length + 1"
-                class="py-14 text-center text-gray-400 text-sm">
-              <div class="flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                  <path class="opacity-75" fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                </svg>
-                Loading...
-              </div>
+            <td
+              [attr.colspan]="columns.length + 1"
+              class="py-10 text-center text-gray-400"
+            >
+              Loading...
             </td>
           </tr>
 
-          <!-- Empty state -->
+          <!-- Empty -->
           <tr *ngIf="!loading && data.length === 0">
-            <td [attr.colspan]="columns.length + 1"
-                class="py-14 text-center text-gray-400 text-sm">
-              <div class="flex flex-col items-center gap-2">
-                <svg class="w-8 h-8 text-gray-200" fill="none" stroke="currentColor"
-                     viewBox="0 0 24 24" stroke-width="1.5">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
-                </svg>
-                No data available
-              </div>
+            <td
+              [attr.colspan]="columns.length + 1"
+              class="py-10 text-center text-gray-400"
+            >
+              No data available
             </td>
           </tr>
 
-          <!-- Data rows -->
-          <tr *ngFor="let row of data"
-              class="hover:bg-gray-50/60 transition-colors duration-150">
+          <!-- Rows -->
+          <tr
+            *ngFor="let row of data"
+            class="border-b border-[#0000001A] hover:bg-gray-50 transition"
+          >
+            <td
+              *ngFor="let col of columns"
+              class="px-4 py-3 text-gray-700 whitespace-nowrap"
+            >
+           <div
+  class="inline-block w-full"
+  [ngClass]="{
+    'cursor-pointer text-[#33835C] hover:underline': col.clickable
+  }"
+  (click)="col.clickable ? col.onClick?.(row) : null"
+>
 
-            <td *ngFor="let col of columns"
-                class="px-5 py-3.5 text-gray-700 whitespace-nowrap text-sm">
-              <div
-                class="inline-block w-full"
-                [ngClass]="{ 'cursor-pointer text-[#33835C] hover:underline font-medium': col.clickable }"
-                (click)="col.clickable ? col.onClick?.(row) : null">
+  <ng-container [ngSwitch]="col.type">
 
-                <ng-container [ngSwitch]="col.type">
+    <!-- CUSTOM -->
+    <ng-container *ngSwitchCase="'custom'">
+      <ng-container
+        *ngIf="col.template"
+        [ngTemplateOutlet]="col.template"
+        [ngTemplateOutletContext]="{ $implicit: row }">
+      </ng-container>
+    </ng-container>
 
-                  <ng-container *ngSwitchCase="'custom'">
-                    <ng-container
-                      *ngIf="col.template"
-                      [ngTemplateOutlet]="col.template"
-                      [ngTemplateOutletContext]="{ $implicit: row }">
-                    </ng-container>
-                  </ng-container>
+    <!-- TEXT -->
+    <span *ngSwitchCase="'text'">
+      {{ col.render ? col.render(row) : row[col.key] }}
+    </span>
 
-                  <span *ngSwitchCase="'text'">
-                    {{ col.render ? col.render(row) : row[col.key] }}
-                  </span>
+    <!-- DATE -->
+    <span *ngSwitchCase="'date'" class="text-gray-500">
+      {{ row[col.key] | date:'mediumDate' }}
+    </span>
 
-                  <span *ngSwitchCase="'date'" class="text-gray-500">
-                    {{ row[col.key] | date:'mediumDate' }}
-                  </span>
+    <!-- DEFAULT -->
+    <span *ngSwitchDefault>
+      {{ row[col.key] }}
+    </span>
 
-                  <span *ngSwitchDefault>{{ row[col.key] }}</span>
+  </ng-container>
 
-                </ng-container>
-              </div>
+</div>
             </td>
 
-            <td *ngIf="actionsTemplate" class="px-5 py-3.5 text-right">
+            <!-- Actions -->
+            <td *ngIf="actionsTemplate" class="px-4 py-3">
               <ng-container
                 [ngTemplateOutlet]="actionsTemplate"
-                [ngTemplateOutletContext]="{ $implicit: row }">
+                [ngTemplateOutletContext]="{ $implicit: row }"
+              >
               </ng-container>
             </td>
-
           </tr>
         </tbody>
       </table>

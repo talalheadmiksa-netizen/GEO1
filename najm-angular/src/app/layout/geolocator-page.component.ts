@@ -103,36 +103,33 @@ import { CasesService } from '../features/cases/services/cases.service';
                 [surveyors]="state.surveyors$.value"
                 [cases]="state.cases$.value" />
             </section>
-          </div>
 
-          <!-- Bottom: Cases + Surveyors (left 3/4) | Legend (right 1/4) -->
-          <div class="grid grid-cols-4 gap-4 items-start">
-
-            <div class="dash-table col-span-3 space-y-4">
-              <app-cases-tab
-                [cases]="(state.cases$ | async) ?? []"
-                [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
-                [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
-                [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
-                [pageSize]="state.pageSize"
-                (emitSearch)="onCasesSearch($event)"
-                (pageChange)="onCasesPageChange($event)" />
-
-          <div>
-                <app-surveyors-tab
-                [surveyors]="(state.surveyors$ | async) ?? []"
-                [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
-                [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
-                [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
-                [pageSize]="state.pageSize"
-                (emitSearch)="onSurveyorsSearch($event)"
-                (pageChangEmitter)="onSurveyorsPageChange($event)" />
-          </div>
-            </div>
-
-            <div class="dash-legend col-span-1">
+            <!-- Legend strip -->
+            <div class="dash-legend px-5 py-3 border-t border-gray-100">
               <app-legend-tab />
             </div>
+          </div>
+
+          <!-- Bottom: Cases | Surveyors side by side -->
+          <div class="dash-table grid grid-cols-2 gap-4">
+
+            <app-cases-tab
+              [cases]="(state.cases$ | async) ?? []"
+              [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
+              [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
+              [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
+              [pageSize]="state.pageSize"
+              (emitSearch)="onCasesSearch($event)"
+              (pageChange)="onCasesPageChange($event)" />
+
+            <app-surveyors-tab
+              [surveyors]="(state.surveyors$ | async) ?? []"
+              [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
+              [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
+              [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
+              [pageSize]="state.pageSize"
+              (emitSearch)="onSurveyorsSearch($event)"
+              (pageChangEmitter)="onSurveyorsPageChange($event)" />
 
           </div>
 

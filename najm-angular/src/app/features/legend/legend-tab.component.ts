@@ -6,66 +6,68 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col" style="height: 420px">
-      <div class="px-5 pt-5 shrink-0">
-        <h3 class="text-sm font-bold text-gray-800 mb-1">Legend</h3>
-      </div>
-      <div class="flex-1 overflow-y-auto px-5 pb-5 min-h-0">
+    <div class="flex items-center gap-3 flex-wrap">
 
-      <!-- Car Surveyors -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider py-2 border-b border-gray-100">Car Surveyor</p>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/car/active.svg" class="w-7 h-auto shrink-0" alt="Car Active">
-        <span class="text-xs text-gray-600">Active</span>
-      </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/car/break.svg" class="w-7 h-auto shrink-0" alt="Car On Break">
-        <span class="text-xs text-gray-600">On Break</span>
-      </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/car/inactive.svg" class="w-7 h-auto shrink-0" alt="Car Inactive">
-        <span class="text-xs text-gray-600">Inactive</span>
-      </div>
+      <!-- Surveyors label -->
+      <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider whitespace-nowrap bg-emerald-50 px-2 py-0.5 rounded-full">Surveyors</span>
 
-      <!-- Motorcycle Surveyors -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider py-2 border-b border-gray-100 mt-1">Motorcycle Surveyor</p>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/motor/active.svg" class="w-7 h-auto shrink-0" alt="Motor Active">
-        <span class="text-xs text-gray-600">Active</span>
+      <!-- Car sub-label -->
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Car</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/car/active.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Active</span>
       </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/motor/break.svg" class="w-7 h-auto shrink-0" alt="Motor On Break">
-        <span class="text-xs text-gray-600">On Break</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/car/break.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">On Break</span>
       </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/motor/inactive.svg" class="w-7 h-auto shrink-0" alt="Motor Inactive">
-        <span class="text-xs text-gray-600">Inactive</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/car/inactive.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Inactive</span>
       </div>
 
-      <!-- Cases -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider py-2 border-b border-gray-100 mt-1">Cases</p>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/case/normal.svg" class="w-7 h-auto shrink-0" alt="Normal Case">
-        <span class="text-xs text-gray-600">Normal</span>
+      <div class="w-px h-4 bg-gray-200 shrink-0"></div>
+
+      <!-- Motorcycle sub-label -->
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Motorcycle</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/motor/active.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Active</span>
       </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/case/rms.svg" class="w-7 h-auto shrink-0" alt="RMS Case">
-        <span class="text-xs text-gray-600">RMS</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/motor/break.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">On Break</span>
       </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/case/assigned.svg" class="w-7 h-auto shrink-0" alt="Assigned Case">
-        <span class="text-xs text-gray-600">Assigned</span>
-      </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/case/arrived.svg" class="w-7 h-auto shrink-0" alt="Arrived Case">
-        <span class="text-xs text-gray-600">Arrived</span>
-      </div>
-      <div class="flex items-center gap-3 py-2.5 border-b border-gray-100">
-        <img src="assets/map-icons/case/rejected.svg" class="w-7 h-auto shrink-0" alt="Rejected Case">
-        <span class="text-xs text-gray-600">Rejected</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/motor/inactive.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Inactive</span>
       </div>
 
-      </div><!-- end scroll wrapper -->
+      <div class="w-px h-4 bg-gray-200 shrink-0"></div>
+
+      <!-- Cases label -->
+      <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-full">Cases</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/normal.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Normal</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">RMS</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/assigned.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Assigned</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/arrived.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Arrived</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rejected.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Rejected</span>
+      </div>
+
     </div>
   `,
   styles: []

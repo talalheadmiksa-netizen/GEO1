@@ -30,7 +30,7 @@ isScrolled = false;
   menuOpen = false;
   currentRoute = '';
 
-  constructor(private router: Router) {
+  constructor(public router: Router) {
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
       .subscribe((e: any) => {

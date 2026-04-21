@@ -1,0 +1,65 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <!-- Logo -->
+    <div class="login-logo">
+      <img src="assets/landing/Logo.svg" alt="Najm" />
+    </div>
+
+    <!-- Heading -->
+    <h1 class="login-title">Welcome Back</h1>
+    <p class="login-sub">Sign in to Najm GeoLocator</p>
+
+    <!-- Error -->
+    <div *ngIf="error" class="login-error">
+      {{ error }}
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          required
+          placeholder="admin&#64;najm.sa"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          required
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="loading"
+      >
+        <span *ngIf="loading" class="spinner"></span>
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+
+    </form>
+
+    <!-- Demo hint -->
+    <div class="demo-hint">
+      <span class="hint-label">Demo credentials</span>
+      <code>admin&#64;najm.com</code> &nbsp;/&nbsp; <code>admin123</code>
+    </div>
+
+  </div>
+</div>

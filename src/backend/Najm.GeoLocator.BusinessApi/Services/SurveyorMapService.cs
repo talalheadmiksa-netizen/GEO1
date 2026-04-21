@@ -28,6 +28,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                                 SurveyorId = s.Id,
                                 Name = s.Name,
                                 Status = (int)s.Status,
+                                VehicleType = (int)s.VehicleType,
                                 Latitude = s.Latitude,
                                 Longitude = s.Longitude,
                                 CityId = s.CityId,
@@ -64,6 +65,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     Latitude = s.Latitude,
                     Longitude = s.Longitude,
                     CityId = s.CityId,
+                    VehicleType = (int)s.VehicleType,
                     CityNameAr = s.City.ArabicName,
                     CityNameEn = s.City.EnglishName,
                     ZoneId = s.ZoneId,
@@ -130,8 +132,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
         {
             var assignedSurveyorId = await dbContext.Cases.AsNoTracking()
-                                            .Where(c=>c.Id == caseId)
-                                            .Select(c=>c.AssignedSurveyorId)
+                                            .Where(c => c.Id == caseId)
+                                            .Select(c => c.AssignedSurveyorId)
                                             .FirstOrDefaultAsync();
 
             return await dbContext.Surveyors

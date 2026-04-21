@@ -28,7 +28,7 @@ export const CASES_COLUMNS = (
       label: 'Surveyor'
     },
     {
-      key: 'createdTimeUtc',
+      key: 'registrationTimeUtc',
       label: 'Registered',
       type: 'date'
     }

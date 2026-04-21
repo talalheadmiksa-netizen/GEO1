@@ -11,13 +11,15 @@ import { StateFacade } from "../../core/state.facade";
 import { SearchInputComponent } from "../../ui-system/search-input/search-input/search-input.component";
 import { getSurveyorTypeClass } from "../../shared/constants/surveyor-status.map";
 import { PagenationComponent } from "../../ui-system/pagenation/pagenation.component";
+import { ModelService } from "../../ui-system/model/model.service";
+import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor-details-modal.component";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
@@ -31,7 +33,7 @@ import { PagenationComponent } from "../../ui-system/pagenation/pagenation.compo
         </div>
       </div>
 
-      <div class="overflow-x-auto p-2">
+      <div class="flex-1 overflow-auto p-2">
         <app-shared-table
           [data]="surveyors"
           [columns]="columns"
@@ -106,7 +108,7 @@ import { PagenationComponent } from "../../ui-system/pagenation/pagenation.compo
     </ng-template>
 
     <ng-template #vehicleType let-row>
-  <span [ngClass]="typeClassMap(row.vehicleType)">
+  <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)">
     {{ SurveyorTypeEnum[row.vehicleType] }}
   </span>
 </ng-template>
@@ -116,6 +118,7 @@ export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
   readonly state = inject(StateFacade);
+  private readonly modal = inject(ModelService);
   @Input() page: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
@@ -148,7 +151,14 @@ export class SurveyorsTabComponent {
   }
 
 
-  public openSurveyorsDetails(row: any) { }
+  public openSurveyorsDetails(row: Surveyor): void {
+    this.modal.open({
+      title: `Surveyor — ${row.name ?? ''}`,
+      component: SurveyorDetailsModalComponent,
+      size: 'lg',
+      data: row,
+    });
+  }
 
   viewInMap(row: any) {
     this.state.latLongCoordinate$.next({ selectedSurveyorId: row.surveyorId, lat: row.latitude, long: row.longitude });

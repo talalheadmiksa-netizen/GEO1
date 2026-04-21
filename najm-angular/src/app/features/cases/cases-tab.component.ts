@@ -12,7 +12,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
@@ -26,7 +26,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
         </div>
       </div>
 
-      <div class="overflow-x-auto p-2">
+      <div class="flex-1 overflow-auto p-2">
         <app-shared-table
           [data]="cases"
           [columns]="columns"
@@ -65,7 +65,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
 
     <p
       class="px-2 py-1 rounded-full text-xs"
-      ngClass="{{getCaseStatusClasses( row.caseType)}}">
+      ngClass="{{getCaseStatusClasses(row.caseType)}}">
       {{ getCaseTypeText(row.caseType)}}
     </p>
   </div>
@@ -130,7 +130,7 @@ export class CasesTabComponent implements OnInit {
   public getCaseStatusClasses(status: number): string {
     switch (status) {
       case 1:
-        return 'bg-grey-100 text-black-700';   // Registered
+        return 'bg-gray-100 text-black-700';   // Registered
       case 2:
         return 'bg-green-100 text-green-700';    // Assigned
       case 3:

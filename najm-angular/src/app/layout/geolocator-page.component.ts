@@ -111,9 +111,10 @@ import { CasesService } from '../features/cases/services/cases.service';
           </div>
 
           <!-- Bottom: Cases | Surveyors side by side -->
-          <div class="dash-table grid grid-cols-2 gap-4">
+          <div class="dash-table grid grid-cols-2 gap-4 items-stretch">
 
-            <app-cases-tab
+          <div class="h-full">
+              <app-cases-tab
               [cases]="(state.cases$ | async) ?? []"
               [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
@@ -122,7 +123,9 @@ import { CasesService } from '../features/cases/services/cases.service';
               (emitSearch)="onCasesSearch($event)"
               (pageChange)="onCasesPageChange($event)" />
 
-            <app-surveyors-tab
+          </div>
+           <div class="h-full">
+             <app-surveyors-tab
               [surveyors]="(state.surveyors$ | async) ?? []"
               [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
@@ -130,6 +133,7 @@ import { CasesService } from '../features/cases/services/cases.service';
               [pageSize]="state.pageSize"
               (emitSearch)="onSurveyorsSearch($event)"
               (pageChangEmitter)="onSurveyorsPageChange($event)" />
+           </div>
 
           </div>
 

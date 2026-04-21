@@ -2,45 +2,74 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CaseTypeEnum, City, FiltersModel, GeoFilterLookup, LocationOption, Subzone, Zone } from '../../models/domain.models';
+import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
 
 @Component({
   selector: 'app-filter-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CustomSelectComponent],
   template: `
-    <section class="card filters">
-      <div class="filter-title">Operational Filters</div>
-      <div class="row">
-        <label>
-          <span>City</span>
-          <select [(ngModel)]="model.city" (ngModelChange)="cityChanged.emit($event)">
-            <option [ngValue]="null" disabled selected>Please select</option>
-            <option *ngFor="let city of lookups.cities" [ngValue]="city">{{ city.name }}</option>
-          </select>
+    <section class="bg-[#F3F3F3] rounded-2xl border border-gray-100 shadow-sm p-5">
+
+
+      <div class="grid gap-3 items-end" style="grid-template-columns: repeat(4, minmax(0,1fr)) auto">
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-base font-semibold text-[#000000CC]">City</span>
+          <app-custom-select
+            [(ngModel)]="model.city"
+            (ngModelChange)="cityChanged.emit($event)"
+            [options]="lookups.cities"
+            labelKey="name"
+            placeholder="Please select">
+          </app-custom-select>
         </label>
-        <label>
-          <span>Zone</span>
-          <select [(ngModel)]="model.zone" (ngModelChange)="zoneChanged.emit($event)">
-            <option *ngFor="let zone of lookups.zones" [ngValue]="zone">{{ zone.name }}</option>
-          </select>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-base font-semibold text-[#000000CC]">Zone</span>
+          <app-custom-select
+            [(ngModel)]="model.zone"
+            (ngModelChange)="zoneChanged.emit($event)"
+            [options]="lookups.zones"
+            labelKey="name"
+            placeholder="All zones">
+          </app-custom-select>
         </label>
-        <label>
-          <span>Subzone</span>
-          <select [(ngModel)]="model.subzone" (ngModelChange)="subZoneChanged.emit($event)">
-            <option *ngFor="let subzone of lookups.subzones" [ngValue]="subzone">{{ subzone.name }}</option>
-          </select>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-base font-semibold text-[#000000CC]">Subzone</span>
+          <app-custom-select
+            [(ngModel)]="model.subzone"
+            (ngModelChange)="subZoneChanged.emit($event)"
+            [options]="lookups.subzones"
+            labelKey="name"
+            placeholder="All subzones">
+          </app-custom-select>
         </label>
-        <label>
-          <span>Case Type</span>
-          <select [(ngModel)]="model.caseType" (ngModelChange)="emitChange()">
-            <option *ngFor="let caseType of lookups.casesType" [value]="caseType.id">{{ caseType.name }}</option>
-          </select>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-base font-semibold text-black/80">Case Type</span>
+          <app-custom-select
+            [(ngModel)]="model.caseType"
+            (ngModelChange)="emitChange()"
+            [options]="lookups.casesType || []"
+            labelKey="name"
+            valueKey="id"
+            placeholder="All types">
+          </app-custom-select>
         </label>
-        <button type="button" class="reset" (click)="reset.emit()">Reset</button>
+
+        <!-- Reset button aligned to bottom of the row -->
+        <button type="button" (click)="reset.emit()"
+          class="h-10 px-5 bg-gray-900 hover:bg-black text-white text-sm font-semibold
+                 rounded-xl transition-colors duration-200 whitespace-nowrap">
+          Reset Filters
+        </button>
+
       </div>
     </section>
   `,
-  styles: [`.filters{padding:16px 18px}.filter-title{font-size:14px;font-weight:800;margin-bottom:12px}.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}label{display:flex;flex-direction:column;gap:6px}span{font-size:12px;font-weight:700;color:var(--muted)}select{height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.reset{height:42px;border:none;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}@media(max-width:1024px){.row{grid-template-columns:1fr 1fr}.reset{grid-column:span 2}}`]
+  styles: []
 })
 export class FilterPanelComponent {
   @Input({ required: true }) model!: FiltersModel;

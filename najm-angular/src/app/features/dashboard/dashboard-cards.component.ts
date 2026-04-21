@@ -7,127 +7,54 @@ import { DashboardMetrics } from '../../models/domain.models';
   standalone: true,
   imports: [CommonModule],
   template: `
- <section class="cards">
-  <article class="card metric-card">
-    <div class="card-header">
-      <div class="metric-label">Total Surveyors</div>
-      <div class="icon-box blue-bg">
-        <img src="assets/dashboard/FiUsers.svg">
-       </div>
-    </div>
-    <div class="metric-value">{{ metrics.totalSurveyors }}</div>
-    <div class="metric-foot">
-      <span>0 Offline</span> - 
-      <span class="text-green">{{ metrics.activeSurveyors }} Active</span> - 
-      <span class="text-orange">{{ metrics.onBreakSurveyors }} On Break</span> - 
-      <span class="text-purple">4 Assigned</span>
-    </div>
-  </article>
+    <section class="grid grid-cols-3 gap-4">
 
-  <article class="card metric-card">
-    <div class="card-header">
-      <div class="metric-label">Total Cases</div>
-      <div class="icon-box orange-bg">
-        <img src="assets/dashboard/CgNotes.svg">
-      </div>
-    </div>
-    <div class="metric-value">{{ metrics.totalCases }}</div>
-    <div class="metric-foot muted">Live operations view</div>
-  </article>
+      <!-- Total Surveyors -->
+      <article class="dash-card-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <p class="text-base font-semibold text-gray-500">Total Surveyors</p>
+          <div class="w-10 h-10 rounded-xl bg-[#4365D4] flex items-center justify-center shrink-0">
+            <img src="assets/dashboard/FiUsers.svg" class="w-5 h-5">
+          </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalSurveyors }}</p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 mt-3 border-t border-gray-50 text-xs">
+          <span class="text-gray-400">0 Offline</span>
+          <span class="text-emerald-600 font-semibold">{{ metrics.activeSurveyors }} Active</span>
+          <span class="text-orange-500 font-semibold">{{ metrics.onBreakSurveyors }} On Break</span>
+          <span class="text-purple-500 font-semibold">4 Assigned</span>
+        </div>
+      </article>
 
-  <article class="card metric-card">
-    <div class="card-header">
-      <div class="metric-label">Avg Response Time</div>
-      <div class="icon-box green-bg">
-       <img src="assets/dashboard/BiTime.svg">
-      </div>
-    </div>
-    <div class="metric-value">{{ formatSeconds(metrics.averageResponseTimeSeconds) }}</div>
-        <div class="metric-foot muted">Updated {{ metrics.lastUpdatedUtc | date:'shortTime' }}</div>
-   
-  </article>
-</section>
+      <!-- Total Cases -->
+      <article class="dash-card-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <p class="text-base font-semibold text-gray-500">Total Cases</p>
+          <div class="w-10 h-10 rounded-xl bg-[#E36028] flex items-center justify-center shrink-0">
+            <img src="assets/dashboard/CgNotes.svg" class="w-5 h-5">
+          </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalCases }}</p>
+        <p class="text-xs text-gray-400 pt-3 mt-3 border-t border-gray-50">Live operations view</p>
+      </article>
+
+      <!-- Avg Response Time -->
+      <article class="dash-card-3 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <p class="text-base font-semibold text-gray-500">Avg Response Time</p>
+          <div class="w-10 h-10 rounded-xl bg-[#287E1D] flex items-center justify-center shrink-0">
+            <img src="assets/dashboard/BiTime.svg" class="w-5 h-5">
+          </div>
+        </div>
+        <p class="text-3xl font-bold text-gray-900 mb-auto">{{ formatSeconds(metrics.averageResponseTimeSeconds) }}</p>
+        <p class="text-xs text-gray-400 pt-3 mt-3 border-t border-gray-50">
+          Updated {{ metrics.lastUpdatedUtc | date:'shortTime' }}
+        </p>
+      </article>
+
+    </section>
   `,
-  styles: [`.cards {
-  display: flex;
-  gap: 16px;
-  background-color: #f5f5f5;
-  padding: 20px;
-}
-
-.metric-card {
-  background: white;
-  border-radius: 8px;
-  padding: 20px;
-  flex: 1;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  
-  /* 1. Set the card to a flex container */
-  display: flex;
-  flex-direction: column;
-  
-  /* 2. Give the card a minimum height so you can see the effect */
-  min-height: 160px; 
-}
-
-.metric-foot {
-  font-size: 12px;
-  color: #666;
-  padding-top: 10px;
-  
-  /* 3. This pushes the footer to the bottom of the flex container */
-  margin-top: auto; 
-  
-  /* Optional: adds the light grey divider line seen in many dashboards */
-  border-top: 1px solid #f0f0f0; 
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 8px;
-}
-
-.metric-label {
-  font-size: 16px;
-  color: #000;
-  font-weight: 500;
-}
-
-.metric-value {
-  font-size: 32px;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-
-.metric-value .unit {
-  font-size: 18px;
-  color: #777;
-  font-weight: 400;
-}
-
-
-/* Icon Styles */
-.icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.blue-bg { background-color: #4e69e8; }
-.orange-bg { background-color: #e87033; }
-.green-bg { background-color: #2b8a1d; }
-
-/* Status Colors */
-.text-green { color: #2b8a1d; font-weight: 500; }
-.text-orange { color: #e87033; font-weight: 500; }
-.text-purple { color: #7b61ff; font-weight: 500; }
-.muted { color: #999; }`]
+  styles: []
 })
 export class DashboardCardsComponent {
   @Input({ required: true }) metrics!: DashboardMetrics;

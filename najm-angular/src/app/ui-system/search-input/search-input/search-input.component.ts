@@ -7,8 +7,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="w-full mb-3">
-      <div class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-xl bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+    <div class="w-full">
+      <div class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-xl bg-gray-50 focus-within:bg-white focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-50 transition-all duration-200">
 
         <!-- Icon -->
         <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24">

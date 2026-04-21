@@ -113,8 +113,8 @@
             <!-- Case list -->
             <div
               *ngIf="
-                selectedSurveyor.assignedCaseCount &&
-                  selectedSurveyor.assignedCaseCount > 0;
+                surveyorTableData &&
+                  surveyorTableData.length > 0;
                 else emptyState
               "
               class="max-h-[255px] overflow-y-auto bg-white px-2 py-1.5"

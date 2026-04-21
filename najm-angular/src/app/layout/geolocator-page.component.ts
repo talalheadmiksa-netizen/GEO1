@@ -7,6 +7,7 @@ import { MapViewComponent } from '../features/map-view/map-view.component';
 import { CasesTabComponent } from '../features/cases/cases-tab.component';
 import { SurveyorsTabComponent } from '../features/surveyors/surveyors-tab.component';
 import { LegendTabComponent } from '../features/legend/legend-tab.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
 import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
 import { CaseTypeEnum, City, FiltersModel, GeoFilterLookup, LocationOption, Subzone, Zone } from '../models/domain.models';
@@ -20,50 +21,126 @@ import { CasesService } from '../features/cases/services/cases.service';
 @Component({
   selector: 'app-geolocator-page',
   standalone: true,
-  imports: [CommonModule, AsyncPipe, RouterLink, RouterLinkActive, DashboardCardsComponent, FilterPanelComponent, MapViewComponent, CasesTabComponent, SurveyorsTabComponent, LegendTabComponent],
+  imports: [
+    CommonModule, AsyncPipe,
+    DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
+    CasesTabComponent, SurveyorsTabComponent, LegendTabComponent,
+    SidebarComponent
+  ],
   template: `
-    <div class="shell">
-      <header class="topbar">
-        <div>
-          <div class="eyebrow">Najm GeoLocator</div>
-          <h1>Real-time Accident Operations Console</h1>
-        </div>
-        
-      </header>
+    <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
 
-      <app-dashboard-cards [metrics]="(state.metrics$ | async) ?? state.metrics$.value" />
-      <app-filter-panel [model]="filters" [lookups]="lookups" (changed)="onFiltersChanged($event)" (reset)="onReset()"
-       (cityChanged)="onCityChange($event)"
-       (zoneChanged)="onZoneChange($event)"
-       (subZoneChanged)="onSubZoneChange($event)" />
+      <!-- Left Sidebar -->
+      <app-sidebar />
 
-      <section #mapContainer class="grid grid-cols-1">
-        <!-- <app-map-view  /> -->
-        <app-map-view #map
-          [latLongCoordinate] = "state.latLongCoordinate$.value" [surveyors]="state.surveyors$.value" [cases]="state.cases$.value" />
-        <div class="grid grid-cols-2 gap-2 mt-4 items-stretch auto-rows-fr">
-          <app-cases-tab
-            [cases]="(state.cases$ | async) ?? []"
-            [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
-            [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
-            [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
-            [pageSize]="state.pageSize"
-            (emitSearch)="onCasesSearch($event)"
-            (pageChange)="onCasesPageChange($event)" />
-          <app-surveyors-tab
-            [surveyors]="(state.surveyors$ | async) ?? []"
-            [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
-            [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
-            [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
-            [pageSize]="state.pageSize"
-            (emitSearch)="onSurveyorsSearch($event)"
-            (pageChangEmitter)="onSurveyorsPageChange($event)" />
-          <app-legend-tab />
-        </div>
-      </section>
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+
+        <!-- Top Header Bar -->
+        <header class="dash-topbar h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm">
+          <div>
+            <h1 class="text-lg font-bold text-gray-900">Dashboard</h1>
+            <p class="text-xs text-gray-400 mt-0.5">Real-time Accident Operations Console</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                   fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+              </svg>
+              <input type="text" placeholder="Search operations..."
+                class="pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl
+                       outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-50
+                       transition-all duration-200 w-56 text-gray-700 placeholder-gray-400">
+            </div>
+            <button class="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center
+                           text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <main class="flex-1 overflow-auto p-5 space-y-4">
+
+          <!-- Metric Cards -->
+           <div class="mb-4">
+                      <app-dashboard-cards [metrics]="(state.metrics$ | async) ?? state.metrics$.value" />
+
+           </div>
+
+          
+
+          <!-- Map Section -->
+          <div class="dash-map bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-3">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
+              <div>
+                <h2 class="text-sm font-bold text-gray-800">Live Map View</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Realtime surveyor positions &amp; incident locations</p>
+              </div>
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600
+                           bg-emerald-50 px-3 py-1.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
+                Live
+              </span>
+            </div>
+            <app-filter-panel
+            [model]="filters"
+            [lookups]="lookups"
+            (changed)="onFiltersChanged($event)"
+            (reset)="onReset()"
+            (cityChanged)="onCityChange($event)"
+            (zoneChanged)="onZoneChange($event)"
+            (subZoneChanged)="onSubZoneChange($event)" />
+
+            <section #mapContainer class="my-4">
+              <app-map-view #map
+                [latLongCoordinate]="state.latLongCoordinate$.value"
+                [surveyors]="state.surveyors$.value"
+                [cases]="state.cases$.value" />
+            </section>
+          </div>
+
+          <!-- Bottom: Cases + Surveyors (left 3/4) | Legend (right 1/4) -->
+          <div class="grid grid-cols-4 gap-4 items-start">
+
+            <div class="dash-table col-span-3 space-y-4">
+              <app-cases-tab
+                [cases]="(state.cases$ | async) ?? []"
+                [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
+                [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
+                [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
+                [pageSize]="state.pageSize"
+                (emitSearch)="onCasesSearch($event)"
+                (pageChange)="onCasesPageChange($event)" />
+
+          <div>
+                <app-surveyors-tab
+                [surveyors]="(state.surveyors$ | async) ?? []"
+                [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
+                [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
+                [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
+                [pageSize]="state.pageSize"
+                (emitSearch)="onSurveyorsSearch($event)"
+                (pageChangEmitter)="onSurveyorsPageChange($event)" />
+          </div>
+            </div>
+
+            <div class="dash-legend col-span-1">
+              <app-legend-tab />
+            </div>
+
+          </div>
+
+        </main>
+      </div>
     </div>
   `,
-  styles: [`.shell{padding:20px;display:grid;gap:16px}.topbar{display:flex;justify-content:space-between;align-items:end}.eyebrow{text-transform:uppercase;font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.12em}h1{margin:4px 0 0;font-size:30px}nav{display:flex;gap:10px}nav a, nav button{text-decoration:none;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--text);font-weight:700}nav a.active{background:var(--brand);color:#fff}.grid-1{display:grid;grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:16px;align-items:start}.tabs{display:grid;gap:16px}@media(max-width:1200px){.grid-1{grid-template-columns:1fr}.topbar{align-items:start;gap:16px;flex-direction:column}}`]
+  styles: []
 })
 export class GeoLocatorPageComponent implements OnInit {
   @ViewChild('map') mapComponent!: MapViewComponent;

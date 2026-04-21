@@ -9,6 +9,7 @@ using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
+using Najm.GeoLocator.Shared.Redis;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 
 namespace Najm.GeoLocator.BusinessApi.Services
@@ -21,7 +22,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     ILogger<CaseMapService> logger) : ICaseMapService
     {
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
-        {
+        { 
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 
             return await query.Select(c => new CaseMapDto
@@ -54,6 +55,11 @@ namespace Najm.GeoLocator.BusinessApi.Services
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
+            var pagedCachedCases = await caseCacheRepository.GetCasesAsync(filter);
+
+            if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
+                return pagedCachedCases;
+
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 
             var totalCount = await query.CountAsync();
@@ -79,7 +85,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
                  SubZoneNameAr = c.Subzone.ArabicName,
                  SubZoneNameEn = c.Subzone.EnglishName,
                  RegistrationTimeUtc = c.CreatedTimeUtc,
-                 CreatedTimeUtc = c.CreatedTimeUtc,
                  AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                  EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
              })
@@ -164,7 +169,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 CaseType = request.CaseType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
-                Status = Shared.Contracts.Enums.CaseStatus.Registered,
+                Status = CaseStatus.Registered,
                 CityId = request.CityId,
                 ZoneId = request.ZoneId,
                 SubzoneId = request.SubzoneId
@@ -178,7 +183,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 CaseNumber = entity.CaseNumber,
                 CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
-                AssignedSurveyorId = entity.AssignedSurveyorId,
+                AssignedSurveyorId = entity.AssignedSurveyorId!,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
                 CityId = entity.CityId,
@@ -220,7 +225,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             entity.AssignedSurveyorId = request.SurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
-            entity.Status = Shared.Contracts.Enums.CaseStatus.Assigned;
+            entity.Status = CaseStatus.Assigned;
 
             await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -262,7 +267,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
             var previousSurveyorId = entity.AssignedSurveyorId;
             entity.AssignedSurveyorId = request.NewSurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
-            entity.Status = Shared.Contracts.Enums.CaseStatus.Assigned;
+            entity.Status = CaseStatus.Assigned;
             await dbContext.SaveChangesAsync(cancellationToken);
 
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>

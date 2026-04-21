@@ -1,3 +1,5 @@
+using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 
@@ -10,7 +12,7 @@ public class MapQueryService(
     public async Task<object> GetMapStateAsync(FilterStateRequest filter, CancellationToken cancellationToken)
     {
         var surveyors = await surveyorCacheRepository.GetAllActiveAsync();
-        var cases = await caseCacheRepository.GetAllActiveAsync();
+        var cases = await caseCacheRepository.GetAllCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
 
         if (filter.CityId.HasValue)
         {

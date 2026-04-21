@@ -116,7 +116,7 @@ public class CaseEventProcessorFunction(
                 CaseNumber = entity.CaseNumber,
                 CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
-                AssignedSurveyorId = entity.AssignedSurveyorId,
+                AssignedSurveyorId = entity.AssignedSurveyorId!,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
                 CityId = entity.CityId,
@@ -129,6 +129,9 @@ public class CaseEventProcessorFunction(
         {
             var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
             if (entity is null) return;
+
+            int previousStatus = (int)entity.Status;
+
             entity.Status = CaseStatus.Assigned;
             entity.AssignedSurveyorId = payload.AssignedSurveyorId;
             entity.AssignmentTimeUtc = payload.AssignmentTimeUtc;
@@ -145,13 +148,17 @@ public class CaseEventProcessorFunction(
                 CityId = entity.CityId,
                 ZoneId = entity.ZoneId,
                 SubzoneId = entity.SubzoneId
-            });
+            }, previousStatus);
         }
 
         async Task ProcessReassignedAsync(CaseReassignedPayload payload, CancellationToken ct)
         {
             var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
             if (entity is null) return;
+
+            int previousStatus = (int)entity.Status;
+            string previousSurveyorId = entity.AssignedSurveyorId!;
+
             entity.AssignedSurveyorId = payload.NewSurveyorId;
             entity.AssignmentTimeUtc = payload.ReassignedAtUtc;
             await dbContext.SaveChangesAsync(ct);
@@ -167,13 +174,16 @@ public class CaseEventProcessorFunction(
                 CityId = entity.CityId,
                 ZoneId = entity.ZoneId,
                 SubzoneId = entity.SubzoneId
-            });
+            }, previousStatus, previousSurveyorId);
         }
 
         async Task ProcessStatusChangedAsync(CaseStatusChangedPayload payload, CancellationToken ct)
         {
             var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
             if (entity is null) return;
+
+            int previousStatus = (int)entity.Status;
+
             entity.Status = payload.NewStatus;
             entity.AssignedSurveyorId = payload.AssignedSurveyorId;
             entity.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? entity.ArrivalTimeUtc;
@@ -185,19 +195,22 @@ public class CaseEventProcessorFunction(
                 CaseNumber = entity.CaseNumber,
                 CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
-                AssignedSurveyorId = entity.AssignedSurveyorId,
+                AssignedSurveyorId = entity.AssignedSurveyorId!,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
                 CityId = entity.CityId,
                 ZoneId = entity.ZoneId,
                 SubzoneId = entity.SubzoneId
-            });
+            }, previousStatus);
         }
 
         async Task ProcessArrivedAsync(SurveyorArrivedAtCasePayload payload, CancellationToken ct)
         {
             var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
             if (entity is null) return;
+
+            int previousStatus = (int)entity.Status; 
+
             entity.Status = CaseStatus.Arrived;
             entity.ArrivalTimeUtc = payload.ArrivalTimeUtc;
             await dbContext.SaveChangesAsync(ct);
@@ -213,7 +226,7 @@ public class CaseEventProcessorFunction(
                 CityId = entity.CityId,
                 ZoneId = entity.ZoneId,
                 SubzoneId = entity.SubzoneId
-            });
+            }, previousStatus);
         }
     }
 }

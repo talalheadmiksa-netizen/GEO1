@@ -11,6 +11,21 @@ import { filter } from 'rxjs';
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
+
+  isDark = false;
+openLang = false;
+selectedLang = 'Eng';
+
+toggleTheme() {
+  this.isDark = !this.isDark;
+  document.documentElement.classList.toggle('dark', this.isDark);
+}
+
+setLang(lang: string) {
+  this.selectedLang = lang;
+  this.openLang = false;
+}
+
 isScrolled = false;
   menuOpen = false;
   currentRoute = '';

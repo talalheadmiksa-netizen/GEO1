@@ -1,9 +1,20 @@
 .feature-item {
-  @apply text-lg font-medium;
+  @apply flex flex-col items-center justify-center
+}
+.feature-item .icon {
+  @apply bg-[#14F487] rounded-[8px] p-2
+}
+
+.feature-item h3 {
+  @apply my-4 text-white font-semibold 
+}
+
+.feature-item p {
+  @apply  text-white font-semibold text-base
 }
 
 .stat-card {
-  @apply border border-white/20 rounded-2xl p-6 backdrop-blur;
+  @apply border border-white/30 rounded-2xl p-6 backdrop-blur bg-white/10;
 }
 
 .stat-card h3 {

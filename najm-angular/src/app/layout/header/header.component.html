@@ -9,8 +9,8 @@
   <div class="flex items-center justify-between px-6 md:px-20 py-4">
 
     <!-- LOGO -->
-    <div class="text-xl font-bold text-white tracking-wide">
-      najm
+    <div>
+      <img src="../../../assets/landing/Logo.svg">
     </div>
 
     <!-- NAV -->
@@ -31,30 +31,82 @@
     </nav>
 
     <!-- RIGHT -->
-    <div class="flex items-center gap-3">
+   <div class="flex items-center gap-4">
 
+  <!-- Search -->
+  <button class="icon-btn">🔍</button>
 
-      <!-- Theme -->
-      <button class="icon-btn">🌙</button>
+  <!-- Theme Switch -->
+  <button
+    (click)="toggleTheme()"
+    class="w-12 h-6 flex items-center rounded-full p-1 transition relative"
+    [ngClass]="isDark ? 'bg-green-600' : 'bg-white/20'"
+  >
+    <span
+      class="w-4 h-4 bg-white rounded-full shadow-md transform transition"
+      [ngClass]="isDark ? 'translate-x-6' : 'translate-x-0'"
+    ></span>
+  </button>
 
-      <!-- Language -->
-      <div class="hidden md:flex items-center gap-1 text-sm cursor-pointer text-gray-200">
-        🌐 Eng
-      </div>
+  <!-- Language Dropdown -->
+ <div class="relative flex items-center gap-4">
 
-      <!-- Login -->
+  <!-- Language Dropdown -->
+  <div
+    class="relative"
+    (mouseenter)="openLang = true"
+    (mouseleave)="openLang = false"
+  >
+
+    <!-- Button -->
+    <button
+      class="flex items-center gap-2 text-sm text-white/90 hover:text-white"
+    >
+      🌐 {{ selectedLang }}
+      <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+
+    <!-- SAFE AREA (المهم جدًا) -->
+    <div class="absolute top-full left-0 w-full h-3"></div>
+
+    <!-- Dropdown -->
+    <div
+      *ngIf="openLang"
+      class="absolute top-full left-0 mt-1 bg-[#14F487] rounded-md shadow-lg py-2 w-32 z-50"
+    >
       <button
-        class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-xl text-sm font-medium transition shadow-lg"
+        (click)="setLang('Eng')"
+        class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
       >
-        Login
+        English
       </button>
 
-      <!-- Mobile menu -->
-      <button class="md:hidden icon-btn" (click)="toggleMenu()">
-        ☰
+      <button
+        (click)="setLang('Ar')"
+        class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
+      >
+        العربية
       </button>
-
     </div>
+
+  </div>
+
+</div>
+
+  <!-- Login -->
+  <button
+    class="flex items-center gap-2 bg-[#2F7D57] hover:bg-[#2a6e4d] px-4 py-2 rounded-lg text-sm font-medium transition text-white shadow-md"
+  >
+    <img src="../../../assets/landing/FaRegUserCircle.svg" class="w-4 h-4" />
+    Login
+  </button>
+
+  <!-- Mobile -->
+  <button class="md:hidden icon-btn">☰</button>
+
+</div>
 
   </div>
 

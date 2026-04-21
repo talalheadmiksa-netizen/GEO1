@@ -72,7 +72,7 @@ export class CasesTabComponent implements OnInit {
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
-  @Input() pageSize: number = 6;
+  @Input() pageSize: number = 10;
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
@@ -139,43 +139,7 @@ export class CasesTabComponent implements OnInit {
     }
   }
 
-  cases1 = [
-    {
-      caseNumber: 'C-1001',
-      status: 'Open',
-      caseType: 'Inspection',
-      assignedSurveyorId: '123',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Closed',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Open',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Open',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    },
-    {
-      caseNumber: 'C-1002',
-      status: 'Closed',
-      caseType: 'Valuation',
-      assignedSurveyorId: '144',
-      createdTimeUtc: new Date()
-    }
-  ];
+ 
 
 
   onSearch(value: string): void {

@@ -30,7 +30,7 @@ export enum CaseTypeEnum {
   RMS = 2
 }
 export interface LatLongCoordinate {
-  selectedSurveyorId?:string
+  selectedSurveyorId?: string
   long: number;
   lat: number;
 }
@@ -47,12 +47,16 @@ export interface FiltersModel {
   cityId: number;
   zoneId: number;
   subzoneId: number;
-  caseType?: number ;
+  caseType?: number;
 
   city?: City | null;
-  zone?: Zone| null;
-  subzone?: Subzone| null;
+  zone?: Zone | null;
+  subzone?: Subzone | null;
   search?: string;
+  caseCurrentPage: number,
+  caseTotalPages: number,
+  surveyorCurrentPage: number,
+  surveyorotalPages: number,
 }
 
 // export interface Surveyor {
@@ -71,7 +75,7 @@ export interface FiltersModel {
 export interface Surveyor {
   surveyorId: string;
   name?: string;
-  status: number ;
+  status: number;
   vehicleType: number;
 
   latitude: number;
@@ -130,7 +134,7 @@ export interface GeoFilterLookup {
   cities: LocationOption[];
   zones: LocationOption[];
   subzones: LocationOption[];
-  casesType?:LocationOption[]
+  casesType?: LocationOption[]
 }
 
 export interface City {

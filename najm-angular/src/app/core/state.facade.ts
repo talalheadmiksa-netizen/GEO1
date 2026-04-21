@@ -13,9 +13,7 @@ export class StateFacade {
   private readonly localStorage = inject(LocalStorageService);
   private readonly signalr = inject(SignalRService);
 
-  private readonly defaultFilters: FiltersModel = {
-    cityId: 3, zoneId: 0, subzoneId: 0, caseType: 1
-  };
+  private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 1, caseCurrentPage: 1, surveyorCurrentPage: 1, caseTotalPages: 1, surveyorotalPages: 1 };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
@@ -26,7 +24,7 @@ export class StateFacade {
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
-  readonly pageSize = 6;
+  readonly pageSize = 10;
   private casesSearch = '';
   private surveyorsSearch = '';
 
@@ -86,11 +84,13 @@ export class StateFacade {
 
   private applyPagedCases(result: PagedResult<CaseItem>, page: number): void {
     const r = result as any;
-    const items: CaseItem[] = r.items  ?? [];
+    const items: CaseItem[] = r.items ?? [];
     const total: number = r.totalCount ?? items.length;
     const totalPages = Math.ceil(total / this.pageSize) || 1;
     this.cases$.next(items);
     this.casesPagination$.next({ currentPage: page, totalPages, totalCount: total });
+    debugger;
+    this.setPaginatorFilters(this.casesPagination$.value?.currentPage, this.surveyorsPagination$.value?.currentPage, this.casesPagination$.value?.totalPages, this.surveyorsPagination$.value?.totalPages);
   }
 
   private applyPagedSurveyors(result: PagedResult<Surveyor>, page: number): void {
@@ -100,6 +100,9 @@ export class StateFacade {
     const totalPages = Math.ceil(total / this.pageSize) || 1;
     this.surveyors$.next(items);
     this.surveyorsPagination$.next({ currentPage: page, totalPages, totalCount: total });
+    debugger;
+    this.setPaginatorFilters(this.casesPagination$.value?.currentPage, this.surveyorsPagination$.value?.currentPage, this.casesPagination$.value?.totalPages, this.surveyorsPagination$.value?.totalPages);
+
   }
 
   private toGeoParams(filters: FiltersModel) {
@@ -124,11 +127,29 @@ export class StateFacade {
 
   setFilters(partial: Partial<FiltersModel>): void {
     const current = this.filters$.value;
-
     const updated = {
       ...current,
       ...partial
     };
+
+    this.filters$.next(updated);
+    this.localStorage.set('najm.filters', updated);
+  }
+  setPaginatorFilters(casePage?: number, surveryPage?: number, caseTotalPage?: number, surveryTotalPage?: number): void {
+    const current = this.filters$.value;
+    const updated = { ...current, };
+    if (casePage) {
+      updated.caseCurrentPage = casePage;
+    }
+    if (surveryPage) {
+      updated.surveyorCurrentPage = surveryPage;
+    }
+    if (caseTotalPage) {
+      updated.caseTotalPages = caseTotalPage;
+    }
+    if (surveryTotalPage) {
+      updated.surveyorotalPages = surveryTotalPage;
+    }
 
     this.filters$.next(updated);
     this.localStorage.set('najm.filters', updated);
@@ -138,10 +159,11 @@ export class StateFacade {
     return this.filters$.value;
   }
 
-  resetFilters(): void {
-    const reset = { ...this.defaultFilters };
-    this.filters$.next(reset);
-    this.localStorage.set('najm.filters', reset);
+
+  initDefaultFilters(): void {
+    const defaultFilter = { ...this.defaultFilters };
+    this.filters$.next(defaultFilter);
+    this.localStorage.set('najm.filters', defaultFilter);
   }
   private applyRealtimeMessage(message: RealtimeEnvelope<unknown>): void {
     switch (message.MessageType) {
@@ -152,7 +174,9 @@ export class StateFacade {
         this.applySurveyorEvent(message.Payload as SurveyorEventMessage);
         break;
       case 'CaseEvent':
-        this.applyCaseEvent(message.Payload as CaseEventMessage);
+        let msg = message.Payload as CaseEventMessage
+        if (msg.CaseType > 0 && msg.Status > 0)
+          this.applyCaseEvent(msg);
         break;
       case 'DashboardMetrics':
         const result = camelcaseKeys(<any>message.Payload, { deep: true });

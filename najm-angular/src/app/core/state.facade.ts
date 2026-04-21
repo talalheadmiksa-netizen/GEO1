@@ -24,7 +24,7 @@ export class StateFacade {
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
-  readonly pageSize = 10;
+  readonly pageSize = 1000;
   private casesSearch = '';
   private surveyorsSearch = '';
 
@@ -89,6 +89,7 @@ export class StateFacade {
     const totalPages = Math.ceil(total / this.pageSize) || 1;
     this.cases$.next(items);
     this.casesPagination$.next({ currentPage: page, totalPages, totalCount: total });
+    debugger;
     this.setPaginatorFilters(this.casesPagination$.value?.currentPage, this.surveyorsPagination$.value?.currentPage, this.casesPagination$.value?.totalPages, this.surveyorsPagination$.value?.totalPages);
   }
 

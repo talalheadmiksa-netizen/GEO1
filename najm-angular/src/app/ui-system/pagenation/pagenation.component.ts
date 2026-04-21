@@ -12,7 +12,7 @@ export class PagenationComponent {
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
-  @Input() pageSize: number = 10;
+  @Input() pageSize: number = 1000;
 
   @Output() pageChange = new EventEmitter<number>();
 

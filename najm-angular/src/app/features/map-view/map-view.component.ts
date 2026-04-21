@@ -41,7 +41,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private _surveyors: Surveyor[] = [];
     private _cases: CaseItem[] = [];
     private _latLongCoordinate: LatLongCoordinate = { lat: 24.7136, long: 46.6753 };
-
+    private routeUpdateQueue = new Set<string>();
     @Input() set latLongCoordinate(value: LatLongCoordinate) {
         this._latLongCoordinate = value;
         let zoom = 13;
@@ -194,21 +194,35 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         ].includes(c.status);
     }
 
+    private scheduleRouteUpdate(id: string): void {
+        this.routeUpdateQueue.add(id);
+
+        this.queueRender(() => {
+            for (const surveyorId of this.routeUpdateQueue) {
+                const s = this._surveyors.find(x => x.surveyorId === surveyorId);
+                if (s) this.syncSurveyorRoute(s);
+            }
+            this.routeUpdateQueue.clear();
+        });
+    }
     private syncSurveyorRoute(s: Surveyor): void {
         const assignedCase = this.getCaseBySurveyor(s.surveyorId);
 
-        if (this.isCaseActiveForRouting(assignedCase)) {
-            this.drawRoute(
-                s.surveyorId,
-                { lat: s.latitude, lng: s.longitude },
-                {
-                    lat: assignedCase!.latitude,
-                    lng: assignedCase!.longitude,
-                }
-            );
-        } else {
+        if (!assignedCase) {
             this.removeRoute(s.surveyorId);
+            return;
         }
+
+        if (!this.isCaseActiveForRouting(assignedCase)) {
+            this.removeRoute(s.surveyorId);
+            return;
+        }
+
+        this.drawRoute(
+            s.surveyorId,
+            { lat: s.latitude, lng: s.longitude },
+            { lat: assignedCase.latitude, lng: assignedCase.longitude }
+        );
     }
     private removeRoute(surveyorId: string): void {
         const route = this.routePolylines.get(surveyorId);
@@ -485,7 +499,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const incoming = new Map(this._surveyors.map(s => [s.surveyorId, s]));
 
-        // 🧹 1. Remove only missing surveyors
+        // 🧹 remove missing
         for (const [id, marker] of this.surveyorMarkers.entries()) {
             if (!incoming.has(id)) {
                 marker.setMap(null);
@@ -494,78 +508,94 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
 
-        // 🔁 2. Upsert surveyors
+        const updates: Promise<void>[] = [];
+
         for (const s of this._surveyors) {
-            const newPos = new google.maps.LatLng(s.latitude, s.longitude);
+            const pos = new google.maps.LatLng(s.latitude, s.longitude);
 
             let marker = this.surveyorMarkers.get(s.surveyorId);
 
             if (!marker) {
                 marker = new google.maps.Marker({
                     map: this.map,
+                    position: pos,
                     title: s.name,
-                    position: newPos,
                     icon: this.buildSvgIcon(this.getSurveyorIcon(s.vehicleType, s.status)),
                 });
-                marker.setIcon(this.buildSvgIcon(this.getSurveyorIcon(s.vehicleType, s.status)));
+
                 marker.addListener("click", () =>
                     this.ngZone.run(() =>
-                        this.openPopup(s.surveyorId, newPos, "surveyor", s),
+                        this.openPopup(s.surveyorId, pos, "surveyor", s),
                     ),
                 );
 
                 this.surveyorMarkers.set(s.surveyorId, marker);
             } else {
-                // 🚀 smooth update (no flicker)
-                marker.setPosition(newPos);
+                marker.setPosition(pos);
             }
 
             this.syncSurveyorRoute(s);
 
-            // live popup follow
+            // 👇 only update popup if active
             if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
-                this.activeTracker.updateLatLng(newPos);
-                this.selectedSurveyor = s;
-                this.surveyorTableData = await this.buildSurveyorRows(s);
+                this.activeTracker.updateLatLng(pos);
+
+                // ❗ DO NOT block render loop
+                updates.push(
+                    this.buildSurveyorRows(s).then(rows => {
+                        this.surveyorTableData = rows;
+                        this.selectedSurveyor = s;
+                    })
+                );
             }
         }
-    }
 
+        await Promise.all(updates);
+    }
     private renderCases(): void {
         if (!this.map) return;
 
-        // 🔥 Clear existing markers
-        this.caseMarkers.forEach(marker => {
-            marker.setMap(null); // removes marker from map
-        });
-        this.caseMarkers.clear(); // clear the Map collection
+        const incoming = new Map(this._cases.map(c => [c.id, c]));
+
+        // 🧹 remove missing markers only
+        for (const [id, marker] of this.caseMarkers.entries()) {
+            if (!incoming.has(id)) {
+                marker.setMap(null);
+                this.caseMarkers.delete(id);
+            }
+        }
 
         for (const c of this._cases) {
-            const newPos = new google.maps.LatLng(c.latitude, c.longitude);
+            const pos = new google.maps.LatLng(c.latitude, c.longitude);
 
-            const marker = new google.maps.Marker({
-                map: this.map,
-                title: c.caseNumber,
-            });
+            let marker = this.caseMarkers.get(c.id);
 
-            marker.setPosition(newPos);
+            const iconKey = CASE_STATUS_TO_ICON[c.status] ?? "registered";
+            const iconUrl = INCIDENT_CASE_SVG[iconKey];
 
-            const iconKey = CASE_STATUS_TO_ICON[c.status] ?? 'registered';
-            console.log(iconKey);
-            marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
+            if (!marker) {
+                marker = new google.maps.Marker({
+                    map: this.map,
+                    position: pos,
+                    title: c.caseNumber,
+                    icon: this.buildSvgIcon(iconUrl),
+                });
 
-            google.maps.event.clearListeners(marker, "click");
-            marker.addListener("click", () =>
-                this.ngZone.run(() =>
-                    this.openPopup(c.id, marker.getPosition()!, "case", c),
-                ),
-            );
+                marker.addListener("click", () =>
+                    this.ngZone.run(() =>
+                        this.openPopup(c.id, pos, "case", c),
+                    ),
+                );
 
-            this.caseMarkers.set(c.id, marker);
+                this.caseMarkers.set(c.id, marker);
+            } else {
+                marker.setPosition(pos);
+                marker.setIcon(this.buildSvgIcon(iconUrl));
+            }
 
-            // 📍 live popup follow update
+            // live popup follow
             if (this.activeMarkerId === c.id && this.activeTracker) {
-                this.activeTracker.updateLatLng(newPos);
+                this.activeTracker.updateLatLng(pos);
                 this.selectedCase = c;
                 this.caseFields = this.buildCaseFields(c);
             }
@@ -665,6 +695,19 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         debugger;
         let data = SURVEYOR_ICON_PATH[key];
         return data;
+    }
+
+    private renderQueued = false;
+
+    private queueRender(fn: () => void): void {
+        if (this.renderQueued) return;
+
+        this.renderQueued = true;
+
+        requestAnimationFrame(() => {
+            fn();
+            this.renderQueued = false;
+        });
     }
 
 

@@ -390,11 +390,18 @@ async function emitSurveyorStatusEvent(
     reasonCode = null,
     reasonText = null,
 ) {
+    
     s.status = next;
     const payload = {
         surveyorId: s.id,
         previousStatus: prev ?? next,
         newStatus: next,
+        status: next,
+        caseType: s.caseType,
+        latitude: s.lat,
+        longitude: s.lng,
+        createdTimeUtc: s.createdTimeUtc,
+        assignedSurveyorId: s.assignedSurveyorId,
         vehicleType: s.vehicleType,
         assignedCaseCount: s.assignedCaseIds.length,
         cityId: s.cityId,
@@ -412,6 +419,7 @@ async function emitSurveyorStatusEvent(
     renderStats();
 }
 async function emitCaseCreated(c) {
+    
     const p = {
         caseId: c.id,
         caseNumber: c.caseNumber,
@@ -464,6 +472,10 @@ async function emitCaseReassigned(c, prev, newS) {
         cityId: c.cityId,
         zoneId: c.zoneId,
         subzoneId: c.subzoneId,
+        caseType: c.caseType,
+        assignedSurveyorName: c.assignedSurveyorId,
+        assignmentTimeUtc: c.assignmentTimeUtc,
+        createdTimeUtc: c.createdTimeUtc,
     };
     await postJson(
         "/api/streaming/case-events",
@@ -471,7 +483,7 @@ async function emitCaseReassigned(c, prev, newS) {
     );
 }
 async function emitCaseStatusChanged(c, prevStatus, newStatus) {
-    debugger;
+    
     const p = {
         caseId: c.id,
         caseNumber: c.caseNumber,
@@ -483,6 +495,15 @@ async function emitCaseStatusChanged(c, prevStatus, newStatus) {
         closedTimeUtc: c.closedTimeUtc,
         latitude: c.lat,
         longitude: c.lng,
+        caseType: c.caseType,
+        status: newStatus,
+        assignedSurveyorName: c.assignedSurveyorId,
+        assignmentTimeUtc: c.assignmentTimeUtc,
+        createdTimeUtc: c.createdTimeUtc,
+        cityId: c.cityId,
+        zoneId: c.zoneId,
+        subzoneId: c.subzoneId,
+
     };
     await postJson(
         "/api/streaming/case-events",
@@ -490,14 +511,23 @@ async function emitCaseStatusChanged(c, prevStatus, newStatus) {
     );
 }
 async function emitSurveyorArrivedAtCase(c, s) {
+    
     const p = {
         caseId: c.id,
         caseNumber: c.caseNumber,
         surveyorId: s.id,
         arrivalTimeUtc: c.arrivalTimeUtc,
         status: enums.CaseStatus.Arrived,
+        caseType: c.caseType,
         latitude: c.lat,
         longitude: c.lng,
+        assignedSurveyorId: c.assignedSurveyorId,
+        assignedSurveyorName: c.assignedSurveyorId,
+        assignmentTimeUtc: c.assignmentTimeUtc,
+        createdTimeUtc: c.createdTimeUtc,
+        cityId: c.cityId,
+        zoneId: c.zoneId,
+        subzoneId: c.subzoneId,
     };
     await postJson(
         "/api/streaming/case-events",

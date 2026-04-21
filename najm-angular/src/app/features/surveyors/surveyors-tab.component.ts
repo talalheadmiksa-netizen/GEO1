@@ -142,7 +142,6 @@ export class SurveyorsTabComponent {
   public openSurveyorsDetails(row: any) { }
 
   viewInMap(row: any) {
-    debugger;
     this.state.latLongCoordinate$.next({ selectedSurveyorId: row.surveyorId, lat: row.latitude, long: row.longitude });
     const mapElement = document.querySelector('app-map-view');
     if (mapElement) {

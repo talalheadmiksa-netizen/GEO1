@@ -24,6 +24,12 @@ export class GeoService {
   }
   getCaseTypes(): LocationOption[] {
     let types: LocationOption[] = [];
+     types.push({
+      id: CaseTypeEnum.All,
+      name: 'All',
+      latitude: 0,
+      longitude: 0
+    });
     types.push({
       id: CaseTypeEnum.Normal,
       name: 'Normal',

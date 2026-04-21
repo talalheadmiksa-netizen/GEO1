@@ -26,6 +26,7 @@ export enum CaseStatusEnum {
 }
 
 export enum CaseTypeEnum {
+  All = 0,
   Normal = 1,
   RMS = 2
 }

@@ -18,4 +18,7 @@ export class AppConfigService {
     if (!this.config) throw new Error('App config has not been loaded yet.');
     return this.config;
   }
+   get apiBaseUrl(): string {
+    return this.config?.apiBaseUrl ?? '';
+  }
 }

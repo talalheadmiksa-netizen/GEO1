@@ -1,8 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, from, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AppConfigService } from './app-config.service';
-import { AssignCase, CaseItem, DashboardMetrics, FiltersModel, GeoFilterLookup, PagedResult, Surveyor } from '../models/domain.models';
+
+import {
+  AssignCase,
+  CaseItem,
+  DashboardMetrics,
+  GeoFilterLookup,
+  PagedResult,
+  Surveyor
+} from '../models/domain.models';
 
 export interface GeoFilterPayload {
   cityId?: number;
@@ -19,65 +27,92 @@ export interface CaseFilterPayload extends GeoFilterPayload {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
+
   private readonly http = inject(HttpClient);
   private readonly configService = inject(AppConfigService);
 
-  private endpoint<T>(path: string): Observable<T> {
-    return from(this.configService.load()).pipe(
-      switchMap((cfg) => this.http.get<T>(`${cfg.apiBaseUrl}${path}`))
-    );
-  }
-  private postEndpoint<T>(path: string, body: any = null): Observable<T> {
-    return from(this.configService.load()).pipe(
-      switchMap((cfg) => this.http.post<T>(`${cfg.apiBaseUrl}${path}`, body))
-    );
+  // 🔥 base url helper (config already loaded at app start)
+  private get baseUrl(): string {
+    return this.configService.apiBaseUrl;
   }
 
+  // -------------------------
+  // helpers
+  // -------------------------
   private cleanPayload(payload: Record<string, any>): Record<string, any> {
     return Object.fromEntries(
-      Object.entries(payload).filter(([_, v]) => v != null && v !== '' && v !== 0)
+      Object.entries(payload).filter(
+        ([_, v]) => v != null && v !== '' && v !== 0
+      )
     );
   }
 
+  private url(path: string): string {
+    return `${this.baseUrl}${path}`;
+  }
+
+  // -------------------------
+  // GET APIs
+  // -------------------------
   getDashboard(): Observable<DashboardMetrics> {
-    return this.endpoint<DashboardMetrics>('/dashboard/metrics');
+    return this.http.get<DashboardMetrics>(
+      this.url('/dashboard/metrics')
+    );
   }
 
   getLookups(): Observable<GeoFilterLookup> {
-    return this.endpoint<GeoFilterLookup>('/lookups/geography');
-  }
-
-  getCases(filters: CaseFilterPayload = {}): Observable<PagedResult<CaseItem>> {
-    return this.postEndpoint<PagedResult<CaseItem>>('/cases/GetPagination', this.cleanPayload(filters));
-  }
-
-  getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
-    return this.endpoint<Surveyor[]>('/surveyors/GetAvailableSurveyors/' + caseId);
-  }
-
-  GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
-    return this.endpoint<CaseItem[]>('/surveyors/GetCasesBySurveyorId/' + id);
-  }
-
-  getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
-    return this.postEndpoint<PagedResult<Surveyor>>('/surveyors/GetPagination', this.cleanPayload(filters));
-  }
-
-  createCase(payload: Partial<CaseItem>): Observable<unknown> {
-    return from(this.configService.load()).pipe(
-      switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/cases`, payload))
+    return this.http.get<GeoFilterLookup>(
+      this.url('/lookups/geography')
     );
   }
 
-   assignCase(payload: Partial<AssignCase>): Observable<unknown> {
-    return from(this.configService.load()).pipe(
-      switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/cases/reassign `, payload))
+  getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
+    return this.http.get<Surveyor[]>(
+      this.url(`/surveyors/GetAvailableSurveyors/${caseId}`)
+    );
+  }
+
+  GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
+    return this.http.get<CaseItem[]>(
+      this.url(`/surveyors/GetCasesBySurveyorId/${id}`)
+    );
+  }
+
+  // -------------------------
+  // POST APIs
+  // -------------------------
+  getCases(filters: CaseFilterPayload = {}): Observable<PagedResult<CaseItem>> {
+    return this.http.post<PagedResult<CaseItem>>(
+      this.url('/cases/GetPagination'),
+      this.cleanPayload(filters)
+    );
+  }
+
+  getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
+    return this.http.post<PagedResult<Surveyor>>(
+      this.url('/surveyors/GetPagination'),
+      this.cleanPayload(filters)
+    );
+  }
+
+  createCase(payload: Partial<CaseItem>): Observable<unknown> {
+    return this.http.post(
+      this.url('/cases'),
+      payload
+    );
+  }
+
+  assignCase(payload: Partial<AssignCase>): Observable<unknown> {
+    return this.http.post(
+      this.url('/cases/reassign'),
+      payload
     );
   }
 
   createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
-    return from(this.configService.load()).pipe(
-      switchMap((cfg) => this.http.post(`${cfg.apiBaseUrl}/surveyors`, payload))
+    return this.http.post(
+      this.url('/surveyors'),
+      payload
     );
   }
 }

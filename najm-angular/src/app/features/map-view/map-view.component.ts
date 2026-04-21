@@ -529,10 +529,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
                 if (this._popupDataLoadedFor !== s.surveyorId) {
                     this._popupDataLoadedFor = s.surveyorId;
-
-                    this.buildSurveyorRows(s).then(data => {
-                        this.surveyorTableData = data;
-                    });
                 }
             }
         }

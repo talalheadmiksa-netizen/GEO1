@@ -11,14 +11,8 @@ import { ApiService } from "../../core/api.service";
 import { firstValueFrom } from "rxjs";
 import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
 
-type CoordTracker = google.maps.OverlayView & {
-    dismiss(): void;
-    updateLatLng(pos: google.maps.LatLng): void;
-};
-type CoordTrackerCtor = new (
-    pos: google.maps.LatLng,
-    zone: NgZone,
-    cb: (x: number, y: number) => void,
+type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
+type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void,
 ) => CoordTracker;
 
 @Component({
@@ -58,8 +52,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.map.panTo(newCenter);   // smooth move
             this.map.setZoom(zoom);        // optional (adjust as needed)
         }
-
-        this.renderSurveyors();
+        this.closePopup();
+        // this.renderSurveyors();
     }
 
     @Input() set surveyors(value: Surveyor[]) {
@@ -81,7 +75,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private buildSvgIcon(url: string): google.maps.Icon {
         return {
             url,
-            scaledSize: new google.maps.Size(40, 40),
+            scaledSize: new google.maps.Size(36, 36),
         };
     }
 
@@ -114,7 +108,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     getCaseStatusLabel = CASE_STATUS_TO_ICON;
     AssignStatus = AssignStatus;
 
-    // ── Popup state ───────────────────────────────────────────────────────────
     popupVisible = false;
     popupX = 0;
     popupY = 0;
@@ -298,12 +291,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
     private onResize = () => {
         if (!this.map) return;
-
         google.maps.event.trigger(this.map, 'resize');
-
-        setTimeout(() => {
-            this.refreshPopupPosition();
-        }, 100);
+        setTimeout(() => { this.refreshPopupPosition(); }, 100);
     };
     private buildTrackerClass(): CoordTrackerCtor {
         return class extends google.maps.OverlayView {
@@ -494,7 +483,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
 
-        // 🔁 2. Upsert surveyors
         for (const s of this._surveyors) {
             const newPos = new google.maps.LatLng(s.latitude, s.longitude);
 
@@ -505,65 +493,113 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     map: this.map,
                     title: s.name,
                     position: newPos,
-                    icon: this.buildSvgIcon(this.getSurveyorIcon(s.vehicleType, s.status)),
+                    icon: this.getCachedIcon(s.vehicleType, s.status),
                 });
-                marker.setIcon(this.buildSvgIcon(this.getSurveyorIcon(s.vehicleType, s.status)));
+
                 marker.addListener("click", () =>
                     this.ngZone.run(() =>
-                        this.openPopup(s.surveyorId, newPos, "surveyor", s),
-                    ),
+                        this.openPopup(s.surveyorId, newPos, "surveyor", s)
+                    )
                 );
 
                 this.surveyorMarkers.set(s.surveyorId, marker);
             } else {
-                // 🚀 smooth update (no flicker)
-                marker.setPosition(newPos);
+                const current = marker.getPosition();
+                if (!current || current.lat() !== s.latitude || current.lng() !== s.longitude) {
+                    marker.setPosition(newPos);
+                }
+
+                marker.setIcon(this.getCachedIcon(s.vehicleType, s.status));
+
             }
+            if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0)
+                this.syncSurveyorRoute(s);
 
-            this.syncSurveyorRoute(s);
-
-            // live popup follow
             if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
-                this.surveyorTableData = await this.buildSurveyorRows(s);
+
+                queueMicrotask(async () => {
+                    this.surveyorTableData = await this.buildSurveyorRows(s);
+                });
             }
         }
+    }
+
+    private caseIconCache = new Map<number, google.maps.Icon>();
+
+    private getCaseIcon(status: number): google.maps.Icon {
+        if (!this.caseIconCache.has(status)) {
+            const iconKey = CASE_STATUS_TO_ICON[status] ?? 'registered';
+            this.caseIconCache.set(
+                status,
+                this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey])
+            );
+        }
+        return this.caseIconCache.get(status)!;
+    }
+
+    private getCaseTypeStatusIcon(status: any, type: any) {
+
+    }
+
+    private iconCache = new Map<string, google.maps.Icon>();
+
+    getCachedIcon(vehicleType: number, status: number) {
+        const key = `${vehicleType}-${status}`;
+        if (!this.iconCache.has(key)) {
+            this.iconCache.set(key, this.buildSvgIcon(this.getSurveyorIcon(vehicleType, status)));
+        }
+        return this.iconCache.get(key)!;
     }
 
     private renderCases(): void {
         if (!this.map) return;
 
-        // 🔥 Clear existing markers
-        this.caseMarkers.forEach(marker => {
-            marker.setMap(null); // removes marker from map
-        });
-        this.caseMarkers.clear(); // clear the Map collection
+        const incoming = new Map(this._cases.map(c => [c.id, c]));
 
+        // 1. remove missing cases only
+        for (const [id, marker] of this.caseMarkers.entries()) {
+            if (!incoming.has(id)) {
+                marker.setMap(null);
+                this.caseMarkers.delete(id);
+            }
+        }
+
+        // 2. update or create only changed cases
         for (const c of this._cases) {
             const newPos = new google.maps.LatLng(c.latitude, c.longitude);
 
-            const marker = new google.maps.Marker({
-                map: this.map,
-                title: c.caseNumber,
-            });
+            let marker = this.caseMarkers.get(c.id);
 
-            marker.setPosition(newPos);
+            if (!marker) {
+                marker = new google.maps.Marker({
+                    map: this.map,
+                    title: c.caseNumber,
+                    position: newPos,
+                    icon: this.getCaseIcon(c.status),
+                    optimized: true,
+                });
 
-            const iconKey = CASE_STATUS_TO_ICON[c.status] ?? 'registered';
-            console.log(iconKey);
-            marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
+                marker.addListener("click", () =>
+                    this.ngZone.run(() =>
+                        this.openPopup(c.id, newPos, "case", c),
+                    ),
+                );
 
-            google.maps.event.clearListeners(marker, "click");
-            marker.addListener("click", () =>
-                this.ngZone.run(() =>
-                    this.openPopup(c.id, marker.getPosition()!, "case", c),
-                ),
-            );
+                this.caseMarkers.set(c.id, marker);
+            } else {
+                const pos = marker.getPosition();
 
-            this.caseMarkers.set(c.id, marker);
+                if (!pos || pos.lat() !== c.latitude || pos.lng() !== c.longitude) {
+                    marker.setPosition(newPos);
+                }
 
-            // 📍 live popup follow update
+                // update icon only if status changed (optional optimization)
+                marker.setIcon(this.getCaseIcon(c.status));
+            }
+
+            // live tracking
             if (this.activeMarkerId === c.id && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedCase = c;
@@ -571,12 +607,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
     }
+
     getSurveyorStatus(status: number): string {
         return (
             SURVEYOR_STATUS_MAP[status as keyof typeof SURVEYOR_STATUS_MAP] ??
             "Unknown"
         );
     }
+
     async assignToCase(selectedCase: CaseItem, assign: number) {
 
         const title = assign === this.AssignStatus.Assign ? `Assign ${selectedCase.caseNumber}` : `Re-assign ${selectedCase.caseNumber}`
@@ -641,7 +679,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
     }
 
-
     getSurveyorIcon(vehicleType: number, status: number): string {
 
         const vehicle = vehicleType === 1 ? 'car' : 'motor';
@@ -666,46 +703,43 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         return data;
     }
 
-
-    
- trackByCaseNumber(index: number, item: any): string {
-return item.caseNumber;
- }
-
- getStatusClasses(status: number): string {
- switch (status) {
- case 1:
- return 'border border-orange-300 bg-orange-50 text-orange-700';
- case 2:
- 
- return 'border border-blue-300 bg-blue-50 text-blue-700';
- case 3:
- return 'border border-teal-300 bg-teal-50 text-teal-700';
-case 4:
-return 'border border-slate-300 bg-slate-100 text-slate-600';
-default:
- return 'border border-slate-300 bg-slate-100 text-slate-700';
- }
-}
-
-
-  public getCaseStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Registered';
-      case 2:
-        return 'Assigned';
-      case 3:
-        return 'Arrived';
-      case 4:
-        return 'Closed';
-      case 5:
-        return 'Rejected';
-      case 6:
-        return 'Duplicate';
-      default:
-        return 'Unknown Status';
+    trackByCaseNumber(index: number, item: any): string {
+        return item.caseNumber;
     }
-  }
-  
+
+    getStatusClasses(status: number): string {
+        switch (status) {
+            case 1:
+                return 'border border-orange-300 bg-orange-50 text-orange-700';
+            case 2:
+
+                return 'border border-blue-300 bg-blue-50 text-blue-700';
+            case 3:
+                return 'border border-teal-300 bg-teal-50 text-teal-700';
+            case 4:
+                return 'border border-slate-300 bg-slate-100 text-slate-600';
+            default:
+                return 'border border-slate-300 bg-slate-100 text-slate-700';
+        }
+    }
+
+    public getCaseStatusText(status: number): string {
+        switch (status) {
+            case 1:
+                return 'Registered';
+            case 2:
+                return 'Assigned';
+            case 3:
+                return 'Arrived';
+            case 4:
+                return 'Closed';
+            case 5:
+                return 'Rejected';
+            case 6:
+                return 'Duplicate';
+            default:
+                return 'Unknown Status';
+        }
+    }
+
 }

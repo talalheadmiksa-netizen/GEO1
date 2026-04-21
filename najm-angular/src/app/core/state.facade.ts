@@ -13,7 +13,7 @@ export class StateFacade {
   private readonly localStorage = inject(LocalStorageService);
   private readonly signalr = inject(SignalRService);
 
-  private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 1, caseCurrentPage: 1, surveyorCurrentPage: 1, caseTotalPages: 1, surveyorotalPages: 1 };
+  private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 0, caseCurrentPage: 1, surveyorCurrentPage: 1, caseTotalPages: 1, surveyorotalPages: 1 };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
@@ -89,7 +89,6 @@ export class StateFacade {
     const totalPages = Math.ceil(total / this.pageSize) || 1;
     this.cases$.next(items);
     this.casesPagination$.next({ currentPage: page, totalPages, totalCount: total });
-    debugger;
     this.setPaginatorFilters(this.casesPagination$.value?.currentPage, this.surveyorsPagination$.value?.currentPage, this.casesPagination$.value?.totalPages, this.surveyorsPagination$.value?.totalPages);
   }
 
@@ -215,13 +214,31 @@ export class StateFacade {
   }
 
   private applyCaseEvent(msg: CaseEventMessage): void {
-    const existing = this.cases$.value.find((x) => x.id === msg.CaseId);
-    if (existing) {
-      this.cases$.next(this.cases$.value.map((x) => x.id === msg.CaseId ? ({ ...x, status: msg.Status, assignedSurveyorId: msg.AssignedSurveyorId, assignmentTimeUtc: msg.AssignmentTimeUtc, arrivalTimeUtc: msg.ArrivalTimeUtc, latitude: msg.Latitude, longitude: msg.Longitude, caseType: msg.CaseType }) : x));
+    const cases = this.cases$.value;
+    const index = cases.findIndex(x => x.id === msg.CaseId);
+
+    if (index !== -1) {
+      const updated = {
+        ...cases[index],
+        status: msg.Status,
+        assignedSurveyorId: msg.AssignedSurveyorId,
+        assignmentTimeUtc: msg.AssignmentTimeUtc,
+        arrivalTimeUtc: msg.ArrivalTimeUtc,
+        latitude: msg.Latitude,
+        longitude: msg.Longitude,
+        caseType: msg.CaseType,
+      };
+
+      const newCases = [...cases];
+      newCases[index] = updated;
+
+      this.cases$.next(newCases); // only changed reference
       return;
     }
 
-    this.cases$.value.push({
+    const newCase: CaseItem = {
+      id: msg.CaseId,
+      caseNumber: msg.CaseNumber,
       status: msg.Status,
       assignedSurveyorId: msg.AssignedSurveyorId,
       assignmentTimeUtc: msg.AssignmentTimeUtc,
@@ -229,14 +246,13 @@ export class StateFacade {
       latitude: msg.Latitude,
       longitude: msg.Longitude,
       caseType: msg.CaseType,
-      id: msg.CaseId,
-      caseNumber: msg.CaseNumber,
       createdTimeUtc: msg.CreatedTimeUtc,
       cityId: msg.CityId,
       zoneId: msg.ZoneId,
       subzoneId: msg.SubzoneId,
-    });
-    this.cases$.next(this.cases$.value);
+    };
+
+    this.cases$.next([...cases, newCase]);
   }
 
   public setSurveyors(surveyors: Surveyor[]) {

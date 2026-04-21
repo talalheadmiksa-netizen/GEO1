@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, TemplateRef, ViewChild } from "@angular/core";
 import { SharedTableComponent, TableColumn, } from "../../../ui-system/shared-table.component";
 import { AVAILABLE_SURVEYORS_COLUMNS, } from "../surveyors.column";
-import { NgClass } from "@angular/common";
+import { NgClass, NgIf } from "@angular/common";
 import { MODAL_DATA, MODAL_REF } from "../../../ui-system/model/modal.tokens";
 import { ApiService } from "../../../core/api.service";
 import { Surveyor } from "../../../models/domain.models";
@@ -15,7 +15,7 @@ import { getSurveyorStatusClasses, getSurveyorStatusText } from "../../../shared
 @Component({
   selector: "app-available-surveyors",
   standalone: true,
-  imports: [SharedTableComponent, NgClass],
+  imports: [SharedTableComponent, NgClass , NgIf],
   templateUrl: "./available-surveyors.component.html",
   styleUrl: "./available-surveyors.component.css",
 })
@@ -23,6 +23,7 @@ export class AvailableSurveyorsComponent implements OnInit {
 
   private caseServices: CasesService = inject(CasesService)
   private surveyorsService: SurveyorsService = inject(SurveyorsService)
+  public loadingRows: { [key: string]: boolean } = {};
 
   UIHelper = UIHelper;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
@@ -45,7 +46,6 @@ export class AvailableSurveyorsComponent implements OnInit {
     this.apiService.getAvailableSurveyors(this.caseId).subscribe(res => {
       this.surveyors = res;
     });
-    console.log(this.data)
     this.isAssigned = this.data.assigned === this.AssignStatus.Assign ? true : false;
 
   }
@@ -60,6 +60,7 @@ export class AvailableSurveyorsComponent implements OnInit {
   }
 
   public assignToCase(row: any) {
+    this.loadingRows[row.surveyorId] = true;
     this.disabled = true;
     const selectedSurveyor = row;
     const payload = {
@@ -80,7 +81,10 @@ export class AvailableSurveyorsComponent implements OnInit {
       error: (error: Error) => {
         this.disabled = false;
         console.error(error.message)
-      }
+      },
+       complete: () => {
+      this.loadingRows[row.surveyorId] = false;
+    }
     })
 
 

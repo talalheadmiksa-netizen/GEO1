@@ -16,18 +16,18 @@ import { ModalConfig } from "./modal.config";
   imports: [CommonModule],
   template: `
     <!-- BACKDROP -->
-    <div
-      class="fixed inset-0 bg-black/50 flex items-center justify-center z-[999999]
-             transition-opacity duration-200 backdrop-blur-sm"
-      [ngClass]="isOpen ? 'opacity-100' : 'opacity-0'"
-    >
+<div
+  class="fixed inset-0 bg-black/50 flex items-start justify-center p-4 z-[999999] backdrop-blur-sm"
+  [ngClass]="isOpen ? 'opacity-100' : 'opacity-0'"
+>
       <!-- MODAL -->
       <div
-        class="bg-white rounded-2xl shadow-xl w-full transform transition-all duration-200 ease-out"
-        [ngClass]="[
-          sizeClass,
-          isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0',
-        ]"
+    class="bg-white rounded-2xl shadow-xl w-full max-h-[90vh]
+         flex flex-col overflow-hidden"
+  [ngClass]="[
+    sizeClass,
+    isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0',
+  ]"
         (click)="$event.stopPropagation()"
       >
         <!-- HEADER -->
@@ -45,9 +45,9 @@ import { ModalConfig } from "./modal.config";
         </div>
 
         <!-- BODY -->
-        <div class="p-4">
-          <ng-container #container></ng-container>
-        </div>
+        <div class="p-4 overflow-y-auto flex-1">
+  <ng-container #container></ng-container>
+</div>
       </div>
     </div>
   `,

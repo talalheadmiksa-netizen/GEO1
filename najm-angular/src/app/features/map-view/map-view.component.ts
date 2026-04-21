@@ -498,13 +498,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const newPos = new google.maps.LatLng(s.latitude, s.longitude);
 
             let marker = this.surveyorMarkers.get(s.surveyorId);
+            const icon = this.getCachedIcon(s.vehicleType, s.status);
+            const label = this.buildCaseLabel(s.assignedCaseCount ?? 0);
 
             if (!marker) {
                 marker = new google.maps.Marker({
                     map: this.map,
                     title: s.name,
                     position: newPos,
-                    icon: this.getCachedIcon(s.vehicleType, s.status),
+                    icon,
+                    label: label ?? undefined,
                 });
 
             } else {
@@ -513,7 +516,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     marker.setPosition(newPos);
                 }
 
-                marker.setIcon(this.getCachedIcon(s.vehicleType, s.status));
+                marker.setIcon(icon);
+                marker.setLabel(label);
 
             }
 
@@ -546,12 +550,27 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     private iconCache = new Map<string, google.maps.Icon>();
 
-    getCachedIcon(vehicleType: number, status: number) {
+    getCachedIcon(vehicleType: number, status: number): google.maps.Icon {
         const key = `${vehicleType}-${status}`;
         if (!this.iconCache.has(key)) {
-            this.iconCache.set(key, this.buildSvgIcon(this.getSurveyorIcon(vehicleType, status)));
+            this.iconCache.set(key, {
+                url: this.getSurveyorIcon(vehicleType, status),
+                scaledSize: new google.maps.Size(36, 36),
+                labelOrigin: new google.maps.Point(30, 3),
+            });
         }
         return this.iconCache.get(key)!;
+    }
+
+    private buildCaseLabel(count: number): google.maps.MarkerLabel | null {
+        if ((count ?? 0) === 0) return null;
+        return {
+            text: String(count),
+            color: '#ffffff',
+            fontSize: '9px',
+            fontWeight: 'bold',
+            className: 'surveyor-case-badge',
+        };
     }
 
     private renderCases(): void {

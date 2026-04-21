@@ -692,7 +692,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
         console.log(key);
-        debugger;
         let data = SURVEYOR_ICON_PATH[key];
         return data;
     }
@@ -709,6 +708,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.renderQueued = false;
         });
     }
+
+
+    
+ trackByCaseNumber(index: number, item: any): string {
+return item.caseNumber;
+ }
+
+
+
+
 
 
 }

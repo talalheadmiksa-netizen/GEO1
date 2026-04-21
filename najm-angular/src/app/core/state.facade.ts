@@ -20,7 +20,6 @@ export class StateFacade {
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
   readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({ lat: 24.7136, long: 46.6753 });
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
-
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
@@ -224,8 +223,6 @@ export class StateFacade {
         assignedSurveyorId: msg.AssignedSurveyorId,
         assignmentTimeUtc: msg.AssignmentTimeUtc,
         arrivalTimeUtc: msg.ArrivalTimeUtc,
-        latitude: msg.Latitude,
-        longitude: msg.Longitude,
         caseType: msg.CaseType,
       };
 

@@ -97,17 +97,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 this.mapWrapper.nativeElement.appendChild(this.popupHost.nativeElement);
                 this.mapHost.nativeElement.classList.remove('fs-active');
             }
-            setTimeout(() => this.refreshPopupPosition(), 150);
+            setTimeout(() => this.refreshPopupPosition(), 200);
         });
     };
     public caseStatusEnum = CaseStatusEnum;
     public surveyorStatusEnum = SurveyorStatusEnum;
-
     SURVEYOR_STATUS_MAP = SURVEYOR_STATUS_MAP;
     getCaseStatusFn = getCaseStatusClass;
     getCaseStatusLabel = CASE_STATUS_TO_ICON;
     AssignStatus = AssignStatus;
-
     popupVisible = false;
     popupX = 0;
     popupY = 0;
@@ -122,12 +120,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.closePopup();
+        this.lastDestination?.clear();
         this.mapClickListener?.remove();
         window.removeEventListener('resize', this.onResize);
         document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
         document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
     }
-
     async ngAfterViewInit(): Promise<void> {
         await this.mapsService.load();
 
@@ -176,7 +174,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             { key: "etaMinutes", label: "Est Time" },
         ];
     }
-
     private isCaseActiveForRouting(c: CaseItem | undefined): boolean {
         if (!c) return false;
 
@@ -186,22 +183,31 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             CaseStatusEnum.Arrived,
         ].includes(c.status);
     }
-
     private syncSurveyorRoute(s: Surveyor): void {
         const assignedCase = this.getCaseBySurveyor(s.surveyorId);
 
-        if (this.isCaseActiveForRouting(assignedCase)) {
-            this.drawRoute(
-                s.surveyorId,
-                { lat: s.latitude, lng: s.longitude },
-                {
-                    lat: assignedCase!.latitude,
-                    lng: assignedCase!.longitude,
-                }
-            );
-        } else {
+        if (!this.isCaseActiveForRouting(assignedCase)) {
             this.removeRoute(s.surveyorId);
+            this.lastDestination.delete(s.surveyorId); // cleanup
+            return;
         }
+
+        const destKey = `${assignedCase!.latitude},${assignedCase!.longitude}`;
+        const lastDest = this.lastDestination.get(s.surveyorId);
+
+        // ⛔ ONLY redraw if destination changed
+        if (lastDest === destKey) return;
+
+        this.lastDestination.set(s.surveyorId, destKey);
+
+        this.drawRoute(
+            s.surveyorId,
+            { lat: s.latitude, lng: s.longitude },
+            {
+                lat: assignedCase!.latitude,
+                lng: assignedCase!.longitude,
+            }
+        );
     }
     private removeRoute(surveyorId: string): void {
         const route = this.routePolylines.get(surveyorId);
@@ -269,8 +275,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         polyline.setOptions({
             strokeColor: isHighlighted ? "#ef4444" : this.ROUTE_COLOR,
-            strokeOpacity: isHighlighted ? 1 : 0.6,
-            strokeWeight: isHighlighted ? 7 : 4,
+            strokeOpacity: isHighlighted ? 0.8 : 0.6,
+            strokeWeight: isHighlighted ? 4 : 4,
         });
     }
     public resetAllRouteColors(): void {
@@ -289,11 +295,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.applyRouteStyle(id, polyline);
         });
     }
-    private onResize = () => {
-        if (!this.map) return;
-        google.maps.event.trigger(this.map, 'resize');
-        setTimeout(() => { this.refreshPopupPosition(); }, 100);
-    };
+    private onResize = () => { if (!this.map) return; google.maps.event.trigger(this.map, 'resize'); setTimeout(() => { this.refreshPopupPosition(); }, 100); };
     private buildTrackerClass(): CoordTrackerCtor {
         return class extends google.maps.OverlayView {
             private readonly anchor: HTMLDivElement;
@@ -336,6 +338,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         } as unknown as CoordTrackerCtor;
     }
+    private lastDestination = new Map<string, string>();
     private closePopup(): void {
         this.activeTracker?.dismiss();
         this.activeTracker = null;
@@ -348,6 +351,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
     }
+
+    private popupLoadedSurveyorId: string | null = null;
+
     private async openPopup(
         id: string,
         latLng: google.maps.LatLng,
@@ -364,7 +370,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.caseFields = this.buildCaseFields(data as CaseItem);
         } else {
             this.selectedSurveyor = data as Surveyor;
-            this.surveyorTableData = await this.buildSurveyorRows(data as any);
+            const surveyor = data as Surveyor;
+
+            if (this.popupLoadedSurveyorId !== id) {
+                this.popupLoadedSurveyorId = id;
+                this.surveyorTableData = await this.buildSurveyorRows(surveyor);
+            }
         }
         this.popupVisible = true;
 
@@ -428,6 +439,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             rows.push({ label: "ES.Time", value: c.etaMinutes ? c.etaMinutes : 0 });
         return rows;
     }
+
     private async buildSurveyorRows(s: Surveyor): Promise<any[]> {
         try {
             const res = await firstValueFrom(
@@ -451,7 +463,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return [];
         }
     }
-
 
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";
@@ -496,13 +507,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     icon: this.getCachedIcon(s.vehicleType, s.status),
                 });
 
-                marker.addListener("click", () =>
-                    this.ngZone.run(() =>
-                        this.openPopup(s.surveyorId, newPos, "surveyor", s)
-                    )
-                );
-
-                this.surveyorMarkers.set(s.surveyorId, marker);
             } else {
                 const current = marker.getPosition();
                 if (!current || current.lat() !== s.latitude || current.lng() !== s.longitude) {
@@ -512,6 +516,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 marker.setIcon(this.getCachedIcon(s.vehicleType, s.status));
 
             }
+
+            marker.addListener("click", () => this.ngZone.run(() => this.openPopup(s.surveyorId, newPos, "surveyor", s)));
+            this.surveyorMarkers.set(s.surveyorId, marker);
+
             if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0)
                 this.syncSurveyorRoute(s);
 
@@ -519,13 +527,17 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
 
-                queueMicrotask(async () => {
-                    this.surveyorTableData = await this.buildSurveyorRows(s);
-                });
+                if (this._popupDataLoadedFor !== s.surveyorId) {
+                    this._popupDataLoadedFor = s.surveyorId;
+
+                    this.buildSurveyorRows(s).then(data => {
+                        this.surveyorTableData = data;
+                    });
+                }
             }
         }
     }
-
+    private _popupDataLoadedFor: string | null = null;
     private caseIconCache = new Map<number, google.maps.Icon>();
 
     private getCaseIcon(status: number): google.maps.Icon {
@@ -537,10 +549,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             );
         }
         return this.caseIconCache.get(status)!;
-    }
-
-    private getCaseTypeStatusIcon(status: any, type: any) {
-
     }
 
     private iconCache = new Map<string, google.maps.Icon>();
@@ -581,23 +589,19 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     optimized: true,
                 });
 
-                marker.addListener("click", () =>
-                    this.ngZone.run(() =>
-                        this.openPopup(c.id, newPos, "case", c),
-                    ),
-                );
 
-                this.caseMarkers.set(c.id, marker);
             } else {
                 const pos = marker.getPosition();
-
-                if (!pos || pos.lat() !== c.latitude || pos.lng() !== c.longitude) {
-                    marker.setPosition(newPos);
-                }
-
+                marker.setPosition(newPos);
                 // update icon only if status changed (optional optimization)
                 marker.setIcon(this.getCaseIcon(c.status));
             }
+            marker.addListener("click", () =>
+                this.ngZone.run(() =>
+                    this.openPopup(c.id, newPos, "case", c),
+                ),
+            );
+            this.caseMarkers.set(c.id, marker);
 
             // live tracking
             if (this.activeMarkerId === c.id && this.activeTracker) {
@@ -741,5 +745,4 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 return 'Unknown Status';
         }
     }
-
 }

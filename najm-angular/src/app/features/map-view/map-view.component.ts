@@ -672,40 +672,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 return item.caseNumber;
  }
 
- getStatusClasses(status: number): string {
- switch (status) {
- case 1:
- return 'border border-orange-300 bg-orange-50 text-orange-700';
- case 2:
- 
- return 'border border-blue-300 bg-blue-50 text-blue-700';
- case 3:
- return 'border border-teal-300 bg-teal-50 text-teal-700';
-case 4:
-return 'border border-slate-300 bg-slate-100 text-slate-600';
-default:
- return 'border border-slate-300 bg-slate-100 text-slate-700';
- }
-}
 
 
-  public getCaseStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Registered';
-      case 2:
-        return 'Assigned';
-      case 3:
-        return 'Arrived';
-      case 4:
-        return 'Closed';
-      case 5:
-        return 'Rejected';
-      case 6:
-        return 'Duplicate';
-      default:
-        return 'Unknown Status';
-    }
-  }
-  
+
+
+
 }

@@ -6,17 +6,70 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="card tab-card">
-      <div class="tab-title">Legend</div>
-      <div class="legend-grid">
-        <div><span class="dot red"></span> Active surveyor / active case</div>
-        <div><span class="dot yellow"></span> On break / arrived</div>
-        <div><span class="dot blue"></span> Inactive surveyor</div>
-        <div><span class="dot green"></span> Closed case / motorcycle active</div>
-        <div><span class="dot purple"></span> Rejected / duplicate case</div>
+    <div class="flex items-center gap-3 flex-wrap">
+
+      <!-- Surveyors label -->
+      <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider whitespace-nowrap bg-emerald-50 px-2 py-0.5 rounded-full">Surveyors</span>
+
+      <!-- Car sub-label -->
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Car</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/car/active.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Active</span>
       </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/car/break.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">On Break</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/car/inactive.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Inactive</span>
+      </div>
+
+      <div class="w-px h-4 bg-gray-200 shrink-0"></div>
+
+      <!-- Motorcycle sub-label -->
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Motorcycle</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/motor/active.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Active</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/motor/break.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">On Break</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/motor/inactive.svg" class="w-3.5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Inactive</span>
+      </div>
+
+      <div class="w-px h-4 bg-gray-200 shrink-0"></div>
+
+      <!-- Cases label -->
+      <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-full">Cases</span>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/normal.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Normal</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rms.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">RMS</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/assigned.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Assigned</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/arrived.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Arrived</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <img src="assets/map-icons/case/rejected.svg" class="w-5 h-auto shrink-0" alt="">
+        <span class="text-xs text-gray-500 whitespace-nowrap">Rejected</span>
+      </div>
+
     </div>
   `,
-  styles: [`.tab-card{padding:16px}.tab-title{font-size:16px;font-weight:800;margin-bottom:12px}.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.red{background:#e74c3c}.yellow{background:#f1c40f}.blue{background:#3498db}.green{background:#27ae60}.purple{background:#8e44ad}`]
+  styles: []
 })
 export class LegendTabComponent {}

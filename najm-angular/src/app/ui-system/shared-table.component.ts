@@ -21,19 +21,19 @@ export interface TableColumn<T = any> {
       class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white"
     >
       <table class="w-full border-collapse text-sm">
-        <thead class="sticky top-0 bg-gray-50 z-10">
+        <thead class="sticky top-0 bg-[#33835C0D] z-10">
           <tr>
             <th
               *ngFor="let col of columns"
               [style.width]="col.width"
-              class="text-left px-4 py-3 font-semibold text-gray-600 whitespace-nowrap"
+              class="text-left px-4 py-3 font-semibold text-black whitespace-nowrap"
             >
               {{ col.label }}
             </th>
 
             <th
               *ngIf="actionsTemplate"
-              class="px-4 py-3 text-gray-600 font-semibold"
+              class="px-4 py-3 text-black font-semibold"
             >
               Actions
             </th>
@@ -64,7 +64,7 @@ export interface TableColumn<T = any> {
           <!-- Rows -->
           <tr
             *ngFor="let row of data"
-            class="border-b border-gray-100 hover:bg-gray-50 transition"
+            class="border-b border-[#0000001A] hover:bg-gray-50 transition"
           >
             <td
               *ngFor="let col of columns"
@@ -73,7 +73,7 @@ export interface TableColumn<T = any> {
            <div
   class="inline-block w-full"
   [ngClass]="{
-    'cursor-pointer text-blue-600 hover:underline': col.clickable
+    'cursor-pointer text-[#33835C] hover:underline': col.clickable
   }"
   (click)="col.clickable ? col.onClick?.(row) : null"
 >

@@ -17,15 +17,21 @@ import { PagenationComponent } from "../../ui-system/pagenation/pagenation.compo
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
   template: `
-    <div class="p-4 card h-full flex flex-col">
-      <div class="mb-3 flex items-center justify-between">
-        <p class="text-base font-extrabold">Surveyors</p>
-        <div>
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col">
+
+      <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-gray-800">Surveyors</h3>
+          <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+            {{ totalCount }}
+          </span>
+        </div>
+        <div class="w-52">
           <app-search-input (search)="onSearch($event)"></app-search-input>
         </div>
       </div>
 
-      <div class="flex-1 min-h-0 overflow-auto">
+      <div class="overflow-x-auto p-2">
         <app-shared-table
           [data]="surveyors"
           [columns]="columns"
@@ -33,13 +39,16 @@ import { PagenationComponent } from "../../ui-system/pagenation/pagenation.compo
         </app-shared-table>
       </div>
 
-      <app-pagenation
-        [currentPage]="page"
-        [totalPages]="totalPages"
-        [totalCount]="totalCount"
-        [pageSize]="pageSize"
-        (pageChange)="onPageChange($event)">
-      </app-pagenation>
+      <div class="px-5 pb-3">
+        <app-pagenation
+          [currentPage]="page"
+          [totalPages]="totalPages"
+          [totalCount]="totalCount"
+          [pageSize]="pageSize"
+          (pageChange)="onPageChange($event)">
+        </app-pagenation>
+      </div>
+
     </div>
 
     <ng-template #statusTpl let-row>

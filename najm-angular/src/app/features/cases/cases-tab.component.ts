@@ -72,7 +72,7 @@ export class CasesTabComponent implements OnInit {
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
-  @Input() pageSize: number = 6;
+  @Input() pageSize: number = 10;
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();

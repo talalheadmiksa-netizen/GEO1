@@ -28,11 +28,7 @@ import { CasesService } from '../features/cases/services/cases.service';
           <div class="eyebrow">Najm GeoLocator</div>
           <h1>Real-time Accident Operations Console</h1>
         </div>
-        // <nav>
-        //   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Operations</a>
-        //   <button (click)="createCase()" >Create Case</button>
-        //   <button (click)="createSurveyor()">Create Surveyor</button>
-        // </nav>
+        
       </header>
 
       <app-dashboard-cards [metrics]="(state.metrics$ | async) ?? state.metrics$.value" />
@@ -90,6 +86,7 @@ export class GeoLocatorPageComponent implements OnInit {
 
     await this.restoreFiltersFromState();
     await this.state.initialize();
+    this.state.initDefaultFilters();
 
   }
   private async loadCasesType(): Promise<void> {
@@ -197,7 +194,7 @@ export class GeoLocatorPageComponent implements OnInit {
   }
 
   async onReset(): Promise<void> {
-    this.state.resetFilters();
+    this.state.initDefaultFilters();
 
     this.lookups.zones = [];
     this.lookups.subzones = [];

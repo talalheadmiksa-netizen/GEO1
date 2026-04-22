@@ -115,7 +115,7 @@
                       </span>
                       <span class="h-[3px] w-[3px] shrink-0 rounded-full bg-slate-400"></span>
                       <span>
-                        {{ item.createdAt | date: "HH:mm" }}
+                        {{ item.createdAt | date:'EEE, dd MMM yyyy HH:mm:ss'}}
                       </span>
                       <ng-container *ngIf="item.city || item.zone">
                         <span class="h-[3px] w-[3px] shrink-0 rounded-full bg-slate-400"></span>

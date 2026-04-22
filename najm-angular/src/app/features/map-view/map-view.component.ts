@@ -512,7 +512,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
             let marker = this.surveyorMarkers.get(s.surveyorId);
             const icon = this.getCachedIcon(s.vehicleType, s.status);
-            const label = this.buildCaseLabel(s.assignedCaseCount ?? 0);
+            const label = this.buildCaseLabel(s.assignedCaseCount ?? 0, s.status);
 
             if (!marker) {
                 // ✅ CREATE marker + attach listener ONCE
@@ -584,14 +584,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         return this.iconCache.get(key)!;
     }
 
-    private buildCaseLabel(count: number): google.maps.MarkerLabel | null {
+    private buildCaseLabel(count: number, status: number): google.maps.MarkerLabel | null {
+        if (status !== SurveyorStatusEnum.Active) return null;
         if ((count ?? 0) === 0) return null;
+        const colorClass = count <= 2 ? 'surveyor-case-badge-green' : 'surveyor-case-badge-red';
         return {
             text: String(count),
             color: '#ffffff',
             fontSize: '9px',
             fontWeight: 'bold',
-            className: 'surveyor-case-badge',
+            className: `surveyor-case-badge ${colorClass}`,
         };
     }
 

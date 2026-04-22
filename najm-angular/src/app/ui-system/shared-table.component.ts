@@ -96,7 +96,7 @@ export interface TableColumn<T = any> {
 
     <!-- DATE -->
     <span *ngSwitchCase="'date'" class="text-gray-500">
-      {{ row[col.key] | date:'mediumDate' }}
+      {{ row[col.key] | date:'EEE, dd MMM yyyy HH:mm:ss' }}
     </span>
 
     <!-- DEFAULT -->

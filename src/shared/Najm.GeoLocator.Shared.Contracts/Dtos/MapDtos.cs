@@ -4,7 +4,7 @@ namespace Najm.GeoLocator.Shared.Contracts.Dtos;
 
 public class SurveyorFilterRequest : PaginationRequest
 {
-    public string? Name { get; set; }
+    public string? Search { get; set; }
     public int? Status { get; set; }
     public int? VehicleType { get; set; }
     public int? CityId { get; set; }

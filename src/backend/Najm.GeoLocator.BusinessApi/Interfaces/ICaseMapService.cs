@@ -8,9 +8,9 @@ namespace Najm.GeoLocator.BusinessApi.Interfaces
     public interface ICaseMapService
     {
         //Queries
+        Task<CaseMapDto?> GetCaseDetailsAsync(string caseId);
         Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter);
         Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter);
-        Task<CaseMapDto?> GetCaseDetailsAsync(string caseId);
 
         Task ClearAllAsync();
         //Commands

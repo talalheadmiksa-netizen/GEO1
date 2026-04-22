@@ -10,14 +10,14 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis;
-using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Data.Extensions;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class CaseMapService(
                     GeoLocatorDbContext dbContext,
-                    CaseCacheRepository caseCacheRepository,
+                    ICaseCacheRepository caseCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService

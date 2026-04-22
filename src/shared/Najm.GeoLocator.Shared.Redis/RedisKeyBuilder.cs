@@ -12,8 +12,6 @@ public static class RedisKeyBuilder
     public static string SurveyorsByStatus(int status) => $"surveyors:status:{status}";
     public static string SurveyorsByName(string name) => $"surveyors:name:{name}";
     public static string SurveyorsByCity(int cityId) => $"surveyors:city:{cityId}";
-    //[deprecated]
-    public static string ActiveSurveyors() => "surveyors:active";
 
     // Temp key for intersect results (TTL-based, per-request)
     public static string TempSurveyorsFilter(string token) => $"temp:surveyors:filter:{token}";
@@ -32,8 +30,6 @@ public static class RedisKeyBuilder
     public static string CasesByCity(int cityId) => $"cases:city:{cityId}";
     public static string CasesByZone(int zoneId) => $"cases:zone:{zoneId}";
     public static string CasesBySubzone(int subzoneId) => $"cases:subzone:{subzoneId}";
-    //[deprecated]
-    public static string ActiveCases() => "cases:active";
 
     // Temp key for intersect results (TTL-based, per-request)
     public static string TempCasesFilter(string token) => $"temp:cases:filter:{token}"; 

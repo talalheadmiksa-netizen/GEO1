@@ -3,11 +3,14 @@ using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Redis.Extensions;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using StackExchange.Redis;
 
 namespace Najm.GeoLocator.Shared.Redis.Repositories;
 
-public class CaseCacheRepository(IRedisConnectionFactory connectionFactory, ILogger<CaseCacheRepository> logger)
+public class CaseCacheRepository(
+    IRedisConnectionFactory connectionFactory,
+    ILogger<CaseCacheRepository> logger): ICaseCacheRepository
 {
     private readonly IDatabase _db = connectionFactory.GetDatabase();
        
@@ -67,6 +70,14 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory, ILog
     }
 
     //Read
+    public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
+    {
+        var values = await _db.HashGetAllAsync(RedisKeyBuilder.Case(caseId));
+        if (values == null || values.Length == 0) return null;
+
+        return values.ToCaseMapDto();
+    }
+
     public async Task<PagedResult<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
     { 
         var pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
@@ -104,14 +115,6 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory, ILog
         };
     }
 
-    public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
-    {
-        var values = await _db.HashGetAllAsync(RedisKeyBuilder.Case(caseId));
-        if (values == null || values.Length == 0)  return null;
-
-        return values.ToCaseMapDto();
-    } 
-   
     public async Task<List<CaseMapDto>> GetAllCasesAsync(CaseFilterRequest filter)
     {
         var keys = ApplyCaseFilters(filter); 
@@ -243,7 +246,7 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory, ILog
 
         await _db.HashSetAsync(key, entries);
 
-        await _db.SetAddAsync(RedisKeyBuilder.ActiveCases(), @case.Id);
+        //await _db.SetAddAsync(RedisKeyBuilder.ActiveCases(), @case.Id);
         foreach (CaseStatus status in Enum.GetValues<CaseStatus>())
         {
             await _db.SetRemoveAsync(RedisKeyBuilder.CasesByStatus((int)status), @case.Id);
@@ -257,9 +260,9 @@ public class CaseCacheRepository(IRedisConnectionFactory connectionFactory, ILog
             await _db.SetAddAsync(RedisKeyBuilder.CasesBySurveyor(@case.AssignedSurveyorId), @case.Id);
         }
     }
-    public async Task<List<CaseMapDto>> GetAllActiveAsync()
+    public async Task<List<CaseMapDto>> GetAllActiveAsync_V1()
     {
-        var ids = await _db.SetMembersAsync(RedisKeyBuilder.ActiveCases());
+        var ids = await _db.SetMembersAsync(RedisKeyBuilder.AllCasesIds());
         var list = new List<CaseMapDto>();
 
         foreach (var id in ids)

@@ -7,17 +7,17 @@ using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
-using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Utilities.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Najm.GeoLocator.Shared.Data.Extensions;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
 public class CaseEventProcessorFunction(
     GeoLocatorDbContext dbContext,
-    CaseCacheRepository caseCacheRepository,
+    ICaseCacheRepository caseCacheRepository,
     ILogger<CaseEventProcessorFunction> logger)
 {
     [Function(nameof(CaseEventProcessorFunction))]

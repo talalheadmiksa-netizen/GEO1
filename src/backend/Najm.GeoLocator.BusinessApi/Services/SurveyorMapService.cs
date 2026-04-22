@@ -10,16 +10,48 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class SurveyorMapService(
                     GeoLocatorDbContext dbContext,
-                    SurveyorCacheRepository surveyorCacheRepository,
+                    ISurveyorCacheRepository surveyorCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<SurveyorMapService> logger) : ISurveyorMapService
     {
+
+        public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
+        {
+            var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId);
+            if (cachedCase != null) return cachedCase;
+
+            return await dbContext.Surveyors
+                .AsNoTracking()
+                .Where(s => s.Id == surveyorId)
+                .Select(s => new SurveyorMapDto
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    Status = (int)s.Status,
+                    Latitude = s.Latitude,
+                    Longitude = s.Longitude,
+                    CityId = s.CityId,
+                    VehicleType = (int)s.VehicleType,
+                    CityNameAr = s.City.ArabicName,
+                    CityNameEn = s.City.EnglishName,
+                    ZoneId = s.ZoneId,
+                    ZoneNameAr = s.Zone.ArabicName,
+                    ZoneNameEn = s.Zone.EnglishName,
+                    SubzoneId = s.SubzoneId,
+                    SubZoneNameAr = s.Subzone.ArabicName,
+                    SubZoneNameEn = s.Subzone.EnglishName,
+                    AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                })
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter)
         {
             var cachedSurveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(filter);
@@ -55,7 +87,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
             var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter);
             if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount != 0)
                 return pagedCachedSurveyors;
-
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;

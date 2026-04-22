@@ -3,11 +3,14 @@ using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Redis.Extensions;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using StackExchange.Redis;
 
 namespace Najm.GeoLocator.Shared.Redis.Repositories;
 
-public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory, ILogger<SurveyorCacheRepository> logger)
+public class SurveyorCacheRepository(
+    IRedisConnectionFactory connectionFactory,
+    ILogger<SurveyorCacheRepository> logger) : ISurveyorCacheRepository
 {
     private readonly IDatabase _db = connectionFactory.GetDatabase();
  
@@ -90,15 +93,7 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory, 
             TotalCount = (int)totalCount
         };
     }
-
-    public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
-    {
-        var values = await _db.HashGetAllAsync(RedisKeyBuilder.Surveyor(surveyorId));
-        if (values == null || values.Length == 0) return null;
-
-        return values.ToSurveyorMapDto();
-    }
-
+     
     public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter)
     {
         var keys = ApplySurveyorFilters(filter);
@@ -120,7 +115,13 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory, 
         return await GetSurveyorsByIdsAsync(ids);
     }
 
+    public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
+    {
+        var values = await _db.HashGetAllAsync(RedisKeyBuilder.Surveyor(surveyorId));
+        if (values == null || values.Length == 0) return null;
 
+        return values.ToSurveyorMapDto();
+    }
 
 
 
@@ -203,7 +204,7 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory, 
         };
 
         await _db.HashSetAsync(key, entries);
-        await _db.SetAddAsync(RedisKeyBuilder.ActiveSurveyors(), surveyorDto.Id);
+        //await _db.SetAddAsync(RedisKeyBuilder.ActiveSurveyors(), surveyorDto.Id);
 
         foreach (SurveyorStatus status in Enum.GetValues<SurveyorStatus>())
         {
@@ -214,9 +215,9 @@ public class SurveyorCacheRepository(IRedisConnectionFactory connectionFactory, 
         await _db.SetAddAsync(RedisKeyBuilder.SurveyorsByCity(surveyorDto.CityId), surveyorDto.Id);
     }
 
-    public async Task<List<SurveyorMapDto>> GetAllActiveAsync()
+    public async Task<List<SurveyorMapDto>> GetAllActiveAsync_V1()
     {
-        var ids = await _db.SetMembersAsync(RedisKeyBuilder.ActiveSurveyors());
+        var ids = await _db.SetMembersAsync(RedisKeyBuilder.AllSurveyorsIds());
         var list = new List<SurveyorMapDto>();
 
         foreach (var id in ids)

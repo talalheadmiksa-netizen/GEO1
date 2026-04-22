@@ -7,6 +7,7 @@ namespace Najm.GeoLocator.BusinessApi.Interfaces
     public interface ISurveyorMapService
     {
         //Queries
+        Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId);
         Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter);
         Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter);
         Task<List<SurveyorCaseMapDto>> GetSurveyorCasesAsync(string surveyorId);

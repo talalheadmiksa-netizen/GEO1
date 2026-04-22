@@ -7,6 +7,7 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.Redis.Repositories;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.SignalR;
 
 namespace Najm.GeoLocator.Functions.Metrics.Functions;
@@ -17,8 +18,8 @@ namespace Najm.GeoLocator.Functions.Metrics.Functions;
 /// </summary>
 public class DashboardMetricsAggregatorFunction(
     GeoLocatorDbContext dbContext,
-    SurveyorCacheRepository surveyorCacheRepository,
-    CaseCacheRepository caseCacheRepository,
+    ISurveyorCacheRepository surveyorCacheRepository,
+    ICaseCacheRepository caseCacheRepository,
     DashboardMetricsCacheRepository dashboardMetricsCacheRepository,
     DashboardMetricsCalculator calculator,
     ISignalRNotifier notifier,
@@ -29,7 +30,7 @@ public class DashboardMetricsAggregatorFunction(
     {
         try
         {
-            var surveyors = await surveyorCacheRepository.GetAllActiveAsync();
+            var surveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(new SurveyorFilterRequest());
             var cases = await caseCacheRepository.GetAllCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
 
             var metrics = calculator.CalculateFromState(surveyors, cases);

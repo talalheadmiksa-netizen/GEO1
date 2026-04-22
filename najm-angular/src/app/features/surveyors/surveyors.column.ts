@@ -17,7 +17,7 @@ export const SURVEYORS_COLUMNS = (
     template: statusTpl
   },
   {
-    key: 'zoneNameEn',
+    key: 'cityNameEn',
     label: 'Address',
     type: 'text'
   },

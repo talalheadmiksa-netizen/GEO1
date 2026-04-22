@@ -3,13 +3,14 @@ import { CommonModule } from "@angular/common";
 import { CaseItem, CaseStatusEnum, CaseTypeEnum, LatLongCoordinate, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_ICON_PATH, SURVEYOR_STATUS_MAP, SurveyorIconKey, } from "../../shared/constants/surveyor-status.map";
-import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, INCIDENT_CASE_SVG } from "../../shared/constants/case-status.map";
+import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, getCaseIconPath } from "../../shared/constants/case-status.map";
 import { SharedTableComponent, TableColumn, } from "../../ui-system/shared-table.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
 import { ApiService } from "../../core/api.service";
 import { firstValueFrom } from "rxjs";
 import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
+import { StateFacade } from "../../core/state.facade";
 
 type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
 type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void,
@@ -23,6 +24,7 @@ type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: numb
     styleUrl: "./map-view.component.css"
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
+    readonly state = inject(StateFacade);
     private readonly apiService = inject(ApiService);
     @ViewChild("mapHost", { static: true })
     private readonly mapHost!: ElementRef<HTMLDivElement>;
@@ -53,11 +55,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.map.setZoom(zoom);        // optional (adjust as needed)
         }
         this.closePopup();
-        // this.renderSurveyors();
     }
 
     @Input() set surveyors(value: Surveyor[]) {
         this._surveyors = value;
+        this.popupLoadedSurveyorId = null;
         this.renderSurveyors();
     }
     @Input() set cases(value: CaseItem[]) {
@@ -75,7 +77,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private buildSvgIcon(url: string): google.maps.Icon {
         return {
             url,
-            scaledSize: new google.maps.Size(36, 36),
+            scaledSize: new google.maps.Size(32, 32),
         };
     }
 
@@ -150,7 +152,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             },
         });
         this.mapClickListener = this.map.addListener("click", () =>
-            this.ngZone.run(() => this.closePopup()),
+            this.closePopup()
         );
         window.addEventListener('resize', this.onResize);
         document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
@@ -347,6 +349,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.popupType = null;
         this.selectedCase = null;
         this.selectedSurveyor = null;
+
     }
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
@@ -367,7 +370,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.popupType = type;
         if (type === "case") {
             this.selectedCase = data as CaseItem;
-            this.caseFields = this.buildCaseFields(data as CaseItem);
+            try {
+                this.selectedCase = await firstValueFrom(this.apiService.getCaseById(this.selectedCase.id));
+                this.caseFields = this.buildCaseFields(this.selectedCase);
+
+            } catch (error) {
+                console.error('Error fetching surveyor cases', error);
+                return;
+            }
+
         } else {
             this.selectedSurveyor = data as Surveyor;
             const surveyor = data as Surveyor;
@@ -385,17 +396,27 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         });
         this.activeTracker.setMap(this.map);
     }
-    caseColor(status: number): string {
-        const m: Record<number, string> = {
-            1: "#3b82f6",
-            2: "#f59e0b",
-            3: "#16a34a",
-            4: "#6b7280",
+  caseColor(type: number, status: number): string {
+    const colors: Record<number, Record<number, string>> = {
+        1: { // NORMAL
+            1: "#edb623",
+            2: "#1f88e9",
+            3: "#6a4ade",
+            4: "#33835c",
             5: "#ef4444",
-            6: "#a855f7",
-        };
-        return m[status] ?? "#6b7280";
-    }
+            6: "#333333",
+        },
+        2: { // RMS
+            1: "#d946ef",
+            2: "#3b82f6",
+            3: "#8b5cf6",
+            4: "#10b981",
+            5: "#6b7280",
+        }
+    };
+
+    return colors[type]?.[status] ?? "#333333";
+}
     surveyorColor(status: number): string {
         const m: Record<number, string> = {
             1: "#16a34a",
@@ -408,9 +429,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         if (this.selectedCase) this.caseAction.emit(this.selectedCase);
     }
 
-    private buildCaseFields(
-        c: CaseItem,
-    ): Array<{ label: string; value: string | number }> {
+    private buildCaseFields(c: CaseItem): Array<{ label: string; value: string | number }> {
         const statusLabels: Record<number, string> = {
             1: "Registered",
             2: "Assigned",
@@ -426,7 +445,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 value: c.caseType === CaseTypeEnum.RMS ? "RMS" : "Normal",
             },
             { label: "Surveyor", value: c.assignedSurveyorId ?? "—" },
-            { label: "Created at", value: this.fmtTime(c.createdTimeUtc) },
+            { label: "Created at", value: this.fmtTime(c.createdTimeUtc || c.registrationTimeUtc) },
         ];
         if (c.assignmentTimeUtc)
             rows.push({
@@ -464,6 +483,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
     }
 
+
+
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";
 
@@ -485,7 +506,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const incoming = new Map(this._surveyors.map(s => [s.surveyorId, s]));
 
-        // 🧹 1. Remove only missing surveyors
+        // 1. Remove missing surveyors
         for (const [id, marker] of this.surveyorMarkers.entries()) {
             if (!incoming.has(id)) {
                 marker.setMap(null);
@@ -498,63 +519,90 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const newPos = new google.maps.LatLng(s.latitude, s.longitude);
 
             let marker = this.surveyorMarkers.get(s.surveyorId);
+            const icon = this.getCachedIcon(s.vehicleType, s.status);
+            const label = this.buildCaseLabel(s.assignedCaseCount ?? 0, s.status);
 
             if (!marker) {
+                // ✅ CREATE marker + attach listener ONCE
                 marker = new google.maps.Marker({
                     map: this.map,
                     title: s.name,
                     position: newPos,
-                    icon: this.getCachedIcon(s.vehicleType, s.status),
+                    icon,
+                    label: label ?? undefined,
                 });
 
+                marker.addListener("click", () =>
+                    this.ngZone.run(() =>
+                        this.openPopup(
+                            s.surveyorId,
+                            marker!.getPosition()!,
+                            "surveyor",
+                            s
+                        ),
+                    ),
+                );
+
+                this.surveyorMarkers.set(s.surveyorId, marker);
+
             } else {
+                // ✅ UPDATE only
                 const current = marker.getPosition();
                 if (!current || current.lat() !== s.latitude || current.lng() !== s.longitude) {
                     marker.setPosition(newPos);
                 }
 
-                marker.setIcon(this.getCachedIcon(s.vehicleType, s.status));
-
+                marker.setIcon(icon);
+                marker.setLabel(label);
             }
 
-            marker.addListener("click", () => this.ngZone.run(() => this.openPopup(s.surveyorId, newPos, "surveyor", s)));
-            this.surveyorMarkers.set(s.surveyorId, marker);
-
-            if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0)
+            if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0) {
                 this.syncSurveyorRoute(s);
+            }
 
+            // ✅ Live popup tracking
             if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
-
-                if (this._popupDataLoadedFor !== s.surveyorId) {
-                    this._popupDataLoadedFor = s.surveyorId;
-                }
             }
         }
     }
     private _popupDataLoadedFor: string | null = null;
-    private caseIconCache = new Map<number, google.maps.Icon>();
+    private caseIconCache = new Map<string, google.maps.Icon>();
 
-    private getCaseIcon(status: number): google.maps.Icon {
-        if (!this.caseIconCache.has(status)) {
-            const iconKey = CASE_STATUS_TO_ICON[status] ?? 'registered';
-            this.caseIconCache.set(
-                status,
-                this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey])
-            );
+    private getCaseIcon(caseType: number, status: number): google.maps.Icon {
+        const key = `${caseType}-${status}`;
+        if (!this.caseIconCache.has(key)) {
+            this.caseIconCache.set(key, this.buildSvgIcon(getCaseIconPath(caseType, status)));
         }
-        return this.caseIconCache.get(status)!;
+        return this.caseIconCache.get(key)!;
     }
 
     private iconCache = new Map<string, google.maps.Icon>();
 
-    getCachedIcon(vehicleType: number, status: number) {
+    getCachedIcon(vehicleType: number, status: number): google.maps.Icon {
         const key = `${vehicleType}-${status}`;
         if (!this.iconCache.has(key)) {
-            this.iconCache.set(key, this.buildSvgIcon(this.getSurveyorIcon(vehicleType, status)));
+            this.iconCache.set(key, {
+                url: this.getSurveyorIcon(vehicleType, status),
+                scaledSize: new google.maps.Size(32, 32),
+                labelOrigin: new google.maps.Point(30, 3),
+            });
         }
         return this.iconCache.get(key)!;
+    }
+
+    private buildCaseLabel(count: number, status: number): google.maps.MarkerLabel | null {
+        if (status !== SurveyorStatusEnum.Active) return null;
+        if ((count ?? 0) === 0) return null;
+        const colorClass = count <= 2 ? 'surveyor-case-badge-green' : 'surveyor-case-badge-red';
+        return {
+            text: String(count),
+            color: '#ffffff',
+            fontSize: '9px',
+            fontWeight: 'bold',
+            className: `surveyor-case-badge ${colorClass}`,
+        };
     }
 
     private renderCases(): void {
@@ -562,7 +610,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const incoming = new Map(this._cases.map(c => [c.id, c]));
 
-        // 1. remove missing cases only
+        // 1. Remove missing cases
         for (const [id, marker] of this.caseMarkers.entries()) {
             if (!incoming.has(id)) {
                 marker.setMap(null);
@@ -570,7 +618,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
 
-        // 2. update or create only changed cases
+        // 2. Create or update markers
         for (const c of this._cases) {
             const newPos = new google.maps.LatLng(c.latitude, c.longitude);
 
@@ -581,25 +629,27 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     map: this.map,
                     title: c.caseNumber,
                     position: newPos,
-                    icon: this.getCaseIcon(c.status),
+                    icon: this.getCaseIcon(c.caseType, c.status),
                     optimized: true,
                 });
+                marker.addListener("click", () =>
+                   this.openPopup(
+                            c.id,
+                            marker!.getPosition()!, // ✅ always fresh position
+                            "case",
+                            c
+                        )
+                );
 
+                this.caseMarkers.set(c.id, marker);
 
             } else {
-                const pos = marker.getPosition();
+                // ✅ UPDATE only (no new listeners)
                 marker.setPosition(newPos);
-                // update icon only if status changed (optional optimization)
-                marker.setIcon(this.getCaseIcon(c.status));
+                marker.setIcon(this.getCaseIcon(c.caseType, c.status));
             }
-            marker.addListener("click", () =>
-                this.ngZone.run(() =>
-                    this.openPopup(c.id, newPos, "case", c),
-                ),
-            );
-            this.caseMarkers.set(c.id, marker);
 
-            // live tracking
+            // ✅ Live tracking for open popup
             if (this.activeMarkerId === c.id && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedCase = c;
@@ -659,9 +709,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const updatedCase = this._cases.find(c => c.id === caseId);
         if (!updatedCase) return;
-        const iconKey = CASE_STATUS_TO_ICON[updatedCase.status] ?? 'registered';
-
-        marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
+        marker.setIcon(this.buildSvgIcon(getCaseIconPath(updatedCase.caseType, updatedCase.status)));
         if (this.map && marker.getPosition()) {
             this.map.panTo(marker.getPosition()!);
             this.map.setZoom(15);
@@ -698,7 +746,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
 
         const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
-        console.log(key);
         let data = SURVEYOR_ICON_PATH[key];
         return data;
     }

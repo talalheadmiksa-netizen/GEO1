@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 
@@ -11,14 +11,17 @@ import {
   PagedResult,
   Surveyor
 } from '../models/domain.models';
+import { SILENT_REQUEST } from './contextToken';
 
 export interface GeoFilterPayload {
   cityId?: number;
   zoneId?: number;
   subZoneId?: number;
   search?: string;
+  caseNumber?: string;
   pageNumber?: number;
   pageSize?: number;
+  withSilentCall?: boolean;
 }
 
 export interface CaseFilterPayload extends GeoFilterPayload {
@@ -82,17 +85,29 @@ export class ApiService {
   // POST APIs
   // -------------------------
   getCases(filters: CaseFilterPayload = {}): Observable<PagedResult<CaseItem>> {
-    return this.http.post<PagedResult<CaseItem>>(
-      this.url('/cases/GetPagination'),
-      this.cleanPayload(filters)
+    if (filters.withSilentCall) {
+      return this.http.post<PagedResult<CaseItem>>(this.url('/cases/GetPagination'), this.cleanPayload(filters), { context: new HttpContext().set(SILENT_REQUEST, true) });
+    }
+    else {
+      return this.http.post<PagedResult<CaseItem>>(this.url('/cases/GetPagination'), this.cleanPayload(filters));
+    }
+
+  }
+  getCaseById(caseId: string): Observable<CaseItem> {
+    return this.http.get<CaseItem>(
+      this.url(`/cases/Details/${caseId}`)
     );
   }
 
+
   getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
-    return this.http.post<PagedResult<Surveyor>>(
-      this.url('/surveyors/GetPagination'),
-      this.cleanPayload(filters)
-    );
+
+    if (filters.withSilentCall) {
+      return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters), { context: new HttpContext().set(SILENT_REQUEST, true) });
+    }
+    else {
+      return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters));
+    }
   }
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {

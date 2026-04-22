@@ -32,19 +32,20 @@ import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
 export class CaseManagementPageComponent {
   private readonly api = inject(ApiService);
 
-    data = inject(MODAL_DATA);
-   modalRef = inject(MODAL_REF);
+  data = inject(MODAL_DATA);
+  modalRef = inject(MODAL_REF);
 
   model: CaseItem = {
     id: 'c1a9f3d2-7b4e-4f9b-9c2a-1a2b3c4d5e6f',
     caseNumber: 'CASE-2026-0001',
     status: 1, // or 'Closed', 'Rejected', 'Arrived'
-    caseType:  CaseTypeEnum.Normal, // adjust based on your enum
+    caseType: CaseTypeEnum.Normal, // adjust based on your enum
     latitude: 31.9539,
     longitude: 35.9106,
     assignedSurveyorId: 's12345',
     createdTimeUtc: '2026-04-16T08:30:00Z',
     assignmentTimeUtc: '2026-04-16T08:45:00Z',
+    registrationTimeUtc: '2026-04-16T08:30:00Z',
     arrivalTimeUtc: null,
     cityId: 0,
     zoneId: 0,
@@ -52,20 +53,20 @@ export class CaseManagementPageComponent {
   };
 
   submit(): void {
-      this.modalRef.close({
+    this.modalRef.close({
       ...this.model
     });
     this.api.createCase(this.model).subscribe({
-      next:()=>{
-//  this.modalRef.close({
-//       ...this.model
-//     });
+      next: () => {
+        //  this.modalRef.close({
+        //       ...this.model
+        //     });
       }
     });
 
-    
+
   }
 
 
- 
+
 }

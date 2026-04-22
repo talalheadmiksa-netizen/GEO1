@@ -40,7 +40,7 @@ import { CasesService } from '../features/cases/services/cases.service';
         <header class="dash-topbar h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm">
           <div>
             <h1 class="text-lg font-bold text-gray-900">Dashboard</h1>
-            <p class="text-xs text-gray-400 mt-0.5">Real-time Accident Operations Console</p>
+            <p class="text-xs text-gray-400 mt-0.5">Najem Cases Operations Center</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="relative">
@@ -69,8 +69,9 @@ import { CasesService } from '../features/cases/services/cases.service';
 
           <!-- Metric Cards -->
            <div class="mb-4">
-                      <app-dashboard-cards [metrics]="(state.metrics$ | async) ?? state.metrics$.value" />
-
+                      <app-dashboard-cards
+                        [metrics]="(state.metrics$ | async) ?? state.metrics$.value"
+                        [loading]="(state.metricsLoading$ | async) ?? true" />
            </div>
 
           
@@ -111,10 +112,12 @@ import { CasesService } from '../features/cases/services/cases.service';
           </div>
 
           <!-- Bottom: Cases | Surveyors side by side -->
-          <div class="dash-table grid grid-cols-2 gap-4">
+          <div class="dash-table grid grid-cols-2 gap-4 items-stretch">
 
-            <app-cases-tab
+          <div class="h-full">
+              <app-cases-tab
               [cases]="(state.cases$ | async) ?? []"
+              [loading]="(state.casesLoading$ | async) ?? true"
               [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
               [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
@@ -122,14 +125,18 @@ import { CasesService } from '../features/cases/services/cases.service';
               (emitSearch)="onCasesSearch($event)"
               (pageChange)="onCasesPageChange($event)" />
 
-            <app-surveyors-tab
+          </div>
+           <div class="h-full">
+             <app-surveyors-tab
               [surveyors]="(state.surveyors$ | async) ?? []"
+              [loading]="(state.surveyorsLoading$ | async) ?? true"
               [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
               [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
               [pageSize]="state.pageSize"
               (emitSearch)="onSurveyorsSearch($event)"
               (pageChangEmitter)="onSurveyorsPageChange($event)" />
+           </div>
 
           </div>
 

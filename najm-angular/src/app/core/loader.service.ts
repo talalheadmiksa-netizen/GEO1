@@ -14,7 +14,7 @@ export class LoaderService {
   // ------------------------
   // START (called per API)
   // ------------------------
-  start() {
+  start(isSlient:boolean= false) {
     this.requestCount++;
 
     if (this.requestCount === 1) {

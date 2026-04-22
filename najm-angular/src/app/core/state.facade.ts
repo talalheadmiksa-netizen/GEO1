@@ -23,62 +23,91 @@ export class StateFacade {
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
-  readonly pageSize = 1000;
+  readonly casesLoading$ = new BehaviorSubject<boolean>(true);
+  readonly surveyorsLoading$ = new BehaviorSubject<boolean>(true);
+  readonly metricsLoading$ = new BehaviorSubject<boolean>(true);
+
+  readonly pageSize: number = 10;
+
+  readonly totalRenderSurveyors$ = new BehaviorSubject<number>(0);
+  readonly totalRenderCases$ = new BehaviorSubject<number>(0);
+
+
   private casesSearch = '';
   private surveyorsSearch = '';
 
   async initialize(): Promise<void> {
+    this.casesLoading$.next(true);
+    this.surveyorsLoading$.next(true);
+    this.metricsLoading$.next(true);
     const [metrics, casesResult, surveyorsResult] = await Promise.all([
       firstValueFrom(this.api.getDashboard()),
-      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
-      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
+      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
+      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
     ]);
     this.metrics$.next(metrics);
+    this.metricsLoading$.next(false);
     this.applyPagedCases(casesResult, 1);
+    this.casesLoading$.next(false);
     this.applyPagedSurveyors(surveyorsResult, 1);
+    this.surveyorsLoading$.next(false);
     await this.signalr.connect();
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
   async applyFilters(): Promise<void> {
+    // this.casesLoading$.next(true);
+    // this.surveyorsLoading$.next(true);
     this.casesSearch = '';
     this.surveyorsSearch = '';
     const [casesResult, surveyorsResult] = await Promise.all([
-      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
-      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize })),
+      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
+      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
     ]);
     this.applyPagedCases(casesResult, 1);
     this.applyPagedSurveyors(surveyorsResult, 1);
+    this.casesLoading$.next(false);
+    this.surveyorsLoading$.next(false);
   }
 
   async applyCasesFilter(search?: string): Promise<void> {
+    // this.casesLoading$.next(true);
     this.casesSearch = search || '';
     const result = await firstValueFrom(
-      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: 1, pageSize: this.pageSize })
+      this.api.getCases({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, 1);
+    // this.casesLoading$.next(false);
   }
 
   async applySurveyorsFilter(search?: string): Promise<void> {
+    // this.surveyorsLoading$.next(true);
     this.surveyorsSearch = search || '';
     const result = await firstValueFrom(
-      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.pageSize })
+      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, 1);
+    // this.surveyorsLoading$.next(false);
   }
 
   async changeCasesPage(page: number): Promise<void> {
+    // this.casesLoading$.next(true);
     const result = await firstValueFrom(
-      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: page, pageSize: this.pageSize })
+      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: page, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, page);
+    this.totalRenderCases$.next(0);
+    // this.casesLoading$.next(false);
   }
 
   async changeSurveyorsPage(page: number): Promise<void> {
+    // this.surveyorsLoading$.next(true);
     const result = await firstValueFrom(
-      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: page, pageSize: this.pageSize })
+      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: page, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, page);
+    // this.surveyorsLoading$.next(false);
+    this.totalRenderSurveyors$.next(0);
   }
 
   private applyPagedCases(result: PagedResult<CaseItem>, page: number): void {
@@ -117,10 +146,11 @@ export class StateFacade {
     };
   }
 
-  // setFilters(filters: FiltersModel): void {
-  //   this.filters$.next(filters);
-  //   this.localStorage.set('najm.filters', filters);
-  // }
+  private shouldReload(totalCount: number): boolean {
+    return totalCount > this.pageSize;
+  }
+
+
 
   setFilters(partial: Partial<FiltersModel>): void {
     const current = this.filters$.value;
@@ -187,16 +217,28 @@ export class StateFacade {
     this.surveyors$.next(updated);
   }
 
-  private applySurveyorEvent(msg: SurveyorEventMessage): void {
+  private async applySurveyorEvent(msg: SurveyorEventMessage): Promise<void> {
+    var surveyors = this.surveyors$.value;
     const updated = this.surveyors$.value.find((x) => x.surveyorId === msg.SurveyorId);
     let updateStatus = msg.Status | msg.NewStatus;
-    if (updated) {
 
+    const matchesFilters =
+      (!this.filters$.value?.cityId || msg.CityId === this.filters$.value?.cityId) &&
+      (!this.filters$.value?.zoneId || msg.ZoneId === this.filters$.value?.zoneId) &&
+      (!this.filters$.value?.subzoneId || msg.SubzoneId === this.filters$.value?.subzoneId);
+
+
+
+
+    if (updated) {
       this.surveyors$.next(this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
       return;
     }
     else {
-      this.surveyors$.value.push({
+      if (!matchesFilters) return;
+
+
+      const newSurveyor: Surveyor = {
         surveyorId: msg.SurveyorId,
         name: msg.SurveyorId,
         status: updateStatus,
@@ -207,14 +249,31 @@ export class StateFacade {
         cityId: msg.CityId,
         zoneId: msg.ZoneId,
         subzoneId: msg.SubzoneId,
-      });
-      this.surveyors$.next(this.surveyors$.value);
+      };
+      this.totalRenderSurveyors$.next(this.totalRenderSurveyors$.value + 1);
+      if (this.totalRenderSurveyors$.value > this.pageSize) {
+        await this.changeSurveyorsPage(this.filters$.value.surveyorCurrentPage);
+        return;
+      }
+      if (this.surveyors$.value.length != this.pageSize)
+        this.surveyors$.next([...surveyors, newSurveyor]);
+      else
+        this.totalRenderSurveyors$.next(this.surveyors$.value.length);
     }
   }
 
-  private applyCaseEvent(msg: CaseEventMessage): void {
+
+
+  private async applyCaseEvent(msg: CaseEventMessage): Promise<void> {
     const cases = this.cases$.value;
     const index = cases.findIndex(x => x.id === msg.CaseId);
+    const matchesFilters =
+      (!this.filters$.value?.cityId || msg.CityId === this.filters$.value?.cityId) &&
+      (!this.filters$.value?.zoneId || msg.ZoneId === this.filters$.value?.zoneId) &&
+      (!this.filters$.value?.subzoneId || msg.SubzoneId === this.filters$.value?.subzoneId) &&
+      (!this.filters$.value?.caseType || msg.CaseType === this.filters$.value?.caseType);
+
+
 
     if (index !== -1) {
       const updated = {
@@ -225,31 +284,41 @@ export class StateFacade {
         arrivalTimeUtc: msg.ArrivalTimeUtc,
         caseType: msg.CaseType,
       };
-
       const newCases = [...cases];
       newCases[index] = updated;
-
       this.cases$.next(newCases); // only changed reference
       return;
     }
+
+    if (!matchesFilters) return;
 
     const newCase: CaseItem = {
       id: msg.CaseId,
       caseNumber: msg.CaseNumber,
       status: msg.Status,
       assignedSurveyorId: msg.AssignedSurveyorId,
-      assignmentTimeUtc: msg.AssignmentTimeUtc,
       arrivalTimeUtc: msg.ArrivalTimeUtc,
       latitude: msg.Latitude,
       longitude: msg.Longitude,
       caseType: msg.CaseType,
       createdTimeUtc: msg.CreatedTimeUtc,
+      registrationTimeUtc: msg.CreatedTimeUtc,
+      assignedSurveyorName: msg.AssignedSurveyorId ?? "",
       cityId: msg.CityId,
       zoneId: msg.ZoneId,
       subzoneId: msg.SubzoneId,
     };
 
-    this.cases$.next([...cases, newCase]);
+    this.totalRenderCases$.next(this.totalRenderCases$.value + 1);
+    if (this.totalRenderCases$.value > this.pageSize) {
+      await this.changeCasesPage(this.filters$.value.caseCurrentPage);
+      this.totalRenderCases$.next(0);
+      return;
+    }
+    if (this.cases$.value.length != this.pageSize)
+      this.cases$.next([...cases, newCase]);
+    else
+      this.totalRenderCases$.next(this.cases$.value.length);
   }
 
   public setSurveyors(surveyors: Surveyor[]) {

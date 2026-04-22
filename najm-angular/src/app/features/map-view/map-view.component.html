@@ -19,7 +19,7 @@
         <!-- Case popup -->
         <ng-container *ngIf="popupType === 'case' && selectedCase">
           <div class="popup-card">
-            <div class="popup-header" [ngStyle]="{ background: caseColor(selectedCase.status) }">
+            <div class="popup-header" [ngStyle]="{ background: caseColor(selectedCase.caseType,selectedCase.status) }">
               <span class="popup-badge">Case</span>
               <span class="popup-title">{{ selectedCase.caseNumber }}</span>
             </div>
@@ -58,9 +58,10 @@
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-[7px] text-[11px] opacity-95">
                   <span class="inline-flex items-center gap-1 font-semibold">
-                    <span class="text-[11px] leading-none">🏍</span>
+                    <span *ngIf="selectedSurveyor.vehicleType === 2" class="text-[11px] leading-none">🏍</span>
+                    <span *ngIf="selectedSurveyor.vehicleType === 1 "class="text-[11px] leading-none">🚓</span>
                     {{
-                    selectedSurveyor.vehicleType === 1 ? "Motorcycle" : "Car"
+                    selectedSurveyor.vehicleType === 1 ?  "Car":"Motorcycle"
                     }}
                   </span>
                   <span class="h-1 w-1 rounded-full bg-white/80"></span>
@@ -114,7 +115,7 @@
                       </span>
                       <span class="h-[3px] w-[3px] shrink-0 rounded-full bg-slate-400"></span>
                       <span>
-                        {{ item.createdAt | date: "HH:mm" }}
+                        {{ item.createdAt | date:'EEE, dd MMM yyyy HH:mm:ss'}}
                       </span>
                       <ng-container *ngIf="item.city || item.zone">
                         <span class="h-[3px] w-[3px] shrink-0 rounded-full bg-slate-400"></span>

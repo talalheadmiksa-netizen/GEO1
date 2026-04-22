@@ -65,10 +65,13 @@ namespace Najm.GeoLocator.BusinessApi.Services
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 
             var totalCount = await query.CountAsync();
-
+            // 🔹 Apply pagination
+            if (filter.PageNumber > 0 && filter.PageSize > 0)
+            {
+                int skip = (pageNumber - 1) * pageSize;
+                query = query.Skip(skip).Take(pageSize);
+            }
             var items = await query
-             .Skip((pageNumber - 1) * pageSize)
-             .Take(pageSize)
              .Select(c => new CaseMapDto
              {
                  Id = c.Id,
@@ -86,6 +89,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
                  SubzoneId = c.SubzoneId,
                  SubZoneNameAr = c.Subzone.ArabicName,
                  SubZoneNameEn = c.Subzone.EnglishName,
+                 AssignmentTimeUtc = c.AssignmentTimeUtc,
+                 AssignedSurveyorName = c.AssignedSurveyorId ?? "",
                  RegistrationTimeUtc = c.CreatedTimeUtc,
                  AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                  EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
@@ -245,8 +250,11 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     PreviousSurveyorId = previousSurveyorId ?? string.Empty,
                     NewSurveyorId = request.NewSurveyorId,
                     ReassignedAtUtc = DateTime.UtcNow,
+                    AssignmentTimeUtc = DateTime.UtcNow,
+                    CreatedTimeUtc = DateTime.UtcNow,
                     CaseType = entity.CaseType,
                     AssignedSurveyorId = entity.AssignedSurveyorId,
+                    AssignedSurveyorName= entity.AssignedSurveyorId,
                     ReasonCode = request.ReasonCode,
                     CityId = entity.CityId,
                     ZoneId = entity.ZoneId,
@@ -316,6 +324,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             if (filter.ToDateUtc.HasValue)
                 query = query.Where(c => c.CreatedTimeUtc <= filter.ToDateUtc.Value);
+            
+
 
             return query;
         }

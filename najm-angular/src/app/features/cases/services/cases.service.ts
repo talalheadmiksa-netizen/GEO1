@@ -9,7 +9,7 @@ export interface GetCasesParams {
   zoneId?: number;
   subZoneId?: number;
   caseType?: string | number;
-  search?: string;
+  caseNumber?: string;
 }
 
 @Injectable({

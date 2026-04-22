@@ -24,12 +24,17 @@ export const CASES_COLUMNS = (
       template: typepl
     },
     {
-      key: 'assignedSurveyorId',
+      key: 'assignedSurveyorName',
       label: 'Surveyor'
     },
     {
-      key: 'createdTimeUtc',
-      label: 'Registered',
+      key: 'registrationTimeUtc',
+      label: 'Registered at',
+      type: 'date'
+    },
+    {
+      key: 'assignmentTimeUtc',
+      label: 'Assigned at',
       type: 'date'
     }
   ];

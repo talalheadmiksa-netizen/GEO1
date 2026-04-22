@@ -107,6 +107,23 @@ button, input, select { font: inherit; }
   transform: none;
 }
 
+/* ── Surveyor case-count badge (Google Maps MarkerLabel) ── */
+.surveyor-case-badge {
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.40);
+  padding: 1px 4px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.2;
+}
+.surveyor-case-badge-green {
+  background-color: #16a34a;
+}
+.surveyor-case-badge-red {
+  background-color: #EF4444;
+}
+
 /* Stagger delays */
 .anim-d1 { transition-delay: 0.08s; }
 .anim-d2 { transition-delay: 0.16s; }

@@ -72,7 +72,7 @@ public class SurveyorLocationProcessorFunction(
 
                 await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
                 {
-                    SurveyorId = surveyor.Id,
+                    Id = surveyor.Id,
                     Name = surveyor.Name,
                     Status = (int)surveyor.Status,
                     VehicleType = (int)surveyor.VehicleType,

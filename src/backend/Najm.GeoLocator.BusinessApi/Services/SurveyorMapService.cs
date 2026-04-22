@@ -9,23 +9,28 @@ using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
+using Najm.GeoLocator.Shared.Redis.Repositories;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class SurveyorMapService(
                     GeoLocatorDbContext dbContext,
+                    SurveyorCacheRepository surveyorCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<SurveyorMapService> logger) : ISurveyorMapService
     {
         public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter)
         {
+            var cachedSurveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(filter);
+            if (cachedSurveyors != null) return cachedSurveyors;
+
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
 
             return await query.Select(s =>
                             new SurveyorMapDto
                             {
-                                SurveyorId = s.Id,
+                                Id = s.Id,
                                 Name = s.Name,
                                 Status = (int)s.Status,
                                 VehicleType = (int)s.VehicleType,
@@ -47,6 +52,11 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
+            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter);
+            if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount != 0)
+                return pagedCachedSurveyors;
+
+
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
@@ -59,7 +69,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 .Take(pageSize)
                 .Select(s => new SurveyorMapDto
                 {
-                    SurveyorId = s.Id,
+                    Id = s.Id,
                     Name = s.Name,
                     Status = (int)s.Status,
                     Latitude = s.Latitude,
@@ -223,31 +233,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             return query;
         }
-
-        public static double CalculateDistanceKm(
-            double lat1, double lon1,
-            double lat2, double lon2)
-        {
-            const double R = 6371;
-
-            double dLat = ToRadians(lat2 - lat1);
-            double dLon = ToRadians(lon2 - lon1);
-
-            double a =
-                Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                Math.Cos(ToRadians(lat1)) * Math.Cos(ToRadians(lat2)) *
-                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
-
-            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-
-            return R * c;
-        }
-
-        private static double ToRadians(double angle)
-        {
-            return angle * Math.PI / 180;
-        }
-
+           
         #endregion
     }
 }

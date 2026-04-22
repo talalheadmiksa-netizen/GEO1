@@ -10,7 +10,7 @@ namespace Najm.GeoLocator.BusinessApi.Interfaces
         //Queries
         Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter);
         Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter);
-        Task<CaseDetailsDto?> GetCaseDetailsAsync(string caseId);
+        Task<CaseMapDto?> GetCaseDetailsAsync(string caseId);
 
         Task ClearAllAsync();
         //Commands

@@ -16,7 +16,7 @@ public static class TestEndpoints
         {
             await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
             {
-                SurveyorId = "surveyor.Id",
+                Id = "surveyor.Id",
                 Name = "surveyor.Name",
                 Status =  (int)SurveyorStatus.Active,
                 VehicleType = (int)VehicleType.Car,

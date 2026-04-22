@@ -40,7 +40,7 @@ import { CasesService } from '../features/cases/services/cases.service';
         <header class="dash-topbar h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm">
           <div>
             <h1 class="text-lg font-bold text-gray-900">Dashboard</h1>
-            <p class="text-xs text-gray-400 mt-0.5">Real-time Accident Operations Console</p>
+            <p class="text-xs text-gray-400 mt-0.5">Najem Cases Operations Center</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="relative">

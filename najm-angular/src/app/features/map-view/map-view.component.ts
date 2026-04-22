@@ -53,11 +53,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.map.setZoom(zoom);        // optional (adjust as needed)
         }
         this.closePopup();
-        // this.renderSurveyors();
     }
 
     @Input() set surveyors(value: Surveyor[]) {
         this._surveyors = value;
+        this.popupLoadedSurveyorId = null;
         this.renderSurveyors();
     }
     @Input() set cases(value: CaseItem[]) {
@@ -150,7 +150,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             },
         });
         this.mapClickListener = this.map.addListener("click", () =>
-            this.ngZone.run(() => this.closePopup()),
+            this.closePopup()
         );
         window.addEventListener('resize', this.onResize);
         document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
@@ -347,6 +347,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.popupType = null;
         this.selectedCase = null;
         this.selectedSurveyor = null;
+
     }
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
@@ -426,7 +427,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 value: c.caseType === CaseTypeEnum.RMS ? "RMS" : "Normal",
             },
             { label: "Surveyor", value: c.assignedSurveyorId ?? "—" },
-            { label: "Created at", value: this.fmtTime(c.createdTimeUtc) },
+            { label: "Created at", value: this.fmtTime(c.createdTimeUtc || c.registrationTimeUtc) },
         ];
         if (c.assignmentTimeUtc)
             rows.push({
@@ -485,7 +486,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const incoming = new Map(this._surveyors.map(s => [s.surveyorId, s]));
 
-        // 🧹 1. Remove only missing surveyors
+        // 1. Remove missing surveyors
         for (const [id, marker] of this.surveyorMarkers.entries()) {
             if (!incoming.has(id)) {
                 marker.setMap(null);
@@ -502,6 +503,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const label = this.buildCaseLabel(s.assignedCaseCount ?? 0);
 
             if (!marker) {
+                // ✅ CREATE marker + attach listener ONCE
                 marker = new google.maps.Marker({
                     map: this.map,
                     title: s.name,
@@ -510,7 +512,21 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     label: label ?? undefined,
                 });
 
+                marker.addListener("click", () =>
+                    this.ngZone.run(() =>
+                        this.openPopup(
+                            s.surveyorId,
+                            marker!.getPosition()!,
+                            "surveyor",
+                            s
+                        ),
+                    ),
+                );
+
+                this.surveyorMarkers.set(s.surveyorId, marker);
+
             } else {
+                // ✅ UPDATE only
                 const current = marker.getPosition();
                 if (!current || current.lat() !== s.latitude || current.lng() !== s.longitude) {
                     marker.setPosition(newPos);
@@ -518,22 +534,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
                 marker.setIcon(icon);
                 marker.setLabel(label);
-
             }
 
-            marker.addListener("click", () => this.ngZone.run(() => this.openPopup(s.surveyorId, newPos, "surveyor", s)));
-            this.surveyorMarkers.set(s.surveyorId, marker);
-
-            if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0)
+            if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0) {
                 this.syncSurveyorRoute(s);
+            }
 
+            // ✅ Live popup tracking
             if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
-
-                if (this._popupDataLoadedFor !== s.surveyorId) {
-                    this._popupDataLoadedFor = s.surveyorId;
-                }
             }
         }
     }
@@ -578,7 +588,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const incoming = new Map(this._cases.map(c => [c.id, c]));
 
-        // 1. remove missing cases only
+        // 1. Remove missing cases
         for (const [id, marker] of this.caseMarkers.entries()) {
             if (!incoming.has(id)) {
                 marker.setMap(null);
@@ -586,13 +596,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
 
-        // 2. update or create only changed cases
+        // 2. Create or update markers
         for (const c of this._cases) {
             const newPos = new google.maps.LatLng(c.latitude, c.longitude);
 
             let marker = this.caseMarkers.get(c.id);
 
             if (!marker) {
+                // ✅ CREATE marker + attach listener ONCE
                 marker = new google.maps.Marker({
                     map: this.map,
                     title: c.caseNumber,
@@ -601,21 +612,26 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     optimized: true,
                 });
 
+                marker.addListener("click", () =>
+                    this.ngZone.run(() =>
+                        this.openPopup(
+                            c.id,
+                            marker!.getPosition()!, // ✅ always fresh position
+                            "case",
+                            c
+                        ),
+                    ),
+                );
+
+                this.caseMarkers.set(c.id, marker);
 
             } else {
-                const pos = marker.getPosition();
+                // ✅ UPDATE only (no new listeners)
                 marker.setPosition(newPos);
-                // update icon only if status changed (optional optimization)
                 marker.setIcon(this.getCaseIcon(c.caseType, c.status));
             }
-            marker.addListener("click", () =>
-                this.ngZone.run(() =>
-                    this.openPopup(c.id, newPos, "case", c),
-                ),
-            );
-            this.caseMarkers.set(c.id, marker);
 
-            // live tracking
+            // ✅ Live tracking for open popup
             if (this.activeMarkerId === c.id && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedCase = c;

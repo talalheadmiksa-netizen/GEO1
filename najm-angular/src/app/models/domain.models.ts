@@ -106,6 +106,7 @@ export interface CaseItem {
   longitude: number;
   assignedSurveyorId?: string | null;
   createdTimeUtc: string;
+  registrationTimeUtc: string;
   assignmentTimeUtc?: string | null;
   arrivalTimeUtc?: string | null;
   cityId: number;

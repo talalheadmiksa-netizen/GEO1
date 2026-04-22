@@ -55,10 +55,10 @@ namespace Najm.GeoLocator.BusinessApi.Services
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
-            var pagedCachedCases = await caseCacheRepository.GetCasesAsync(filter);
+            //var pagedCachedCases = await caseCacheRepository.GetCasesAsync(filter);
 
-            if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
-                return pagedCachedCases;
+            //if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
+            //    return pagedCachedCases;
 
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 

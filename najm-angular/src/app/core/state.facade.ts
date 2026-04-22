@@ -23,7 +23,11 @@ export class StateFacade {
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
-  readonly pageSize = 1000;
+  readonly pageSize: number = 5;
+
+  readonly totalRenderSurveyors$ = new BehaviorSubject<number>(0);
+  readonly totalRenderCases$ = new BehaviorSubject<number>(0);
+
   private casesSearch = '';
   private surveyorsSearch = '';
 
@@ -188,11 +192,26 @@ export class StateFacade {
   }
 
   private applySurveyorEvent(msg: SurveyorEventMessage): void {
+    var surveyors= this.surveyors$.value;
     const updated = this.surveyors$.value.find((x) => x.surveyorId === msg.SurveyorId);
     let updateStatus = msg.Status | msg.NewStatus;
-    if (updated) {
 
+    const matchesFilters =
+      (!this.filters$.value?.cityId || msg.CityId === this.filters$.value?.cityId) &&
+      (!this.filters$.value?.zoneId || msg.ZoneId === this.filters$.value?.zoneId) &&
+      (!this.filters$.value?.subzoneId || msg.SubzoneId === this.filters$.value?.subzoneId);
+
+    if (!matchesFilters || surveyors.length >= this.pageSize) {
+      // if (surveyors.length > this.pageSize) {
+      //   this.changeSurveyorsPage(this.filters$.value.surveyorCurrentPage);
+      // }
+      return;
+    }
+
+
+    if (updated) {
       this.surveyors$.next(this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
+
       return;
     }
     else {
@@ -209,12 +228,22 @@ export class StateFacade {
         subzoneId: msg.SubzoneId,
       });
       this.surveyors$.next(this.surveyors$.value);
+
     }
   }
 
+
+  
   private applyCaseEvent(msg: CaseEventMessage): void {
     const cases = this.cases$.value;
     const index = cases.findIndex(x => x.id === msg.CaseId);
+    const matchesFilters =
+      (!this.filters$.value?.cityId || msg.CityId === this.filters$.value?.cityId) &&
+      (!this.filters$.value?.zoneId || msg.ZoneId === this.filters$.value?.zoneId) &&
+      (!this.filters$.value?.subzoneId || msg.SubzoneId === this.filters$.value?.subzoneId) &&
+      (!this.filters$.value?.caseType || msg.CaseType === this.filters$.value?.caseType);
+
+   
 
     if (index !== -1) {
       const updated = {
@@ -225,14 +254,19 @@ export class StateFacade {
         arrivalTimeUtc: msg.ArrivalTimeUtc,
         caseType: msg.CaseType,
       };
-
       const newCases = [...cases];
       newCases[index] = updated;
-
       this.cases$.next(newCases); // only changed reference
+
       return;
     }
 
+     if (!matchesFilters || cases.length >= this.pageSize) {
+      if (cases.length == this.pageSize) {
+        this.changeCasesPage(this.filters$.value.caseCurrentPage);
+      }
+      return;
+    }
     const newCase: CaseItem = {
       id: msg.CaseId,
       caseNumber: msg.CaseNumber,
@@ -243,13 +277,13 @@ export class StateFacade {
       longitude: msg.Longitude,
       caseType: msg.CaseType,
       createdTimeUtc: msg.CreatedTimeUtc,
-      registrationTimeUtc:msg.CreatedTimeUtc,
+      registrationTimeUtc: msg.CreatedTimeUtc,
       cityId: msg.CityId,
       zoneId: msg.ZoneId,
       subzoneId: msg.SubzoneId,
     };
-
     this.cases$.next([...cases, newCase]);
+
   }
 
   public setSurveyors(surveyors: Surveyor[]) {

@@ -59,13 +59,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     @Input() set surveyors(value: Surveyor[]) {
         this._surveyors = value;
-        this.state.totalRenderSurveyors$.next(value.length);
         this.popupLoadedSurveyorId = null;
         this.renderSurveyors();
     }
     @Input() set cases(value: CaseItem[]) {
         this._cases = value;
-        this.state.totalRenderCases$.next(value.length);
         this.renderCases();
     }
     @Output() readonly caseAction = new EventEmitter<CaseItem>();
@@ -627,7 +625,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             let marker = this.caseMarkers.get(c.id);
 
             if (!marker) {
-                // ✅ CREATE marker + attach listener ONCE
                 marker = new google.maps.Marker({
                     map: this.map,
                     title: c.caseNumber,
@@ -635,7 +632,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     icon: this.getCaseIcon(c.caseType, c.status),
                     optimized: true,
                 });
-debugger;
                 marker.addListener("click", () =>
                    this.openPopup(
                             c.id,

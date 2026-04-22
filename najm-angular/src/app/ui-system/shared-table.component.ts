@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, Input, TemplateRef } from "@angular/core";
+import { NgxSkeletonLoaderModule } from "ngx-skeleton-loader";
 
 export interface TableColumn<T = any> {
   key: string;
@@ -15,7 +16,7 @@ export interface TableColumn<T = any> {
 @Component({
   selector: "app-shared-table",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgxSkeletonLoaderModule],
   template: `
     <div
       class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white"
@@ -41,15 +42,25 @@ export interface TableColumn<T = any> {
         </thead>
 
         <tbody>
-          <!-- Loading -->
-          <tr *ngIf="loading">
-            <td
-              [attr.colspan]="columns.length + 1"
-              class="py-10 text-center text-gray-400"
-            >
-              Loading...
-            </td>
-          </tr>
+          <!-- Skeleton rows -->
+          <ng-container *ngIf="loading">
+            <tr *ngFor="let i of skeletonRows" class="border-b border-[#0000001A]">
+              <td *ngFor="let col of columns" class="px-4 py-3">
+                <ngx-skeleton-loader
+                  count="1"
+                  appearance="line"
+                  [theme]="cellSkeletonTheme"
+                ></ngx-skeleton-loader>
+              </td>
+              <td *ngIf="actionsTemplate" class="px-4 py-3">
+                <ngx-skeleton-loader
+                  count="1"
+                  appearance="line"
+                  [theme]="actionSkeletonTheme"
+                ></ngx-skeleton-loader>
+              </td>
+            </tr>
+          </ng-container>
 
           <!-- Empty -->
           <tr *ngIf="!loading && data.length === 0">
@@ -62,6 +73,7 @@ export interface TableColumn<T = any> {
           </tr>
 
           <!-- Rows -->
+          <ng-container *ngIf="!loading">
           <tr
             *ngFor="let row of data"
             class="border-b border-[#0000001A] hover:bg-gray-50 transition"
@@ -118,6 +130,7 @@ export interface TableColumn<T = any> {
               </ng-container>
             </td>
           </tr>
+          </ng-container>
         </tbody>
       </table>
     </div>
@@ -127,6 +140,13 @@ export class SharedTableComponent {
   @Input() data: any[] = [];
   @Input() columns: TableColumn<any>[] = [];
   @Input() loading = false;
+  @Input() skeletonCount = 6;
   @Input() actionsTemplate?: TemplateRef<any>;
-  
+
+  get skeletonRows(): number[] {
+    return Array(this.skeletonCount).fill(0);
+  }
+
+  readonly cellSkeletonTheme = { height: '14px', borderRadius: '4px', marginBottom: '0' };
+  readonly actionSkeletonTheme = { height: '14px', width: '56px', borderRadius: '4px', marginBottom: '0' };
 }

@@ -730,7 +730,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
 
         const key = `${vehicle}_${statusKey}` as SurveyorIconKey;
-        console.log(key);
         let data = SURVEYOR_ICON_PATH[key];
         return data;
     }

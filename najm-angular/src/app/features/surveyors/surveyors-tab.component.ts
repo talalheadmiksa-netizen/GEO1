@@ -24,9 +24,10 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
           <h3 class="text-sm font-bold text-gray-800">Surveyors</h3>
-          <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+          <span *ngIf="!loading" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
             {{ totalCount }}
           </span>
+          <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
         <div class="w-52">
           <app-search-input (search)="onSearch($event)"></app-search-input>
@@ -37,7 +38,7 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
         <app-shared-table
           [data]="surveyors"
           [columns]="columns"
-          [loading]="false">
+          [loading]="loading">
         </app-shared-table>
       </div>
 
@@ -117,6 +118,7 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
 export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   @Input({ required: true }) surveyors: Surveyor[] = [];
+  @Input() loading = false;
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   @Input() page: number = 1;

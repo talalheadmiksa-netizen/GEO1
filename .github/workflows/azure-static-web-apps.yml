@@ -13,6 +13,10 @@ permissions:
   contents: read
   pull-requests: write
 
+env:
+  APP_LOCATION: "najm-angular"
+  OUTPUT_LOCATION: "dist/najm-geolocator-ui"
+
 jobs:
   build_and_deploy:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
@@ -26,8 +30,8 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
-          app_location: "najm-angular"
-          output_location: "dist/najm-geolocator-ui"
+          app_location: ${{ env.APP_LOCATION }}
+          output_location: ${{ env.OUTPUT_LOCATION }}
           skip_api_build: true
 
   close_pull_request:
@@ -40,4 +44,4 @@ jobs:
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: "close"
-          app_location: "najm-angular"
+          app_location: ${{ env.APP_LOCATION }}

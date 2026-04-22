@@ -69,8 +69,9 @@ import { CasesService } from '../features/cases/services/cases.service';
 
           <!-- Metric Cards -->
            <div class="mb-4">
-                      <app-dashboard-cards [metrics]="(state.metrics$ | async) ?? state.metrics$.value" />
-
+                      <app-dashboard-cards
+                        [metrics]="(state.metrics$ | async) ?? state.metrics$.value"
+                        [loading]="(state.metricsLoading$ | async) ?? true" />
            </div>
 
           
@@ -116,6 +117,7 @@ import { CasesService } from '../features/cases/services/cases.service';
           <div class="h-full">
               <app-cases-tab
               [cases]="(state.cases$ | async) ?? []"
+              [loading]="(state.casesLoading$ | async) ?? true"
               [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
               [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
@@ -127,6 +129,7 @@ import { CasesService } from '../features/cases/services/cases.service';
            <div class="h-full">
              <app-surveyors-tab
               [surveyors]="(state.surveyors$ | async) ?? []"
+              [loading]="(state.surveyorsLoading$ | async) ?? true"
               [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
               [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"

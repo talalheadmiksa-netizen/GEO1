@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "Bash(npx tsc *)",
-      "Bash(xargs grep *)"
+      "Bash(xargs grep *)",
+      "Bash(npm install *)",
+      "Bash(node -e \"const pkg = require\\('./node_modules/ngx-skeleton-loader/package.json'\\); console.log\\('version:', pkg.version\\); const idx = require\\('./node_modules/ngx-skeleton-loader/index'\\); console.log\\('exports:', Object.keys\\(idx\\)\\);\")",
+      "Bash(npx ng *)"
     ]
   }
 }

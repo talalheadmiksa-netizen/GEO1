@@ -17,9 +17,10 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
           <h3 class="text-sm font-bold text-gray-800">Cases</h3>
-          <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+          <span *ngIf="!loading" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
             {{ totalCount }}
           </span>
+          <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
         <div class="w-52">
           <app-search-input (search)="onSearch($event)"></app-search-input>
@@ -30,7 +31,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
         <app-shared-table
           [data]="cases"
           [columns]="columns"
-          [loading]="false">
+          [loading]="loading">
         </app-shared-table>
       </div>
 
@@ -76,6 +77,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
 export class CasesTabComponent implements OnInit {
   readonly state = inject(StateFacade);
   @Input({ required: true }) cases: CaseItem[] = [];
+  @Input() loading = false;
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;

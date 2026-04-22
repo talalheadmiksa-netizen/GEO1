@@ -23,7 +23,11 @@ export class StateFacade {
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
-  readonly pageSize: number = 5;
+  readonly casesLoading$ = new BehaviorSubject<boolean>(true);
+  readonly surveyorsLoading$ = new BehaviorSubject<boolean>(true);
+  readonly metricsLoading$ = new BehaviorSubject<boolean>(true);
+
+  readonly pageSize: number = 10;
 
   readonly totalRenderSurveyors$ = new BehaviorSubject<number>(0);
   readonly totalRenderCases$ = new BehaviorSubject<number>(0);
@@ -33,19 +37,27 @@ export class StateFacade {
   private surveyorsSearch = '';
 
   async initialize(): Promise<void> {
+    this.casesLoading$.next(true);
+    this.surveyorsLoading$.next(true);
+    this.metricsLoading$.next(true);
     const [metrics, casesResult, surveyorsResult] = await Promise.all([
       firstValueFrom(this.api.getDashboard()),
       firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
       firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
     ]);
     this.metrics$.next(metrics);
+    this.metricsLoading$.next(false);
     this.applyPagedCases(casesResult, 1);
+    this.casesLoading$.next(false);
     this.applyPagedSurveyors(surveyorsResult, 1);
+    this.surveyorsLoading$.next(false);
     await this.signalr.connect();
     this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
   }
 
   async applyFilters(): Promise<void> {
+    this.casesLoading$.next(true);
+    this.surveyorsLoading$.next(true);
     this.casesSearch = '';
     this.surveyorsSearch = '';
     const [casesResult, surveyorsResult] = await Promise.all([
@@ -53,38 +65,48 @@ export class StateFacade {
       firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })),
     ]);
     this.applyPagedCases(casesResult, 1);
+    this.casesLoading$.next(false);
     this.applyPagedSurveyors(surveyorsResult, 1);
+    this.surveyorsLoading$.next(false);
   }
 
   async applyCasesFilter(search?: string): Promise<void> {
+    this.casesLoading$.next(true);
     this.casesSearch = search || '';
     const result = await firstValueFrom(
       this.api.getCases({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, 1);
+    this.casesLoading$.next(false);
   }
 
   async applySurveyorsFilter(search?: string): Promise<void> {
+    this.surveyorsLoading$.next(true);
     this.surveyorsSearch = search || '';
     const result = await firstValueFrom(
       this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, 1);
+    this.surveyorsLoading$.next(false);
   }
 
   async changeCasesPage(page: number): Promise<void> {
+    this.casesLoading$.next(true);
     const result = await firstValueFrom(
       this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: page, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, page);
     this.totalRenderCases$.next(0);
+    this.casesLoading$.next(false);
   }
 
   async changeSurveyorsPage(page: number): Promise<void> {
+    this.surveyorsLoading$.next(true);
     const result = await firstValueFrom(
       this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: page, pageSize: this.pageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, page);
+    this.surveyorsLoading$.next(false);
     this.totalRenderSurveyors$.next(0);
   }
 

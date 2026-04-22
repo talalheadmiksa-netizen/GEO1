@@ -79,6 +79,8 @@ public class CaseMapDto
     public int CaseType { get; set; }
     public int Status { get; set; }
     public string AssignedSurveyorId { get; set; } = string.Empty;
+    public string AssignedSurveyorName { get; set; } = string.Empty;
+    public DateTime? AssignmentTimeUtc { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int CityId { get; set; }

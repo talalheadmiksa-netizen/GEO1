@@ -101,10 +101,13 @@ export class ApiService {
 
 
   getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
-    return this.http.post<PagedResult<Surveyor>>(
-      this.url('/surveyors/GetPagination'),
-      this.cleanPayload(filters)
-    );
+
+    if (filters.withSilentCall) {
+      return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters), { context: new HttpContext().set(SILENT_REQUEST, true) });
+    }
+    else {
+      return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters));
+    }
   }
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {

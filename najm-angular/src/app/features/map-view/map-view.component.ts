@@ -398,17 +398,27 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         });
         this.activeTracker.setMap(this.map);
     }
-    caseColor(status: number): string {
-        const m: Record<number, string> = {
+  caseColor(type: number, status: number): string {
+    const colors: Record<number, Record<number, string>> = {
+        1: { // NORMAL
             1: "#edb623",
             2: "#1f88e9",
             3: "#6a4ade",
             4: "#33835c",
             5: "#ef4444",
             6: "#333333",
-        };
-        return m[status] ?? "#333333";
-    }
+        },
+        2: { // RMS
+            1: "#d946ef",
+            2: "#3b82f6",
+            3: "#8b5cf6",
+            4: "#10b981",
+            5: "#6b7280",
+        }
+    };
+
+    return colors[type]?.[status] ?? "#333333";
+}
     surveyorColor(status: number): string {
         const m: Record<number, string> = {
             1: "#16a34a",

@@ -23,7 +23,7 @@ export class StateFacade {
   readonly casesPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
   readonly surveyorsPagination$ = new BehaviorSubject({ currentPage: 1, totalPages: 1, totalCount: 0 });
 
-  readonly pageSize: number = 5;
+  readonly pageSize: number = 5000;
 
   readonly totalRenderSurveyors$ = new BehaviorSubject<number>(0);
   readonly totalRenderCases$ = new BehaviorSubject<number>(0);

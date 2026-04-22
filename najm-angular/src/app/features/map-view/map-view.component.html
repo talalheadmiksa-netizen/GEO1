@@ -19,7 +19,7 @@
         <!-- Case popup -->
         <ng-container *ngIf="popupType === 'case' && selectedCase">
           <div class="popup-card">
-            <div class="popup-header" [ngStyle]="{ background: caseColor(selectedCase.status) }">
+            <div class="popup-header" [ngStyle]="{ background: caseColor(selectedCase.caseType,selectedCase.status) }">
               <span class="popup-badge">Case</span>
               <span class="popup-title">{{ selectedCase.caseNumber }}</span>
             </div>

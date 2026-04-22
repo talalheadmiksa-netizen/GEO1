@@ -77,7 +77,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private buildSvgIcon(url: string): google.maps.Icon {
         return {
             url,
-            scaledSize: new google.maps.Size(36, 36),
+            scaledSize: new google.maps.Size(32, 32),
         };
     }
 
@@ -585,7 +585,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         if (!this.iconCache.has(key)) {
             this.iconCache.set(key, {
                 url: this.getSurveyorIcon(vehicleType, status),
-                scaledSize: new google.maps.Size(36, 36),
+                scaledSize: new google.maps.Size(32, 32),
                 labelOrigin: new google.maps.Point(30, 3),
             });
         }

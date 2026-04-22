@@ -45,6 +45,7 @@ export class CaseManagementPageComponent {
     assignedSurveyorId: 's12345',
     createdTimeUtc: '2026-04-16T08:30:00Z',
     assignmentTimeUtc: '2026-04-16T08:45:00Z',
+    registrationTimeUtc:'2026-04-16T08:30:00Z',
     arrivalTimeUtc: null,
     cityId: 0,
     zoneId: 0,

@@ -24,7 +24,7 @@ public class CaseEventPayload : CaseBasePayload
 {
     public CaseStatus? Status { get; set; }
     public DateTime CreatedTimeUtc { get; set; } = DateTime.UtcNow;
-
+    public DateTime? AssignmentTimeUtc { get; set; } = DateTime.UtcNow;
     public string? Priority { get; set; }
 }
 
@@ -39,6 +39,8 @@ public class CaseReassignedPayload : CaseWithStatusPayload
     public string PreviousSurveyorId { get; set; } = string.Empty;
     public string NewSurveyorId { get; set; } = string.Empty;
     public DateTime ReassignedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? AssignmentTimeUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? CreatedTimeUtc { get; set; } = DateTime.UtcNow;
     public string? ReasonCode { get; set; }
 }
 

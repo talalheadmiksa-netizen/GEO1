@@ -3,7 +3,7 @@ import { CommonModule } from "@angular/common";
 import { CaseItem, CaseStatusEnum, CaseTypeEnum, LatLongCoordinate, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_ICON_PATH, SURVEYOR_STATUS_MAP, SurveyorIconKey, } from "../../shared/constants/surveyor-status.map";
-import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, INCIDENT_CASE_SVG } from "../../shared/constants/case-status.map";
+import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, getCaseIconPath } from "../../shared/constants/case-status.map";
 import { SharedTableComponent, TableColumn, } from "../../ui-system/shared-table.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
@@ -498,13 +498,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const newPos = new google.maps.LatLng(s.latitude, s.longitude);
 
             let marker = this.surveyorMarkers.get(s.surveyorId);
+            const icon = this.getCachedIcon(s.vehicleType, s.status);
+            const label = this.buildCaseLabel(s.assignedCaseCount ?? 0);
 
             if (!marker) {
                 marker = new google.maps.Marker({
                     map: this.map,
                     title: s.name,
                     position: newPos,
-                    icon: this.getCachedIcon(s.vehicleType, s.status),
+                    icon,
+                    label: label ?? undefined,
                 });
 
             } else {
@@ -513,7 +516,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     marker.setPosition(newPos);
                 }
 
-                marker.setIcon(this.getCachedIcon(s.vehicleType, s.status));
+                marker.setIcon(icon);
+                marker.setLabel(label);
 
             }
 
@@ -534,27 +538,39 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
     }
     private _popupDataLoadedFor: string | null = null;
-    private caseIconCache = new Map<number, google.maps.Icon>();
+    private caseIconCache = new Map<string, google.maps.Icon>();
 
-    private getCaseIcon(status: number): google.maps.Icon {
-        if (!this.caseIconCache.has(status)) {
-            const iconKey = CASE_STATUS_TO_ICON[status] ?? 'registered';
-            this.caseIconCache.set(
-                status,
-                this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey])
-            );
+    private getCaseIcon(caseType: number, status: number): google.maps.Icon {
+        const key = `${caseType}-${status}`;
+        if (!this.caseIconCache.has(key)) {
+            this.caseIconCache.set(key, this.buildSvgIcon(getCaseIconPath(caseType, status)));
         }
-        return this.caseIconCache.get(status)!;
+        return this.caseIconCache.get(key)!;
     }
 
     private iconCache = new Map<string, google.maps.Icon>();
 
-    getCachedIcon(vehicleType: number, status: number) {
+    getCachedIcon(vehicleType: number, status: number): google.maps.Icon {
         const key = `${vehicleType}-${status}`;
         if (!this.iconCache.has(key)) {
-            this.iconCache.set(key, this.buildSvgIcon(this.getSurveyorIcon(vehicleType, status)));
+            this.iconCache.set(key, {
+                url: this.getSurveyorIcon(vehicleType, status),
+                scaledSize: new google.maps.Size(36, 36),
+                labelOrigin: new google.maps.Point(30, 3),
+            });
         }
         return this.iconCache.get(key)!;
+    }
+
+    private buildCaseLabel(count: number): google.maps.MarkerLabel | null {
+        if ((count ?? 0) === 0) return null;
+        return {
+            text: String(count),
+            color: '#ffffff',
+            fontSize: '9px',
+            fontWeight: 'bold',
+            className: 'surveyor-case-badge',
+        };
     }
 
     private renderCases(): void {
@@ -581,7 +597,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     map: this.map,
                     title: c.caseNumber,
                     position: newPos,
-                    icon: this.getCaseIcon(c.status),
+                    icon: this.getCaseIcon(c.caseType, c.status),
                     optimized: true,
                 });
 
@@ -590,7 +606,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 const pos = marker.getPosition();
                 marker.setPosition(newPos);
                 // update icon only if status changed (optional optimization)
-                marker.setIcon(this.getCaseIcon(c.status));
+                marker.setIcon(this.getCaseIcon(c.caseType, c.status));
             }
             marker.addListener("click", () =>
                 this.ngZone.run(() =>
@@ -659,9 +675,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         const updatedCase = this._cases.find(c => c.id === caseId);
         if (!updatedCase) return;
-        const iconKey = CASE_STATUS_TO_ICON[updatedCase.status] ?? 'registered';
-
-        marker.setIcon(this.buildSvgIcon(INCIDENT_CASE_SVG[iconKey]));
+        marker.setIcon(this.buildSvgIcon(getCaseIconPath(updatedCase.caseType, updatedCase.status)));
         if (this.map && marker.getPosition()) {
             this.map.panTo(marker.getPosition()!);
             this.map.setZoom(15);

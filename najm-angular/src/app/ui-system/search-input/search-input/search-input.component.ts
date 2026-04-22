@@ -20,6 +20,7 @@ import { CommonModule } from '@angular/common';
         <input
           type="text"
           placeholder="Search..."
+          [value]="value"
           (input)="onInput($event)"
           class="w-full outline-none text-sm text-gray-700 placeholder-gray-400 bg-transparent"
         />

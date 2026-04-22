@@ -16,18 +16,6 @@ jobs:
     name: Build and Deploy
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-          cache-dependency-path: najm-angular/package-lock.json
-      - name: Install dependencies
-        run: npm ci
-        working-directory: najm-angular
-      - name: Build
-        run: npm run build
-        working-directory: najm-angular
       - name: Deploy
         uses: Azure/static-web-apps-deploy@v1
         with:
@@ -36,7 +24,6 @@ jobs:
           action: "upload"
           app_location: "najm-angular"
           output_location: "dist/najm-geolocator-ui"
-          skip_app_build: true
           skip_api_build: true
 
   close_pull_request:

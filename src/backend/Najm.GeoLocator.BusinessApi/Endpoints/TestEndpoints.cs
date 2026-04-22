@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
@@ -32,7 +33,10 @@ public static class TestEndpoints
             return Results.Ok();
         });
 
-
+        group.MapGet("/ClearAllAsync", async (ICaseCacheRepository cacheReop) =>
+        {
+            await cacheReop.ClearAllAsync();
+        });
         group.MapPost("/signalR ", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);

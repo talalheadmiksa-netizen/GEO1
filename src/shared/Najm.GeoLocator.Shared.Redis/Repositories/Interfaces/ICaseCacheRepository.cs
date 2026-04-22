@@ -12,4 +12,8 @@ public interface ICaseCacheRepository
     Task<CaseMapDto?> GetCaseDetailsAsync(string caseId);
     Task<PagedResult<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter);
     Task<List<CaseMapDto>> GetAllCasesAsync(CaseFilterRequest filter);
+
+
+    //For Test
+    Task ClearAllAsync();
 }

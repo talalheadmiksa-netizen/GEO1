@@ -323,10 +323,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
 
         #endregion
-
-        public async Task ClearAllAsync()
-        {
-            await caseCacheRepository.ClearAllAsync();
-        }
+         
     }
 }

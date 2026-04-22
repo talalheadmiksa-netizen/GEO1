@@ -53,11 +53,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.map.setZoom(zoom);        // optional (adjust as needed)
         }
         this.closePopup();
-        // this.renderSurveyors();
     }
 
     @Input() set surveyors(value: Surveyor[]) {
         this._surveyors = value;
+        this.popupLoadedSurveyorId = null;
         this.renderSurveyors();
     }
     @Input() set cases(value: CaseItem[]) {
@@ -347,6 +347,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.popupType = null;
         this.selectedCase = null;
         this.selectedSurveyor = null;
+
     }
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);

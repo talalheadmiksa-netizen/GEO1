@@ -65,7 +65,7 @@ public class GeoLocatorDbContextFactory
     {
         var optionsBuilder = new DbContextOptionsBuilder<GeoLocatorDbContext>();
 
-        optionsBuilder.UseSqlServer( "Server=tcp:najm-poc-db-server.database.windows.net,1433;Initial Catalog=Najem-POC;Persist Security Info=False;User ID=devadmin;Password=P@ssw0rd2026;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;");
+        optionsBuilder.UseSqlServer( "Server=TCS_JORDAN\\SQLEXPRESS;Database=MapTest;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=False;");
 
         return new GeoLocatorDbContext(optionsBuilder.Options);
     }

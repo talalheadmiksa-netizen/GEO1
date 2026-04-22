@@ -124,7 +124,7 @@ export class SurveyorsTabComponent {
   @Input() page: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
-  @Input() pageSize: number = 1000;
+  @Input() pageSize: number = 1;
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();

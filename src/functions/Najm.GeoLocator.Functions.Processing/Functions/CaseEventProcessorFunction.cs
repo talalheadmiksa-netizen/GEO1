@@ -116,6 +116,7 @@ public class CaseEventProcessorFunction(
                 CaseNumber = entity.CaseNumber,
                 CaseType = (int)entity.CaseType,
                 Status = (int)entity.Status,
+                RegistrationTimeUtc = entity.CreatedTimeUtc,
                 AssignedSurveyorId = entity.AssignedSurveyorId!,
                 Latitude = entity.Latitude,
                 Longitude = entity.Longitude,
@@ -158,7 +159,6 @@ public class CaseEventProcessorFunction(
 
             int previousStatus = (int)entity.Status;
             string previousSurveyorId = entity.AssignedSurveyorId!;
-
             entity.AssignedSurveyorId = payload.NewSurveyorId;
             entity.AssignmentTimeUtc = payload.ReassignedAtUtc;
             await dbContext.SaveChangesAsync(ct);

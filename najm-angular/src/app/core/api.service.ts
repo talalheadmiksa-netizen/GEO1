@@ -87,6 +87,12 @@ export class ApiService {
       this.cleanPayload(filters)
     );
   }
+  getCaseById(caseId: string): Observable<CaseItem> {
+    return this.http.get<CaseItem>(
+      this.url(`/cases/Details/${caseId}`)
+    );
+  }
+
 
   getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
     return this.http.post<PagedResult<Surveyor>>(

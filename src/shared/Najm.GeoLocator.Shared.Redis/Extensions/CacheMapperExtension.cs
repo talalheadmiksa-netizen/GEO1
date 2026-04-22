@@ -37,7 +37,7 @@ public static class CacheMapperExtension
             new("CityId", caseDto.CityId),
             new("ZoneId", caseDto.ZoneId),
             new("SubzoneId", caseDto.SubzoneId),
-            new ("RegistrationTimeUtc", caseDto.RegistrationTimeUtc.ToString("O"))
+            new ("RegistrationTimeUtc", caseDto.RegistrationTimeUtc.ToString())
             //new("CityNameAr", caseDto.CityNameAr ?? string.Empty),
             //new("CityNameEn", caseDto.CityNameEn ?? string.Empty), 
             //new("ZoneNameAr", caseDto.ZoneNameAr ?? string.Empty),

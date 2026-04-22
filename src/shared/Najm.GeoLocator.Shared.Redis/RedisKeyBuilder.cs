@@ -1,5 +1,3 @@
-using StackExchange.Redis;
-
 namespace Najm.GeoLocator.Shared.Redis;
 
 public static class RedisKeyBuilder

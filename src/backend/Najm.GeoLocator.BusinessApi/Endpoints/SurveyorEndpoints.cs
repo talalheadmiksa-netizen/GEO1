@@ -1,4 +1,3 @@
-using Azure.Core;
 using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Requests;

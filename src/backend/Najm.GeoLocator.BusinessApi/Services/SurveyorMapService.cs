@@ -9,7 +9,6 @@ using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
-using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.BusinessApi.Services

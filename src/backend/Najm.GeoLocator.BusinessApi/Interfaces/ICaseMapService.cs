@@ -1,5 +1,4 @@
-﻿using Najm.GeoLocator.BusinessApi.Services;
-using Najm.GeoLocator.Shared.Contracts.Dtos;
+﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Core.Results;
 

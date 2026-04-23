@@ -1,6 +1,21 @@
 {
   "version": "2.0",
   "logging": {
+    "logLevel": {
+      "default": "Error",
+      "Host.Results": "Error",
+      "Function": "Error",
+      "Host.Aggregator": "Error",
+      "Microsoft": "Error",
+      "Worker": "Error"
+    },
+    "extensions": {
+      "eventHubs": {
+        "maxEventBatchSize": 200,
+        "prefetchCount": 200,
+        "batchCheckpointFrequency": 1
+      }
+    },
     "applicationInsights": {
       "samplingSettings": {
         "isEnabled": true

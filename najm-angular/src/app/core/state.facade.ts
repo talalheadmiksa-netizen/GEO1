@@ -44,8 +44,8 @@ export class StateFacade {
     this.metricsLoading$.next(true);
     const [metrics, casesResult, surveyorsResult] = await Promise.all([
       firstValueFrom(this.api.getDashboard()),
-      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })),
-      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })),
+      firstValueFrom(this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })),
+      firstValueFrom(this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })),
     ]);
     this.metrics$.next(metrics);
     this.metricsLoading$.next(false);
@@ -65,8 +65,8 @@ export class StateFacade {
     this.casesSearch = '';
     this.surveyorsSearch = '';
     const [casesResult, surveyorsResult] = await Promise.all([
-      firstValueFrom(this.api.getCases({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })),
-      firstValueFrom(this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })),
+      firstValueFrom(this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })),
+      firstValueFrom(this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })),
     ]);
     this.applyPagedCases(casesResult, 1);
     this.applyPagedSurveyors(surveyorsResult, 1);
@@ -78,7 +78,7 @@ export class StateFacade {
     // this.casesLoading$.next(true);
     this.casesSearch = search || '';
     const result = await firstValueFrom(
-      this.api.getCases({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })
+      this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, 1);
     // this.casesLoading$.next(false);
@@ -88,7 +88,7 @@ export class StateFacade {
     // this.surveyorsLoading$.next(true);
     this.surveyorsSearch = search || '';
     const result = await firstValueFrom(
-      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })
+      this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, 1);
     // this.surveyorsLoading$.next(false);
@@ -97,7 +97,7 @@ export class StateFacade {
   async changeCasesPage(page: number): Promise<void> {
     // this.casesLoading$.next(true);
     const result = await firstValueFrom(
-      this.api.getCases({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: page, pageSize: this.casesPageSize, withSilentCall: true })
+      this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), search: this.casesSearch || undefined, pageNumber: page, pageSize: this.casesPageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, page);
     this.totalRenderCases$.next(0);
@@ -107,7 +107,7 @@ export class StateFacade {
   async changeCasesPageSize(pageSize: number): Promise<void> {
     this.casesPageSize = pageSize;
     const result = await firstValueFrom(
-      this.api.getCases({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })
+      this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, pageNumber: 1, pageSize: this.casesPageSize, withSilentCall: true })
     );
     this.applyPagedCases(result, 1);
     this.totalRenderCases$.next(0);
@@ -116,7 +116,7 @@ export class StateFacade {
   async changeSurveyorsPageSize(pageSize: number): Promise<void> {
     this.surveyorsPageSize = pageSize;
     const result = await firstValueFrom(
-      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })
+      this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: 1, pageSize: this.surveyorsPageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, 1);
     this.totalRenderSurveyors$.next(0);
@@ -125,7 +125,7 @@ export class StateFacade {
   async changeSurveyorsPage(page: number): Promise<void> {
     // this.surveyorsLoading$.next(true);
     const result = await firstValueFrom(
-      this.api.getSurveyors({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: page, pageSize: this.surveyorsPageSize, withSilentCall: true })
+      this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, pageNumber: page, pageSize: this.surveyorsPageSize, withSilentCall: true })
     );
     this.applyPagedSurveyors(result, page);
     // this.surveyorsLoading$.next(false);

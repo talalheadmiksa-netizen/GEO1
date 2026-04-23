@@ -2,13 +2,14 @@ import { TableColumn } from '../../ui-system/shared-table.component';
 
 export const SURVEYORS_COLUMNS = (
   viewInMap: (row: any) => void,
-  statusTpl: any , actionsTpl:any , vehicleTpl:any
+  statusTpl: any, actionsTpl: any, vehicleTpl: any,
+  clickableName = true
 ): TableColumn[] => [
   {
     key: 'name',
     label: 'Name',
-    clickable: true,
-    onClick: viewInMap
+    clickable: clickableName,
+    onClick: clickableName ? viewInMap : undefined
   },
   {
     key: 'status',

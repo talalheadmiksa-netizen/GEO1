@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Azure.Messaging.EventHubs;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.EntityFrameworkCore;
@@ -8,9 +7,11 @@ using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
 using Najm.GeoLocator.Shared.Data;
+using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories;
-using Najm.GeoLocator.Shared.Domain.Services;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Najm.GeoLocator.Functions.Processing.Functions;
@@ -23,7 +24,7 @@ namespace Najm.GeoLocator.Functions.Processing.Functions;
 /// </summary>
 public class SurveyorLocationProcessorFunction(
     GeoLocatorDbContext dbContext,
-    SurveyorCacheRepository surveyorCacheRepository,
+    ISurveyorCacheRepository surveyorCacheRepository,
     EventHubNames hubNames,
     IEventPublisher eventPublisher,
     SurveyorArrivalDetector arrivalDetector,
@@ -72,7 +73,7 @@ public class SurveyorLocationProcessorFunction(
 
                 await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
                 {
-                    SurveyorId = surveyor.Id,
+                    Id = surveyor.Id,
                     Name = surveyor.Name,
                     Status = (int)surveyor.Status,
                     VehicleType = (int)surveyor.VehicleType,

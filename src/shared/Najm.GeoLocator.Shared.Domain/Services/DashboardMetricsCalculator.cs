@@ -8,32 +8,12 @@ namespace Najm.GeoLocator.Shared.Domain.Services;
 /// </summary>
 public class DashboardMetricsCalculator
 {
-    public DashboardMetricsDto CalculateFromState(
-        IEnumerable<dynamic> surveyors,
-        IEnumerable<dynamic> cases)
+    public int CalculateAverageResponseTime(List<CaseMapDto> cases)
     {
-        var surveyorList = surveyors.ToList();
-        var caseList = cases.ToList();
-        var activeSurveyors = surveyorList.Count;
-        var totalCases = caseList.Count;
-        var totalSurveyors = surveyorList.Count;
-        var averageResponse = caseList
-            .Where(x => x.RegistrationTimeUtc is DateTime)
-            .Select(x => (int)(((DateTime)x.RegistrationTimeUtc)).Second)
-            .DefaultIfEmpty(0)
-            .Average() == 0 ? new Random().Next(1, 500) : caseList
-            .Where(x => x.RegistrationTimeUtc is DateTime)
-            .Select(x => (int)(((DateTime)x.RegistrationTimeUtc)).Second)
-            .DefaultIfEmpty(0)
-            .Average();
-
-        return new DashboardMetricsDto
-        {
-            TotalSurveyors = totalSurveyors,
-            TotalCases = totalCases,
-            ActiveSurveyors = activeSurveyors,
-            AverageResponseTimeSeconds = (int)averageResponse,
-            LastUpdatedUtc = DateTime.UtcNow
-        };
+        var durations = cases?.Where(x => x.RegistrationTimeUtc != null && x.ArrivalTimeUtc != null)
+                  .Select(x => (x.ArrivalTimeUtc.Value - x.RegistrationTimeUtc).TotalSeconds)
+                  .DefaultIfEmpty(0)
+                  .Average() ?? 0; 
+        return (int)durations;
     }
 }

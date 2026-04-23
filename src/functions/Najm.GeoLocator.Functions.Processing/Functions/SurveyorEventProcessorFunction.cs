@@ -7,6 +7,7 @@ using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Redis.Repositories;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -14,7 +15,7 @@ namespace Najm.GeoLocator.Functions.Processing.Functions;
 
 public class SurveyorEventProcessorFunction(
     GeoLocatorDbContext dbContext,
-    SurveyorCacheRepository surveyorCacheRepository,
+    ISurveyorCacheRepository surveyorCacheRepository,
     ILogger<SurveyorEventProcessorFunction> logger)
 {
     [Function(nameof(SurveyorEventProcessorFunction))]
@@ -54,7 +55,7 @@ public class SurveyorEventProcessorFunction(
 
                 await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
                 {
-                    SurveyorId = surveyor.Id,
+                    Id = surveyor.Id,
                     Name = surveyor.Name,
                     Status = (int)surveyor.Status,
                     VehicleType = (int)surveyor.VehicleType,

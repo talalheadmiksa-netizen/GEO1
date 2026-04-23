@@ -9,20 +9,23 @@ using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
-using Najm.GeoLocator.Shared.Redis;
-using Najm.GeoLocator.Shared.Redis.Repositories;
+using Najm.GeoLocator.Shared.Data.Extensions;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class CaseMapService(
                     GeoLocatorDbContext dbContext,
-                    CaseCacheRepository caseCacheRepository,
+                    ICaseCacheRepository caseCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
     {
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
-        { 
+        {
+            var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
+            if (cachedCases != null) return cachedCases;
+
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 
             return await query.Select(c => new CaseMapDto
@@ -51,14 +54,13 @@ namespace Najm.GeoLocator.BusinessApi.Services
         }
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
-        {
+        { 
+            var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter); 
+            if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
+                return pagedCachedCases;
+
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
-
-            //var pagedCachedCases = await caseCacheRepository.GetCasesAsync(filter);
-
-            //if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
-            //    return pagedCachedCases;
 
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 
@@ -101,42 +103,16 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 Items = items
             };
         }
-
-
-
-        public async Task<List<CaseMapDto>> GetAllCasesAsync()
+           
+        public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
         {
-            return await dbContext.Cases
-                        .AsNoTracking()
-                        .Select(c => new CaseMapDto
-                        {
-                            Id = c.Id,
-                            CaseNumber = c.CaseNumber,
-                            Status = (int)c.Status,
-                            Latitude = c.Latitude,
-                            Longitude = c.Longitude,
-                            CityId = c.CityId,
-                            CityNameAr = c.City.ArabicName,
-                            CityNameEn = c.City.EnglishName,
-                            ZoneId = c.ZoneId,
-                            ZoneNameAr = c.Zone.ArabicName,
-                            ZoneNameEn = c.Zone.EnglishName,
-                            SubzoneId = c.SubzoneId,
-                            SubZoneNameAr = c.Subzone.ArabicName,
-                            SubZoneNameEn = c.Subzone.EnglishName,
-                            RegistrationTimeUtc = c.CreatedTimeUtc,
-                            AssignedSurveyorId = c.AssignedSurveyorId ?? "",
-                            EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
-                        })
-                        .ToListAsync();
-        }
+            var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
+            if (cachedCase != null) return cachedCase;
 
-        public async Task<CaseDetailsDto?> GetCaseDetailsAsync(string caseId)
-        {
             return await dbContext.Cases
                 .AsNoTracking()
                 .Where(c => c.Id == caseId)
-                .Select(c => new CaseDetailsDto
+                .Select(c => new CaseMapDto
                 {
                     Id = c.Id,
                     CaseNumber = c.CaseNumber,
@@ -153,17 +129,28 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     SubzoneId = c.SubzoneId,
                     SubZoneNameAr = c.Subzone.ArabicName,
                     SubZoneNameEn = c.Subzone.EnglishName,
-                    CreatedTimeUtc = c.CreatedTimeUtc,
+                    RegistrationTimeUtc = c.CreatedTimeUtc,
                     AssignmentTimeUtc = c.AssignmentTimeUtc,
                     ArrivalTimeUtc = c.ArrivalTimeUtc,
                     ClosedTimeUtc = c.ClosedTimeUtc,
                     AssignedSurveyorId = c.AssignedSurveyorId ?? "",
-                    AssignedSurveyor = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
+                    AssignedSurveyorName = !string.IsNullOrEmpty(c.AssignedSurveyorId) ? c.Surveyor.Name : "",
                     EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
                 })
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
+        {
+            var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
+            if (cachedCases != null) return cachedCases;
+
+            return await dbContext.Cases
+                .AsNoTracking()
+                .Where(c => c.AssignedSurveyorId == surveyorId)
+                .Select(c => c.ToCaseMapDto())
+                .ToListAsync();
+        }
 
         public async Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
         {
@@ -182,19 +169,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             dbContext.Cases.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
-            await caseCacheRepository.UpsertAsync(new CaseMapDto
-            {
-                Id = entity.Id,
-                CaseNumber = entity.CaseNumber,
-                CaseType = (int)entity.CaseType,
-                Status = (int)entity.Status,
-                AssignedSurveyorId = entity.AssignedSurveyorId!,
-                Latitude = entity.Latitude,
-                Longitude = entity.Longitude,
-                CityId = entity.CityId,
-                ZoneId = entity.ZoneId,
-                SubzoneId = entity.SubzoneId
-            });
+            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto()); 
             var evt = new EventEnvelope<CaseEventPayload>
             {
                 EventType = EventTypes.CaseCreated,
@@ -222,16 +197,15 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == request.CaseId, cancellationToken);
-            if (entity is null)
-            {
+            var caseDto = await GetCaseDetailsAsync(request.CaseId); 
+            if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
-            }
-
+            
+            var entity = caseDto.ToCaseEntity();
             entity.AssignedSurveyorId = request.SurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
             entity.Status = CaseStatus.Assigned;
-
+            dbContext.Update(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             var evt = new EventEnvelope<CaseAssignedPayload>
@@ -263,16 +237,16 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<Result<object>> ReassignCaseAsync(ReassignCaseRequest request, CancellationToken cancellationToken)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == request.CaseId, cancellationToken);
-            if (entity is null)
-            {
+            var caseDto = await GetCaseDetailsAsync(request.CaseId);
+            if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
-            }
-
+            
+            var entity = caseDto.ToCaseEntity(); 
             var previousSurveyorId = entity.AssignedSurveyorId;
             entity.AssignedSurveyorId = request.NewSurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
             entity.Status = CaseStatus.Assigned;
+            dbContext.Update(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>
@@ -371,10 +345,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
 
         #endregion
-
-        public async Task ClearAllAsync()
-        {
-            await caseCacheRepository.ClearAllAsync();
-        }
+         
     }
 }

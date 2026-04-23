@@ -77,7 +77,7 @@ export class ApiService {
 
   GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
     return this.http.get<CaseItem[]>(
-      this.url(`/surveyors/GetCasesBySurveyorId/${id}`)
+      this.url(`/cases/GetCasesBySurveyorId/${id}`)
     );
   }
 

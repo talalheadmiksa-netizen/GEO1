@@ -232,13 +232,13 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
   private async applySurveyorEvent(msg: SurveyorEventMessage): Promise<void> {
     var surveyors = this.surveyors$.value;
-    const updated = this.surveyors$.value.find((x) => x.surveyorId === msg.SurveyorId);
+    const updated = this.surveyors$.value.find((x) => x.id === msg.SurveyorId);
     let updateStatus = msg.Status | msg.NewStatus;
 
     const matchesFilters =
@@ -250,7 +250,7 @@ export class StateFacade {
 
 
     if (updated) {
-      this.surveyors$.next(this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
       return;
     }
     else {
@@ -258,7 +258,7 @@ export class StateFacade {
 
 
       const newSurveyor: Surveyor = {
-        surveyorId: msg.SurveyorId,
+        id: msg.SurveyorId,
         name: msg.SurveyorId,
         status: updateStatus,
         vehicleType: msg.VehicleType,

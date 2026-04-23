@@ -298,16 +298,16 @@ export class SurveyorDetailsModalComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const res: any[] = await firstValueFrom(
-        this.apiService.GetCasesBySurveyorId(this.surveyor.surveyorId)
+        this.apiService.GetCasesBySurveyorId(this.surveyor.id)
       ) as any[];
       this.cases = res.map((item: any) => ({
-        caseNumber: item.caseMap?.caseNumber ?? item.caseNumber,
-        status: item.caseMap?.status ?? item.status,
-        caseType: UIHelper.getCaseTypeText(item.caseMap?.caseType ?? item.caseType),
-        city: item.caseMap?.cityNameEn ?? item.cityNameEn,
-        zone: item.caseMap?.zoneNameEn ?? item.zoneNameEn,
+        caseNumber: item?.caseNumber ?? item.caseNumber,
+        status: item?.status ?? item.status,
+        caseType: UIHelper.getCaseTypeText(item?.caseType ?? item.caseType),
+        city: item?.cityNameEn ?? item.cityNameEn,
+        zone: item?.zoneNameEn ?? item.zoneNameEn,
         etaMinutes: item.etaMinutes,
-        createdAt: item.caseMap?.registrationTimeUtc ?? item.registrationTimeUtc,
+        createdAt: item?.registrationTimeUtc ?? item.registrationTimeUtc,
       }));
     } catch {
       this.cases = [];

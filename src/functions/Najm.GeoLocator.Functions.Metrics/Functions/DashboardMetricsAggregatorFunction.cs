@@ -26,7 +26,7 @@ public class DashboardMetricsAggregatorFunction(
     ISignalRNotifier notifier,
     ILogger<DashboardMetricsAggregatorFunction> logger)
 {
-    [Function(nameof(DashboardMetricsAggregatorFunction))] //"*/30 * * * * *"  "0 */30 * * * *"
+    [Function(nameof(DashboardMetricsAggregatorFunction))] //"*/30 * * * * *" => s   "0 */30 * * * *" => m
     public async Task Run([TimerTrigger("0 */30 * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
     {// The schedule expression '*/* 30 * * * *' was not recognized as a valid cron expression or timespan string
         try

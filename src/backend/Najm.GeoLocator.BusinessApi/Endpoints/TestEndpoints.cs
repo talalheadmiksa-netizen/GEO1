@@ -26,7 +26,7 @@ public static class TestEndpoints
                 ZoneId = 0,
                 SubzoneId = 0
             });
-            var surveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(new SurveyorFilterRequest());
+            var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest());
             return Results.Ok();
         });
 

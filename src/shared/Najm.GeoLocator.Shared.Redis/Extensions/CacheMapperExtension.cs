@@ -31,6 +31,9 @@ public static class CacheMapperExtension
             AssignmentTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var res) ? res : null,
             ArrivalTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ArrivalTimeUtc").Value, out var arrivalTime) ? arrivalTime : null,
             ClosedTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ClosedTimeUtc").Value, out var closedTime) ? closedTime : null,
+            EtaMinutes = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var a)
+                         && DateTime.TryParse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value, out var r)
+                         ? Math.Max(0, (int)(a - r).TotalMinutes) : 0
         };
     }
 

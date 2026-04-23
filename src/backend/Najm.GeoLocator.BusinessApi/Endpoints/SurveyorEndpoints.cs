@@ -20,7 +20,7 @@ public static class SurveyorEndpoints
 
         group.MapPost("/Get", async (ISurveyorMapService service, SurveyorFilterRequest filter) =>
         {
-            var result = await service.GetAllSurveyorsAsync(filter);
+            var result = await service.GetSurveyorsAsync(filter);
             return Results.Ok(result);
         });
 
@@ -29,9 +29,7 @@ public static class SurveyorEndpoints
             var result = await service.GetSurveyorsPaginationAsync(filter);
             return Results.Ok(result);
         });
-          
-        group.MapGet("/GetCasesBySurveyorId/{id}", (string id, ISurveyorMapService service) =>
-            service.GetSurveyorCasesAsync(id));
+           
 
         group.MapGet("/GetAvailableSurveyors/{caseId}", (string caseId, ISurveyorMapService service) =>
             service.GetAvailableSurveyorsForReassignmentAsync(caseId));

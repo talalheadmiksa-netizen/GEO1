@@ -23,7 +23,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
     {
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
         {
-            var cachedCases = await caseCacheRepository.GetAllCasesAsync(filter);
+            var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
             if (cachedCases != null) return cachedCases;
 
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
@@ -55,7 +55,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
         { 
-            var pagedCachedCases = await caseCacheRepository.GetCasesAsync(filter); 
+            var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter); 
             if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
                 return pagedCachedCases;
 
@@ -139,7 +139,19 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 })
                 .FirstOrDefaultAsync();
         }
-         
+
+        public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
+        {
+            var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
+            if (cachedCases != null) return cachedCases;
+
+            return await dbContext.Cases
+                .AsNoTracking()
+                .Where(c => c.AssignedSurveyorId == surveyorId)
+                .Select(c => c.ToCaseMapDto())
+                .ToListAsync();
+        }
+
         public async Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
         {
             var entity = new CaseEntity
@@ -193,7 +205,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
             entity.AssignedSurveyorId = request.SurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
             entity.Status = CaseStatus.Assigned;
-
+            dbContext.Update(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             var evt = new EventEnvelope<CaseAssignedPayload>
@@ -234,6 +246,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
             entity.AssignedSurveyorId = request.NewSurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
             entity.Status = CaseStatus.Assigned;
+            dbContext.Update(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>

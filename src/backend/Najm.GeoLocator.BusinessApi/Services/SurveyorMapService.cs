@@ -10,12 +10,14 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
+using Najm.GeoLocator.Shared.Data.Extensions;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
     public class SurveyorMapService(
                     GeoLocatorDbContext dbContext,
                     ISurveyorCacheRepository surveyorCacheRepository,
+                    ICaseCacheRepository caseCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<SurveyorMapService> logger) : ISurveyorMapService
@@ -51,9 +53,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter)
+        public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
-            var cachedSurveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(filter);
+            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter);
             if (cachedSurveyors != null) return cachedSurveyors;
 
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
@@ -83,7 +85,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
-            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter);
+            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter);
             if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount != 0)
                 return pagedCachedSurveyors;
 
@@ -128,52 +130,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
             };
         }
 
-
-
-        public async Task<List<SurveyorCaseMapDto>> GetSurveyorCasesAsync(string surveyorId)
-        {
-            return await dbContext.Cases
-                .AsNoTracking()
-                .Where(c => c.AssignedSurveyorId == surveyorId)
-                .Select(c => new SurveyorCaseMapDto
-                {
-                    CaseId = c.Id,
-                    CaseMap = new CaseMapDto
-                    {
-                        Id = c.Id,
-                        CaseNumber = c.CaseNumber,
-                        Status = (int)c.Status,
-                        Latitude = c.Latitude,
-                        CaseType = (int)c.CaseType,
-                        Longitude = c.Longitude,
-                        CityId = c.CityId,
-                        CityNameAr = c.City.ArabicName,
-                        CityNameEn = c.City.EnglishName,
-                        ZoneId = c.ZoneId,
-                        ZoneNameAr = c.Zone.ArabicName,
-                        ZoneNameEn = c.Zone.EnglishName,
-                        SubzoneId = c.SubzoneId,
-                        SubZoneNameAr = c.Subzone.ArabicName,
-                        SubZoneNameEn = c.Subzone.EnglishName,
-                        RegistrationTimeUtc = c.CreatedTimeUtc,
-                        AssignedSurveyorId = c.AssignedSurveyorId ?? "",
-                        EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
-                    },
-                    Status = (int)c.Status,
-                    Latitude = c.Latitude,
-                    Longitude = c.Longitude,
-                    EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
-                    DistanceFromSurveyorKm = 0, //Front
-                    Priority = 0,//
-                    RegistrationTimeUtc = c.CreatedTimeUtc,
-                    AssignmentTimeUtc = c.AssignmentTimeUtc,
-                    ArrivalTimeUtc = c.ArrivalTimeUtc,
-                })
-                .ToListAsync();
-        }
-
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
-        {
+        {  
             var assignedSurveyorId = await dbContext.Cases.AsNoTracking()
                                             .Where(c => c.Id == caseId)
                                             .Select(c => c.AssignedSurveyorId)

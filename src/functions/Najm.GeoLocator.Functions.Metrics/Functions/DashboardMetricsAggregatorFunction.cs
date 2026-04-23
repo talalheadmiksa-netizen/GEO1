@@ -30,8 +30,8 @@ public class DashboardMetricsAggregatorFunction(
     {
         try
         {
-            var surveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(new SurveyorFilterRequest());
-            var cases = await caseCacheRepository.GetAllCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
+            var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest());
+            var cases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
 
             var metrics = calculator.CalculateFromState(surveyors, cases);
             await dashboardMetricsCacheRepository.SetAsync(metrics);

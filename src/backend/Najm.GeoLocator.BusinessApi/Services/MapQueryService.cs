@@ -12,8 +12,8 @@ public class MapQueryService(
 {
     public async Task<object> GetMapStateAsync(FilterStateRequest filter, CancellationToken cancellationToken)
     {
-        var surveyors = await surveyorCacheRepository.GetAllSurveyorsAsync(new SurveyorFilterRequest());
-        var cases = await caseCacheRepository.GetAllCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
+        var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest());
+        var cases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
 
         if (filter.CityId.HasValue)
         {

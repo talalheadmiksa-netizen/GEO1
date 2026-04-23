@@ -43,6 +43,9 @@ public static class CaseEndpoints
 
         group.MapGet("/Details/{id}", (string id, ICaseMapService s) => s.GetCaseDetailsAsync(id));
 
+        group.MapGet("/GetCasesBySurveyorId/{id}", (string id, ICaseMapService service) 
+            => service.GetCasesBySurveyorIdAsync(id));
+
         group.MapGet("/GetCaseTypesLookups", () =>
         {
             var result = Enum.GetValues(typeof(CaseType))

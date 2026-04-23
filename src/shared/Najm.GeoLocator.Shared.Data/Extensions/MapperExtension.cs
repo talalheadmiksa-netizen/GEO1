@@ -1,4 +1,5 @@
-﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
+﻿using Microsoft.EntityFrameworkCore;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Data.Entities;
 
@@ -34,7 +35,9 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 ZoneNameEn = zoneNameEn,
                 SubzoneId = entity.SubzoneId,
                 SubZoneNameAr = subZoneNameAr,
-                SubZoneNameEn = subZoneNameEn
+                SubZoneNameEn = subZoneNameEn,
+                EtaMinutes = entity.AssignmentTimeUtc != null ? 
+                     EF.Functions.DateDiffMinute(entity.CreatedTimeUtc, entity.AssignmentTimeUtc.Value) : 0,
             };
 
         }

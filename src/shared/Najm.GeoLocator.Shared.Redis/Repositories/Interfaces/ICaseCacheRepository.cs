@@ -10,8 +10,8 @@ public interface ICaseCacheRepository
 
     //Read
     Task<CaseMapDto?> GetCaseDetailsAsync(string caseId);
-    Task<PagedResult<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter);
-    Task<List<CaseMapDto>> GetAllCasesAsync(CaseFilterRequest filter);
+    Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter);
+    Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter);
 
 
     //For Test

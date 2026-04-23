@@ -10,6 +10,6 @@ public interface ISurveyorCacheRepository
 
     //Read
     Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId);
-    Task<PagedResult<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter);
-    Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter);
+    Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter);
+    Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter);
 }

@@ -57,7 +57,7 @@ public class SurveyorCacheRepository(
     }
 
     //Read
-    public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
+    public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
     {
         var pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
         var pageSize = filter.PageSize <= 0 ? 50 : filter.PageSize;
@@ -94,7 +94,7 @@ public class SurveyorCacheRepository(
         };
     }
      
-    public async Task<List<SurveyorMapDto>> GetAllSurveyorsAsync(SurveyorFilterRequest filter)
+    public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
     {
         var keys = ApplySurveyorFilters(filter);
         RedisKey sourceKey;

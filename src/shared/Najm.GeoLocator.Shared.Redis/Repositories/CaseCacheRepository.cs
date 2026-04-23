@@ -78,7 +78,7 @@ public class CaseCacheRepository(
         return values.ToCaseMapDto();
     }
 
-    public async Task<PagedResult<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
+    public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
     { 
         var pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
         var pageSize = filter.PageSize <= 0 ? 50 : filter.PageSize; 
@@ -115,7 +115,7 @@ public class CaseCacheRepository(
         };
     }
 
-    public async Task<List<CaseMapDto>> GetAllCasesAsync(CaseFilterRequest filter)
+    public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
     {
         var keys = ApplyCaseFilters(filter); 
         RedisKey sourceKey;

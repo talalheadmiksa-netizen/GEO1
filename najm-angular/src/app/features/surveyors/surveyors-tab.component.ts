@@ -169,7 +169,8 @@ export class SurveyorsTabComponent {
   }
 
   viewInMap(row: any) {
-    this.state.latLongCoordinate$.next({ selectedSurveyorId: row.surveyorId, lat: row.latitude, long: row.longitude });
+    debugger;
+    this.state.latLongCoordinate$.next({ selectedSurveyorId: row.id, lat: row.latitude, long: row.longitude });
     const mapElement = document.querySelector('app-map-view');
     if (mapElement) {
       mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });

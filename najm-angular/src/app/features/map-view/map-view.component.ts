@@ -762,12 +762,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const caseId = this.selectedCase.id;
 
             this.selectedCase.status = 2;
-            this.selectedCase.assignedSurveyorId = result.surveyorId;
+            this.selectedCase.assignedSurveyorId = result.id;
 
             const c = this._cases.find(x => x.id === caseId);
             if (c) {
                 c.status = 2;
-                c.assignedSurveyorId = result.surveyorId;
+                c.assignedSurveyorId = result.id;
             }
 
             this.renderCases()

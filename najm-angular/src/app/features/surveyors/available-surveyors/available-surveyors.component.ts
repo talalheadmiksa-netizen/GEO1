@@ -60,9 +60,10 @@ export class AvailableSurveyorsComponent implements OnInit {
   }
 
   public assignToCase(row: any) {
-    this.loadingRows[row.surveyorId] = true;
+    this.loadingRows[row] = true;
     this.disabled = true;
     const selectedSurveyor = row;
+    debugger;
     const payload = {
       caseId: this.caseId,
       surveyorId: selectedSurveyor.surveyorId,

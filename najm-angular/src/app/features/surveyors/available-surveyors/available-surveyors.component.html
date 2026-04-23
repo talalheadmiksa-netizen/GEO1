@@ -21,9 +21,9 @@
     <button
   class="bg-blue-600 hover:bg-blue-800 text-white rounded-md px-4 py-2 flex items-center justify-center gap-2  min-w-[80px]"
   (click)="assignToCase(row)"
-  [disabled]="loadingRows[row.surveyorId]"
+  [disabled]="loadingRows[row.id]"
 >
-  <ng-container *ngIf="!loadingRows[row.surveyorId]; else loader">
+  <ng-container *ngIf="!loadingRows[row.id]; else loader">
     {{ isAssigned ? 'Assign' : 'Re-assign' }}
   </ng-container>
 

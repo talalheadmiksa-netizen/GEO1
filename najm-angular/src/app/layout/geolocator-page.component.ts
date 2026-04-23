@@ -121,9 +121,10 @@ import { CasesService } from '../features/cases/services/cases.service';
               [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
               [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
-              [pageSize]="state.pageSize"
+              [pageSize]="state.casesPageSize"
               (emitSearch)="onCasesSearch($event)"
-              (pageChange)="onCasesPageChange($event)" />
+              (pageChange)="onCasesPageChange($event)"
+              (pageSizeChange)="onCasesPageSizeChange($event)" />
 
           </div>
            <div class="h-full">
@@ -133,9 +134,10 @@ import { CasesService } from '../features/cases/services/cases.service';
               [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
               [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
               [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
-              [pageSize]="state.pageSize"
+              [pageSize]="state.surveyorsPageSize"
               (emitSearch)="onSurveyorsSearch($event)"
-              (pageChangEmitter)="onSurveyorsPageChange($event)" />
+              (pageChangEmitter)="onSurveyorsPageChange($event)"
+              (pageSizeChange)="onSurveyorsPageSizeChange($event)" />
            </div>
 
           </div>
@@ -272,6 +274,14 @@ export class GeoLocatorPageComponent implements OnInit {
 
   async onSurveyorsPageChange(page: number): Promise<void> {
     await this.state.changeSurveyorsPage(page);
+  }
+
+  async onCasesPageSizeChange(pageSize: number): Promise<void> {
+    await this.state.changeCasesPageSize(pageSize);
+  }
+
+  async onSurveyorsPageSizeChange(pageSize: number): Promise<void> {
+    await this.state.changeSurveyorsPageSize(pageSize);
   }
 
   async onReset(): Promise<void> {

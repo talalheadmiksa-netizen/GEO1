@@ -1,9 +1,21 @@
 <div *ngIf="totalPages > 0" class="flex items-center justify-between px-1 pt-4 mt-2 border-t border-gray-100">
 
-  <!-- Items count -->
-  <span class="text-xs text-gray-500 font-medium">
-    Showing <span class="font-semibold text-gray-700">{{ fromItem }}–{{ toItem }}</span> of <span class="font-semibold text-gray-700">{{ totalCount }}</span>
-  </span>
+  <!-- Left: Items count + page size selector -->
+  <div class="flex items-center gap-3">
+    <span class="text-xs text-gray-500 font-medium">
+      Showing <span class="font-semibold text-gray-700">{{ fromItem }}–{{ toItem }}</span> of <span class="font-semibold text-gray-700">{{ totalCount }}</span>
+    </span>
+    <div class="flex items-center gap-1.5">
+      <span class="text-xs text-gray-400">Rows:</span>
+      <select
+        [value]="pageSize"
+        (change)="onPageSizeChange($event)"
+        class="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white text-gray-600 cursor-pointer outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 transition"
+      >
+        <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }}</option>
+      </select>
+    </div>
+  </div>
 
   <!-- Controls -->
   <div class="flex items-center gap-1">

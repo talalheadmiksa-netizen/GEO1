@@ -12,13 +12,21 @@ export class PagenationComponent {
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
-  @Input() pageSize: number = 1;
+  @Input() pageSize: number = 10;
 
   @Output() pageChange = new EventEmitter<number>();
+  @Output() pageSizeChange = new EventEmitter<number>();
+
+  readonly pageSizeOptions = [10, 25, 50, 100, 500];
 
   goToPage(page: number) {
     if (page < 1 || page > this.totalPages || page === this.currentPage) return;
     this.pageChange.emit(page);
+  }
+
+  onPageSizeChange(event: Event): void {
+    const size = +(event.target as HTMLSelectElement).value;
+    this.pageSizeChange.emit(size);
   }
 
   get fromItem(): number {

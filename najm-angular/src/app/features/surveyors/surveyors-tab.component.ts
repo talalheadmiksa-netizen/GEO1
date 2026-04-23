@@ -48,7 +48,8 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
           [totalPages]="totalPages"
           [totalCount]="totalCount"
           [pageSize]="pageSize"
-          (pageChange)="onPageChange($event)">
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)">
         </app-pagenation>
       </div>
 
@@ -128,6 +129,7 @@ export class SurveyorsTabComponent {
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();
+  @Output() pageSizeChange = new EventEmitter<number>();
 
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
@@ -139,7 +141,11 @@ export class SurveyorsTabComponent {
 
   onPageChange(newPage: number) {
     this.page = newPage;
-    this.pageChangEmitter.emit(this.page)
+    this.pageChangEmitter.emit(this.page);
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSizeChange.emit(size);
   }
 
   typeClassMap = getSurveyorTypeClass;

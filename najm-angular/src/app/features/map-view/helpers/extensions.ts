@@ -1,17 +1,16 @@
 export function createRotatingMarkerClass() {
   return class RotatingMarker extends google.maps.OverlayView {
     private div: HTMLImageElement;
-
+    private labelEl: HTMLDivElement | null = null;
     private position: google.maps.LatLng;
-
     private currentRotation = 0;
     private targetRotation = 0;
     private rotationFrame: number | null = null;
 
     constructor(
       position: google.maps.LatLng,
-      private map: google.maps.Map,
-      private iconUrl: string
+      private iconUrl: string,
+      private readonly size: number = 32
     ) {
       super();
       this.position = position;
@@ -19,46 +18,89 @@ export function createRotatingMarkerClass() {
       this.div = document.createElement("img");
       this.div.src = iconUrl;
       this.div.style.position = "absolute";
-      this.div.style.width = "40px";
-      this.div.style.height = "40px";
+      this.div.style.width = `${size}px`;
+      this.div.style.height = `${size}px`;
       this.div.style.transformOrigin = "center center";
       this.div.style.cursor = "pointer";
+      this.div.draggable = false;
     }
 
     override onAdd(): void {
-      this.getPanes()!.overlayLayer.appendChild(this.div);
+      const pane = this.getPanes()!.overlayMouseTarget;
+      pane.appendChild(this.div);
+      if (this.labelEl) {
+        pane.appendChild(this.labelEl);
+      }
     }
 
     override draw(): void {
       const projection = this.getProjection();
       const pos = projection.fromLatLngToDivPixel(this.position);
-
-      if (pos) {
-        this.div.style.left = pos.x - 20 + "px";
-        this.div.style.top = pos.y - 20 + "px";
+      if (!pos) return;
+      const half = this.size / 2;
+      this.div.style.left = `${pos.x - half}px`;
+      this.div.style.top = `${pos.y - half}px`;
+      if (this.labelEl) {
+        // Mirror Google's labelOrigin: Point(30, 3) — top-right corner of icon
+        this.labelEl.style.left = `${pos.x + half - 6}px`;
+        this.labelEl.style.top = `${pos.y - half - 4}px`;
       }
     }
 
     override onRemove(): void {
       this.div.remove();
-      if (this.rotationFrame) cancelAnimationFrame(this.rotationFrame);
+      this.labelEl?.remove();
+      if (this.rotationFrame) {
+        cancelAnimationFrame(this.rotationFrame);
+        this.rotationFrame = null;
+      }
     }
 
-    setPosition(latLng: google.maps.LatLng) {
+    getPosition(): google.maps.LatLng {
+      return this.position;
+    }
+
+    setPosition(latLng: google.maps.LatLng): void {
       this.position = latLng;
       this.draw();
     }
 
-    setRotation(target: number) {
-      this.targetRotation = target;
+    setIconUrl(url: string): void {
+      this.div.src = url;
+    }
 
+    setLabel(label: google.maps.MarkerLabel | null): void {
+      if (!label) {
+        this.labelEl?.remove();
+        this.labelEl = null;
+        return;
+      }
+
+      if (!this.labelEl) {
+        this.labelEl = document.createElement("div");
+        this.labelEl.style.position = "absolute";
+        this.labelEl.style.pointerEvents = "none";
+        const panes = this.getPanes();
+        if (panes) {
+          panes.overlayMouseTarget.appendChild(this.labelEl);
+        }
+      }
+
+      this.labelEl.textContent = label.text;
+      // className carries the badge colour class from styles.css
+      this.labelEl.className = label.className ?? "";
+      this.labelEl.style.position = "absolute";
+      this.labelEl.style.pointerEvents = "none";
+      this.draw();
+    }
+
+    setRotation(target: number): void {
+      this.targetRotation = target;
       if (this.rotationFrame) return;
 
       const animate = () => {
         const diff = ((this.targetRotation - this.currentRotation + 540) % 360) - 180;
-
         this.currentRotation += diff * 0.15;
-
         this.div.style.transform = `rotate(${this.currentRotation}deg)`;
 
         if (Math.abs(diff) > 0.5) {
@@ -73,7 +115,7 @@ export function createRotatingMarkerClass() {
       this.rotationFrame = requestAnimationFrame(animate);
     }
 
-    addClickListener(handler: () => void) {
+    addClickListener(handler: () => void): void {
       this.div.addEventListener("click", handler);
     }
   };

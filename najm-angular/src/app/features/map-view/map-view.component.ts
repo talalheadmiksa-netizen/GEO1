@@ -11,10 +11,21 @@ import { ApiService } from "../../core/api.service";
 import { firstValueFrom } from "rxjs";
 import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
 import { StateFacade } from "../../core/state.facade";
+import { createRotatingMarkerClass } from "./helpers/extensions";
 
 type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
 type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void,
 ) => CoordTracker;
+
+interface SurveyorMarkerRef {
+    getPosition(): google.maps.LatLng;
+    setPosition(latLng: google.maps.LatLng): void;
+    setIconUrl(url: string): void;
+    setLabel(label: google.maps.MarkerLabel | null): void;
+    setMap(map: google.maps.Map | null): void;
+    addClickListener(handler: () => void): void;
+    setRotation(degrees: number): void;
+}
 
 @Component({
     selector: "app-map-view",
@@ -84,7 +95,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private map?: google.maps.Map;
     private directionsRenderer!: google.maps.DirectionsRenderer;
     private directionsService!: google.maps.DirectionsService;
-    private readonly surveyorMarkers = new Map<string, google.maps.Marker>();
+    private readonly surveyorMarkers = new Map<string, SurveyorMarkerRef>();
+    private RotatingMarkerClass?: ReturnType<typeof createRotatingMarkerClass>;
+    private readonly routePaths = new Map<string, google.maps.LatLng[]>();
     private readonly caseMarkers = new Map<string, google.maps.Marker>();
     private mapClickListener?: google.maps.MapsEventListener;
     private TrackerClass?: CoordTrackerCtor;
@@ -122,6 +135,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.closePopup();
+        this.surveyorMarkers.forEach(m => m.setMap(null));
+        this.surveyorMarkers.clear();
+        this.routePaths.clear();
         this.lastDestination?.clear();
         this.mapClickListener?.remove();
         window.removeEventListener('resize', this.onResize);
@@ -132,6 +148,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         await this.mapsService.load();
 
         this.TrackerClass = this.buildTrackerClass();
+        this.RotatingMarkerClass = createRotatingMarkerClass();
 
         this.map = new google.maps.Map(this.mapHost.nativeElement, {
             center: { lat: this._latLongCoordinate.lat, lng: this._latLongCoordinate.long },
@@ -218,6 +235,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.routePolylines.delete(surveyorId);
             this.routeCache.delete(surveyorId);
         }
+        this.routePaths.delete(surveyorId);
     }
 
     private extractPath(result: google.maps.DirectionsResult): google.maps.LatLng[] {
@@ -249,6 +267,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 if (status !== "OK" || !result) return;
 
                 const path = this.extractPath(result);
+                this.routePaths.set(id, path);
 
                 let polyline = this.routePolylines.get(id);
 
@@ -267,8 +286,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     polyline.setPath(path);
                 }
 
-                // 🔥 ALWAYS apply highlight after creation/update
                 this.applyRouteStyle(id, polyline);
+
+                // Rotate the car marker to face the route direction
+                const sm = this.surveyorMarkers.get(id);
+                if (sm) {
+                    const bearing = this.getSurveyorBearing(id, sm.getPosition());
+                    if (bearing !== null) sm.setRotation(bearing);
+                }
             }
         );
     }
@@ -297,6 +322,38 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.applyRouteStyle(id, polyline);
         });
     }
+    private computeBearing(from: google.maps.LatLng, to: google.maps.LatLng): number {
+        const lat1 = (from.lat() * Math.PI) / 180;
+        const lat2 = (to.lat() * Math.PI) / 180;
+        const dLng = ((to.lng() - from.lng()) * Math.PI) / 180;
+        const y = Math.sin(dLng) * Math.cos(lat2);
+        const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+        return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+    }
+
+    private findNearestPathIndex(path: google.maps.LatLng[], pos: google.maps.LatLng): number {
+        let nearest = 0;
+        let minDistSq = Infinity;
+        const lat = pos.lat();
+        const lng = pos.lng();
+        for (let i = 0; i < path.length; i++) {
+            const dlat = path[i].lat() - lat;
+            const dlng = path[i].lng() - lng;
+            const dSq = dlat * dlat + dlng * dlng;
+            if (dSq < minDistSq) { minDistSq = dSq; nearest = i; }
+        }
+        return nearest;
+    }
+
+    private getSurveyorBearing(surveyorId: string, pos: google.maps.LatLng): number | null {
+        const path = this.routePaths.get(surveyorId);
+        if (!path || path.length < 2) return null;
+        const nearestIdx = this.findNearestPathIndex(path, pos);
+        const nextIdx = Math.min(nearestIdx + 1, path.length - 1);
+        if (nearestIdx === nextIdx) return null;
+        return this.computeBearing(path[nearestIdx], path[nextIdx]);
+    }
+
     private onResize = () => { if (!this.map) return; google.maps.event.trigger(this.map, 'resize'); setTimeout(() => { this.refreshPopupPosition(); }, 100); };
     private buildTrackerClass(): CoordTrackerCtor {
         return class extends google.maps.OverlayView {
@@ -519,48 +576,43 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const newPos = new google.maps.LatLng(s.latitude, s.longitude);
 
             let marker = this.surveyorMarkers.get(s.surveyorId);
-            const icon = this.getCachedIcon(s.vehicleType, s.status);
+            const iconUrl = this.getSurveyorIcon(s.vehicleType, s.status);
             const label = this.buildCaseLabel(s.assignedCaseCount ?? 0, s.status);
 
             if (!marker) {
-                // ✅ CREATE marker + attach listener ONCE
-                marker = new google.maps.Marker({
-                    map: this.map,
-                    title: s.name,
-                    position: newPos,
-                    icon,
-                    label: label ?? undefined,
-                });
-
-                marker.addListener("click", () =>
+                marker = new this.RotatingMarkerClass!(newPos, iconUrl);
+                marker.setMap(this.map!);
+                marker.addClickListener(() =>
                     this.ngZone.run(() =>
                         this.openPopup(
                             s.surveyorId,
-                            marker!.getPosition()!,
+                            marker!.getPosition(),
                             "surveyor",
                             s
-                        ),
-                    ),
+                        )
+                    )
                 );
-
+                marker.setLabel(label);
                 this.surveyorMarkers.set(s.surveyorId, marker);
-
             } else {
-                // ✅ UPDATE only
                 const current = marker.getPosition();
-                if (!current || current.lat() !== s.latitude || current.lng() !== s.longitude) {
+                if (current.lat() !== s.latitude || current.lng() !== s.longitude) {
                     marker.setPosition(newPos);
                 }
-
-                marker.setIcon(icon);
+                marker.setIconUrl(iconUrl);
                 marker.setLabel(label);
+            }
+
+            // Update direction rotation from stored route path
+            const bearing = this.getSurveyorBearing(s.surveyorId, newPos);
+            if (bearing !== null) {
+                marker.setRotation(bearing);
             }
 
             if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0) {
                 this.syncSurveyorRoute(s);
             }
 
-            // ✅ Live popup tracking
             if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
@@ -718,12 +770,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     private refreshPopupPosition() {
         if (this.activeTracker && this.activeMarkerId) {
-            const marker = this.caseMarkers.get(this.activeMarkerId)
-                || this.surveyorMarkers.get(this.activeMarkerId);
-
-            if (marker?.getPosition()) {
-                this.activeTracker.updateLatLng(marker.getPosition()!);
-            }
+            const pos =
+                this.caseMarkers.get(this.activeMarkerId)?.getPosition() ??
+                this.surveyorMarkers.get(this.activeMarkerId)?.getPosition();
+            if (pos) this.activeTracker.updateLatLng(pos);
         }
     }
 

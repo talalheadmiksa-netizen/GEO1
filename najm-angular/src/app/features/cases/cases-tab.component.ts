@@ -41,7 +41,8 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
           [totalPages]="totalPages"
           [totalCount]="totalCount"
           [pageSize]="pageSize"
-          (pageChange)="onPageChange($event)">
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)">
         </app-pagenation>
       </div>
 
@@ -85,6 +86,7 @@ export class CasesTabComponent implements OnInit {
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
+  @Output() pageSizeChange = new EventEmitter<number>();
 
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
@@ -157,6 +159,10 @@ export class CasesTabComponent implements OnInit {
 
   onPageChange(page: number): void {
     this.pageChange.emit(page);
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSizeChange.emit(size);
   }
 
   public openCase(row: CaseItem) {

@@ -25,7 +25,7 @@ public class DashboardMetricsAggregatorFunction(
     ILogger<DashboardMetricsAggregatorFunction> logger)
 {
     [Function(nameof(DashboardMetricsAggregatorFunction))]
-    public async Task Run([TimerTrigger("*/30 * * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
+    public async Task Run([TimerTrigger("*/* 30 * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
     {
         try
         {

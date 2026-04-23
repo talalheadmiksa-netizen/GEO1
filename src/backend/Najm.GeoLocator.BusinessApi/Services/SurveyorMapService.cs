@@ -204,8 +204,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         private IQueryable<SurveyorEntity> ApplyFilters(IQueryable<SurveyorEntity> query, SurveyorFilterRequest request)
         {
-            if (!string.IsNullOrWhiteSpace(request.Name))
-                query = query.Where(s => s.Name.Contains(request.Name));
+            if (!string.IsNullOrWhiteSpace(request.Search))
+                query = query.Where(s => s.Name.Contains(request.Search));
 
             if (request.Status > 0)
                 query = query.Where(s => (int)s.Status == request.Status.Value);

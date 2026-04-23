@@ -14,7 +14,7 @@ public static class RedisServiceCollectionExtensions
         services.AddSingleton<IRedisConnectionFactory, RedisConnectionFactory>();
         services.AddSingleton<ISurveyorCacheRepository, SurveyorCacheRepository>();
         services.AddSingleton<ICaseCacheRepository, CaseCacheRepository>();
-        services.AddSingleton<DashboardMetricsCacheRepository>();
+        services.AddSingleton<IDashboardMetricsCacheRepository, DashboardMetricsCacheRepository>();
         return services;
     }
 }

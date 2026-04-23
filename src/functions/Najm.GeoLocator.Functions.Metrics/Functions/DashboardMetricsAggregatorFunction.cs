@@ -6,6 +6,7 @@ using Najm.GeoLocator.Shared.Core.Constants;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.Domain.Services;
+using Najm.GeoLocator.Shared.Redis;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.SignalR;
@@ -17,10 +18,9 @@ namespace Najm.GeoLocator.Functions.Metrics.Functions;
 /// because dashboard cards are batch-oriented and do not need per-event ultra-low-latency pushes.
 /// </summary>
 public class DashboardMetricsAggregatorFunction(
-    GeoLocatorDbContext dbContext,
-    ISurveyorCacheRepository surveyorCacheRepository,
+    //GeoLocatorDbContext dbContext, 
     ICaseCacheRepository caseCacheRepository,
-    DashboardMetricsCacheRepository dashboardMetricsCacheRepository,
+    IDashboardMetricsCacheRepository dashboardMetricsCacheRepository,
     DashboardMetricsCalculator calculator,
     ISignalRNotifier notifier,
     ILogger<DashboardMetricsAggregatorFunction> logger)
@@ -30,23 +30,22 @@ public class DashboardMetricsAggregatorFunction(
     {
         try
         {
-            var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest());
             var cases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
-
-            var metrics = calculator.CalculateFromState(surveyors, cases);
+       
+            var metrics = calculator.CalculateAverageResponseTime(cases);
             await dashboardMetricsCacheRepository.SetAsync(metrics);
 
-            dbContext.DashboardMetrics.Add(new DashboardMetricEntity
-            {
-                TotalSurveyors = metrics.TotalSurveyors,
-                ActiveSurveyors = metrics.ActiveSurveyors,
-                TotalCases = metrics.TotalCases,
-                OpenCases = metrics.TotalCases - 0,
-                ClosedCases = 0,
-                AvgResponseTimeSeconds = metrics.AverageResponseTimeSeconds,
-                CalculatedAtUtc = metrics.LastUpdatedUtc
-            });
-            await dbContext.SaveChangesAsync(cancellationToken);
+            //dbContext.DashboardMetrics.Add(new DashboardMetricEntity
+            //{
+            //    //TotalSurveyors = metrics.TotalSurveyors,
+            //    //ActiveSurveyors = metrics.ActiveSurveyors,
+            //    //TotalCases = metrics.TotalCases,
+            //    //OpenCases = metrics.TotalCases - 0,
+            //    //ClosedCases = 0,
+            //    AvgResponseTimeSeconds = metrics.AverageResponseTimeSeconds,
+            //    CalculatedAtUtc = metrics.LastUpdatedUtc
+            //});
+            // await dbContext.SaveChangesAsync(cancellationToken);
 
             await notifier.BroadcastToDashboardAsync(metrics, SignalRMessageType.DashboardMetrics, cancellationToken);
             logger.LogInformation("Dashboard metrics aggregated and sent to clients.");

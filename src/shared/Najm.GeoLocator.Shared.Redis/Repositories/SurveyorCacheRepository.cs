@@ -165,8 +165,8 @@ public class SurveyorCacheRepository(
         if (filter.CityId > 0)
             keys.Add(RedisKeyBuilder.SurveyorsByCity(filter.CityId.Value));
           
-        if (!string.IsNullOrWhiteSpace(filter.Name))
-            keys.Add(RedisKeyBuilder.SurveyorsByName(filter.Name));
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+            keys.Add(RedisKeyBuilder.SurveyorsByName(filter.Search));
          
         return keys;
     }

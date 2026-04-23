@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Domain.Services;
 using Xunit;
 
@@ -24,7 +25,7 @@ public class DashboardMetricsCalculatorTests
             new { CreatedTimeUtc = DateTime.UtcNow.AddMinutes(-5), AssignmentTimeUtc = DateTime.UtcNow.AddMinutes(-4) }
         };
 
-        var result = calculator.CalculateFromState(surveyors, cases);
+        var result = calculator.CalculateAverageResponseTime(new List<CaseMapDto>());
 
         result.TotalSurveyors.Should().Be(3);
         result.TotalCases.Should().Be(2);

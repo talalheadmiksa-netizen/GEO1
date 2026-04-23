@@ -87,7 +87,7 @@ public static class CacheMapperExtension
             SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value,
             SubZoneNameAr = values.FirstOrDefault(x => x.Name == "SubZoneNameAr").Value!,
             SubZoneNameEn = values.FirstOrDefault(x => x.Name == "SubZoneNameEn").Value!,
-            LastLocationUpdateUtc = DateTime.Parse(values.FirstOrDefault(e => e.Name == "LastLocationUpdateUtc").Value!) 
+            LastLocationUpdateUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var res) ? res : null, 
         };
     }
 
@@ -111,7 +111,8 @@ public static class CacheMapperExtension
             new("SubzoneId", surveyorDto.SubzoneId),
             new("SubZoneNameAr", surveyorDto.SubZoneNameAr ?? string.Empty),
             new("SubZoneNameEn", surveyorDto.SubZoneNameEn ?? string.Empty),
-            new("LastLocationUpdateUtc", surveyorDto.LastLocationUpdateUtc?.ToString("O")),
+            new("LastLocationUpdateUtc", surveyorDto?.LastLocationUpdateUtc != null ?
+                        surveyorDto?.LastLocationUpdateUtc?.ToString("O"): DateTime.UtcNow.ToString("O"))
         };
     }
 }

@@ -35,6 +35,7 @@ export function createRotatingMarkerClass() {
 
     override draw(): void {
       const projection = this.getProjection();
+      if (!projection) return;
       const pos = projection.fromLatLngToDivPixel(this.position);
       if (!pos) return;
       const half = this.size / 2;
@@ -116,7 +117,11 @@ export function createRotatingMarkerClass() {
     }
 
     addClickListener(handler: () => void): void {
-      this.div.addEventListener("click", handler);
+      this.div.addEventListener("mousedown", (e) => e.stopPropagation());
+      this.div.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handler();
+      });
     }
   };
 }

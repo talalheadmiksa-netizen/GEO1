@@ -375,7 +375,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
 
             override draw(): void {
-                const pt = this.getProjection().fromLatLngToContainerPixel(this.latLng);
+                const projection = this.getProjection();
+                if (!projection) return;
+                const pt = projection.fromLatLngToContainerPixel(this.latLng);
                 if (pt)
                     this.zone.run(() =>
                         this.onCoords(Math.round(pt.x), Math.round(pt.y)),

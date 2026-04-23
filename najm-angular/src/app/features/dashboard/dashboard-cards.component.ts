@@ -46,10 +46,10 @@ import { DashboardMetrics } from '../../models/domain.models';
           </div>
           <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalSurveyors }}</p>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 mt-3 border-t border-gray-50 text-xs">
-            <span class="text-gray-400">0 Offline</span>
+            <span class="text-gray-400">{{ metrics.offlineSurveyors }} Offline</span>
             <span class="text-emerald-600 font-semibold">{{ metrics.activeSurveyors }} Active</span>
             <span class="text-orange-500 font-semibold">{{ metrics.onBreakSurveyors }} On Break</span>
-            <span class="text-purple-500 font-semibold">4 Assigned</span>
+            <span class="text-purple-500 font-semibold">{{ metrics.assignedSurveyors }} Assigned</span>
           </div>
         </article>
 

@@ -1,3 +1,4 @@
+using Google.Protobuf.WellKnownTypes;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -25,15 +26,18 @@ public class DashboardMetricsAggregatorFunction(
     ISignalRNotifier notifier,
     ILogger<DashboardMetricsAggregatorFunction> logger)
 {
-    [Function(nameof(DashboardMetricsAggregatorFunction))]
-    public async Task Run([TimerTrigger("*/* 30 * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
-    {
+    [Function(nameof(DashboardMetricsAggregatorFunction))] //"*/30 * * * * *"  "0 */30 * * * *"
+    public async Task Run([TimerTrigger("0 */30 * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
+    {// The schedule expression '*/* 30 * * * *' was not recognized as a valid cron expression or timespan string
         try
         {
             var cases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
-       
-            var metrics = calculator.CalculateAverageResponseTime(cases);
-            await dashboardMetricsCacheRepository.SetAsync(metrics);
+
+            await dashboardMetricsCacheRepository.SetAsync(new DashboardMetricsDto
+            {
+                AverageResponseTimeSeconds = calculator.CalculateAverageResponseTime(cases)
+            });
+            var metrics = await dashboardMetricsCacheRepository.GetAsync();
 
             //dbContext.DashboardMetrics.Add(new DashboardMetricEntity
             //{

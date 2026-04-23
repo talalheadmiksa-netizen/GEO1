@@ -5,7 +5,7 @@ public class DashboardMetricsDto
     public int TotalSurveyors { get; set; }
     public int ActiveSurveyors { get; set; }
     public int OfflineSurveyors { get; set; }
-    public int BreakSurveyors { get; set; }
+    public int OnBreakSurveyors { get; set; }
     public int AssignedSurveyors { get; set; } 
     public int TotalCases { get; set; }
     public int AverageResponseTimeSeconds { get; set; }

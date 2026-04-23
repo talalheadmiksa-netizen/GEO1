@@ -38,7 +38,9 @@ export interface LatLongCoordinate {
 export interface DashboardMetrics {
   totalSurveyors: number;
   activeSurveyors: number;
+  offlineSurveyors: number;
   onBreakSurveyors: number;
+  assignedSurveyors: number;
   totalCases: number;
   averageResponseTimeSeconds: number;
   lastUpdatedUtc: string;

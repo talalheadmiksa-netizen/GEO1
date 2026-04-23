@@ -8,15 +8,12 @@ namespace Najm.GeoLocator.Shared.Domain.Services;
 /// </summary>
 public class DashboardMetricsCalculator
 {
-    public DashboardMetricsDto CalculateAverageResponseTime(List<CaseMapDto> cases)
+    public int CalculateAverageResponseTime(List<CaseMapDto> cases)
     {
-        var durations = cases?.Where(x => x.ArrivalTimeUtc != null).Select(x => 
-                        (x.ArrivalTimeUtc!.Value - x.RegistrationTimeUtc).TotalSeconds)?.Average() ?? 0;
-          
-        return new DashboardMetricsDto
-        {                            
-            AverageResponseTimeSeconds = (int)durations, 
-            LastUpdatedUtc = DateTime.UtcNow
-        };
+        var durations = cases?.Where(x => x.RegistrationTimeUtc != null && x.ArrivalTimeUtc != null)
+                  .Select(x => (x.ArrivalTimeUtc.Value - x.RegistrationTimeUtc).TotalSeconds)
+                  .DefaultIfEmpty(0)
+                  .Average() ?? 0; 
+        return (int)durations;
     }
 }

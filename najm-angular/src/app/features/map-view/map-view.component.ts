@@ -549,14 +549,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             );
             // map API response to your UI format if needed
             var data = res.map((item: any) => ({
-                caseNumber: item.caseMap.caseNumber,
-                status: item.caseMap.status,
-                caseType: UIHelper.getCaseTypeText(item.caseMap.caseType),
-                createdDate: item.caseMap.createdDate,
-                city: item.caseMap.cityNameEn,
-                zone: item.caseMap.zoneNameEn,
+                caseNumber: item.caseNumber,
+                status: item.status,
+                caseType: UIHelper.getCaseTypeText(item.caseType),
+                createdDate: item.createdDate,
+                city: item.cityNameEn,
+                zone: item.zoneNameEn,
                 etaMinutes: item.etaMinutes,
-                createdAt: item.caseMap.registrationTimeUtc,
+                createdAt: item.registrationTimeUtc,
             }));
             return data;
 

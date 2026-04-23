@@ -76,6 +76,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     @Input() set cases(value: CaseItem[]) {
         this._cases = value;
         this.renderCases();
+        this.syncAllRoutes();
     }
     @Output() readonly caseAction = new EventEmitter<CaseItem>();
     private readonly mapsService = inject(GoogleMapsService);
@@ -99,6 +100,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private RotatingMarkerClass?: ReturnType<typeof createRotatingMarkerClass>;
     private readonly routePaths = new Map<string, google.maps.LatLng[]>();
     private readonly caseMarkers = new Map<string, google.maps.Marker>();
+    private readonly lastRouteOrigin = new Map<string, { lat: number; lng: number }>();
     private mapClickListener?: google.maps.MapsEventListener;
     private TrackerClass?: CoordTrackerCtor;
     private activeTracker: CoordTracker | null = null;
@@ -139,6 +141,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.surveyorMarkers.clear();
         this.routePaths.clear();
         this.lastDestination?.clear();
+        this.lastRouteOrigin.clear();
         this.mapClickListener?.remove();
         window.removeEventListener('resize', this.onResize);
         document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
@@ -207,26 +210,37 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         if (!this.isCaseActiveForRouting(assignedCase)) {
             this.removeRoute(s.surveyorId);
-            this.lastDestination.delete(s.surveyorId); // cleanup
+            this.lastDestination.delete(s.surveyorId);
             return;
         }
 
         const destKey = `${assignedCase!.latitude},${assignedCase!.longitude}`;
         const lastDest = this.lastDestination.get(s.surveyorId);
+        const lastOrigin = this.lastRouteOrigin.get(s.surveyorId);
 
-        // ⛔ ONLY redraw if destination changed
-        if (lastDest === destKey) return;
+        const destChanged = lastDest !== destKey;
+        const movedFarEnough = !lastOrigin ||
+            this.distanceMeters(lastOrigin.lat, lastOrigin.lng, s.latitude, s.longitude) > 50;
+
+        if (!destChanged && !movedFarEnough) return;
 
         this.lastDestination.set(s.surveyorId, destKey);
+        this.lastRouteOrigin.set(s.surveyorId, { lat: s.latitude, lng: s.longitude });
 
         this.drawRoute(
             s.surveyorId,
             { lat: s.latitude, lng: s.longitude },
-            {
-                lat: assignedCase!.latitude,
-                lng: assignedCase!.longitude,
-            }
+            { lat: assignedCase!.latitude, lng: assignedCase!.longitude }
         );
+    }
+
+    private distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
     private removeRoute(surveyorId: string): void {
         const route = this.routePolylines.get(surveyorId);
@@ -236,6 +250,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.routeCache.delete(surveyorId);
         }
         this.routePaths.delete(surveyorId);
+        this.lastRouteOrigin.delete(surveyorId);
     }
 
     private extractPath(result: google.maps.DirectionsResult): google.maps.LatLng[] {
@@ -412,6 +427,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
+    }
+
+    private syncAllRoutes(): void {
+        if (!this.map) return;
+        for (const s of this._surveyors) {
+            if ((s.assignedCaseCount ?? 0) > 0) {
+                this.syncSurveyorRoute(s);
+            }
+        }
     }
 
     private popupLoadedSurveyorId: string | null = null;

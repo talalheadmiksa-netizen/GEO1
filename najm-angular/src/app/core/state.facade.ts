@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, NgZone, inject } from '@angular/core';
 import { BehaviorSubject, combineLatest, firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { DashboardMetrics, FiltersModel, CaseItem, Surveyor, LatLongCoordinate, PagedResult } from '../models/domain.models';
@@ -12,6 +12,7 @@ export class StateFacade {
   private readonly api = inject(ApiService);
   private readonly localStorage = inject(LocalStorageService);
   private readonly signalr = inject(SignalRService);
+  private readonly ngZone = inject(NgZone);
 
   private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 0, caseCurrentPage: 1, surveyorCurrentPage: 1, caseTotalPages: 1, surveyorotalPages: 1 };
 
@@ -53,7 +54,9 @@ export class StateFacade {
     this.applyPagedSurveyors(surveyorsResult, 1);
     this.surveyorsLoading$.next(false);
     await this.signalr.connect();
-    this.signalr.messages$.subscribe((message) => this.applyRealtimeMessage(message));
+    this.signalr.messages$.subscribe((message) =>
+      this.ngZone.run(() => this.applyRealtimeMessage(message))
+    );
   }
 
   async applyFilters(): Promise<void> {
@@ -232,7 +235,7 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 

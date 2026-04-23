@@ -206,17 +206,17 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         ].includes(c.status);
     }
     private syncSurveyorRoute(s: Surveyor): void {
-        const assignedCase = this.getCaseBySurveyor(s.surveyorId);
+        const assignedCase = this.getCaseBySurveyor(s.id);
 
         if (!this.isCaseActiveForRouting(assignedCase)) {
-            this.removeRoute(s.surveyorId);
-            this.lastDestination.delete(s.surveyorId);
+            this.removeRoute(s.id);
+            this.lastDestination.delete(s.id);
             return;
         }
 
         const destKey = `${assignedCase!.latitude},${assignedCase!.longitude}`;
-        const lastDest = this.lastDestination.get(s.surveyorId);
-        const lastOrigin = this.lastRouteOrigin.get(s.surveyorId);
+        const lastDest = this.lastDestination.get(s.id);
+        const lastOrigin = this.lastRouteOrigin.get(s.id);
 
         const destChanged = lastDest !== destKey;
         const movedFarEnough = !lastOrigin ||
@@ -224,11 +224,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         if (!destChanged && !movedFarEnough) return;
 
-        this.lastDestination.set(s.surveyorId, destKey);
-        this.lastRouteOrigin.set(s.surveyorId, { lat: s.latitude, lng: s.longitude });
+        this.lastDestination.set(s.id, destKey);
+        this.lastRouteOrigin.set(s.id, { lat: s.latitude, lng: s.longitude });
 
         this.drawRoute(
-            s.surveyorId,
+            s.id,
             { lat: s.latitude, lng: s.longitude },
             { lat: assignedCase!.latitude, lng: assignedCase!.longitude }
         );
@@ -545,7 +545,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private async buildSurveyorRows(s: Surveyor): Promise<any[]> {
         try {
             const res = await firstValueFrom(
-                this.apiService.GetCasesBySurveyorId(s.surveyorId)
+                this.apiService.GetCasesBySurveyorId(s.id)
             );
             // map API response to your UI format if needed
             var data = res.map((item: any) => ({
@@ -587,7 +587,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private async renderSurveyors(): Promise<void> {
         if (!this.map) return;
 
-        const incoming = new Map(this._surveyors.map(s => [s.surveyorId, s]));
+        const incoming = new Map(this._surveyors.map(s => [s.id, s]));
 
         // 1. Remove missing surveyors
         for (const [id, marker] of this.surveyorMarkers.entries()) {
@@ -601,7 +601,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         for (const s of this._surveyors) {
             const newPos = new google.maps.LatLng(s.latitude, s.longitude);
 
-            let marker = this.surveyorMarkers.get(s.surveyorId);
+            let marker = this.surveyorMarkers.get(s.id);
             const iconUrl = this.getSurveyorIcon(s.vehicleType, s.status);
             const label = this.buildCaseLabel(s.assignedCaseCount ?? 0, s.status);
 
@@ -611,7 +611,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 marker.addClickListener(() =>
                     this.ngZone.run(() =>
                         this.openPopup(
-                            s.surveyorId,
+                            s.id,
                             marker!.getPosition(),
                             "surveyor",
                             s
@@ -619,7 +619,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     )
                 );
                 marker.setLabel(label);
-                this.surveyorMarkers.set(s.surveyorId, marker);
+                this.surveyorMarkers.set(s.id, marker);
             } else {
                 const current = marker.getPosition();
                 if (current.lat() !== s.latitude || current.lng() !== s.longitude) {
@@ -630,7 +630,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
 
             // Update direction rotation from stored route path
-            const bearing = this.getSurveyorBearing(s.surveyorId, newPos);
+            const bearing = this.getSurveyorBearing(s.id, newPos);
             if (bearing !== null) {
                 marker.setRotation(bearing);
             }
@@ -639,7 +639,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 this.syncSurveyorRoute(s);
             }
 
-            if (this.activeMarkerId === s.surveyorId && this.activeTracker) {
+            if (this.activeMarkerId === s.id && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
             }

@@ -111,7 +111,7 @@ public static class CacheMapperExtension
             new("SubzoneId", surveyorDto.SubzoneId),
             new("SubZoneNameAr", surveyorDto.SubZoneNameAr ?? string.Empty),
             new("SubZoneNameEn", surveyorDto.SubZoneNameEn ?? string.Empty),
-            new("LastLocationUpdateUtc", surveyorDto.LastLocationUpdateUtc.ToString("O")),
+            new("LastLocationUpdateUtc", surveyorDto.LastLocationUpdateUtc?.ToString("O")),
         };
     }
 }

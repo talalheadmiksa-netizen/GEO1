@@ -17,7 +17,7 @@ export class StateFacade {
   private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 0, caseCurrentPage: 1, surveyorCurrentPage: 1, caseTotalPages: 1, surveyorotalPages: 1 };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
-  readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString() });
+  readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString(), assignedSurveyors: 0, offlineSurveyors: 0 });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
   readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({ lat: 24.7136, long: 46.6753 });
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
@@ -235,13 +235,13 @@ export class StateFacade {
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x);
+    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
   private async applySurveyorEvent(msg: SurveyorEventMessage): Promise<void> {
     var surveyors = this.surveyors$.value;
-    const updated = this.surveyors$.value.find((x) => x.surveyorId === msg.SurveyorId);
+    const updated = this.surveyors$.value.find((x) => x.id === msg.SurveyorId);
     let updateStatus = msg.Status | msg.NewStatus;
 
     const matchesFilters =
@@ -253,7 +253,7 @@ export class StateFacade {
 
 
     if (updated) {
-      this.surveyors$.next(this.surveyors$.value.map((x) => x.surveyorId === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, VehicleType: msg.VehicleType }) : x));
       return;
     }
     else {
@@ -261,7 +261,7 @@ export class StateFacade {
 
 
       const newSurveyor: Surveyor = {
-        surveyorId: msg.SurveyorId,
+        id: msg.SurveyorId,
         name: msg.SurveyorId,
         status: updateStatus,
         vehicleType: msg.VehicleType,

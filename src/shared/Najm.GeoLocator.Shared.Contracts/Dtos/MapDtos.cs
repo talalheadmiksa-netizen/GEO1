@@ -31,7 +31,7 @@ public class SurveyorMapDto
     public int SubzoneId { get; set; }
     public string SubZoneNameAr { get; set; } = string.Empty;
     public string SubZoneNameEn { get; set; } = string.Empty; 
-    public DateTime LastLocationUpdateUtc { get; set; } 
+    public DateTime? LastLocationUpdateUtc { get; set; } 
 }
   
 public class SurveyorCaseMapDto

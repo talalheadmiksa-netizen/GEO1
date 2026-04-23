@@ -25,8 +25,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId);
-            if (cachedCase != null) return cachedCase;
+            //var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId);
+            //if (cachedCase != null) return cachedCase;
 
             return await dbContext.Surveyors
                 .AsNoTracking()

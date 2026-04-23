@@ -49,15 +49,15 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                 EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
             })
-            .OrderByDescending(c=>c.CaseType)
+            .OrderByDescending(c => c.CaseType)
             .ToListAsync();
         }
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
-        { 
-            var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter); 
-            if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
-                return pagedCachedCases;
+        {
+            //var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter);
+            //if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
+            //    return pagedCachedCases;
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
@@ -103,7 +103,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 Items = items
             };
         }
-           
+
         public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
         {
             var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
@@ -143,7 +143,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
         {
             var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
-            if (cachedCases != null) return cachedCases;
+            if (cachedCases != null && cachedCases?.Count != 0) return cachedCases;
 
             return await dbContext.Cases
                 .AsNoTracking()
@@ -169,7 +169,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             dbContext.Cases.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto()); 
+            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto());
             var evt = new EventEnvelope<CaseEventPayload>
             {
                 EventType = EventTypes.CaseCreated,
@@ -197,10 +197,10 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken)
         {
-            var caseDto = await GetCaseDetailsAsync(request.CaseId); 
+            var caseDto = await GetCaseDetailsAsync(request.CaseId);
             if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
-            
+
             var entity = caseDto.ToCaseEntity();
             entity.AssignedSurveyorId = request.SurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
@@ -240,8 +240,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
             var caseDto = await GetCaseDetailsAsync(request.CaseId);
             if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
-            
-            var entity = caseDto.ToCaseEntity(); 
+
+            var entity = caseDto.ToCaseEntity();
             var previousSurveyorId = entity.AssignedSurveyorId;
             entity.AssignedSurveyorId = request.NewSurveyorId;
             entity.AssignmentTimeUtc = DateTime.UtcNow;
@@ -267,7 +267,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     CreatedTimeUtc = DateTime.UtcNow,
                     CaseType = entity.CaseType,
                     AssignedSurveyorId = entity.AssignedSurveyorId,
-                    AssignedSurveyorName= entity.AssignedSurveyorId,
+                    AssignedSurveyorName = entity.AssignedSurveyorId,
                     ReasonCode = request.ReasonCode,
                     CityId = entity.CityId,
                     ZoneId = entity.ZoneId,
@@ -337,7 +337,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             if (filter.ToDateUtc.HasValue)
                 query = query.Where(c => c.CreatedTimeUtc <= filter.ToDateUtc.Value);
-            
+
 
 
             return query;
@@ -345,6 +345,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
 
         #endregion
-         
+
     }
 }

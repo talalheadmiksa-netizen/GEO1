@@ -59,7 +59,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             };
             this.highlightedSurveyorId = value.selectedSurveyorId;
             if (value.selectedSurveyorId) {
-                this.refreshAllRouteStyles();
+                debugger;
+                let surveyor = this._surveyors.find(s => s.id == value.selectedSurveyorId);
+                if (surveyor) {
+                    this.syncSurveyorRoute(surveyor);
+                    this.refreshAllRouteStyles();
+                }
                 zoom = 16;
             }
             this.map.panTo(newCenter);   // smooth move
@@ -76,7 +81,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     @Input() set cases(value: CaseItem[]) {
         this._cases = value;
         this.renderCases();
-        this.syncAllRoutes();
     }
     @Output() readonly caseAction = new EventEmitter<CaseItem>();
     private readonly mapsService = inject(GoogleMapsService);
@@ -429,14 +433,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
     }
 
-    private syncAllRoutes(): void {
-        if (!this.map) return;
-        for (const s of this._surveyors) {
-            if ((s.assignedCaseCount ?? 0) > 0) {
-                this.syncSurveyorRoute(s);
-            }
-        }
-    }
+    // private syncAllRoutes(): void {
+    //     if (!this.map) return;
+    //     for (const s of this._surveyors) {
+    //         if ((s.assignedCaseCount ?? 0) > 0) {
+    //             this.syncSurveyorRoute(s);
+    //         }
+    //     }
+    // }
 
     private popupLoadedSurveyorId: string | null = null;
 
@@ -479,27 +483,27 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         });
         this.activeTracker.setMap(this.map);
     }
-  caseColor(type: number, status: number): string {
-    const colors: Record<number, Record<number, string>> = {
-        1: { // NORMAL
-            1: "#edb623",
-            2: "#1f88e9",
-            3: "#6a4ade",
-            4: "#33835c",
-            5: "#ef4444",
-            6: "#333333",
-        },
-        2: { // RMS
-            1: "#d946ef",
-            2: "#3b82f6",
-            3: "#8b5cf6",
-            4: "#10b981",
-            5: "#6b7280",
-        }
-    };
+    caseColor(type: number, status: number): string {
+        const colors: Record<number, Record<number, string>> = {
+            1: { // NORMAL
+                1: "#edb623",
+                2: "#1f88e9",
+                3: "#6a4ade",
+                4: "#33835c",
+                5: "#ef4444",
+                6: "#333333",
+            },
+            2: { // RMS
+                1: "#d946ef",
+                2: "#3b82f6",
+                3: "#8b5cf6",
+                4: "#10b981",
+                5: "#6b7280",
+            }
+        };
 
-    return colors[type]?.[status] ?? "#333333";
-}
+        return colors[type]?.[status] ?? "#333333";
+    }
     surveyorColor(status: number): string {
         const m: Record<number, string> = {
             1: "#16a34a",
@@ -594,7 +598,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             if (!incoming.has(id)) {
                 marker.setMap(null);
                 this.surveyorMarkers.delete(id);
-                this.removeRoute(id);
+                // this.removeRoute(id);
             }
         }
 
@@ -635,9 +639,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 marker.setRotation(bearing);
             }
 
-            if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0) {
-                this.syncSurveyorRoute(s);
-            }
+            // if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0) {
+            //     this.syncSurveyorRoute(s);
+            // }
 
             if (this.activeMarkerId === s.id && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
@@ -711,12 +715,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                     optimized: true,
                 });
                 marker.addListener("click", () =>
-                   this.openPopup(
-                            c.id,
-                            marker!.getPosition()!, // ✅ always fresh position
-                            "case",
-                            c
-                        )
+                    this.openPopup(
+                        c.id,
+                        marker!.getPosition()!, // ✅ always fresh position
+                        "case",
+                        c
+                    )
                 );
 
                 this.caseMarkers.set(c.id, marker);

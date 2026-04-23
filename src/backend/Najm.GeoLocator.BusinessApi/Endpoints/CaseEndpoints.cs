@@ -39,12 +39,19 @@ public static class CaseEndpoints
         {
             var result = await service.GetCasesPaginationAsync(filter);
             return Results.Ok(result);
-        }); 
+        });
 
-        group.MapGet("/Details/{id}", (string id, ICaseMapService s) => s.GetCaseDetailsAsync(id));
+        group.MapGet("/Details/{id}", async (string id, ICaseMapService service) =>
+        {
+            var result = await service.GetCaseDetailsAsync(id);
+            return Results.Ok(result);
+        });
+        group.MapGet("/GetCasesBySurveyorId/{id}", async (string id, ICaseMapService service) =>
+        {
+           var result = await service.GetCasesBySurveyorIdAsync(id);
+            return Results.Ok(result);
+        });
 
-        group.MapGet("/GetCasesBySurveyorId/{id}", (string id, ICaseMapService service) 
-            => service.GetCasesBySurveyorIdAsync(id));
 
         group.MapGet("/GetCaseTypesLookups", () =>
         {

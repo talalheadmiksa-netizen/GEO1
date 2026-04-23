@@ -13,6 +13,7 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             string zoneNameAr = "", string zoneNameEn = "",
             string subZoneNameAr = "", string subZoneNameEn = "")
         {
+
             return new CaseMapDto
             {
                 Id = entity.Id,
@@ -36,13 +37,12 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 SubzoneId = entity.SubzoneId,
                 SubZoneNameAr = subZoneNameAr,
                 SubZoneNameEn = subZoneNameEn,
-                EtaMinutes = entity.AssignmentTimeUtc != null ? 
-                     EF.Functions.DateDiffMinute(entity.CreatedTimeUtc, entity.AssignmentTimeUtc.Value) : 0,
+                EtaMinutes = entity.AssignmentTimeUtc != null ? (int)(entity.AssignmentTimeUtc.Value - entity.CreatedTimeUtc).TotalMinutes : 0,
             };
 
         }
 
-        public static CaseEntity  ToCaseEntity(this CaseMapDto caseDto)
+        public static CaseEntity ToCaseEntity(this CaseMapDto caseDto)
         {
             return new CaseEntity
             {
@@ -50,24 +50,18 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 CaseNumber = caseDto.CaseNumber,
                 CaseType = (CaseType)caseDto.CaseType,
                 Status = (CaseStatus)caseDto.Status,
-                AssignedSurveyorId = caseDto.AssignedSurveyorId!, 
+                AssignedSurveyorId = caseDto.AssignedSurveyorId!,
                 Latitude = caseDto.Latitude,
                 Longitude = caseDto.Longitude,
                 CreatedTimeUtc = caseDto.RegistrationTimeUtc,
                 AssignmentTimeUtc = caseDto.AssignmentTimeUtc,
                 ArrivalTimeUtc = caseDto.ArrivalTimeUtc,
                 ClosedTimeUtc = caseDto.ClosedTimeUtc,
-                CityId = caseDto.CityId, 
-                ZoneId = caseDto.ZoneId, 
+                CityId = caseDto.CityId,
+                ZoneId = caseDto.ZoneId,
                 SubzoneId = caseDto.SubzoneId
             };
 
         }
-    
-    
-    
-    
-    
-    
     }
 }

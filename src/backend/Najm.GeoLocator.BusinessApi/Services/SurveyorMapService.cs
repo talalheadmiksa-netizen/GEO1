@@ -10,7 +10,6 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
-using Najm.GeoLocator.Shared.Data.Extensions;
 
 namespace Najm.GeoLocator.BusinessApi.Services
 {
@@ -25,8 +24,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            //var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId);
-            //if (cachedCase != null) return cachedCase;
+            var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId);
+            if (cachedCase != null) return cachedCase;
 
             return await dbContext.Surveyors
                 .AsNoTracking()
@@ -56,7 +55,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
             var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter);
-            if (cachedSurveyors != null) return cachedSurveyors;
+            if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
 
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
 
@@ -86,7 +85,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
             var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter);
-            if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount != 0)
+            if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
                 return pagedCachedSurveyors;
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;

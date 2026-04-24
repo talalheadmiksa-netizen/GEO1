@@ -39,7 +39,10 @@ public class CaseCacheRepository(
                 _ = transaction.SortedSetAddAsync(RedisKeyBuilder.CasesByCaseNumber(caseDto.CaseNumber), caseDto.Id, score);
 
             if (!string.IsNullOrWhiteSpace(caseDto.AssignedSurveyorId))
+            {
                 _ = transaction.SortedSetAddAsync(RedisKeyBuilder.CasesBySurveyor(caseDto.AssignedSurveyorId), caseDto.Id, score);
+                _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsWithCases(), caseDto.AssignedSurveyorId, score); 
+            }
             
             // 3. Remove from Old Indexes if changed
             if (oldCase != null)
@@ -59,7 +62,14 @@ public class CaseCacheRepository(
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesByCaseNumber(oldCase.CaseNumber), caseDto.Id);
 
                 if (!string.IsNullOrWhiteSpace(oldCase.AssignedSurveyorId) && oldCase.AssignedSurveyorId != caseDto.AssignedSurveyorId)
+                {
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesBySurveyor(oldCase.AssignedSurveyorId), caseDto.Id);
+                      
+                    // Check if surveyor still has any other cases
+                    var remainingCases = await _db.SortedSetLengthAsync(RedisKeyBuilder.CasesBySurveyor(oldCase.AssignedSurveyorId));
+                    if (remainingCases <= 1) 
+                        _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsWithCases(), oldCase.AssignedSurveyorId); 
+                }
             } 
             var committed = await transaction.ExecuteAsync(); 
         }

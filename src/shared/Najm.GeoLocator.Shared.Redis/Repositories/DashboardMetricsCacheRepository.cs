@@ -29,16 +29,16 @@ public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionF
         var activeSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Active));
         var offlineSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Offline));
         var breakSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.OnBreak));
-        //var assignedSurveyors = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Active));
+        var assignedSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsWithCases()); 
         var totalCasesTask = batch.SortedSetLengthAsync(RedisKeyBuilder.AllCasesIds());
         var metricTask = batch.HashGetAllAsync(RedisKeyBuilder.DashboardMetrics());
-
         batch.Execute();
 
         var totalSurveyors = await totalSurveyorsTask;
         var activeSurveyors = await activeSurveyorsTask;
         var offlineSurveyors = await offlineSurveyorsTask;
         var breakSurveyors = await breakSurveyorsTask;
+        var assignedSurveyors= await assignedSurveyorsTask;
         var totalCases = await totalCasesTask;
         var metricValues = await metricTask;
 
@@ -51,7 +51,7 @@ public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionF
             ActiveSurveyors = (int)activeSurveyors,
             OfflineSurveyors = (int)offlineSurveyors,
             OnBreakSurveyors = (int)breakSurveyors,
-            AssignedSurveyors = 0,
+            AssignedSurveyors = (int)assignedSurveyors,
             TotalCases = (int)totalCases,
             AverageResponseTimeSeconds = avgResponseTime.Value.HasValue ? (int)avgResponseTime.Value : 0,
             LastUpdatedUtc = DateTime.TryParse(lastUpdated.Value, out var dt) ? dt : DateTime.UtcNow

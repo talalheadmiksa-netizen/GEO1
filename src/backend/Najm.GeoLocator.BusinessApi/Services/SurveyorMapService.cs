@@ -24,7 +24,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId);
+            var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
             if (cachedCase != null) return cachedCase;
 
             return await dbContext.Surveyors
@@ -47,14 +47,14 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     SubzoneId = s.SubzoneId,
                     SubZoneNameAr = s.Subzone.ArabicName,
                     SubZoneNameEn = s.Subzone.EnglishName,
-                    AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                    AssignedCaseCount = s.Cases.Count()
                 })
                 .FirstOrDefaultAsync();
         }
 
         public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
-            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter);
+            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
             if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
 
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
@@ -77,14 +77,14 @@ namespace Najm.GeoLocator.BusinessApi.Services
                                 SubzoneId = s.SubzoneId,
                                 SubZoneNameAr = s.Subzone.ArabicName,
                                 SubZoneNameEn = s.Subzone.EnglishName,
-                                AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                                AssignedCaseCount = s.Cases.Count()
                             })
                             .ToListAsync();
         }
 
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
-            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter);
+            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter, true);
             if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
                 return pagedCachedSurveyors;
 
@@ -118,7 +118,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     SubzoneId = s.SubzoneId,
                     SubZoneNameAr = s.Subzone.ArabicName,
                     SubZoneNameEn = s.Subzone.EnglishName,
-                    AssignedCaseCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned)
+                    AssignedCaseCount = s.Cases.Count()
                 })
                 .ToListAsync();
 
@@ -130,25 +130,36 @@ namespace Najm.GeoLocator.BusinessApi.Services
         }
 
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
-        {  
-            var assignedSurveyorId = await dbContext.Cases.AsNoTracking()
-                                            .Where(c => c.Id == caseId)
-                                            .Select(c => c.AssignedSurveyorId)
-                                            .FirstOrDefaultAsync();
+        { 
+            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
+            {
+                Status = (int)SurveyorStatus.Active
+            }, true);
+            if (cachedSurveyors != null && cachedSurveyors.Count > 0)
+            { 
+                return cachedSurveyors.Select(s => new ReassignmentCandidateDto
+                {
+                    SurveyorId = s.Id,
+                    SurveyorName = s.Name,
+                    ActiveCasesCount = s.AssignedCaseCount,
+                    DistanceToCaseKm = 0,
+                    Status = s.Status
+                })
+                .OrderBy(x => x.ActiveCasesCount)
+                .ToList();
+            } 
 
             return await dbContext.Surveyors
                 .AsNoTracking()
-                .Where(s => s.Status == SurveyorStatus.Active
-                       && (string.IsNullOrEmpty(assignedSurveyorId) || s.Id != assignedSurveyorId))
+                .Where(s => s.Status == SurveyorStatus.Active)
                 .Select(s => new ReassignmentCandidateDto
                 {
                     SurveyorId = s.Id,
                     SurveyorName = s.Name,
-                    ActiveCasesCount = s.Cases.Count(c => c.Status == CaseStatus.Assigned),
+                    ActiveCasesCount = s.Cases.Count(),
                     DistanceToCaseKm = 0,
                     Status = (int)s.Status
-                })
-                //.OrderBy(x => x.DistanceToCaseKm).ThenBy(x => x.ActiveCasesCount)
+                }) 
                 .OrderBy(x => x.ActiveCasesCount)
                 .ToListAsync();
         }

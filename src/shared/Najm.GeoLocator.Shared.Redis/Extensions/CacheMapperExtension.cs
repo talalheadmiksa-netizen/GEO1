@@ -67,15 +67,15 @@ public static class CacheMapperExtension
 
 
 
-    public static SurveyorMapDto ToSurveyorMapDto(this HashEntry[] values) 
+    public static SurveyorMapDto ToSurveyorMapDto(this HashEntry[] values, Dictionary<string, long>? casesCountPerSurveyorIds = null)
     {
+        var surveyorId = values.FirstOrDefault(x => x.Name == "SurveyorId").Value;
         return new SurveyorMapDto
         {
-            Id = values.FirstOrDefault(x => x.Name == "SurveyorId").Value!,
+            Id = surveyorId!,
             Name = values.FirstOrDefault(x => x.Name == "Name").Value!,
             Status = (int)values.FirstOrDefault(x => x.Name == "Status").Value,
             VehicleType = (int)values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
-            AssignedCaseCount = (int)values.FirstOrDefault(x => x.Name == "AssignedCaseCount").Value,
             Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
             Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
             CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
@@ -88,6 +88,7 @@ public static class CacheMapperExtension
             SubZoneNameAr = values.FirstOrDefault(x => x.Name == "SubZoneNameAr").Value!,
             SubZoneNameEn = values.FirstOrDefault(x => x.Name == "SubZoneNameEn").Value!,
             LastLocationUpdateUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var res) ? res : null, 
+            AssignedCaseCount = (int)(casesCountPerSurveyorIds?.GetValueOrDefault(surveyorId!) ?? 0),
         };
     }
 
@@ -99,7 +100,7 @@ public static class CacheMapperExtension
             new("Name", surveyorDto.Name),
             new("Status", (int)surveyorDto.Status),
             new("VehicleType", surveyorDto.VehicleType),
-            new("AssignedCaseCount", surveyorDto.AssignedCaseCount),
+            //new("AssignedCaseCount", surveyorDto.AssignedCaseCount),
             new("Latitude", surveyorDto.Latitude),
             new("Longitude", surveyorDto.Longitude),
             new("CityId", surveyorDto.CityId),

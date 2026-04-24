@@ -6,7 +6,6 @@ import { FilterPanelComponent } from '../features/filters/filter-panel.component
 import { MapViewComponent } from '../features/map-view/map-view.component';
 import { CasesTabComponent } from '../features/cases/cases-tab.component';
 import { SurveyorsTabComponent } from '../features/surveyors/surveyors-tab.component';
-import { LegendTabComponent } from '../features/legend/legend-tab.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
@@ -24,7 +23,7 @@ import { CasesService } from '../features/cases/services/cases.service';
   imports: [
     CommonModule, AsyncPipe,
     DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
-    CasesTabComponent, SurveyorsTabComponent, LegendTabComponent,
+    CasesTabComponent, SurveyorsTabComponent,
     SidebarComponent
   ],
   template: `
@@ -104,11 +103,6 @@ import { CasesService } from '../features/cases/services/cases.service';
                 [surveyors]="state.surveyors$.value"
                 [cases]="state.cases$.value" />
             </section>
-
-            <!-- Legend strip -->
-            <div class="dash-legend px-5 py-3 border-t border-gray-100">
-              <app-legend-tab />
-            </div>
           </div>
 
           <!-- Bottom: Cases | Surveyors side by side -->
@@ -118,7 +112,7 @@ import { CasesService } from '../features/cases/services/cases.service';
               <app-cases-tab
                 [cases]="(state.cases$ | async) ?? []"
                 [loading]="(state.casesLoading$ | async) ?? true"
-                [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
+                [totalCount]="(state.cases$ | async)?.length ?? 0"
                 [showPagination]="false"
                 (emitSearch)="onCasesSearch($event)" />
             </div>
@@ -127,7 +121,7 @@ import { CasesService } from '../features/cases/services/cases.service';
               <app-surveyors-tab
                 [surveyors]="(state.surveyors$ | async) ?? []"
                 [loading]="(state.surveyorsLoading$ | async) ?? true"
-                [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
+                [totalCount]="(state.surveyors$ | async)?.length ?? 0"
                 [showPagination]="false"
                 (emitSearch)="onSurveyorsSearch($event)" />
             </div>
@@ -260,21 +254,6 @@ export class GeoLocatorPageComponent implements OnInit {
     await this.state.applySurveyorsFilter(query);
   }
 
-  async onCasesPageChange(page: number): Promise<void> {
-    await this.state.changeCasesPage(page);
-  }
-
-  async onSurveyorsPageChange(page: number): Promise<void> {
-    await this.state.changeSurveyorsPage(page);
-  }
-
-  async onCasesPageSizeChange(pageSize: number): Promise<void> {
-    await this.state.changeCasesPageSize(pageSize);
-  }
-
-  async onSurveyorsPageSizeChange(pageSize: number): Promise<void> {
-    await this.state.changeSurveyorsPageSize(pageSize);
-  }
 
   async onReset(): Promise<void> {
     this.state.initDefaultFilters();

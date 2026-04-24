@@ -63,7 +63,6 @@ export class AvailableSurveyorsComponent implements OnInit {
     this.loadingRows[row] = true;
     this.disabled = true;
     const selectedSurveyor = row;
-    debugger;
     const payload = {
       caseId: this.caseId,
       surveyorId: selectedSurveyor.surveyorId,

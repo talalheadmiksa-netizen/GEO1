@@ -3,6 +3,7 @@
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "FUNCTIONS_WORKER_PROCESS_COUNT": "1",
     "EventHub:ConnectionString": "Endpoint=sb://najm-poc-eventhub.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=ZcYB4+qCI8pd5IiTBkjsf4jMztXfEtsDq+AEhBTETMs=",
     "EventHub:SurveyorLocationHubName": "eh-surveyor-location",
     "EventHub:SurveyorEventHubName": "eh-surveyor-event",

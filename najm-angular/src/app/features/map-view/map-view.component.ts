@@ -598,7 +598,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             if (!incoming.has(id)) {
                 marker.setMap(null);
                 this.surveyorMarkers.delete(id);
-                // this.removeRoute(id);
+                 this.removeRoute(id);
             }
         }
 

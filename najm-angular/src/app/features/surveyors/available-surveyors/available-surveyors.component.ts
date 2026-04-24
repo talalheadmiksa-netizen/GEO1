@@ -52,12 +52,9 @@ export class AvailableSurveyorsComponent implements OnInit {
   public columns: TableColumn[] = [];
 
   public ngOnInit(): void {
-    this.getAvailableSurveyors();
-
-    this.columns = AVAILABLE_SURVEYORS_COLUMNS(this.statusTpl, this.actionsTpl);
-
-    this.isAssigned =
-      this.data.assigned === this.AssignStatus.Assign ? true : false;
+    this.getAvailableSurveyors(); 
+    this.columns = AVAILABLE_SURVEYORS_COLUMNS(this.statusTpl, this.actionsTpl); 
+    this.isAssigned = this.data.assigned === this.AssignStatus.Assign ? true : false;
   }
 
   private getAvailableSurveyors() {

@@ -49,7 +49,7 @@ statusTpl:any,
   actionsTpl:any
 ): TableColumn[] => [
   {
-    key: 'surveyorName',
+    key: 'surveyorId',
     label: 'Name',
   
   },

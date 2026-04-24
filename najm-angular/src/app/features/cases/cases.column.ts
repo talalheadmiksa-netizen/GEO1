@@ -25,7 +25,7 @@ export const CASES_COLUMNS = (
       template: typepl
     },
     {
-      key: 'assignedSurveyorName',
+      key: 'assignedSurveyorId',
       label: 'Surveyor'
     },
     {

@@ -41,6 +41,8 @@ public class SurveyorEventProcessorFunction(
                         Id = payload.SurveyorId,
                         Name = payload.SurveyorId,
                         VehicleType = payload.VehicleType,
+                        Longitude = payload.Longitude,
+                        Latitude = payload.Latitude
                     };
                     dbContext.Surveyors.Add(surveyor);
                 }
@@ -70,10 +72,10 @@ public class SurveyorEventProcessorFunction(
                 logger.LogInformation("Processed surveyor event for {SurveyorId}.", payload.SurveyorId);
             }
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             logger.LogError(ex, "Error processing surveyor events.");
         }
-     
+
     }
 }

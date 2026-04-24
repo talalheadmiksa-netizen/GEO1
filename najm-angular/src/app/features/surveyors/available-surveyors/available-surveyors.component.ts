@@ -53,14 +53,16 @@ export class AvailableSurveyorsComponent implements OnInit {
   private getAvailableSurveyors() {
     this.surveyorsService.getAvailableSurveyors(this.caseId).subscribe({
       next: (result: AvailableSurveyor[]) => {
-        this.availableSurveyors = result;
-
+        const currentSurveyorId = this.data.selectedCase.assignedSurveyorId;
+        this.availableSurveyors = currentSurveyorId
+          ? result.filter(s => s.surveyorId !== currentSurveyorId)
+          : result;
       }
     })
   }
 
   public assignToCase(row: any) {
-    this.loadingRows[row] = true;
+    this.loadingRows[row.surveyorId] = true;
     this.disabled = true;
     const selectedSurveyor = row;
     const payload = {
@@ -68,23 +70,25 @@ export class AvailableSurveyorsComponent implements OnInit {
       surveyorId: selectedSurveyor.surveyorId,
       newSurveyorId: selectedSurveyor.surveyorId
     }
-    const api$ = this.isAssigned ? this.caseServices.reAssignCase(payload) : this.caseServices.reAssignCase(payload);
+    const api$ = this.isAssigned
+      ? this.caseServices.reAssignCase(payload)
+      : this.caseServices.assignCase({ caseId: this.caseId, surveyorId: selectedSurveyor.surveyorId })
 
     api$.subscribe({
       next: (result: any) => {
         this.disabled = true;
         this.modalRef.close({
-          surveyorName: selectedSurveyor.name,
-          surveyorId: selectedSurveyor.id
+          surveyorName: selectedSurveyor.surveyorName,
+          surveyorId: selectedSurveyor.surveyorId
         });
       },
       error: (error: Error) => {
         this.disabled = false;
         console.error(error.message)
       },
-       complete: () => {
-      this.loadingRows[row.surveyorId] = false;
-    }
+      complete: () => {
+        this.loadingRows[row.surveyorId] = false;
+      }
     })
 
 

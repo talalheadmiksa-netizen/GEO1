@@ -8,8 +8,11 @@ public static class RedisKeyBuilder
     // Sorted Sets (score = creation timestamp for stable ordering)
     public static string AllSurveyorsIds() => "surveyors:all";
     public static string SurveyorsByStatus(int status) => $"surveyors:status:{status}";
+    public static string SurveyorsByVehicleType (int vehicleType) => $"surveyors:vehicleType:{vehicleType}";
     public static string SurveyorsByName(string name) => $"surveyors:name:{name}";
     public static string SurveyorsByCity(int cityId) => $"surveyors:city:{cityId}";
+    public static string SurveyorsByZone(int zoneId) => $"surveyors:zone:{zoneId}";
+    public static string SurveyorsBySubzone(int subzoneId) => $"surveyors:subzone:{subzoneId}";  
 
     // Temp key for intersect results (TTL-based, per-request)
     public static string TempSurveyorsFilter(string token) => $"temp:surveyors:filter:{token}";

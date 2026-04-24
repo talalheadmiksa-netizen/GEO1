@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpRequestService } from '../../../core/services/http-request.service';
 import { Observable } from 'rxjs/internal/Observable';
 import { map } from 'rxjs';
-import { LocationOption, City } from '../../../models/domain.models';
+import { CaseItem, LocationOption, City, PagedResult } from '../../../models/domain.models';
 
 export interface GetCasesParams {
   cityId?: number;
@@ -10,6 +10,17 @@ export interface GetCasesParams {
   subZoneId?: number;
   caseType?: string | number;
   caseNumber?: string;
+}
+
+export interface GetCasesPaginatedParams {
+  cityId?: number;
+  zoneId?: number;
+  subZoneId?: number;
+  caseType?: number;
+  status?: number;
+  search?: string;
+  pageNumber?: number;
+  pageSize?: number;
 }
 
 @Injectable({
@@ -41,5 +52,12 @@ export class CasesService {
 
   getCasesType(): Observable<LocationOption[]> {
     return this.http.get<LocationOption[]>('/cases/GetCaseTypesLookups')
+  }
+
+  getCasesPaginated(params: GetCasesPaginatedParams): Observable<PagedResult<CaseItem>> {
+    const cleaned = Object.fromEntries(
+      Object.entries(params).filter(([_, v]) => v != null && v !== '')
+    );
+    return this.http.post<PagedResult<CaseItem>>('/cases/GetPagination', cleaned);
   }
 }

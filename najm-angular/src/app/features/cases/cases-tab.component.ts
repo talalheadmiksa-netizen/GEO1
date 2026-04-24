@@ -35,7 +35,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
         </app-shared-table>
       </div>
 
-      <div class="px-5 pb-3">
+      <div *ngIf="showPagination" class="px-5 pb-3">
         <app-pagenation
           [currentPage]="currentPage"
           [totalPages]="totalPages"
@@ -84,6 +84,9 @@ export class CasesTabComponent implements OnInit {
   @Input() totalCount: number = 0;
   @Input() pageSize: number = 1;
 
+  @Input() showPagination = true;
+  @Input() clickableCaseNumber = true;
+
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();
@@ -98,7 +101,8 @@ export class CasesTabComponent implements OnInit {
     this.columns = CASES_COLUMNS(
       this.openCase.bind(this),
       this.statusTpl,
-      this.typeTpl
+      this.typeTpl,
+      this.clickableCaseNumber
     );
   }
 

@@ -137,7 +137,12 @@ export interface TableColumn<T = any> {
   `,
 })
 export class SharedTableComponent {
-  @Input() data: any[] = [];
+  private _data: any[] = [];
+
+  @Input()
+  set data(value: any[]) { this._data = value ?? []; }
+  get data(): any[] { return this._data; }
+
   @Input() columns: TableColumn<any>[] = [];
   @Input() loading = false;
   @Input() skeletonCount = 6;

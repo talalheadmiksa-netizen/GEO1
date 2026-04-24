@@ -42,7 +42,7 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
         </app-shared-table>
       </div>
 
-      <div class="px-5 pb-3">
+      <div *ngIf="showPagination" class="px-5 pb-3">
         <app-pagenation
           [currentPage]="page"
           [totalPages]="totalPages"
@@ -88,6 +88,7 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
 
         <!-- Map Icon -->
         <button
+          *ngIf="showMapAction"
           class="text-green-600 hover:text-green-800"
           (click)="viewInMap(row)"
           title="Show on map"
@@ -127,6 +128,10 @@ export class SurveyorsTabComponent {
   @Input() totalCount: number = 0;
   @Input() pageSize: number = 1;
 
+  @Input() showPagination = true;
+  @Input() clickableName = true;
+  @Input() showMapAction = true;
+
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();
@@ -154,7 +159,9 @@ export class SurveyorsTabComponent {
     this.columns = SURVEYORS_COLUMNS(
       this.viewInMap.bind(this),
       this.statusTpl,
-      this.actionsTpl, this.vehicleType
+      this.actionsTpl,
+      this.vehicleType,
+      this.clickableName
     );
   }
 
@@ -169,7 +176,6 @@ export class SurveyorsTabComponent {
   }
 
   viewInMap(row: any) {
-    debugger;
     this.state.latLongCoordinate$.next({ selectedSurveyorId: row.id, lat: row.latitude, long: row.longitude });
     const mapElement = document.querySelector('app-map-view');
     if (mapElement) {

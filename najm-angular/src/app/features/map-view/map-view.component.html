@@ -12,6 +12,11 @@
   <div class="map-wrapper" #mapWrapper>
     <div #mapHost class="map-host"></div>
 
+    <!-- Legend toggle — sits on top of the map tiles -->
+    <div class="legend-anchor">
+      <app-legend-tab />
+    </div>
+
     <!-- popup-host is moved into mapHost on fullscreen so it stays on top -->
     <div #popupHost class="popup-host">
       <!-- ── Floating popup ────────────────────────────────────────── -->

@@ -15,8 +15,8 @@ public class SurveyorLocationSyncFunction
         _logger = logger;
     }
 
-    [Function("SurveyorLocationSyncFunction")]
-    public async Task Run([TimerTrigger("%Timer:SurveyorSyncSchedule%")] TimerInfo timerInfo, CancellationToken cancellationToken)
+    [Function("SurveyorLocationSyncFunction")] 
+    public async Task Run([TimerTrigger("0 */30 * * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
     {
         _logger.LogInformation("SurveyorLocationSyncFunction started at {Now}", DateTime.UtcNow);
         try

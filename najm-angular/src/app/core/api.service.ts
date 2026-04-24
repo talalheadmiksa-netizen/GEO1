@@ -12,6 +12,7 @@ import {
   Surveyor
 } from '../models/domain.models';
 import { SILENT_REQUEST } from './contextToken';
+import { AvailableSurveyor } from '../features/surveyors/models/available-surveyor.mode';
 
 export interface GeoFilterPayload {
   cityId?: number;
@@ -69,8 +70,8 @@ export class ApiService {
     );
   }
 
-  getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
-    return this.http.get<Surveyor[]>(
+  getAvailableSurveyors(caseId: string): Observable<AvailableSurveyor[]> {
+    return this.http.get<AvailableSurveyor[]>(
       this.url(`/surveyors/GetAvailableSurveyors/${caseId}`)
     );
   }

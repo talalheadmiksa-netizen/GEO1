@@ -54,7 +54,7 @@
   position: relative;
 }
 .map-host {
-  height: 540px;
+  height: 750px;
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -69,6 +69,13 @@
   top: 0;
   left: 0;
   pointer-events: none;
+}
+
+.legend-anchor {
+  position: absolute;
+  top: 54px;
+  right: 10px;
+  z-index: 10;
 }
 
 /* ── Floating popup ──────────────────────────────────────────────── */

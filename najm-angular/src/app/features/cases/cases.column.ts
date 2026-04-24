@@ -3,13 +3,14 @@ import { TableColumn } from '../../ui-system/shared-table.component';
 export const CASES_COLUMNS = (
   openCase: (row: any) => void,
   statusTpl: any,
-  typepl: any
+  typepl: any,
+  clickableCaseNumber = true
 ): TableColumn[] => [
     {
       key: 'caseNumber',
       label: 'Case',
-      clickable: true,
-      onClick: openCase
+      clickable: clickableCaseNumber,
+      onClick: clickableCaseNumber ? openCase : undefined
     },
     {
       key: 'status',
@@ -24,7 +25,7 @@ export const CASES_COLUMNS = (
       template: typepl
     },
     {
-      key: 'assignedSurveyorName',
+      key: 'assignedSurveyorId',
       label: 'Surveyor'
     },
     {

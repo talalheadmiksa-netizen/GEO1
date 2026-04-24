@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Najm.GeoLocator.Shared.Contracts.Dtos;
+﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Data.Entities;
 

@@ -5,6 +5,7 @@ import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_ICON_PATH, SURVEYOR_STATUS_MAP, SurveyorIconKey, } from "../../shared/constants/surveyor-status.map";
 import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, getCaseIconPath } from "../../shared/constants/case-status.map";
 import { SharedTableComponent, TableColumn, } from "../../ui-system/shared-table.component";
+import { LegendTabComponent } from "../legend/legend-tab.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
 import { ApiService } from "../../core/api.service";
@@ -30,7 +31,7 @@ interface SurveyorMarkerRef {
 @Component({
     selector: "app-map-view",
     standalone: true,
-    imports: [CommonModule, SharedTableComponent],
+    imports: [CommonModule, SharedTableComponent, LegendTabComponent],
     templateUrl: "./map-view.component.html",
     styleUrl: "./map-view.component.css"
 })
@@ -59,7 +60,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             };
             this.highlightedSurveyorId = value.selectedSurveyorId;
             if (value.selectedSurveyorId) {
-                debugger;
                 let surveyor = this._surveyors.find(s => s.id == value.selectedSurveyorId);
                 if (surveyor) {
                     this.syncSurveyorRoute(surveyor);
@@ -748,6 +748,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
     async assignToCase(selectedCase: CaseItem, assign: number) {
+        const wasAlreadyAssigned = selectedCase.status === CaseStatusEnum.Assigned;
+        const previousSurveyorId = selectedCase.assignedSurveyorId;
 
         const title = assign === this.AssignStatus.Assign ? `Assign ${selectedCase.caseNumber}` : `Re-assign ${selectedCase.caseNumber}`
         const modalRef = this.modal.open({
@@ -766,15 +768,38 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const caseId = this.selectedCase.id;
 
             this.selectedCase.status = 2;
-            this.selectedCase.assignedSurveyorId = result.id;
+            this.selectedCase.assignedSurveyorId = result.surveyorId; 
+            this.selectedCase.assignedSurveyorName = result.surveyorName;
+            this.caseFields = this.buildCaseFields(this.selectedCase);
 
             const c = this._cases.find(x => x.id === caseId);
             if (c) {
                 c.status = 2;
-                c.assignedSurveyorId = result.id;
+                c.assignedSurveyorId = result.surveyorId;
+                c.assignedSurveyorName = result.surveyorName;
             }
 
-            this.renderCases()
+            // Update cases$ so the dashboard cases table shows the new surveyor name
+            const updatedCases = this.state.cases$.value.map(sc =>
+                sc.id === caseId
+                    ? { ...sc, status: 2, assignedSurveyorId: result.surveyorId, assignedSurveyorName: result.surveyorName }
+                    : sc
+            );
+            this.state.cases$.next(updatedCases);
+
+            // Update surveyors$ to adjust assignedCaseCount for new and previous surveyor
+            const updatedSurveyors = this.state.surveyors$.value.map(sv => {
+                if (sv.id === result.surveyorId) {
+                    return { ...sv, assignedCaseCount: (sv.assignedCaseCount ?? 0) + 1 };
+                }
+                if (wasAlreadyAssigned && previousSurveyorId && sv.id === previousSurveyorId) {
+                    return { ...sv, assignedCaseCount: Math.max(0, (sv.assignedCaseCount ?? 1) - 1) };
+                }
+                return sv;
+            });
+            this.state.surveyors$.next(updatedSurveyors);
+
+            this.renderCases();
             this.animateCaseUpdate(caseId);
         }
     }

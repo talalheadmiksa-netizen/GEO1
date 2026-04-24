@@ -9,7 +9,8 @@ public interface ISurveyorCacheRepository
     Task UpsertAsync(SurveyorMapDto surveyorDto);
 
     //Read
-    Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId);
-    Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter);
-    Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter);
+    Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId, bool isCasesCountNeeded = false);
+    Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter, bool isCasesCountNeeded = false);
+    Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter, bool isCasesCountNeeded = false);
+    //Task<Dictionary<string, long>> GetCasesCountBySurveyorsIdsAsync(List<string> surveyorIds);
 }

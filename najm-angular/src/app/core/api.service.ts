@@ -12,6 +12,7 @@ import {
   Surveyor
 } from '../models/domain.models';
 import { SILENT_REQUEST } from './contextToken';
+import { AvailableSurveyor } from '../features/surveyors/models/available-surveyor.mode';
 
 export interface GeoFilterPayload {
   cityId?: number;
@@ -69,8 +70,8 @@ export class ApiService {
     );
   }
 
-  getAvailableSurveyors(caseId: string): Observable<Surveyor[]> {
-    return this.http.get<Surveyor[]>(
+  getAvailableSurveyors(caseId: string): Observable<AvailableSurveyor[]> {
+    return this.http.get<AvailableSurveyor[]>(
       this.url(`/surveyors/GetAvailableSurveyors/${caseId}`)
     );
   }
@@ -108,6 +109,24 @@ export class ApiService {
     else {
       return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters));
     }
+  }
+
+  getCasesGet(filters: CaseFilterPayload = {}): Observable<CaseItem[]> {
+    const { withSilentCall, pageNumber, pageSize, ...rest } = filters;
+    const payload = this.cleanPayload(rest);
+    if (withSilentCall) {
+      return this.http.post<CaseItem[]>(this.url('/cases/Get'), payload, { context: new HttpContext().set(SILENT_REQUEST, true) });
+    }
+    return this.http.post<CaseItem[]>(this.url('/cases/Get'), payload);
+  }
+
+  getSurveyorsGet(filters: GeoFilterPayload = {}): Observable<Surveyor[]> {
+    const { withSilentCall, pageNumber, pageSize, ...rest } = filters;
+    const payload = this.cleanPayload(rest);
+    if (withSilentCall) {
+      return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload, { context: new HttpContext().set(SILENT_REQUEST, true) });
+    }
+    return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload);
   }
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {

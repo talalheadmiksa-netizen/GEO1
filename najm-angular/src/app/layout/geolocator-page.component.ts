@@ -6,7 +6,6 @@ import { FilterPanelComponent } from '../features/filters/filter-panel.component
 import { MapViewComponent } from '../features/map-view/map-view.component';
 import { CasesTabComponent } from '../features/cases/cases-tab.component';
 import { SurveyorsTabComponent } from '../features/surveyors/surveyors-tab.component';
-import { LegendTabComponent } from '../features/legend/legend-tab.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
@@ -24,7 +23,7 @@ import { CasesService } from '../features/cases/services/cases.service';
   imports: [
     CommonModule, AsyncPipe,
     DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
-    CasesTabComponent, SurveyorsTabComponent, LegendTabComponent,
+    CasesTabComponent, SurveyorsTabComponent,
     SidebarComponent
   ],
   template: `
@@ -104,41 +103,28 @@ import { CasesService } from '../features/cases/services/cases.service';
                 [surveyors]="state.surveyors$.value"
                 [cases]="state.cases$.value" />
             </section>
-
-            <!-- Legend strip -->
-            <div class="dash-legend px-5 py-3 border-t border-gray-100">
-              <app-legend-tab />
-            </div>
           </div>
 
           <!-- Bottom: Cases | Surveyors side by side -->
-          <div class="dash-table grid grid-cols-2 gap-4 items-stretch">
+          <div class="dash-table grid grid-cols-2 gap-4">
 
-          <div class="h-full">
+            <div class="h-[480px]">
               <app-cases-tab
-              [cases]="(state.cases$ | async) ?? []"
-              [loading]="(state.casesLoading$ | async) ?? true"
-              [currentPage]="(state.casesPagination$ | async)?.currentPage ?? 1"
-              [totalPages]="(state.casesPagination$ | async)?.totalPages ?? 1"
-              [totalCount]="(state.casesPagination$ | async)?.totalCount ?? 0"
-              [pageSize]="state.casesPageSize"
-              (emitSearch)="onCasesSearch($event)"
-              (pageChange)="onCasesPageChange($event)"
-              (pageSizeChange)="onCasesPageSizeChange($event)" />
+                [cases]="(state.cases$ | async) ?? []"
+                [loading]="(state.casesLoading$ | async) ?? true"
+                [totalCount]="(state.cases$ | async)?.length ?? 0"
+                [showPagination]="false"
+                (emitSearch)="onCasesSearch($event)" />
+            </div>
 
-          </div>
-           <div class="h-full">
-             <app-surveyors-tab
-              [surveyors]="(state.surveyors$ | async) ?? []"
-              [loading]="(state.surveyorsLoading$ | async) ?? true"
-              [page]="(state.surveyorsPagination$ | async)?.currentPage ?? 1"
-              [totalPages]="(state.surveyorsPagination$ | async)?.totalPages ?? 1"
-              [totalCount]="(state.surveyorsPagination$ | async)?.totalCount ?? 0"
-              [pageSize]="state.surveyorsPageSize"
-              (emitSearch)="onSurveyorsSearch($event)"
-              (pageChangEmitter)="onSurveyorsPageChange($event)"
-              (pageSizeChange)="onSurveyorsPageSizeChange($event)" />
-           </div>
+            <div class="h-[480px]">
+              <app-surveyors-tab
+                [surveyors]="(state.surveyors$ | async) ?? []"
+                [loading]="(state.surveyorsLoading$ | async) ?? true"
+                [totalCount]="(state.surveyors$ | async)?.length ?? 0"
+                [showPagination]="false"
+                (emitSearch)="onSurveyorsSearch($event)" />
+            </div>
 
           </div>
 
@@ -268,21 +254,6 @@ export class GeoLocatorPageComponent implements OnInit {
     await this.state.applySurveyorsFilter(query);
   }
 
-  async onCasesPageChange(page: number): Promise<void> {
-    await this.state.changeCasesPage(page);
-  }
-
-  async onSurveyorsPageChange(page: number): Promise<void> {
-    await this.state.changeSurveyorsPage(page);
-  }
-
-  async onCasesPageSizeChange(pageSize: number): Promise<void> {
-    await this.state.changeCasesPageSize(pageSize);
-  }
-
-  async onSurveyorsPageSizeChange(pageSize: number): Promise<void> {
-    await this.state.changeSurveyorsPageSize(pageSize);
-  }
 
   async onReset(): Promise<void> {
     this.state.initDefaultFilters();

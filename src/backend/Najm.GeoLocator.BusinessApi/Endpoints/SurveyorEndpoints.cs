@@ -15,8 +15,7 @@ public static class SurveyorEndpoints
             var result = await service.CreateSurveyorAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
-
-        group.MapGet("/Details/{id}", (string id, ISurveyorMapService s) => s.GetSurveyorDetailsAsync(id));
+         
 
         group.MapPost("/Get", async (ISurveyorMapService service, SurveyorFilterRequest filter) =>
         {
@@ -29,12 +28,19 @@ public static class SurveyorEndpoints
             var result = await service.GetSurveyorsPaginationAsync(filter);
             return Results.Ok(result);
         });
-           
 
-        group.MapGet("/GetAvailableSurveyors/{caseId}", (string caseId, ISurveyorMapService service) =>
-            service.GetAvailableSurveyorsForReassignmentAsync(caseId));
+        group.MapGet("/Details/{id}", async (string id, ISurveyorMapService service) =>
+        {
+            var result = await service.GetSurveyorDetailsAsync(id);
+            return Results.Ok(result);
+        });
 
-
+        group.MapGet("/GetAvailableSurveyors/{caseId}", async (string caseId, ISurveyorMapService service) =>
+        {
+            var result = await service.GetAvailableSurveyorsForReassignmentAsync(caseId);
+            return Results.Ok(result);
+        });
+       
         //group.MapPost("/reassign", async (string caseId, string newSurveyorId, ISurveyorMapService service) =>
         //{
         //    var result = await service.ReassignCaseAsync(caseId, newSurveyorId);

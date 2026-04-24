@@ -1,7 +1,4 @@
 import { Routes } from '@angular/router';
-import { GeoLocatorPageComponent } from './layout/geolocator-page.component';
-import { CaseManagementPageComponent } from './features/cases/case-management-page.component';
-import { SurveyorManagementPageComponent } from './features/surveyors/surveyor-management-page.component';
 import { PublicLayoutComponent } from './layout/public-layout/public-layout.component';
 import { authGuard, noAuthGuard } from './core/auth.guard';
 
@@ -23,9 +20,24 @@ export const APP_ROUTES: Routes = [
     path: '',
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: GeoLocatorPageComponent },
-      { path: 'cases', component: CaseManagementPageComponent },
-      { path: 'surveyors', component: SurveyorManagementPageComponent },
+      {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./modules/dashboard/dashboard.module')
+            .then(m => m.DashboardModule)
+      },
+      {
+        path: 'cases',
+        loadChildren: () =>
+          import('./modules/cases/cases.module')
+            .then(m => m.CasesModule)
+      },
+      {
+        path: 'surveyors',
+        loadChildren: () =>
+          import('./modules/surveyors/surveyors.module')
+            .then(m => m.SurveyorModule)
+      },
     ]
   },
 

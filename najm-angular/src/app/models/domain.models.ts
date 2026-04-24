@@ -56,10 +56,6 @@ export interface FiltersModel {
   zone?: Zone | null;
   subzone?: Subzone | null;
   search?: string;
-  caseCurrentPage: number,
-  caseTotalPages: number,
-  surveyorCurrentPage: number,
-  surveyorotalPages: number,
 }
 
 // export interface Surveyor {

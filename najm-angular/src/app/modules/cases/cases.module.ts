@@ -1,0 +1,15 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { CasesRoutingModule } from './cases-routing.module';
+import { CasesListComponent } from './cases-list.component';
+import { CasesFilterComponent } from './cases-filter.component';
+
+@NgModule({
+  imports: [
+    CommonModule,
+    CasesRoutingModule,
+    CasesListComponent,
+    CasesFilterComponent
+  ]
+})
+export class CasesModule {}

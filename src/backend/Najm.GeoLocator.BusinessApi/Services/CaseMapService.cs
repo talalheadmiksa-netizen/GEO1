@@ -24,7 +24,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
         {
             var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
-            if (cachedCases != null) return cachedCases;
+            if (cachedCases != null && cachedCases.Count > 0) return cachedCases;
 
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 
@@ -55,9 +55,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
         {
-            //var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter);
-            //if (pagedCachedCases != null && pagedCachedCases.TotalCount != 0)
-            //    return pagedCachedCases;
+            var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter);
+            if (pagedCachedCases != null && pagedCachedCases.TotalCount > 0)
+                return pagedCachedCases;
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
@@ -143,7 +143,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
         public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
         {
             var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
-            if (cachedCases != null && cachedCases?.Count != 0) return cachedCases;
+            if (cachedCases != null && cachedCases.Count > 0) return cachedCases;
 
             return await dbContext.Cases
                 .AsNoTracking()

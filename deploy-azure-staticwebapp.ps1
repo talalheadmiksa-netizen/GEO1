@@ -1,6 +1,6 @@
-<# Simple deploy script
+<# Minimal deploy script
    - Builds the Angular app in `najm-angular`
-   - Uploads `dist/najm-geolocator-ui/browser` to the Static Web App
+   - Uploads the built artifact `dist/najm-geolocator-ui/browser` to Azure Static Web App
 
    Usage:
      .\deploy-azure-staticwebapp.ps1 -PublishToken "<token>"
@@ -27,25 +27,23 @@ Write-Host "Deploy: building '$SourceFolder' and uploading to '$StaticAppName'"
 
 if (-not $PublishToken) { Exit-WithError 'Publish token required. Provide -PublishToken or set PUBLISH_TOKEN env var.' }
 
-# Verify source folder exists
-if (-not (Test-Path $SourceFolder)) { Exit-WithError "Source folder '$SourceFolder' not found. Run from repo root." }
-
 # Build
+if (-not (Test-Path $SourceFolder)) { Exit-WithError "Source folder '$SourceFolder' not found." }
 Push-Location $SourceFolder
-Write-Host 'Running npm ci...'
+Write-Host 'Installing dependencies...'
 npm ci
 if ($LASTEXITCODE -ne 0) { Pop-Location; Exit-WithError 'npm ci failed' }
 
-Write-Host 'Running npm run build...'
+Write-Host 'Building (production)...'
 npm run build
 if ($LASTEXITCODE -ne 0) {
-    Write-Host 'npm build failed; trying npx ng build fallback...'
+    Write-Host 'Build failed; attempting npx fallback...'
     npx ng build $AngularProject --configuration $Configuration --output-path "dist/$AngularProject/browser" --base-href /
     if ($LASTEXITCODE -ne 0) { Pop-Location; Exit-WithError 'ng build failed' }
 }
 Pop-Location
 
-# Resolve dist folder (explicit preferred)
+# Resolve artifact
 $repoRoot = (Get-Location).Path
 $explicit = Join-Path (Join-Path $repoRoot $SourceFolder) 'dist\najm-geolocator-ui\browser'
 if (Test-Path $explicit) { $absDist = $explicit } else {
@@ -55,9 +53,9 @@ if (Test-Path $explicit) { $absDist = $explicit } else {
     if ($index) { $absDist = $index.Directory.FullName } else { $absDist = $distRoot }
 }
 
-Write-Host "Build output: $absDist"
+Write-Host "Artifact: $absDist"
 
-# Try az staticwebapp upload first
+# Upload using az if available, otherwise use npx swa CLI
 az staticwebapp upload --help > $null 2>&1
 if ($LASTEXITCODE -eq 0) {
     Write-Host 'Uploading with az staticwebapp upload...'
@@ -65,9 +63,9 @@ if ($LASTEXITCODE -eq 0) {
     if ($LASTEXITCODE -eq 0) { Write-Host 'Upload succeeded.'; exit 0 } else { Exit-WithError 'az staticwebapp upload failed' }
 }
 
-Write-Host 'az upload not available — falling back to Static Web Apps CLI (npx)'
-npx @azure/static-web-apps-cli deploy --app-location "$absDist" --app-name "$StaticAppName" --deployment-token "$PublishToken" --verbose
-if ($LASTEXITCODE -eq 0) { Write-Host 'Upload succeeded via swa CLI.'; exit 0 } else {
-    Write-Host "See logs: $env:USERPROFILE\.swa\deploy\"
-    Exit-WithError 'Fallback deploy failed. Check SWA logs.'
-}
+Write-Host 'az upload not available — falling back to swa CLI (npx)'
+npx @azure/static-web-apps-cli deploy --app-location "$absDist" --app-name "$StaticAppName" --deployment-token "$PublishToken"
+if ($LASTEXITCODE -eq 0) { Write-Host 'Upload succeeded (swa CLI).'; exit 0 } else { Exit-WithError 'Fallback deploy failed' }
+
+# .\deploy-azure-staticwebapp.ps1 -PublishToken "96ae2f02b860bdc549c00e5a640ed65204506f871d9aeb7696cfd39b67c5c52907-da27e6c6-8b38-4eff-a08a-165690159c0800315190640da303"
+

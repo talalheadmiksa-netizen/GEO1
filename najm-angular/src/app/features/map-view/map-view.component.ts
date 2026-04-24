@@ -5,6 +5,7 @@ import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_ICON_PATH, SURVEYOR_STATUS_MAP, SurveyorIconKey, } from "../../shared/constants/surveyor-status.map";
 import { CASE_STATUS_TO_ICON, getCaseStatusClass, AssignStatus, getCaseIconPath } from "../../shared/constants/case-status.map";
 import { SharedTableComponent, TableColumn, } from "../../ui-system/shared-table.component";
+import { LegendTabComponent } from "../legend/legend-tab.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
 import { ApiService } from "../../core/api.service";
@@ -30,7 +31,7 @@ interface SurveyorMarkerRef {
 @Component({
     selector: "app-map-view",
     standalone: true,
-    imports: [CommonModule, SharedTableComponent],
+    imports: [CommonModule, SharedTableComponent, LegendTabComponent],
     templateUrl: "./map-view.component.html",
     styleUrl: "./map-view.component.css"
 })
@@ -59,7 +60,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             };
             this.highlightedSurveyorId = value.selectedSurveyorId;
             if (value.selectedSurveyorId) {
-                debugger;
                 let surveyor = this._surveyors.find(s => s.id == value.selectedSurveyorId);
                 if (surveyor) {
                     this.syncSurveyorRoute(surveyor);

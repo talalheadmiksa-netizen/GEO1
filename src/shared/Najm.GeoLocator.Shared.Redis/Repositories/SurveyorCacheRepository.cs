@@ -159,10 +159,6 @@ public class SurveyorCacheRepository(
 
                 var results = await Task.WhenAll(tasks);
 
-                //result.AddRange(results
-                //    .Where(hash => hash != null && hash.Length > 0)
-                //    .Select(hash => hash.ToSurveyorMapDto()));
-
                 foreach (var hash in results.Where(hash => hash != null && hash.Length > 0))
                 {
                     result.Add(casesCountPerSurveyorIds != null

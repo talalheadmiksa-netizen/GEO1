@@ -78,63 +78,63 @@ import { CommonModule } from '@angular/common';
 
             <p class="text-sm font-bold uppercase tracking-wider text-gray-600 mb-1.5">Normal</p>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/normal/Registered.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/normal/Registered.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Registered</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/normal/assigned.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/normal/assigned.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Assigned</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/normal/arraived.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/normal/arraived.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Arrived</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/normal/closed.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/normal/closed.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Closed</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/normal/duplicated.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/normal/duplicated.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Duplicated</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/normal/rejected.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/normal/rejected.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Rejected</span>
             </div>
 
             <p class="text-sm font-bold uppercase tracking-wider text-gray-600 mb-1.5 mt-3">RMS</p>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/rms/registered.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/rms/registered.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Registered</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/rms/assigned.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/rms/assigned.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Assigned</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/rms/arraived.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/rms/arraived.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Arrived</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/rms/closed.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/rms/closed.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Closed</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/rms/duplicated.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/rms/duplicated.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Duplicated</span>
             </div>
             <div class="h-px bg-gray-100"></div>
             <div class="flex items-center gap-2.5 py-1.5 text-[13px] font-medium text-gray-900">
-              <img src="assets/map-icons/case/rms/rejected.svg" class="w-6 h-auto shrink-0" alt="">
+              <img src="assets/map-icons/case/rms/rejected.svg" class="w-7 h-auto shrink-0" alt="">
               <span>Rejected</span>
             </div>
           </div>

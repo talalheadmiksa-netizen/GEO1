@@ -54,7 +54,7 @@
   position: relative;
 }
 .map-host {
-  height: 700px;
+  height: 750px;
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--line);

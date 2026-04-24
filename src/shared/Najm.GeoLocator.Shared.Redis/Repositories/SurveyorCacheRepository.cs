@@ -31,7 +31,10 @@ public class SurveyorCacheRepository(
             // 2. Indexes
             _ = transaction.SortedSetAddAsync(RedisKeyBuilder.AllSurveyorsIds(), surveyorDto.Id, score);
             _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByStatus(surveyorDto.Status), surveyorDto.Id, score);
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByVehicleType(surveyorDto.VehicleType), surveyorDto.Id, score); 
             _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByCity(surveyorDto.CityId), surveyorDto.Id, score);  
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByZone(surveyorDto.ZoneId), surveyorDto.Id, score);  
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsBySubzone(surveyorDto.SubzoneId), surveyorDto.Id, score);  
 
             if (!string.IsNullOrWhiteSpace(surveyorDto.Name))
                 _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByName(surveyorDto.Name), surveyorDto.Id, score);
@@ -40,10 +43,18 @@ public class SurveyorCacheRepository(
             // 3. Remove from Old Indexes if changed
             if (oldSurveyor != null)
             {
+
                 if (oldSurveyor.Status != surveyorDto.Status)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus(oldSurveyor.Status), surveyorDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus(oldSurveyor.Status), surveyorDto.Id);  
+                if (oldSurveyor.VehicleType != surveyorDto.VehicleType)
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByVehicleType(oldSurveyor.VehicleType), surveyorDto.Id); 
+
                 if (oldSurveyor.CityId != surveyorDto.CityId)
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByCity(oldSurveyor.CityId), surveyorDto.Id); 
+                if (oldSurveyor.ZoneId != surveyorDto.ZoneId)
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByZone(oldSurveyor.ZoneId), surveyorDto.Id); 
+                if (oldSurveyor.SubzoneId != surveyorDto.SubzoneId)
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsBySubzone(oldSurveyor.SubzoneId), surveyorDto.Id); 
 
                 if (!string.IsNullOrWhiteSpace(oldSurveyor.Name) && oldSurveyor.Name != surveyorDto.Name)
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByName(oldSurveyor.Name), surveyorDto.Id); 
@@ -197,9 +208,18 @@ public class SurveyorCacheRepository(
 
         if (filter.Status > 0)
             keys.Add(RedisKeyBuilder.SurveyorsByStatus(filter.Status.Value));
+
+        if (filter.VehicleType > 0)
+            keys.Add(RedisKeyBuilder.SurveyorsByVehicleType(filter.VehicleType.Value));
           
         if (filter.CityId > 0)
             keys.Add(RedisKeyBuilder.SurveyorsByCity(filter.CityId.Value));
+          
+        if (filter.ZoneId > 0)
+            keys.Add(RedisKeyBuilder.SurveyorsByZone(filter.ZoneId.Value));
+          
+        if (filter.SubzoneId > 0)
+            keys.Add(RedisKeyBuilder.SurveyorsBySubzone(filter.SubzoneId.Value));
           
         if (!string.IsNullOrWhiteSpace(filter.Search))
             keys.Add(RedisKeyBuilder.SurveyorsByName(filter.Search));

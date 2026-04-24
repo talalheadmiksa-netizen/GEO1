@@ -8,8 +8,9 @@ using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
-using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Data.Extensions;
+using Najm.GeoLocator.Shared.EventHub;
+using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.BusinessApi.Services
@@ -17,6 +18,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
     public class CaseMapService(
                     GeoLocatorDbContext dbContext,
                     ICaseCacheRepository caseCacheRepository,
+                    ISurveyorCacheRepository surveyorCacheRepository,
                     EventHubNames hubNames,
                     IEventPublisher eventPublisher,
                     ILogger<CaseMapService> logger) : ICaseMapService
@@ -154,45 +156,43 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
         {
-            var entity = new CaseEntity
+            var caseMapDto = new CaseMapDto
             {
                 Id = Guid.NewGuid().ToString(),
                 CaseNumber = request.CaseNumber,
-                CaseType = request.CaseType,
+                CaseType = (int)request.CaseType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
-                Status = CaseStatus.Registered,
+                Status = (int)CaseStatus.Registered,
                 CityId = request.CityId,
                 ZoneId = request.ZoneId,
                 SubzoneId = request.SubzoneId
             };
 
-            dbContext.Cases.Add(entity);
-            await dbContext.SaveChangesAsync(cancellationToken);
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto());
+            await caseCacheRepository.UpsertAsync(caseMapDto);
             var evt = new EventEnvelope<CaseEventPayload>
             {
                 EventType = EventTypes.CaseCreated,
-                PartitionKey = $"case-{entity.Id}",
+                PartitionKey = $"case-{caseMapDto.Id}",
                 EntityType = "Case",
-                EntityId = entity.Id,
+                EntityId = caseMapDto.Id,
                 Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
                 Payload = new CaseEventPayload
                 {
-                    CaseId = entity.Id,
-                    CaseNumber = entity.CaseNumber,
-                    CaseType = entity.CaseType,
-                    Latitude = entity.Latitude,
-                    Longitude = entity.Longitude,
-                    CreatedTimeUtc = entity.CreatedTimeUtc,
-                    CityId = entity.CityId,
-                    ZoneId = entity.ZoneId,
-                    SubzoneId = entity.SubzoneId
+                    CaseId = caseMapDto.Id,
+                    CaseNumber = caseMapDto.CaseNumber,
+                    CaseType = (CaseType)caseMapDto.CaseType,
+                    Latitude = caseMapDto.Latitude,
+                    Longitude = caseMapDto.Longitude,
+                    CreatedTimeUtc = caseMapDto.RegistrationTimeUtc,
+                    CityId = caseMapDto.CityId,
+                    ZoneId = caseMapDto.ZoneId,
+                    SubzoneId = caseMapDto.SubzoneId
                 }
             };
 
             await eventPublisher.PublishAsync(hubNames.CaseEvent, evt, cancellationToken);
-            return Result<object>.Success(new { entity.Id, entity.CaseNumber });
+            return Result<object>.Success(new { caseMapDto.Id, caseMapDto.CaseNumber });
         }
 
         public async Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken)
@@ -201,38 +201,60 @@ namespace Najm.GeoLocator.BusinessApi.Services
             if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
 
-            var entity = caseDto.ToCaseEntity();
-            entity.AssignedSurveyorId = request.SurveyorId;
-            entity.AssignmentTimeUtc = DateTime.UtcNow;
-            entity.Status = CaseStatus.Assigned;
-            dbContext.Update(entity);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            caseDto.AssignedSurveyorId = request.SurveyorId;
+            caseDto.AssignmentTimeUtc = DateTime.UtcNow;
+            caseDto.Status = (int)CaseStatus.Assigned;
+            await caseCacheRepository.UpsertAsync(caseDto);
+
+            var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(caseDto.AssignedSurveyorId, true);
+
+            var surveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
+            {
+                EventType = EventTypes.SurveyorCreated,
+                PartitionKey = $"surveyor-{surveyor.Id}",
+                EntityType = "Surveyor",
+                EntityId = surveyor.Id,
+                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                Payload = new SurveyorStatusChangedPayload
+                {
+                    SurveyorId = surveyor.Id,
+                    PreviousStatus = (SurveyorStatus)surveyor.Status,
+                    Name = surveyor.Name,
+                    NewStatus = (SurveyorStatus)surveyor.Status,
+                    VehicleType = (VehicleType)surveyor.VehicleType,
+                    AssignedCaseCount = surveyor.AssignedCaseCount,
+                    CityId = surveyor.CityId,
+                    ZoneId = surveyor.ZoneId,
+                    SubzoneId = surveyor.SubzoneId
+                }
+            };
 
             var evt = new EventEnvelope<CaseAssignedPayload>
             {
                 EventType = EventTypes.CaseAssigned,
-                PartitionKey = $"case-{entity.Id}",
+                PartitionKey = $"case-{caseDto.Id}",
                 EntityType = "Case",
-                EntityId = entity.Id,
+                EntityId = caseDto.Id,
                 Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
                 Payload = new CaseAssignedPayload
                 {
-                    CaseId = entity.Id,
-                    CaseNumber = entity.CaseNumber,
+                    CaseId = caseDto.Id,
+                    CaseNumber = caseDto.CaseNumber,
                     AssignedSurveyorId = request.SurveyorId,
-                    AssignmentTimeUtc = entity.AssignmentTimeUtc!.Value,
-                    CreatedTimeUtc = entity.CreatedTimeUtc,
-                    CaseType = entity.CaseType,
-                    Latitude = entity.Latitude,
-                    Longitude = entity.Longitude,
-                    CityId = entity.CityId,
-                    ZoneId = entity.ZoneId,
-                    SubzoneId = entity.SubzoneId
+                    AssignmentTimeUtc = caseDto.AssignmentTimeUtc!.Value,
+                    CreatedTimeUtc = caseDto.RegistrationTimeUtc,
+                    CaseType = (CaseType)caseDto.CaseType,
+                    Latitude = caseDto.Latitude,
+                    Longitude = caseDto.Longitude,
+                    CityId = caseDto.CityId,
+                    ZoneId = caseDto.ZoneId,
+                    SubzoneId = caseDto.SubzoneId
                 }
             };
 
             await eventPublisher.PublishAsync(hubNames.CaseEvent, evt, cancellationToken);
-            return Result<object>.Success(new { entity.Id, request.SurveyorId });
+            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt, cancellationToken);
+            return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
         }
 
         public async Task<Result<object>> ReassignCaseAsync(ReassignCaseRequest request, CancellationToken cancellationToken)
@@ -241,66 +263,91 @@ namespace Najm.GeoLocator.BusinessApi.Services
             if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
 
-            var entity = caseDto.ToCaseEntity();
-            var previousSurveyorId = entity.AssignedSurveyorId;
-            entity.AssignedSurveyorId = request.NewSurveyorId;
-            entity.AssignmentTimeUtc = DateTime.UtcNow;
-            entity.Status = CaseStatus.Assigned;
-            dbContext.Update(entity);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            var previousSurveyorId = caseDto.AssignedSurveyorId;
+            caseDto.AssignedSurveyorId = request.NewSurveyorId;
+            caseDto.AssignmentTimeUtc = DateTime.UtcNow;
+            caseDto.Status = (int)CaseStatus.Assigned;
 
+
+
+            await caseCacheRepository.UpsertAsync(caseDto);
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>
             {
                 EventType = EventTypes.CaseReassigned,
-                PartitionKey = $"case-{entity.Id}",
+                PartitionKey = $"case-{caseDto.Id}",
                 EntityType = "Case",
-                EntityId = entity.Id,
+                EntityId = caseDto.Id,
                 Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
                 Payload = new CaseReassignedPayload
                 {
-                    CaseId = entity.Id,
-                    CaseNumber = entity.CaseNumber,
+                    CaseId = caseDto.Id,
+                    CaseNumber = caseDto.CaseNumber,
                     PreviousSurveyorId = previousSurveyorId ?? string.Empty,
                     NewSurveyorId = request.NewSurveyorId,
                     ReassignedAtUtc = DateTime.UtcNow,
                     AssignmentTimeUtc = DateTime.UtcNow,
                     CreatedTimeUtc = DateTime.UtcNow,
-                    CaseType = entity.CaseType,
-                    AssignedSurveyorId = entity.AssignedSurveyorId,
-                    AssignedSurveyorName = entity.AssignedSurveyorId,
+                    CaseType = (CaseType)caseDto.CaseType,
+                    AssignedSurveyorId = caseDto.AssignedSurveyorId,
+                    AssignedSurveyorName = caseDto.AssignedSurveyorId,
                     ReasonCode = request.ReasonCode,
-                    CityId = entity.CityId,
-                    ZoneId = entity.ZoneId,
-                    SubzoneId = entity.SubzoneId,
-                    Status = entity.Status,
-                    Latitude = entity.Latitude,
-                    Longitude = entity.Longitude,
+                    CityId = caseDto.CityId,
+                    ZoneId = caseDto.ZoneId,
+                    SubzoneId = caseDto.SubzoneId,
+                    Status = (CaseStatus)caseDto.Status,
+                    Latitude = caseDto.Latitude,
+                    Longitude = caseDto.Longitude,
                 }
             };
+            var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(caseDto.AssignedSurveyorId, true);
+
+            var surveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
+            {
+                EventType = EventTypes.SurveyorCreated,
+                PartitionKey = $"surveyor-{surveyor.Id}",
+                EntityType = "Surveyor",
+                EntityId = surveyor.Id,
+                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                Payload = new SurveyorStatusChangedPayload
+                {
+                    SurveyorId = surveyor.Id,
+                    PreviousStatus = (SurveyorStatus)surveyor.Status,
+                    Name = surveyor.Name,
+                    NewStatus = (SurveyorStatus)surveyor.Status,
+                    VehicleType = (VehicleType)surveyor.VehicleType,
+                    AssignedCaseCount = surveyor.AssignedCaseCount,
+                    CityId = surveyor.CityId,
+                    ZoneId = surveyor.ZoneId,
+                    SubzoneId = surveyor.SubzoneId
+                }
+            };
+
+
 
             var auditEvent = new EventEnvelope<AuditTrailPayload>
             {
                 EventType = EventTypes.CaseReassignmentAudited,
-                PartitionKey = $"audit-case-{entity.Id}",
+                PartitionKey = $"audit-case-{caseDto.Id}",
                 EntityType = "Audit",
-                EntityId = entity.Id,
+                EntityId = caseDto.Id,
                 Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
                 Payload = new AuditTrailPayload
                 {
                     AuditType = "CaseReassignment",
-                    EntityId = entity.Id,
+                    EntityId = caseDto.Id,
                     EntityType = "Case",
                     PerformedBy = "POC-Dispatcher",
                     PerformedAtUtc = DateTime.UtcNow,
-                    Description = $"Case '{entity.CaseNumber}' reassigned from '{previousSurveyorId}' to '{request.NewSurveyorId}'.",
+                    Description = $"Case '{caseDto.CaseNumber}' reassigned from '{previousSurveyorId}' to '{request.NewSurveyorId}'.",
                     Data = new() { ["previousSurveyorId"] = previousSurveyorId, ["newSurveyorId"] = request.NewSurveyorId, ["reasonCode"] = request.ReasonCode }
                 }
             };
 
             await eventPublisher.PublishAsync(hubNames.CaseEvent, reassignEvent, cancellationToken);
+            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt, cancellationToken);
             await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent, cancellationToken);
 
-            return Result<object>.Success(new { entity.Id, request.NewSurveyorId });
+            return Result<object>.Success(new { caseDto.Id, request.NewSurveyorId });
         }
 
 

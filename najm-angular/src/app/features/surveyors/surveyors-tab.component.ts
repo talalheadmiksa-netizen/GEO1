@@ -34,9 +34,10 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent">
+      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
+           (scroll)="onScroll($event)">
         <app-shared-table
-          [data]="surveyors"
+          [data]="displayedSurveyors"
           [columns]="columns"
           [loading]="loading">
         </app-shared-table>
@@ -119,18 +120,32 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
 })
 export class SurveyorsTabComponent {
   UIHelper = UIHelper;
-  @Input({ required: true }) surveyors: Surveyor[] = [];
-  @Input() loading = false;
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
+
+  private _surveyors: Surveyor[] = [];
+  visibleCount = 10;
+  private _scrollGuard = false;
+
+  @Input({ required: true })
+  set surveyors(value: Surveyor[]) {
+    this._surveyors = value;
+  }
+  get surveyors(): Surveyor[] { return this._surveyors; }
+
+  get displayedSurveyors(): Surveyor[] {
+    return this.infiniteScroll ? this._surveyors.slice(0, this.visibleCount) : this._surveyors;
+  }
+
+  @Input() loading = false;
   @Input() page: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
   @Input() pageSize: number = 1;
-
   @Input() showPagination = true;
   @Input() clickableName = true;
   @Input() showMapAction = true;
+  @Input() infiniteScroll = false;
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();
@@ -175,6 +190,16 @@ export class SurveyorsTabComponent {
     });
   }
 
+  onScroll(event: Event): void {
+    if (!this.infiniteScroll || this._scrollGuard) return;
+    const el = event.target as HTMLElement;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) {
+      this._scrollGuard = true;
+      this.visibleCount = Math.min(this.visibleCount + 10, this._surveyors.length);
+      setTimeout(() => { this._scrollGuard = false; }, 300);
+    }
+  }
+
   viewInMap(row: any) {
     this.state.latLongCoordinate$.next({ selectedSurveyorId: row.id, lat: row.latitude, long: row.longitude });
     const mapElement = document.querySelector('app-map-view');
@@ -186,7 +211,8 @@ export class SurveyorsTabComponent {
 
 
   onSearch(value: string): void {
-    this.emitSearch.emit(value)
+    if (this.infiniteScroll) this.visibleCount = 10;
+    this.emitSearch.emit(value);
   }
 
 

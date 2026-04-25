@@ -28,9 +28,10 @@ import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent">
+      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
+           (scroll)="onScroll($event)">
         <app-shared-table
-          [data]="cases"
+          [data]="displayedCases"
           [columns]="columns"
           [loading]="loading">
         </app-shared-table>
@@ -78,15 +79,30 @@ import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 })
 export class CasesTabComponent implements OnInit {
   readonly state = inject(StateFacade);
-  @Input({ required: true }) cases: CaseItem[] = [];
+
+  private _cases: CaseItem[] = [];
+  visibleCount = 10;
+  private _scrollGuard = false;
+
+  @Input({ required: true })
+  set cases(value: CaseItem[]) {
+    this._cases = value;
+  }
+  get cases(): CaseItem[] { return this._cases; }
+
+  get displayedCases(): CaseItem[] {
+    return this.infiniteScroll ? this._cases.slice(0, this.visibleCount) : this._cases;
+  }
+
   @Input() loading = false;
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
   @Input() pageSize: number = 1;
-  UIHelper = UIHelper;
   @Input() showPagination = true;
   @Input() clickableCaseNumber = true;
+  @Input() infiniteScroll = false;
+  UIHelper = UIHelper;
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
@@ -142,6 +158,7 @@ export class CasesTabComponent implements OnInit {
 
 
   onSearch(value: string): void {
+    if (this.infiniteScroll) this.visibleCount = 10;
     this.emitSearch.emit(value);
   }
 
@@ -151,6 +168,16 @@ export class CasesTabComponent implements OnInit {
 
   onPageSizeChange(size: number): void {
     this.pageSizeChange.emit(size);
+  }
+
+  onScroll(event: Event): void {
+    if (!this.infiniteScroll || this._scrollGuard) return;
+    const el = event.target as HTMLElement;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) {
+      this._scrollGuard = true;
+      this.visibleCount = Math.min(this.visibleCount + 10, this._cases.length);
+      setTimeout(() => { this._scrollGuard = false; }, 300);
+    }
   }
 
   public openCase(row: CaseItem) {

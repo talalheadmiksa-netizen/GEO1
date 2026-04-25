@@ -115,6 +115,7 @@ import { CasesService } from '../features/cases/services/cases.service';
                 [loading]="(state.casesLoading$ | async) ?? true"
                 [totalCount]="(state.cases$ | async)?.length ?? 0"
                 [showPagination]="false"
+                [infiniteScroll]="true"
                 (emitSearch)="onCasesSearch($event)" />
             </div>
 
@@ -124,6 +125,7 @@ import { CasesService } from '../features/cases/services/cases.service';
                 [loading]="(state.surveyorsLoading$ | async) ?? true"
                 [totalCount]="(state.surveyors$ | async)?.length ?? 0"
                 [showPagination]="false"
+                [infiniteScroll]="true"
                 (emitSearch)="onSurveyorsSearch($event)" />
             </div>
 

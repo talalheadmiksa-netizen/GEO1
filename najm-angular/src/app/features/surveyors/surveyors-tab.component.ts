@@ -130,6 +130,7 @@ export class SurveyorsTabComponent {
   @Input({ required: true })
   set surveyors(value: Surveyor[]) {
     this._surveyors = value;
+    if (this.infiniteScroll && value.length === 0) this.visibleCount = 10;
   }
   get surveyors(): Surveyor[] { return this._surveyors; }
 
@@ -194,9 +195,12 @@ export class SurveyorsTabComponent {
     if (!this.infiniteScroll || this._scrollGuard) return;
     const el = event.target as HTMLElement;
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) {
-      this._scrollGuard = true;
-      this.visibleCount = Math.min(this.visibleCount + 10, this._surveyors.length);
-      setTimeout(() => { this._scrollGuard = false; }, 300);
+      const next = Math.min(this.visibleCount + 10, this._surveyors.length);
+      if (next > this.visibleCount) {
+        this._scrollGuard = true;
+        this.visibleCount = next;
+        setTimeout(() => { this._scrollGuard = false; }, 300);
+      }
     }
   }
 

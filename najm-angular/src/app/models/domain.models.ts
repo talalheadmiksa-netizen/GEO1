@@ -108,10 +108,14 @@ export interface CaseItem {
   assignedSurveyorName?: string;
   assignmentTimeUtc?: string | null;
   arrivalTimeUtc?: string | null;
+  closedTimeUtc?: string | null;
   cityId: number;
   zoneId: number;
   subzoneId: number;
   etaMinutes?: number | null;
+  cityNameEn?: string;
+  zoneNameEn?: string;
+  subZoneNameEn?: string;
 }
 
 export interface LocationOption {

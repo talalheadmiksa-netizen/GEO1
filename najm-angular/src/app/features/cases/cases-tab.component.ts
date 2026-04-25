@@ -7,6 +7,8 @@ import { StateFacade } from '../../core/state.facade';
 import { SearchInputComponent } from '../../ui-system/search-input/search-input/search-input.component';
 import { PagenationComponent } from '../../ui-system/pagenation/pagenation.component';
 import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
+import { ModelService } from '../../ui-system/model/model.service';
+import { CaseDetailsModalComponent } from './case-details-modal/case-details-modal.component';
 
 @Component({
   selector: 'app-cases-tab',
@@ -65,8 +67,6 @@ import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 
   <ng-template #typeTpl let-row>
   <div class="flex items-center gap-2">
- 
-
     <p
       class="px-2 py-1 rounded-full text-xs"
       ngClass="{{getCaseStatusClasses(row.caseType)}}">
@@ -75,10 +75,26 @@ import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
   </div>
 </ng-template>
 
+<ng-template #actionsTpl let-row>
+  <div class="flex items-center gap-2">
+    <button
+      class="text-blue-600 hover:text-blue-800"
+      (click)="openCaseDetails(row)"
+      title="View">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"
+           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+  </div>
+</ng-template>
+
   `,
 })
 export class CasesTabComponent implements OnInit {
   readonly state = inject(StateFacade);
+  private readonly modal = inject(ModelService);
 
   private _cases: CaseItem[] = [];
   visibleCount = 10;
@@ -87,6 +103,7 @@ export class CasesTabComponent implements OnInit {
   @Input({ required: true })
   set cases(value: CaseItem[]) {
     this._cases = value;
+    if (this.infiniteScroll && value.length === 0) this.visibleCount = 10;
   }
   get cases(): CaseItem[] { return this._cases; }
 
@@ -110,16 +127,16 @@ export class CasesTabComponent implements OnInit {
 
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
+  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<any>;
   public columns: TableColumn[] = [];
-
-
 
   public ngOnInit(): void {
     this.columns = CASES_COLUMNS(
       this.openCase.bind(this),
       this.statusTpl,
       this.typeTpl,
-      this.clickableCaseNumber
+      this.clickableCaseNumber,
+      this.actionsTpl
     );
   }
 
@@ -174,10 +191,22 @@ export class CasesTabComponent implements OnInit {
     if (!this.infiniteScroll || this._scrollGuard) return;
     const el = event.target as HTMLElement;
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) {
-      this._scrollGuard = true;
-      this.visibleCount = Math.min(this.visibleCount + 10, this._cases.length);
-      setTimeout(() => { this._scrollGuard = false; }, 300);
+      const next = Math.min(this.visibleCount + 10, this._cases.length);
+      if (next > this.visibleCount) {
+        this._scrollGuard = true;
+        this.visibleCount = next;
+        setTimeout(() => { this._scrollGuard = false; }, 300);
+      }
     }
+  }
+
+  public openCaseDetails(row: CaseItem): void {
+    this.modal.open({
+      title: `Case — ${row.caseNumber ?? ''}`,
+      component: CaseDetailsModalComponent,
+      size: 'lg',
+      data: row,
+    });
   }
 
   public openCase(row: CaseItem) {

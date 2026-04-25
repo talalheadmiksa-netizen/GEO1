@@ -4,7 +4,8 @@ export const CASES_COLUMNS = (
   openCase: (row: any) => void,
   statusTpl: any,
   typepl: any,
-  clickableCaseNumber = true
+  clickableCaseNumber = true,
+  actionsTpl?: any
 ): TableColumn[] => [
     {
       key: 'caseNumber',
@@ -49,7 +50,13 @@ export const CASES_COLUMNS = (
       type: 'date',
       sortable: true,
       sortType: 'date'
-    }
+    },
+    ...(actionsTpl ? [{
+      key: 'actions',
+      label: 'Actions',
+      type: 'custom' as const,
+      template: actionsTpl
+    }] : [])
   ];
 
   export const CASES_SURVEYOR_COLUMNS = (

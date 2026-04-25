@@ -52,8 +52,8 @@ export class AvailableSurveyorsComponent implements OnInit {
   public columns: TableColumn[] = [];
 
   public ngOnInit(): void {
-    this.getAvailableSurveyors(); 
-    this.columns = AVAILABLE_SURVEYORS_COLUMNS(this.statusTpl, this.actionsTpl); 
+    this.getAvailableSurveyors();
+    this.columns = AVAILABLE_SURVEYORS_COLUMNS(this.statusTpl, this.actionsTpl);
     this.isAssigned = this.data.assigned === this.AssignStatus.Assign ? true : false;
   }
 
@@ -70,17 +70,7 @@ export class AvailableSurveyorsComponent implements OnInit {
     this.loadingRows[row.surveyorId] = true;
     this.disabled = true;
     const selectedSurveyor = row;
-    const payload = {
-      caseId: this.caseId,
-      surveyorId: selectedSurveyor.surveyorId,
-      newSurveyorId: selectedSurveyor.surveyorId,
-    };
-    const api$ = this.isAssigned
-      ? this.caseServices.reAssignCase(payload)
-      : this.caseServices.assignCase({
-          caseId: this.caseId,
-          surveyorId: selectedSurveyor.surveyorId,
-        });
+    const api$ = this.caseServices.assignCase({ caseId: this.caseId, surveyorId: selectedSurveyor.surveyorId, })
 
     api$.subscribe({
       next: (result: any) => {

@@ -6,6 +6,7 @@ import { CASES_COLUMNS } from './cases.column';
 import { StateFacade } from '../../core/state.facade';
 import { SearchInputComponent } from '../../ui-system/search-input/search-input/search-input.component';
 import { PagenationComponent } from '../../ui-system/pagenation/pagenation.component';
+import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 
 @Component({
   selector: 'app-cases-tab',
@@ -27,7 +28,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto p-2">
+      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent">
         <app-shared-table
           [data]="cases"
           [columns]="columns"
@@ -55,7 +56,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
     <p
       class="px-2 py-1 rounded-full text-xs"
       ngClass="{{getCaseStatusClasses( row.status)}}">
-      {{ getCaseStatusText(row.status)}}
+      {{ UIHelper.getCaseStatusText(row.status)}}
     </p>
   </div>
 </ng-template>
@@ -83,7 +84,7 @@ export class CasesTabComponent implements OnInit {
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;
   @Input() pageSize: number = 1;
-
+  UIHelper = UIHelper;
   @Input() showPagination = true;
   @Input() clickableCaseNumber = true;
 
@@ -106,24 +107,7 @@ export class CasesTabComponent implements OnInit {
     );
   }
 
-  public getCaseStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Registered';
-      case 2:
-        return 'Assigned';
-      case 3:
-        return 'Arrived';
-      case 4:
-        return 'Closed';
-      case 5:
-        return 'Rejected';
-      case 6:
-        return 'Duplicate';
-      default:
-        return 'Unknown Status';
-    }
-  }
+  
 
   public getCaseTypeText(status: number): string {
     switch (status) {

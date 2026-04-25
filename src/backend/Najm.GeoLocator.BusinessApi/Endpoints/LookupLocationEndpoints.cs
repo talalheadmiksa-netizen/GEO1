@@ -1,5 +1,4 @@
-using Najm.GeoLocator.BusinessApi.Interfaces.Address;
-
+using Najm.GeoLocator.Shared.Service.Interface;
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
 public static class LookupLocationEndpoints

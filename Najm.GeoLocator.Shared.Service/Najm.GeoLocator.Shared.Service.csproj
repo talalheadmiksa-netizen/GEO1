@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\shared\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\src\shared\Najm.GeoLocator.Shared.Core\Najm.GeoLocator.Shared.Core.csproj" />
+    <ProjectReference Include="..\src\shared\Najm.GeoLocator.Shared.Data\Najm.GeoLocator.Shared.Data.csproj" />
+    <ProjectReference Include="..\src\shared\Najm.GeoLocator.Shared.EventHub\Najm.GeoLocator.Shared.EventHub.csproj" />
+    <ProjectReference Include="..\src\shared\Najm.GeoLocator.Shared.Redis\Najm.GeoLocator.Shared.Redis.csproj" />
+  </ItemGroup>
+
+</Project>

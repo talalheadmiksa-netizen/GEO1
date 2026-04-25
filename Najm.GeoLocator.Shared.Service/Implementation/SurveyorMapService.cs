@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Najm.GeoLocator.BusinessApi.Interfaces;
+using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
@@ -10,8 +10,9 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
+using Najm.GeoLocator.Shared.Service.Interface;
 
-namespace Najm.GeoLocator.BusinessApi.Services
+namespace Najm.GeoLocator.Shared.Service.Implementation
 {
     public class SurveyorMapService(
                     GeoLocatorDbContext dbContext,
@@ -24,8 +25,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            var cachedCase = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
-            if (cachedCase != null) return cachedCase;
+            //var cachedSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
+            //if (cachedSurveyor != null) return cachedSurveyor;
 
             return await dbContext.Surveyors
                 .AsNoTracking()
@@ -54,8 +55,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
-            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
-            if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
+            //var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
+            //if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
 
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
 
@@ -84,9 +85,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
-            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter, true);
-            if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
-                return pagedCachedSurveyors;
+            //var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter, true);
+            //if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
+            //    return pagedCachedSurveyors;
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
@@ -118,7 +119,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     SubzoneId = s.SubzoneId,
                     SubZoneNameAr = s.Subzone.ArabicName,
                     SubZoneNameEn = s.Subzone.EnglishName,
-                    AssignedCaseCount = s.Cases.Count()
+                    AssignedCaseCount = s.Cases.Where(a => a.Status == CaseStatus.Assigned).Count()
                 })
                 .ToListAsync();
 
@@ -130,24 +131,24 @@ namespace Najm.GeoLocator.BusinessApi.Services
         }
 
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
-        { 
-            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
-            {
-                Status = (int)SurveyorStatus.Active
-            }, true);
-            if (cachedSurveyors != null && cachedSurveyors.Count > 0)
-            { 
-                return cachedSurveyors.Select(s => new ReassignmentCandidateDto
-                {
-                    SurveyorId = s.Id,
-                    SurveyorName = s.Name,
-                    ActiveCasesCount = s.AssignedCaseCount,
-                    DistanceToCaseKm = 0,
-                    Status = s.Status
-                })
-                .OrderBy(x => x.ActiveCasesCount)
-                .ToList();
-            } 
+        {
+            //var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
+            //{
+            //    Status = (int)SurveyorStatus.Active
+            //}, true);
+            //if (cachedSurveyors != null && cachedSurveyors.Count > 0)
+            //{ 
+            //    return cachedSurveyors.Select(s => new ReassignmentCandidateDto
+            //    {
+            //        SurveyorId = s.Id,
+            //        SurveyorName = s.Name,
+            //        ActiveCasesCount = s.AssignedCaseCount,
+            //        DistanceToCaseKm = 0,
+            //        Status = s.Status
+            //    })
+            //    .OrderBy(x => x.ActiveCasesCount)
+            //    .ToList();
+            //} 
 
             return await dbContext.Surveyors
                 .AsNoTracking()
@@ -156,10 +157,10 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 {
                     SurveyorId = s.Id,
                     SurveyorName = s.Name,
-                    ActiveCasesCount = s.Cases.Count(),
+                    ActiveCasesCount = s.Cases.Where(a => a.Status == CaseStatus.Assigned).Count(),
                     DistanceToCaseKm = 0,
                     Status = (int)s.Status
-                }) 
+                })
                 .OrderBy(x => x.ActiveCasesCount)
                 .ToListAsync();
         }
@@ -234,7 +235,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
             return query;
         }
-           
+
         #endregion
     }
 }

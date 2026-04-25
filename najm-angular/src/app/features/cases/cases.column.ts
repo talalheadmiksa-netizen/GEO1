@@ -8,19 +8,19 @@ export const CASES_COLUMNS = (
 ): TableColumn[] => [
     {
       key: 'caseNumber',
-      label: 'Case',
+      label: 'Case Number',
       clickable: clickableCaseNumber,
       onClick: clickableCaseNumber ? openCase : undefined
     },
     {
       key: 'status',
-      label: 'Status',
+      label: 'Case Status',
       type: 'custom',
       template: statusTpl
     },
     {
       key: 'caseType',
-      label: 'Type',
+      label: 'Case Type',
       type: 'custom',
       template: typepl
     },

@@ -1,30 +1,25 @@
 using Azure.Messaging.EventHubs;
 using Microsoft.Azure.Functions.Worker;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
-using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
-using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.EventHub;
-using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
 /// <summary>
 /// Core processing function for location events:
-/// 1. Persist latest location in SQL
+/// 1. Persist latest location in Redis
 /// 2. Update surveyor projection in Redis
 /// 3. Detect arrival and raise derived event when needed
 /// </summary>
 public class SurveyorLocationProcessorFunction(
-    GeoLocatorDbContext dbContext,
     ISurveyorCacheRepository surveyorCacheRepository,
+    ICaseCacheRepository caseCacheRepository,
     EventHubNames hubNames,
     IEventPublisher eventPublisher,
     SurveyorArrivalDetector arrivalDetector,
@@ -45,31 +40,11 @@ public class SurveyorLocationProcessorFunction(
                 {
                     continue;
                 }
-
                 var payload = envelope.Payload;
+                var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(payload.SurveyorId, true);
 
-                var surveyor = await dbContext.Surveyors.FirstOrDefaultAsync(x => x.Id == payload.SurveyorId, cancellationToken);
                 if (surveyor is null)
-                {
-                    surveyor = new Shared.Data.Entities.SurveyorEntity
-                    {
-                        Id = payload.SurveyorId,
-                        Name = payload.SurveyorId,
-                        VehicleType = payload.VehicleType
-                    };
-                    dbContext.Surveyors.Add(surveyor);
-                }
-
-                surveyor.Status = payload.Status;
-                surveyor.VehicleType = payload.VehicleType;
-                surveyor.Latitude = payload.Latitude;
-                surveyor.Longitude = payload.Longitude;
-                surveyor.LastLocationUpdateUtc = payload.LocationTimestampUtc;
-                surveyor.CityId = payload.CityId;
-                surveyor.ZoneId = payload.ZoneId;
-                surveyor.SubzoneId = payload.SubzoneId;
-
-                await dbContext.SaveChangesAsync(cancellationToken);
+                    continue;
 
                 await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
                 {
@@ -77,7 +52,7 @@ public class SurveyorLocationProcessorFunction(
                     Name = surveyor.Name,
                     Status = (int)surveyor.Status,
                     VehicleType = (int)surveyor.VehicleType,
-                    AssignedCaseCount = payload.AssignedCaseCount,
+                    AssignedCaseCount = surveyor.AssignedCaseCount,
                     Latitude = payload.Latitude,
                     Longitude = payload.Longitude,
                     CityId = payload.CityId,
@@ -87,29 +62,28 @@ public class SurveyorLocationProcessorFunction(
 
                 if (!string.IsNullOrWhiteSpace(payload.CurrentCaseId))
                 {
-                    var caseEntity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CurrentCaseId, cancellationToken);
-                    if (caseEntity is not null && arrivalDetector.HasArrived(payload.Latitude, payload.Longitude, caseEntity.Latitude, caseEntity.Longitude))
+                    var caseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CurrentCaseId);
+                    if (caseDto is not null && arrivalDetector.HasArrived(payload.Latitude, payload.Longitude, caseDto.Latitude, caseDto.Longitude))
                     {
                         var derivedEvent = new EventEnvelope<SurveyorArrivedAtCasePayload>
                         {
                             EventType = EventTypes.SurveyorArrivedAtCase,
-                            PartitionKey = $"case-{caseEntity.Id}",
+                            PartitionKey = $"case-{caseDto.Id}",
                             EntityType = "Case",
-                            EntityId = caseEntity.Id,
+                            EntityId = caseDto.Id,
                             Source = new() { System = "GeoLocator.ProcessingLayer", Channel = "Function", ClientType = "DerivedEvent" },
                             CorrelationId = envelope.CorrelationId,
                             CausationId = envelope.EventId,
                             Payload = new SurveyorArrivedAtCasePayload
                             {
-                                CaseId = caseEntity.Id,
-                                CaseNumber = caseEntity.CaseNumber,
+                                CaseId = caseDto.Id,
+                                CaseNumber = caseDto.CaseNumber,
                                 SurveyorId = payload.SurveyorId,
                                 ArrivalTimeUtc = payload.LocationTimestampUtc,
-                                Latitude = caseEntity.Latitude,
-                                Longitude = caseEntity.Longitude
+                                Latitude = caseDto.Latitude,
+                                Longitude = caseDto.Longitude
                             }
                         };
-
                         await eventPublisher.PublishAsync(hubNames.CaseEvent, derivedEvent, cancellationToken);
                     }
                 }

@@ -2,7 +2,7 @@
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Core.Results;
 
-namespace Najm.GeoLocator.BusinessApi.Interfaces
+namespace Najm.GeoLocator.Shared.Service.Interface
 {
     public interface ICaseMapService
     {
@@ -15,6 +15,5 @@ namespace Najm.GeoLocator.BusinessApi.Interfaces
         //Commands
         Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
         Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken);
-        Task<Result<object>> ReassignCaseAsync(ReassignCaseRequest request, CancellationToken cancellationToken);
     }
 }

@@ -12,6 +12,8 @@ public class SurveyorStatusChangedPayload
     public int AssignedCaseCount { get; set; }
     public int CityId { get; set; }
     public int ZoneId { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
     public int SubzoneId { get; set; }
     public string? ReasonCode { get; set; }
     public string? ReasonText { get; set; }

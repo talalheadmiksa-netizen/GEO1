@@ -82,6 +82,12 @@ export class ApiService {
     );
   }
 
+  GetSurveyorDetails(id: string): Observable<Surveyor> {
+    return this.http.get<Surveyor>(
+      this.url(`/surveyors/Details/${id}`)
+    );
+  }
+
   // -------------------------
   // POST APIs
   // -------------------------

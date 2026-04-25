@@ -7,24 +7,19 @@ export const SURVEYORS_COLUMNS = (
 ): TableColumn[] => [
   {
     key: 'name',
-    label: 'Name',
+    label: 'Surveyor Name',
     clickable: clickableName,
     onClick: clickableName ? viewInMap : undefined
   },
   {
     key: 'status',
-    label: 'Status',
+    label: 'Surveyor Status',
     type: 'custom',
     template: statusTpl
   },
   {
-    key: 'cityNameEn',
-    label: 'Address',
-    type: 'text'
-  },
-  {
     key: 'assignedCaseCount',
-    label: 'Number of cases',
+    label: 'Number Of Assigned Cases',
     type: 'text'
   },
   {

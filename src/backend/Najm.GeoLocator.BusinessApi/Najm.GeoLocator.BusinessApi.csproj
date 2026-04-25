@@ -16,6 +16,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Najm.GeoLocator.Shared.Service\Najm.GeoLocator.Shared.Service.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.EventHub\Najm.GeoLocator.Shared.EventHub.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Redis\Najm.GeoLocator.Shared.Redis.csproj" />

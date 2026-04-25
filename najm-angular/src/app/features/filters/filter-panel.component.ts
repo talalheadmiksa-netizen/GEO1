@@ -51,7 +51,7 @@ import { CustomSelectComponent } from '../../ui-system/custom-select/custom-sele
           <span class="text-base font-semibold text-black/80">Case Type</span>
           <app-custom-select
             [(ngModel)]="model.caseType"
-            (ngModelChange)="emitChange()"
+            (ngModelChange)="caseTypeChanged.emit($event)"
             [options]="lookups.casesType || []"
             labelKey="name"
             valueKey="id"

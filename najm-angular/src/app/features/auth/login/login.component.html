@@ -2,7 +2,7 @@
   <div class="login-card">
 
     <!-- Logo -->
-    <div class="login-logo">
+    <div class="login-logo" (click)="goHome()" style="cursor: pointer;">
       <img src="assets/landing/Logo.svg" alt="Najm" />
     </div>
 
@@ -20,35 +20,17 @@
 
       <div class="field">
         <label for="email">Email Address</label>
-        <input
-          id="email"
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          required
-          placeholder="admin&#64;najm.sa"
-          autocomplete="email"
-        />
+        <input id="email" type="email" name="email" [(ngModel)]="email" required placeholder="admin&#64;najm.sa"
+          autocomplete="email" />
       </div>
 
       <div class="field">
         <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          name="password"
-          [(ngModel)]="password"
-          required
-          placeholder="••••••••"
-          autocomplete="current-password"
-        />
+        <input id="password" type="password" name="password" [(ngModel)]="password" required placeholder="••••••••"
+          autocomplete="current-password" />
       </div>
 
-      <button
-        type="submit"
-        class="login-btn"
-        [disabled]="loading"
-      >
+      <button type="submit" class="login-btn" [disabled]="loading">
         <span *ngIf="loading" class="spinner"></span>
         {{ loading ? 'Signing in...' : 'Sign In' }}
       </button>

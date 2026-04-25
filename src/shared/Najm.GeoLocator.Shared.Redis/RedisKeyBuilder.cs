@@ -12,7 +12,8 @@ public static class RedisKeyBuilder
     public static string SurveyorsByName(string name) => $"surveyors:name:{name}";
     public static string SurveyorsByCity(int cityId) => $"surveyors:city:{cityId}";
     public static string SurveyorsByZone(int zoneId) => $"surveyors:zone:{zoneId}";
-    public static string SurveyorsBySubzone(int subzoneId) => $"surveyors:subzone:{subzoneId}";  
+    public static string SurveyorsBySubzone(int subzoneId) => $"surveyors:subzone:{subzoneId}";
+    public static string SurveyorsWithCases() => "surveyors:withCases";
 
     // Temp key for intersect results (TTL-based, per-request)
     public static string TempSurveyorsFilter(string token) => $"temp:surveyors:filter:{token}";

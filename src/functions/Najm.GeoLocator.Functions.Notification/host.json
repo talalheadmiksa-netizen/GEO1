@@ -11,7 +11,7 @@
     },
     "extensions": {
       "eventHubs": {
-        "maxEventBatchSize": 200,
+        "maxEventBatchSize": 20,
         "prefetchCount": 200,
         "batchCheckpointFrequency": 1
       }

@@ -1,7 +1,7 @@
-using Najm.GeoLocator.BusinessApi.Interfaces;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
+using Najm.GeoLocator.Shared.Service.Interface;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
@@ -20,12 +20,6 @@ public static class CaseEndpoints
         group.MapPost("/Assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
-        });
-
-        group.MapPost("/Reassign", async (ReassignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
-        {
-            var result = await service.ReassignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 

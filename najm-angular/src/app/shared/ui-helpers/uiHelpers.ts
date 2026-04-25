@@ -33,4 +33,23 @@ export class UIHelper {
                 return 'Unknown Status';
         }
     }
+
+      public static  getCaseStatusText(status: number): string {
+        switch (status) {
+            case 1:
+                return 'Registered';
+            case 2:
+                return 'Assigned';
+            case 3:
+                return 'Arrived';
+            case 4:
+                return 'Closed';
+            case 5:
+                return 'Rejected';
+            case 6:
+                return 'Duplicate';
+            default:
+                return 'Unknown Status';
+        }
+    }
 }

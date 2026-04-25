@@ -209,6 +209,23 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             caseDto.Status = (int)CaseStatus.Assigned;
 
             await caseCacheRepository.UpsertAsync(caseDto);
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await ProcessReassignEvents(request, caseDto, previousSurveyorId, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    throw ex;
+                }
+            });
+            return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
+        }
+
+        private async Task ProcessReassignEvents(AssignCaseRequest request, CaseMapDto caseDto, string? previousSurveyorId, CancellationToken cancellationToken)
+        {
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>
             {
                 EventType = EventTypes.CaseReassigned,
@@ -306,13 +323,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 await eventPublisher.PublishAsync(hubNames.SurveyorEvent, previousSurveyorEvt, cancellationToken);
             }
             await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent, cancellationToken);
-
-            return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
         }
-
-
-
-
 
         #region Helper Methods
 

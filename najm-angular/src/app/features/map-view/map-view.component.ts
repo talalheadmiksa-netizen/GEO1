@@ -58,6 +58,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 lat: value.lat,
                 lng: value.long,
             };
+            if (this.highlightedSurveyorId && this.highlightedSurveyorId !== value.selectedSurveyorId) {
+                this.removeRoute(this.highlightedSurveyorId);
+            }
             this.highlightedSurveyorId = value.selectedSurveyorId;
             if (value.selectedSurveyorId) {
                 let surveyor = this._surveyors.find(s => s.id == value.selectedSurveyorId);

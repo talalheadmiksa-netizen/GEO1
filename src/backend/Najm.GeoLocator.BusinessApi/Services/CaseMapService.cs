@@ -195,80 +195,17 @@ namespace Najm.GeoLocator.BusinessApi.Services
             return Result<object>.Success(new { caseMapDto.Id, caseMapDto.CaseNumber });
         }
 
+
         public async Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken)
         {
             var caseDto = await GetCaseDetailsAsync(request.CaseId);
             if (caseDto is null)
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
 
+            var previousSurveyorId = caseDto.AssignedSurveyorId;
             caseDto.AssignedSurveyorId = request.SurveyorId;
             caseDto.AssignmentTimeUtc = DateTime.UtcNow;
             caseDto.Status = (int)CaseStatus.Assigned;
-            await caseCacheRepository.UpsertAsync(caseDto);
-
-            var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(caseDto.AssignedSurveyorId, true);
-
-            var surveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
-            {
-                EventType = EventTypes.SurveyorCreated,
-                PartitionKey = $"surveyor-{surveyor.Id}",
-                EntityType = "Surveyor",
-                EntityId = surveyor.Id,
-                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
-                Payload = new SurveyorStatusChangedPayload
-                {
-                    SurveyorId = surveyor.Id,
-                    PreviousStatus = (SurveyorStatus)surveyor.Status,
-                    Name = surveyor.Name,
-                    NewStatus = (SurveyorStatus)surveyor.Status,
-                    VehicleType = (VehicleType)surveyor.VehicleType,
-                    AssignedCaseCount = surveyor.AssignedCaseCount,
-                    CityId = surveyor.CityId,
-                    ZoneId = surveyor.ZoneId,
-                    SubzoneId = surveyor.SubzoneId
-                }
-            };
-
-            var evt = new EventEnvelope<CaseAssignedPayload>
-            {
-                EventType = EventTypes.CaseAssigned,
-                PartitionKey = $"case-{caseDto.Id}",
-                EntityType = "Case",
-                EntityId = caseDto.Id,
-                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
-                Payload = new CaseAssignedPayload
-                {
-                    CaseId = caseDto.Id,
-                    CaseNumber = caseDto.CaseNumber,
-                    AssignedSurveyorId = request.SurveyorId,
-                    AssignmentTimeUtc = caseDto.AssignmentTimeUtc!.Value,
-                    CreatedTimeUtc = caseDto.RegistrationTimeUtc,
-                    CaseType = (CaseType)caseDto.CaseType,
-                    Latitude = caseDto.Latitude,
-                    Longitude = caseDto.Longitude,
-                    CityId = caseDto.CityId,
-                    ZoneId = caseDto.ZoneId,
-                    SubzoneId = caseDto.SubzoneId
-                }
-            };
-
-            await eventPublisher.PublishAsync(hubNames.CaseEvent, evt, cancellationToken);
-            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt, cancellationToken);
-            return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
-        }
-
-        public async Task<Result<object>> ReassignCaseAsync(ReassignCaseRequest request, CancellationToken cancellationToken)
-        {
-            var caseDto = await GetCaseDetailsAsync(request.CaseId);
-            if (caseDto is null)
-                return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
-
-            var previousSurveyorId = caseDto.AssignedSurveyorId;
-            caseDto.AssignedSurveyorId = request.NewSurveyorId;
-            caseDto.AssignmentTimeUtc = DateTime.UtcNow;
-            caseDto.Status = (int)CaseStatus.Assigned;
-
-
 
             await caseCacheRepository.UpsertAsync(caseDto);
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>
@@ -283,7 +220,7 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     CaseId = caseDto.Id,
                     CaseNumber = caseDto.CaseNumber,
                     PreviousSurveyorId = previousSurveyorId ?? string.Empty,
-                    NewSurveyorId = request.NewSurveyorId,
+                    NewSurveyorId = request.SurveyorId,
                     ReassignedAtUtc = DateTime.UtcNow,
                     AssignmentTimeUtc = DateTime.UtcNow,
                     CreatedTimeUtc = DateTime.UtcNow,
@@ -300,7 +237,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
                 }
             };
             var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(caseDto.AssignedSurveyorId, true);
-
             var surveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
             {
                 EventType = EventTypes.SurveyorCreated,
@@ -321,9 +257,6 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     SubzoneId = surveyor.SubzoneId
                 }
             };
-
-
-
             var auditEvent = new EventEnvelope<AuditTrailPayload>
             {
                 EventType = EventTypes.CaseReassignmentAudited,
@@ -338,16 +271,42 @@ namespace Najm.GeoLocator.BusinessApi.Services
                     EntityType = "Case",
                     PerformedBy = "POC-Dispatcher",
                     PerformedAtUtc = DateTime.UtcNow,
-                    Description = $"Case '{caseDto.CaseNumber}' reassigned from '{previousSurveyorId}' to '{request.NewSurveyorId}'.",
-                    Data = new() { ["previousSurveyorId"] = previousSurveyorId, ["newSurveyorId"] = request.NewSurveyorId, ["reasonCode"] = request.ReasonCode }
+                    Description = $"Case '{caseDto.CaseNumber}' reassigned from '{previousSurveyorId}' to '{request.SurveyorId}'.",
+                    Data = new() { ["previousSurveyorId"] = previousSurveyorId, ["newSurveyorId"] = request.SurveyorId, ["reasonCode"] = request.ReasonCode }
                 }
             };
 
             await eventPublisher.PublishAsync(hubNames.CaseEvent, reassignEvent, cancellationToken);
             await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt, cancellationToken);
+
+            if (!string.IsNullOrEmpty(previousSurveyorId))
+            {
+                var previousSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(previousSurveyorId, true);
+                var previousSurveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
+                {
+                    EventType = EventTypes.SurveyorCreated,
+                    PartitionKey = $"surveyor-{previousSurveyor.Id}",
+                    EntityType = "Surveyor",
+                    EntityId = previousSurveyor.Id,
+                    Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                    Payload = new SurveyorStatusChangedPayload
+                    {
+                        SurveyorId = previousSurveyor.Id,
+                        PreviousStatus = (SurveyorStatus)previousSurveyor.Status,
+                        Name = previousSurveyor.Name,
+                        NewStatus = (SurveyorStatus)previousSurveyor.Status,
+                        VehicleType = (VehicleType)previousSurveyor.VehicleType,
+                        AssignedCaseCount = previousSurveyor.AssignedCaseCount,
+                        CityId = previousSurveyor.CityId,
+                        ZoneId = previousSurveyor.ZoneId,
+                        SubzoneId = previousSurveyor.SubzoneId
+                    }
+                };
+                await eventPublisher.PublishAsync(hubNames.SurveyorEvent, previousSurveyorEvt, cancellationToken);
+            }
             await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent, cancellationToken);
 
-            return Result<object>.Success(new { caseDto.Id, request.NewSurveyorId });
+            return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
         }
 
 

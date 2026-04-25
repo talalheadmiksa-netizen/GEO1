@@ -23,12 +23,6 @@ public static class CaseEndpoints
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         });
 
-        group.MapPost("/Reassign", async (ReassignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
-        {
-            var result = await service.ReassignCaseAsync(request, ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
-        });
-
         group.MapPost("/Get", async (ICaseMapService service, CaseFilterRequest filter) =>
         {
             var result = await service.GetCasesAsync(filter);

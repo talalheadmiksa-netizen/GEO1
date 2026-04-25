@@ -17,8 +17,12 @@ export class LoginComponent {
   error = '';
   loading = false;
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router) { }
 
+
+  goHome() {
+    this.router.navigate(['/landing']);
+  }
   onSubmit(): void {
     if (!this.email || !this.password) {
       this.error = 'Please enter your email and password.';

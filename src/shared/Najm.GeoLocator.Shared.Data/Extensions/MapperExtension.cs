@@ -1,6 +1,7 @@
 ﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Data.Entities;
+using Newtonsoft.Json.Linq;
 
 namespace Najm.GeoLocator.Shared.Data.Extensions
 {
@@ -41,6 +42,8 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
 
         }
 
+
+
         public static CaseEntity ToCaseEntity(this CaseMapDto caseDto)
         {
             return new CaseEntity
@@ -61,6 +64,22 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 SubzoneId = caseDto.SubzoneId
             };
 
+        }
+        public static SurveyorEntity ToSurveyorEntity(this SurveyorMapDto surveyorDto)
+        {
+            return new SurveyorEntity
+            {
+                Id = surveyorDto.Id,
+                Name = surveyorDto.Name,
+                Status = (SurveyorStatus)surveyorDto.Status,
+                VehicleType = (VehicleType)surveyorDto.VehicleType!,
+                Latitude = surveyorDto.Latitude,
+                Longitude = surveyorDto.Longitude,
+                LastLocationUpdateUtc = surveyorDto.LastLocationUpdateUtc ?? DateTime.UtcNow,
+                CityId = surveyorDto.CityId,
+                ZoneId = surveyorDto.ZoneId,
+                SubzoneId = surveyorDto.SubzoneId
+            };
         }
     }
 }

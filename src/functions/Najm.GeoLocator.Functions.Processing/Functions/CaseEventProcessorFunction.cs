@@ -1,29 +1,22 @@
 using Azure.Messaging.EventHubs;
 using Microsoft.Azure.Functions.Worker;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
-using Najm.GeoLocator.Shared.Data;
-using Najm.GeoLocator.Shared.Data.Entities;
+using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Utilities.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Najm.GeoLocator.Shared.Data.Extensions;
-using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
 public class CaseEventProcessorFunction(
-    GeoLocatorDbContext dbContext,
     ICaseCacheRepository caseCacheRepository,
     ILogger<CaseEventProcessorFunction> logger)
 {
     [Function(nameof(CaseEventProcessorFunction))]
-    public async Task Run(
-        [EventHubTrigger("%EventHub:CaseEventHubName%", ConsumerGroup = "cg-case-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
-        CancellationToken cancellationToken)
+    public async Task Run([EventHubTrigger("%EventHub:CaseEventHubName%", ConsumerGroup = "cg-case-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events, CancellationToken cancellationToken)
     {
         try
         {
@@ -75,11 +68,11 @@ public class CaseEventProcessorFunction(
                             break;
                     }
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     logger.LogError(ex, "Error processing case events.");
                 }
-               
+
             }
         }
         catch (Exception ex)
@@ -90,73 +83,72 @@ public class CaseEventProcessorFunction(
 
         async Task ProcessCreatedAsync(CaseEventPayload payload, CancellationToken ct)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
-            if (entity is null)
+            var cachedCaseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CaseId);
+
+            await caseCacheRepository.UpsertAsync(new Shared.Contracts.Dtos.CaseMapDto
             {
-                entity = new CaseEntity
-                {
-                    Id = payload.CaseId,
-                    CaseNumber = payload.CaseNumber,
-                    CaseType = payload.CaseType,
-                    Status = payload.Status.HasValue ? payload.Status.Value : CaseStatus.Registered,
-                    Latitude = payload.Latitude,
-                    Longitude = payload.Longitude,
-                    CreatedTimeUtc = payload.CreatedTimeUtc,
-                    CityId = payload.CityId,
-                    ZoneId = payload.ZoneId,
-                    SubzoneId = payload.SubzoneId
-                };
-                dbContext.Cases.Add(entity);
-                await dbContext.SaveChangesAsync(ct);
-            }
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto());
+                Id = payload.CaseId,
+                CaseNumber = payload.CaseNumber,
+                CaseType = (int)payload.CaseType,
+                Status = payload.Status.HasValue ? (int)payload.Status.Value : (int)CaseStatus.Registered,
+                Latitude = payload.Latitude,
+                Longitude = payload.Longitude,
+                RegistrationTimeUtc = payload.CreatedTimeUtc,
+                CityId = payload.CityId,
+                ZoneId = payload.ZoneId,
+                SubzoneId = payload.SubzoneId,
+                ArrivalTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
+                AssignedSurveyorId = cachedCaseDto?.AssignedSurveyorId,
+                AssignedSurveyorName = cachedCaseDto?.AssignedSurveyorName,
+                AssignmentTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
+                ClosedTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
+                DistanceFromSurveyorKm = cachedCaseDto?.DistanceFromSurveyorKm ?? 0,
+                EtaMinutes = cachedCaseDto?.EtaMinutes ?? 0,
+                Priority = cachedCaseDto?.Priority ?? 0
+            });
         }
 
         async Task ProcessAssignedAsync(CaseAssignedPayload payload, CancellationToken ct)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
-            if (entity is null) return;
- 
-            entity.Status = CaseStatus.Assigned;
-            entity.AssignedSurveyorId = payload.AssignedSurveyorId;
-            entity.AssignmentTimeUtc = payload.AssignmentTimeUtc;
-            await dbContext.SaveChangesAsync(ct);
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto()); 
+            var cachedCaseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CaseId);
+            if (cachedCaseDto is null) return;
+
+            cachedCaseDto.Status = (int)CaseStatus.Assigned;
+            cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId;
+            cachedCaseDto.AssignmentTimeUtc = payload.AssignmentTimeUtc;
+            await caseCacheRepository.UpsertAsync(cachedCaseDto);
+
         }
 
         async Task ProcessReassignedAsync(CaseReassignedPayload payload, CancellationToken ct)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
-            if (entity is null) return;
-
-            entity.AssignedSurveyorId = payload.NewSurveyorId;
-            entity.AssignmentTimeUtc = payload.ReassignedAtUtc;
-            await dbContext.SaveChangesAsync(ct);
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto()); 
+            var cachedCaseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CaseId);
+            if (cachedCaseDto is null) return;
+            cachedCaseDto.AssignedSurveyorId = payload.NewSurveyorId;
+            cachedCaseDto.AssignmentTimeUtc = payload.ReassignedAtUtc;
+            await caseCacheRepository.UpsertAsync(cachedCaseDto);
         }
 
         async Task ProcessStatusChangedAsync(CaseStatusChangedPayload payload, CancellationToken ct)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
-            if (entity is null) return;
+            var cachedCaseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CaseId);
+            if (cachedCaseDto is null) return;
 
-            entity.Status = payload.NewStatus;
-            entity.AssignedSurveyorId = payload.AssignedSurveyorId;
-            entity.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? entity.ArrivalTimeUtc;
-            entity.ClosedTimeUtc = payload.ClosedTimeUtc ?? entity.ClosedTimeUtc;
-            await dbContext.SaveChangesAsync(ct);
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto()); 
+            cachedCaseDto.Status = (int)payload.NewStatus;
+            cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId;
+            cachedCaseDto.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? cachedCaseDto.ArrivalTimeUtc;
+            cachedCaseDto.ClosedTimeUtc = payload.ClosedTimeUtc ?? cachedCaseDto.ClosedTimeUtc;
+            await caseCacheRepository.UpsertAsync(cachedCaseDto);
         }
 
         async Task ProcessArrivedAsync(SurveyorArrivedAtCasePayload payload, CancellationToken ct)
         {
-            var entity = await dbContext.Cases.FirstOrDefaultAsync(x => x.Id == payload.CaseId, ct);
-            if (entity is null) return;
+            var cachedCaseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CaseId);
+            if (cachedCaseDto is null) return;
 
-            entity.Status = CaseStatus.Arrived;
-            entity.ArrivalTimeUtc = payload.ArrivalTimeUtc;
-            await dbContext.SaveChangesAsync(ct);
-            await caseCacheRepository.UpsertAsync(entity.ToCaseMapDto()); 
+            cachedCaseDto.Status = (int)CaseStatus.Arrived;
+            cachedCaseDto.ArrivalTimeUtc = payload.ArrivalTimeUtc;
+            await caseCacheRepository.UpsertAsync(cachedCaseDto);
         }
     }
 }

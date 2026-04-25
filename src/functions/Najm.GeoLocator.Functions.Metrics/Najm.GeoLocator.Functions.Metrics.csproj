@@ -15,6 +15,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Najm.GeoLocator.Shared.Service\Najm.GeoLocator.Shared.Service.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Contracts\Najm.GeoLocator.Shared.Contracts.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Redis\Najm.GeoLocator.Shared.Redis.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Data\Najm.GeoLocator.Shared.Data.csproj" />

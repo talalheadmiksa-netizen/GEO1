@@ -27,7 +27,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto p-2">
+      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent">
         <app-shared-table
           [data]="cases"
           [columns]="columns"

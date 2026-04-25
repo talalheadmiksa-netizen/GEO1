@@ -1,5 +1,4 @@
-using Najm.GeoLocator.BusinessApi.Services;
-
+using Najm.GeoLocator.Shared.Service.Implementation;
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
 public static class DashboardEndpoints

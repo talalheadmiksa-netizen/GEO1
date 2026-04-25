@@ -9,25 +9,33 @@ export const SURVEYORS_COLUMNS = (
     key: 'name',
     label: 'Surveyor Name',
     clickable: clickableName,
-    onClick: clickableName ? viewInMap : undefined
+    onClick: clickableName ? viewInMap : undefined,
+    sortable: true,
+    sortType: 'string'
   },
   {
     key: 'status',
     label: 'Surveyor Status',
     type: 'custom',
-    template: statusTpl
+    template: statusTpl,
+    sortable: true,
+    sortType: 'number'
   },
   {
     key: 'assignedCaseCount',
     label: 'Number Of Assigned Cases',
-    type: 'text'
+    type: 'text',
+    sortable: true,
+    sortType: 'number'
   },
   {
     key: 'vehicleType',
     label: 'Vehicle Type',
-    type: 'custom',template:vehicleTpl
+    type: 'custom',
+    template: vehicleTpl,
+    sortable: true,
+    sortType: 'number'
   },
-  
   {
     key: 'actions',
     label: 'Actions',

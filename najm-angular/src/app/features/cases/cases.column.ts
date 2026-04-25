@@ -10,33 +10,45 @@ export const CASES_COLUMNS = (
       key: 'caseNumber',
       label: 'Case Number',
       clickable: clickableCaseNumber,
-      onClick: clickableCaseNumber ? openCase : undefined
+      onClick: clickableCaseNumber ? openCase : undefined,
+      sortable: true,
+      sortType: 'string'
     },
     {
       key: 'status',
       label: 'Case Status',
       type: 'custom',
-      template: statusTpl
+      template: statusTpl,
+      sortable: true,
+      sortType: 'number'
     },
     {
       key: 'caseType',
       label: 'Case Type',
       type: 'custom',
-      template: typepl
+      template: typepl,
+      sortable: true,
+      sortType: 'number'
     },
     {
       key: 'assignedSurveyorId',
-      label: 'Surveyor'
+      label: 'Surveyor',
+      sortable: true,
+      sortType: 'string'
     },
     {
       key: 'registrationTimeUtc',
       label: 'Registered at',
-      type: 'date'
+      type: 'date',
+      sortable: true,
+      sortType: 'date'
     },
     {
       key: 'assignmentTimeUtc',
       label: 'Assigned at',
-      type: 'date'
+      type: 'date',
+      sortable: true,
+      sortType: 'date'
     }
   ];
 

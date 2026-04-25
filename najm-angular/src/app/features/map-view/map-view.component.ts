@@ -315,7 +315,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         const isHighlighted = this.highlightedSurveyorId === id;
 
         polyline.setOptions({
-            strokeColor: isHighlighted ? "#ef4444" : this.ROUTE_COLOR,
+            strokeColor: isHighlighted ? "#22c55e" : this.ROUTE_COLOR,
             strokeOpacity: isHighlighted ? 0.8 : 0.6,
             strokeWeight: isHighlighted ? 4 : 4,
         });

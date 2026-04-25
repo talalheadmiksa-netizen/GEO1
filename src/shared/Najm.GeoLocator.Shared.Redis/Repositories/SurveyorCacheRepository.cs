@@ -13,7 +13,7 @@ public class SurveyorCacheRepository(
     ILogger<SurveyorCacheRepository> logger) : ISurveyorCacheRepository
 {
     private readonly IDatabase _db = connectionFactory.GetDatabase();
- 
+
 
     //Write  
     public async Task UpsertAsync(SurveyorMapDto surveyorDto)
@@ -22,7 +22,7 @@ public class SurveyorCacheRepository(
         {
             var db = _db;
             var score = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            var oldSurveyor = await GetSurveyorDetailsAsync(surveyorDto.Id);
+            var oldSurveyor = await GetSurveyorDetailsAsync(surveyorDto.Id, true);
             var transaction = db.CreateTransaction();
 
             // 1. Payload/Data
@@ -31,33 +31,33 @@ public class SurveyorCacheRepository(
             // 2. Indexes
             _ = transaction.SortedSetAddAsync(RedisKeyBuilder.AllSurveyorsIds(), surveyorDto.Id, score);
             _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByStatus(surveyorDto.Status), surveyorDto.Id, score);
-            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByVehicleType(surveyorDto.VehicleType), surveyorDto.Id, score); 
-            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByCity(surveyorDto.CityId), surveyorDto.Id, score);  
-            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByZone(surveyorDto.ZoneId), surveyorDto.Id, score);  
-            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsBySubzone(surveyorDto.SubzoneId), surveyorDto.Id, score);  
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByVehicleType(surveyorDto.VehicleType), surveyorDto.Id, score);
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByCity(surveyorDto.CityId), surveyorDto.Id, score);
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByZone(surveyorDto.ZoneId), surveyorDto.Id, score);
+            _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsBySubzone(surveyorDto.SubzoneId), surveyorDto.Id, score);
 
             if (!string.IsNullOrWhiteSpace(surveyorDto.Name))
                 _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsByName(surveyorDto.Name), surveyorDto.Id, score);
-             
+
 
             // 3. Remove from Old Indexes if changed
             if (oldSurveyor != null)
             {
 
                 if (oldSurveyor.Status != surveyorDto.Status)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus(oldSurveyor.Status), surveyorDto.Id);  
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus(oldSurveyor.Status), surveyorDto.Id);
                 if (oldSurveyor.VehicleType != surveyorDto.VehicleType)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByVehicleType(oldSurveyor.VehicleType), surveyorDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByVehicleType(oldSurveyor.VehicleType), surveyorDto.Id);
 
                 if (oldSurveyor.CityId != surveyorDto.CityId)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByCity(oldSurveyor.CityId), surveyorDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByCity(oldSurveyor.CityId), surveyorDto.Id);
                 if (oldSurveyor.ZoneId != surveyorDto.ZoneId)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByZone(oldSurveyor.ZoneId), surveyorDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByZone(oldSurveyor.ZoneId), surveyorDto.Id);
                 if (oldSurveyor.SubzoneId != surveyorDto.SubzoneId)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsBySubzone(oldSurveyor.SubzoneId), surveyorDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsBySubzone(oldSurveyor.SubzoneId), surveyorDto.Id);
 
                 if (!string.IsNullOrWhiteSpace(oldSurveyor.Name) && oldSurveyor.Name != surveyorDto.Name)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByName(oldSurveyor.Name), surveyorDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsByName(oldSurveyor.Name), surveyorDto.Id);
             }
             var committed = await transaction.ExecuteAsync();
         }
@@ -104,7 +104,7 @@ public class SurveyorCacheRepository(
             TotalCount = (int)totalCount
         };
     }
-     
+
     public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter, bool isCasesCountNeeded = false)
     {
         var keys = ApplySurveyorFilters(filter);
@@ -137,7 +137,7 @@ public class SurveyorCacheRepository(
         return values.ToSurveyorMapDto(new Dictionary<string, long> { [surveyorId] = casesCount });
     }
 
-    
+
 
 
     #region Private Helper Methods
@@ -163,8 +163,8 @@ public class SurveyorCacheRepository(
                 {
                     result.Add(casesCountPerSurveyorIds != null
                         ? hash.ToSurveyorMapDto(casesCountPerSurveyorIds)
-                        : hash.ToSurveyorMapDto()); 
-                }  
+                        : hash.ToSurveyorMapDto());
+                }
             }
 
         }
@@ -174,7 +174,7 @@ public class SurveyorCacheRepository(
         }
         return result;
     }
-    
+
     private async Task<Dictionary<string, long>> GetCasesCountBySurveyorsIdsAsync(List<string> surveyorIds)
     {
         var result = new Dictionary<string, long>();
@@ -194,10 +194,10 @@ public class SurveyorCacheRepository(
 
         foreach (var values in tasks)
             result[values.Key] = values.Value.Result;
-        
+
         return result;
     }
-    
+
     private static List<RedisKey> ApplySurveyorFilters(SurveyorFilterRequest filter)
     {
         var keys = new List<RedisKey>();
@@ -207,103 +207,22 @@ public class SurveyorCacheRepository(
 
         if (filter.VehicleType > 0)
             keys.Add(RedisKeyBuilder.SurveyorsByVehicleType(filter.VehicleType.Value));
-          
+
         if (filter.CityId > 0)
             keys.Add(RedisKeyBuilder.SurveyorsByCity(filter.CityId.Value));
-          
+
         if (filter.ZoneId > 0)
             keys.Add(RedisKeyBuilder.SurveyorsByZone(filter.ZoneId.Value));
-          
+
         if (filter.SubzoneId > 0)
             keys.Add(RedisKeyBuilder.SurveyorsBySubzone(filter.SubzoneId.Value));
-          
+
         if (!string.IsNullOrWhiteSpace(filter.Search))
             keys.Add(RedisKeyBuilder.SurveyorsByName(filter.Search));
-         
+
         return keys;
     }
 
-    #endregion
-
-
-
-
-
-
-
-
-
-
-
-
-
-    #region Old Implementation 
-    public async Task UpsertAsync_V1(SurveyorMapDto surveyorDto)
-    {
-        var key = RedisKeyBuilder.Surveyor(surveyorDto.Id);
-        var entries = new HashEntry[]
-        {
-            new("SurveyorId", surveyorDto.Id),
-            new("Name", surveyorDto.Name),
-            new("Status", (int)surveyorDto.Status),
-            new("VehicleType", surveyorDto.VehicleType),
-            new("AssignedCaseCount", surveyorDto.AssignedCaseCount),
-            new("Latitude", surveyorDto.Latitude),
-            new("Longitude", surveyorDto.Longitude),
-            new("CityId", surveyorDto.CityId),
-            new("ZoneId", surveyorDto.ZoneId),
-            new("SubzoneId", surveyorDto.SubzoneId)
-        };
-
-        await _db.HashSetAsync(key, entries);
-        //await _db.SetAddAsync(RedisKeyBuilder.ActiveSurveyors(), surveyorDto.Id);
-
-        foreach (SurveyorStatus status in Enum.GetValues<SurveyorStatus>())
-        {
-            await _db.SetRemoveAsync(RedisKeyBuilder.SurveyorsByStatus((int)status), surveyorDto.Id);
-        }
-
-        await _db.SetAddAsync(RedisKeyBuilder.SurveyorsByStatus(surveyorDto.Status), surveyorDto.Id);
-        await _db.SetAddAsync(RedisKeyBuilder.SurveyorsByCity(surveyorDto.CityId), surveyorDto.Id);
-    }
-
-    public async Task<List<SurveyorMapDto>> GetAllActiveAsync_V1()
-    {
-        var ids = await _db.SetMembersAsync(RedisKeyBuilder.AllSurveyorsIds());
-        var list = new List<SurveyorMapDto>();
-
-        foreach (var id in ids)
-        {
-            try
-            {
-                var values = await _db.HashGetAllAsync(RedisKeyBuilder.Surveyor(id!));
-                if (values.Length == 0) continue;
-
-                list.Add(new SurveyorMapDto
-                {
-                    Id = values.FirstOrDefault(x => x.Name == "SurveyorId").Value!,
-                    Name = values.FirstOrDefault(x => x.Name == "Name").Value!,
-                    Status = (int)values.FirstOrDefault(x => x.Name == "Status").Value,
-                    //Status = (int)(Enum.TryParse<SurveyorStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : SurveyorStatus.Active),
-                    VehicleType = (int)values.FirstOrDefault(x => x.Name == "VehicleType").Value!,
-                    AssignedCaseCount = (int)values.FirstOrDefault(x => x.Name == "AssignedCaseCount").Value,
-                    Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
-                    Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
-                    CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
-                    ZoneId = (int)values.FirstOrDefault(x => x.Name == "ZoneId").Value,
-                    SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value
-                });
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine("Error In SurveyorCacheRepository while retrieving active surveyors: " + ex.Message);
-            }
-
-
-        }
-
-        return list;
-    }
     #endregion
 
 }

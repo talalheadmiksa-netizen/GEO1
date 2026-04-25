@@ -25,16 +25,11 @@ public class CreateSurveyorRequest
     public int SubzoneId { get; set; }
 }
 
+
 public class AssignCaseRequest
 {
     public string CaseId { get; set; } = string.Empty;
     public string SurveyorId { get; set; } = string.Empty;
-}
-
-public class ReassignCaseRequest
-{
-    public string CaseId { get; set; } = string.Empty;
-    public string NewSurveyorId { get; set; } = string.Empty;
     public string? ReasonCode { get; set; }
 }
 

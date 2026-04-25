@@ -40,12 +40,12 @@ export class CasesService {
     );
   }
 
-  assignCase(payload:{caseId:string , surveyorId:any}){
-    return this.http.post<any>('/cases/Assign', payload);
-  }
+  // assignCase(payload:{caseId:string , surveyorId:any}){
+  //   return this.http.post<any>('/cases/Assign', payload);
+  // }
 
-  reAssignCase(payload:{caseId:string , surveyorId:number}){
-    return this.http.post<any>('/cases/Reassign', payload);
+  assignCase(payload:{caseId:string , surveyorId:number}){
+    return this.http.post<any>('/cases/assign', payload);
   }
 
  

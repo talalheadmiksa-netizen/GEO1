@@ -787,17 +787,17 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             );
             this.state.cases$.next(updatedCases);
 
-            // Update surveyors$ to adjust assignedCaseCount for new and previous surveyor
-            const updatedSurveyors = this.state.surveyors$.value.map(sv => {
-                if (sv.id === result.surveyorId) {
-                    return { ...sv, assignedCaseCount: (sv.assignedCaseCount ?? 0) + 1 };
-                }
-                if (wasAlreadyAssigned && previousSurveyorId && sv.id === previousSurveyorId) {
-                    return { ...sv, assignedCaseCount: Math.max(0, (sv.assignedCaseCount ?? 1) - 1) };
-                }
-                return sv;
-            });
-            this.state.surveyors$.next(updatedSurveyors);
+            // // Update surveyors$ to adjust assignedCaseCount for new and previous surveyor
+            // const updatedSurveyors = this.state.surveyors$.value.map(sv => {
+            //     if (sv.id === result.surveyorId) {
+            //         return { ...sv, assignedCaseCount: (sv.assignedCaseCount ?? 0) };
+            //     }
+            //     if (wasAlreadyAssigned && previousSurveyorId && sv.id === previousSurveyorId) {
+            //         return { ...sv, assignedCaseCount: Math.max(0, (sv.assignedCaseCount ?? 1)) };
+            //     }
+            //     return sv;
+            // });
+            // this.state.surveyors$.next(updatedSurveyors);
 
             this.renderCases();
             this.animateCaseUpdate(caseId);

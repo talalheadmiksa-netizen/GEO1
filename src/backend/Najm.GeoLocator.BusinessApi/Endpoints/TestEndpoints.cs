@@ -34,11 +34,6 @@ public static class TestEndpoints
         {
             await cacheReop.ClearAllAsync();
         });
-        group.MapPost("/signalR ", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
-        {
-            var result = await service.AssignCaseAsync(request, ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
-        });
 
         return app;
     }

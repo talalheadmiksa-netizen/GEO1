@@ -15,6 +15,5 @@ namespace Najm.GeoLocator.BusinessApi.Interfaces
         //Commands
         Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
         Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken);
-        Task<Result<object>> ReassignCaseAsync(ReassignCaseRequest request, CancellationToken cancellationToken);
     }
 }

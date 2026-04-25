@@ -1,5 +1,5 @@
-using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Contracts.Requests;
+using Najm.GeoLocator.Shared.Service.Implementation;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 

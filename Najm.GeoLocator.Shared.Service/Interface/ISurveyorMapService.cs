@@ -2,7 +2,7 @@
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Core.Results;
 
-namespace Najm.GeoLocator.BusinessApi.Interfaces
+namespace Najm.GeoLocator.Shared.Service.Interface
 {
     public interface ISurveyorMapService
     {

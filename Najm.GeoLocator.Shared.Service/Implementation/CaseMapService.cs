@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Najm.GeoLocator.BusinessApi.Interfaces;
+using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
@@ -12,8 +12,9 @@ using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
+using Najm.GeoLocator.Shared.Service.Interface;
 
-namespace Najm.GeoLocator.BusinessApi.Services
+namespace Najm.GeoLocator.Shared.Service.Implementation
 {
     public class CaseMapService(
                     GeoLocatorDbContext dbContext,
@@ -57,9 +58,9 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
         {
-            var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter);
-            if (pagedCachedCases != null && pagedCachedCases.TotalCount > 0)
-                return pagedCachedCases;
+            //var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter);
+            //if (pagedCachedCases != null && pagedCachedCases.TotalCount > 0)
+            //    return pagedCachedCases;
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;

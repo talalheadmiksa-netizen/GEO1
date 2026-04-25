@@ -1,8 +1,9 @@
-using Najm.GeoLocator.BusinessApi.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
+using Najm.GeoLocator.Shared.Service.Interface;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
@@ -17,7 +18,7 @@ public static class TestEndpoints
             {
                 Id = "surveyor.Id",
                 Name = "surveyor.Name",
-                Status =  (int)SurveyorStatus.Active,
+                Status = (int)SurveyorStatus.Active,
                 VehicleType = (int)VehicleType.Car,
                 AssignedCaseCount = 0,
                 Latitude = 0,
@@ -34,6 +35,13 @@ public static class TestEndpoints
         {
             await cacheReop.ClearAllAsync();
         });
+
+        group.MapGet("/SyncData", async ([FromServices] ICaseSyncService caseSyncService, [FromServices] ISurveyorSyncService surveyorSyncService, CancellationToken ct) =>
+        {
+            await caseSyncService.SyncAsync(ct);
+            await surveyorSyncService.SyncAsync(ct);
+        });
+
 
         return app;
     }

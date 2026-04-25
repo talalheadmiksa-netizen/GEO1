@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Najm.GeoLocator.BusinessApi.Interfaces;
+using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
@@ -10,8 +10,9 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
+using Najm.GeoLocator.Shared.Service.Interface;
 
-namespace Najm.GeoLocator.BusinessApi.Services
+namespace Najm.GeoLocator.Shared.Service.Implementation
 {
     public class SurveyorMapService(
                     GeoLocatorDbContext dbContext,
@@ -24,8 +25,8 @@ namespace Najm.GeoLocator.BusinessApi.Services
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            var cachedSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
-            if (cachedSurveyor != null) return cachedSurveyor;
+            //var cachedSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
+            //if (cachedSurveyor != null) return cachedSurveyor;
 
             return await dbContext.Surveyors
                 .AsNoTracking()

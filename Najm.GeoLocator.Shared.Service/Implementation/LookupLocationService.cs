@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Najm.GeoLocator.BusinessApi.Interfaces.Address;
+using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.EventHub;
+using Najm.GeoLocator.Shared.Service.Interface;
 
-namespace Najm.GeoLocator.BusinessApi.Services.Location
+namespace Najm.GeoLocator.Shared.Service.Implementation
 {
     public class LookupLocationService(
                     GeoLocatorDbContext dbContext,

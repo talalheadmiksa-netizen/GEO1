@@ -1,6 +1,6 @@
 ﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 
-namespace Najm.GeoLocator.BusinessApi.Interfaces.Address
+namespace Najm.GeoLocator.Shared.Service.Interface
 {
     public interface ILookupLocationService
     {

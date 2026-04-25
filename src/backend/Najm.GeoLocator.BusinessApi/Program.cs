@@ -1,16 +1,14 @@
-using Microsoft.OpenApi;
 using Najm.GeoLocator.BusinessApi.Endpoints;
 using Najm.GeoLocator.BusinessApi.Hubs;
-using Najm.GeoLocator.BusinessApi.Interfaces;
-using Najm.GeoLocator.BusinessApi.Interfaces.Address;
-using Najm.GeoLocator.BusinessApi.Services;
-using Najm.GeoLocator.BusinessApi.Services.Location;
+using Najm.GeoLocator.Shared.Service.Interface;
 using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.Domain.Services;
 using Najm.GeoLocator.Shared.EventHub.Extensions;
 using Najm.GeoLocator.Shared.Redis.Extensions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Najm.GeoLocator.Shared.Service.Implementation;
+using Najm.GeoLocator.Shared.Configuration.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,13 +19,16 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddGeoLocatorData(builder.Configuration);
 builder.Services.AddGeoLocatorRedis(builder.Configuration);
 builder.Services.AddGeoLocatorEventHub(builder.Configuration);
- 
+
 builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
-builder.Services.AddScoped<ILookupLocationService, LookupLocationService>(); 
-builder.Services.AddScoped<ISurveyorMapService, SurveyorMapService>(); 
-builder.Services.AddScoped<ICaseMapService, CaseMapService>(); 
+builder.Services.AddScoped<ILookupLocationService, LookupLocationService>();
+builder.Services.AddScoped<ISurveyorMapService, SurveyorMapService>();
+builder.Services.AddScoped<ICaseMapService, CaseMapService>();
+builder.Services.AddScoped<ICaseSyncService, CaseSyncService>();
+builder.Services.AddScoped<ISurveyorSyncService, SurveyorSyncService>();
 builder.Services.AddSingleton<DashboardMetricsCalculator>();
+builder.Services.Configure<SyncSettingsOptions>(builder.Configuration.GetSection("SyncSettings"));
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(

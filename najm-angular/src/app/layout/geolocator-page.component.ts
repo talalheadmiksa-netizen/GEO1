@@ -95,6 +95,7 @@ import { CasesService } from '../features/cases/services/cases.service';
             (reset)="onReset()"
             (cityChanged)="onCityChange($event)"
             (zoneChanged)="onZoneChange($event)"
+            (caseTypeChanged)="onTypeChange($event)"
             (subZoneChanged)="onSubZoneChange($event)" />
 
             <section #mapContainer class="my-4">
@@ -221,7 +222,11 @@ export class GeoLocatorPageComponent implements OnInit {
     this.lookups.zones = await firstValueFrom(this.geoService.getZones(city.id));
     await this.state.applyFilters();
   }
-
+  async onTypeChange(caseType: CaseTypeEnum): Promise<void> {
+    this.filters.caseType = caseType;
+    this.state.setFilters({ ...this.filters });
+    await this.state.applyFilters();
+  }
   async onZoneChange(zone: Zone): Promise<void> {
     this.filters.zoneId = zone.id;
     this.filters.subzone = null;

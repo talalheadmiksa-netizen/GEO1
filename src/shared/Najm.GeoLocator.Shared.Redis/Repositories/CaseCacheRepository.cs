@@ -312,13 +312,9 @@ public class CaseCacheRepository(
         foreach (var endpoint in endpoints)
         {
             var server = _db.Multiplexer.GetServer(endpoint);
+            var keys = server.Keys().ToArray();
 
-            var keys = server.Keys();
-
-            foreach (var key in keys)
-            {
-                await _db.KeyDeleteAsync(key);
-            }
+            await _db.KeyDeleteAsync(keys);
         }
     }
     #endregion

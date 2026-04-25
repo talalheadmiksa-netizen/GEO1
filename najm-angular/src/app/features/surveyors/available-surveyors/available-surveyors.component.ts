@@ -46,6 +46,7 @@ export class AvailableSurveyorsComponent implements OnInit {
   availableSurveyors: AvailableSurveyor[] = [];
   private caseId: string = this.data.selectedCase.id;
   public disabled: boolean = false;
+  public loading = true;
   AssignStatus = AssignStatus;
   private readonly apiService = inject(ApiService);
   surveyors: AvailableSurveyor[] = [];
@@ -58,11 +59,15 @@ export class AvailableSurveyorsComponent implements OnInit {
   }
 
   private getAvailableSurveyors() {
-    this.apiService.getAvailableSurveyors(this.caseId).subscribe((res) => {
-      const currentSurveyorId = this.data.selectedCase.assignedSurveyorId;
-      this.surveyors = currentSurveyorId
-        ? res.filter((s) => s.surveyorId !== currentSurveyorId)
-        : res;
+    this.apiService.getAvailableSurveyors(this.caseId).subscribe({
+      next: (res) => {
+        const currentSurveyorId = this.data.selectedCase.assignedSurveyorId;
+        this.surveyors = currentSurveyorId
+          ? res.filter((s) => s.surveyorId !== currentSurveyorId)
+          : res;
+      },
+      error: () => { this.loading = false; },
+      complete: () => { this.loading = false; },
     });
   }
 

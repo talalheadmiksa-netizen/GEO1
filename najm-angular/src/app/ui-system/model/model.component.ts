@@ -45,7 +45,7 @@ import { ModalConfig } from "./modal.config";
         </div>
 
         <!-- BODY -->
-        <div class="p-4 overflow-y-auto flex-1">
+        <div class="p-4 overflow-y-auto flex-1 ">
   <ng-container #container></ng-container>
 </div>
       </div>

@@ -1,7 +1,7 @@
 <div class="p-4 card h-full">
 
 
-  <app-shared-table [data]="surveyors" [columns]="columns" [loading]="false">
+  <app-shared-table [data]="surveyors" [columns]="columns" [loading]="loading">
   </app-shared-table>
 
 </div>
@@ -19,7 +19,7 @@
       <div class="flex items-center gap-2">
         <!-- View Eye -->
     <button
-  class="bg-blue-600 hover:bg-blue-800 text-white rounded-md px-4 py-2 flex items-center justify-center gap-2  min-w-[80px]"
+  class="bg-[#22c55e]  text-white rounded-md px-4 py-2 flex items-center justify-center gap-2  min-w-[80px]"
   (click)="assignToCase(row)"
   [disabled]="loadingRows[row.surveyorId]"
 >

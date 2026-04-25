@@ -55,8 +55,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
-            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
-            if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
+            //var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
+            //if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
 
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
 
@@ -85,9 +85,9 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
-            var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter, true);
-            if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
-                return pagedCachedSurveyors;
+            //var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter, true);
+            //if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
+            //    return pagedCachedSurveyors;
 
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
@@ -119,7 +119,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     SubzoneId = s.SubzoneId,
                     SubZoneNameAr = s.Subzone.ArabicName,
                     SubZoneNameEn = s.Subzone.EnglishName,
-                    AssignedCaseCount = s.Cases.Count()
+                    AssignedCaseCount = s.Cases.Where(a => a.Status == CaseStatus.Assigned).Count()
                 })
                 .ToListAsync();
 
@@ -131,24 +131,24 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         }
 
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
-        { 
-            var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
-            {
-                Status = (int)SurveyorStatus.Active
-            }, true);
-            if (cachedSurveyors != null && cachedSurveyors.Count > 0)
-            { 
-                return cachedSurveyors.Select(s => new ReassignmentCandidateDto
-                {
-                    SurveyorId = s.Id,
-                    SurveyorName = s.Name,
-                    ActiveCasesCount = s.AssignedCaseCount,
-                    DistanceToCaseKm = 0,
-                    Status = s.Status
-                })
-                .OrderBy(x => x.ActiveCasesCount)
-                .ToList();
-            } 
+        {
+            //var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
+            //{
+            //    Status = (int)SurveyorStatus.Active
+            //}, true);
+            //if (cachedSurveyors != null && cachedSurveyors.Count > 0)
+            //{ 
+            //    return cachedSurveyors.Select(s => new ReassignmentCandidateDto
+            //    {
+            //        SurveyorId = s.Id,
+            //        SurveyorName = s.Name,
+            //        ActiveCasesCount = s.AssignedCaseCount,
+            //        DistanceToCaseKm = 0,
+            //        Status = s.Status
+            //    })
+            //    .OrderBy(x => x.ActiveCasesCount)
+            //    .ToList();
+            //} 
 
             return await dbContext.Surveyors
                 .AsNoTracking()
@@ -157,10 +157,10 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 {
                     SurveyorId = s.Id,
                     SurveyorName = s.Name,
-                    ActiveCasesCount = s.Cases.Count(),
+                    ActiveCasesCount = s.Cases.Where(a => a.Status == CaseStatus.Assigned).Count(),
                     DistanceToCaseKm = 0,
                     Status = (int)s.Status
-                }) 
+                })
                 .OrderBy(x => x.ActiveCasesCount)
                 .ToListAsync();
         }
@@ -235,7 +235,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
             return query;
         }
-           
+
         #endregion
     }
 }

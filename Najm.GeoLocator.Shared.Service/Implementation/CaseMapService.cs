@@ -109,8 +109,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
         {
-            var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
-            if (cachedCase != null) return cachedCase;
+            //var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
+            //if (cachedCase != null) return cachedCase;
 
             return await dbContext.Cases
                 .AsNoTracking()
@@ -145,8 +145,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
         {
-            var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
-            if (cachedCases != null && cachedCases.Count > 0) return cachedCases;
+            //var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
+            //if (cachedCases != null && cachedCases.Count > 0) return cachedCases;
 
             return await dbContext.Cases
                 .AsNoTracking()

@@ -13,20 +13,12 @@ import { firstValueFrom } from "rxjs";
 import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
 import { StateFacade } from "../../core/state.facade";
 import { createRotatingMarkerClass } from "./helpers/extensions";
+import { SurveyorMarkerRef } from "./interfaces";
 
 type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
-type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void,
-) => CoordTracker;
+type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void) => CoordTracker;
 
-interface SurveyorMarkerRef {
-    getPosition(): google.maps.LatLng;
-    setPosition(latLng: google.maps.LatLng): void;
-    setIconUrl(url: string): void;
-    setLabel(label: google.maps.MarkerLabel | null): void;
-    setMap(map: google.maps.Map | null): void;
-    addClickListener(handler: () => void): void;
-    setRotation(degrees: number): void;
-}
+
 
 @Component({
     selector: "app-map-view",
@@ -435,16 +427,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
         return this._cases.find(c => c.assignedSurveyorId === surveyorId && c.status == this.caseStatusEnum.Assigned);
     }
-
-    // private syncAllRoutes(): void {
-    //     if (!this.map) return;
-    //     for (const s of this._surveyors) {
-    //         if ((s.assignedCaseCount ?? 0) > 0) {
-    //             this.syncSurveyorRoute(s);
-    //         }
-    //     }
-    // }
-
     private popupLoadedSurveyorId: string | null = null;
 
     private async openPopup(
@@ -548,7 +530,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             rows.push({ label: "ES.Time", value: c.etaMinutes ? c.etaMinutes : 0 });
         return rows;
     }
-
     private async buildSurveyorRows(s: Surveyor): Promise<any[]> {
         try {
             const res = await firstValueFrom(
@@ -572,9 +553,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return [];
         }
     }
-
-
-
     private fmtTime(iso: string | null | undefined): string {
         if (!iso) return "—";
 
@@ -590,7 +568,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             return "—";
         }
     }
-
     private async renderSurveyors(): Promise<void> {
         if (!this.map) return;
 
@@ -601,7 +578,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             if (!incoming.has(id)) {
                 marker.setMap(null);
                 this.surveyorMarkers.delete(id);
-                 this.removeRoute(id);
+                this.removeRoute(id);
             }
         }
 
@@ -637,14 +614,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
 
             // Update direction rotation from stored route path
-            const bearing = this.getSurveyorBearing(s.id, newPos);
-            if (bearing !== null) {
-                marker.setRotation(bearing);
-            }
+            const prevPos = this.lastPositions.get(s.id);
 
-            // if (s.assignedCaseCount != undefined && s.assignedCaseCount > 0) {
-            //     this.syncSurveyorRoute(s);
-            // }
+            if (prevPos) {
+                const distance = google.maps.geometry.spherical.computeDistanceBetween(prevPos, newPos);
+                if (distance > 1) { // 1 meters threshold
+                    const bearing = this.getBearingFromLatLng(prevPos, newPos);
+                    marker.setRotation(bearing);
+                }
+            }
+            this.lastPositions.set(s.id, newPos);
 
             if (this.activeMarkerId === s.id && this.activeTracker) {
                 this.activeTracker.updateLatLng(newPos);
@@ -652,9 +631,29 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             }
         }
     }
-    private _popupDataLoadedFor: string | null = null;
+    private lastPositions = new Map<string, google.maps.LatLng>();
     private caseIconCache = new Map<string, google.maps.Icon>();
+    private getBearingFromLatLng(
+        prev: google.maps.LatLng,
+        current: google.maps.LatLng
+    ): number {
+        const lat1 = prev.lat() * Math.PI / 180;
+        const lon1 = prev.lng() * Math.PI / 180;
+        const lat2 = current.lat() * Math.PI / 180;
+        const lon2 = current.lng() * Math.PI / 180;
 
+        const dLon = lon2 - lon1;
+
+        const y = Math.sin(dLon) * Math.cos(lat2);
+        const x =
+            Math.cos(lat1) * Math.sin(lat2) -
+            Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+
+        let brng = Math.atan2(y, x) * 180 / Math.PI;
+
+        // normalize to 0–360
+        return (brng + 360) % 360;
+    }
     private getCaseIcon(caseType: number, status: number): google.maps.Icon {
         const key = `${caseType}-${status}`;
         if (!this.caseIconCache.has(key)) {
@@ -662,7 +661,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
         return this.caseIconCache.get(key)!;
     }
-
     private iconCache = new Map<string, google.maps.Icon>();
 
     getCachedIcon(vehicleType: number, status: number): google.maps.Icon {
@@ -771,7 +769,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             const caseId = this.selectedCase.id;
 
             this.selectedCase.status = 2;
-            this.selectedCase.assignedSurveyorId = result.surveyorId; 
+            this.selectedCase.assignedSurveyorId = result.surveyorId;
             this.selectedCase.assignedSurveyorName = result.surveyorName;
             this.caseFields = this.buildCaseFields(this.selectedCase);
 
@@ -862,38 +860,6 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         return item.caseNumber;
     }
 
-    getStatusClasses(status: number): string {
-        switch (status) {
-            case 1:
-                return 'border border-orange-300 bg-orange-50 text-orange-700';
-            case 2:
-
-                return 'border border-blue-300 bg-blue-50 text-blue-700';
-            case 3:
-                return 'border border-teal-300 bg-teal-50 text-teal-700';
-            case 4:
-                return 'border border-slate-300 bg-slate-100 text-slate-600';
-            default:
-                return 'border border-slate-300 bg-slate-100 text-slate-700';
-        }
-    }
-
-    public getCaseStatusText(status: number): string {
-        switch (status) {
-            case 1:
-                return 'Registered';
-            case 2:
-                return 'Assigned';
-            case 3:
-                return 'Arrived';
-            case 4:
-                return 'Closed';
-            case 5:
-                return 'Rejected';
-            case 6:
-                return 'Duplicate';
-            default:
-                return 'Unknown Status';
-        }
-    }
+  
 }
+ 

@@ -26,8 +26,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
     {
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
         {
-            var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
-            if (cachedCases != null && cachedCases.Count > 0) return cachedCases;
+            //var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
+            //if (cachedCases != null && cachedCases.Count > 0) return cachedCases.OrderByDescending(a => a.RegistrationTimeUtc).ToList();
 
             var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
 

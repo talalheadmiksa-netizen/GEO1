@@ -9,6 +9,7 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
 import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 import { ModelService } from '../../ui-system/model/model.service';
 import { CaseDetailsModalComponent } from './case-details-modal/case-details-modal.component';
+import { CaseManagementPageComponent } from './case-management-page.component';
 import { ExportService } from '../../core/export.service';
 
 @Component({
@@ -28,6 +29,19 @@ import { ExportService } from '../../core/export.service';
           <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
        <div class="flex items-center gap-2">
+
+  <button
+    (click)="openCreateCase()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
+           text-white bg-emerald-500
+           border border-emerald-500 rounded-xl
+           hover:bg-emerald-600
+           transition shadow-sm">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+    Create Case
+  </button>
 
   <button
     (click)="exportCsv()"
@@ -185,6 +199,7 @@ export class CasesTabComponent implements OnInit {
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();
+  @Output() refresh = new EventEmitter<void>();
 
   @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
   @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
@@ -325,6 +340,18 @@ export class CasesTabComponent implements OnInit {
         setTimeout(() => { this._scrollGuard = false; }, 300);
       }
     }
+  }
+
+  public openCreateCase(): void {
+    const ref = this.modal.open({
+      title: 'Create Case',
+      component: CaseManagementPageComponent,
+      size: 'lg',
+      data: null,
+    });
+    ref.result.then(result => {
+      if (result) this.refresh.emit();
+    });
   }
 
   public openCaseDetails(row: CaseItem): void {

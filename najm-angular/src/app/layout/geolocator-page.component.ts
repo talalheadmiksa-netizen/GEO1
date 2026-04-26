@@ -157,7 +157,8 @@ import { SignalRService } from '../core/signalr.service';
                 [totalCount]="(state.cases$ | async)?.length ?? 0"
                 [showPagination]="false"
                 [infiniteScroll]="true"
-                (emitSearch)="onCasesSearch($event)" />
+                (emitSearch)="onCasesSearch($event)"
+                (refresh)="state.applyFilters()" />
             </div>
 
             <div class="h-[480px]">
@@ -167,7 +168,8 @@ import { SignalRService } from '../core/signalr.service';
                 [totalCount]="(state.surveyors$ | async)?.length ?? 0"
                 [showPagination]="false"
                 [infiniteScroll]="true"
-                (emitSearch)="onSurveyorsSearch($event)" />
+                (emitSearch)="onSurveyorsSearch($event)"
+                (refresh)="state.applyFilters()" />
             </div>
 
           </div>

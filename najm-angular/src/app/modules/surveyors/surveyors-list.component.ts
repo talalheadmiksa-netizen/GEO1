@@ -44,7 +44,8 @@ import { SurveyorsFilterComponent, SurveyorsListFilter } from './surveyors-filte
               [showMapAction]="false"
               (emitSearch)="onSearch($event)"
               (pageChangEmitter)="onPageChange($event)"
-              (pageSizeChange)="onPageSizeChange($event)">
+              (pageSizeChange)="onPageSizeChange($event)"
+              (refresh)="loadSurveyors()">
             </app-surveyors-tab>
           </div>
 
@@ -70,7 +71,7 @@ export class SurveyorsListComponent implements OnInit {
     this.loadSurveyors();
   }
 
-  private loadSurveyors(): void {
+  loadSurveyors(): void {
     this.loading = true;
     this.surveyorsService.getSurveyorsPaginated({
       ...this.activeFilter,

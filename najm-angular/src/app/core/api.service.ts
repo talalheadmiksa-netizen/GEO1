@@ -137,7 +137,7 @@ export class ApiService {
 
   createCase(payload: Partial<CaseItem>): Observable<unknown> {
     return this.http.post(
-      this.url('/cases'),
+      this.url('/cases/create'),
       payload
     );
   }
@@ -151,7 +151,7 @@ export class ApiService {
 
   createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
     return this.http.post(
-      this.url('/surveyors'),
+      this.url('/surveyors/create'),
       payload
     );
   }

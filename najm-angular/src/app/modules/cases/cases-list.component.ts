@@ -43,7 +43,8 @@ import { CasesFilterComponent, CasesListFilter } from './cases-filter.component'
               [clickableCaseNumber]="false"
               (emitSearch)="onSearch($event)"
               (pageChange)="onPageChange($event)"
-              (pageSizeChange)="onPageSizeChange($event)">
+              (pageSizeChange)="onPageSizeChange($event)"
+              (refresh)="loadCases()">
             </app-cases-tab>
           </div>
 
@@ -69,7 +70,7 @@ export class CasesListComponent implements OnInit {
     this.loadCases();
   }
 
-  private loadCases(): void {
+  loadCases(): void {
     this.loading = true;
     this.casesService.getCasesPaginated({
       ...this.activeFilter,

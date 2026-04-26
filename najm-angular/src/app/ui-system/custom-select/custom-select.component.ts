@@ -23,12 +23,8 @@ import { FormsModule } from '@angular/forms';
         type="button"
         (click)="toggle()"
         class="w-full h-10 pl-3.5 pr-9 border rounded-xl bg-white text-sm text-left
-               flex items-center outline-none transition-all duration-200
-               hover:border-gray-300 active:scale-[.99]"
-        [class.border-emerald-400]="isOpen"
-        [class.ring-2]="isOpen"
-        [class.ring-emerald-50]="isOpen"
-        [class.border-gray-200]="!isOpen">
+               flex items-center outline-none transition-all duration-200 active:scale-[.99]"
+        [ngClass]="triggerBorderClass">
 
         <span class="truncate"
               [class.text-gray-400]="!selectedLabel"
@@ -134,6 +130,18 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
   @Input() labelKey = 'name';
   @Input() valueKey?: string;
   @Input() placeholder = 'Please select';
+  @Input() invalid = false;
+
+  get triggerBorderClass(): string {
+    if (this.isOpen) {
+      return this.invalid
+        ? 'border-red-400 ring-2 ring-red-100'
+        : 'border-emerald-400 ring-2 ring-emerald-50';
+    }
+    return this.invalid
+      ? 'border-red-300 hover:border-red-400'
+      : 'border-gray-200 hover:border-gray-300';
+  }
 
   @ViewChild('searchInput') searchInputRef?: ElRef<HTMLInputElement>;
 

@@ -13,6 +13,7 @@ import { getSurveyorStatusText, getSurveyorTypeClass } from "../../shared/consta
 import { PagenationComponent } from "../../ui-system/pagenation/pagenation.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor-details-modal.component";
+import { SurveyorManagementPageComponent } from "./surveyor-management-page.component";
 import { ExportService } from "../../core/export.service";
 
 @Component({
@@ -32,6 +33,19 @@ import { ExportService } from "../../core/export.service";
           <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
        <div class="flex items-center gap-2">
+  <button
+    (click)="openCreateSurveyor()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
+           text-white bg-blue-500
+           border border-blue-500 rounded-xl
+           hover:bg-blue-600
+           transition shadow-sm">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+    Create Surveyor
+  </button>
+
   <button
     (click)="exportCsv()"
     class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
@@ -207,6 +221,7 @@ export class SurveyorsTabComponent {
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();
+  @Output() refresh = new EventEmitter<void>();
 
 
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
@@ -289,6 +304,18 @@ exportPdf(): void {
     }));
 
     this.exportService.exportToCsv(exportData, 'Surveyors-List');
+  }
+
+  public openCreateSurveyor(): void {
+    const ref = this.modal.open({
+      title: 'Create Surveyor',
+      component: SurveyorManagementPageComponent,
+      size: 'lg',
+      data: null,
+    });
+    ref.result.then(result => {
+      if (result) this.refresh.emit();
+    });
   }
 
   public openSurveyorsDetails(row: Surveyor): void {

@@ -14,6 +14,7 @@ import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
 import { StateFacade } from "../../core/state.facade";
 import { createRotatingMarkerClass } from "./helpers/extensions";
 import { SurveyorMarkerRef } from "./interfaces";
+import { ConnectionStateService } from "../../core/services/connection-state.service";
 
 type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
 type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void) => CoordTracker;
@@ -30,6 +31,7 @@ type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: numb
 export class MapViewComponent implements AfterViewInit, OnDestroy {
     readonly state = inject(StateFacade);
     private readonly apiService = inject(ApiService);
+    public connection:ConnectionStateService = inject(ConnectionStateService)
     @ViewChild("mapHost", { static: true })
     private readonly mapHost!: ElementRef<HTMLDivElement>;
     @ViewChild("mapWrapper", { static: true })
@@ -85,6 +87,24 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private routePolylines = new Map<string, google.maps.Polyline>();
     private routeCache = new Map<string, string>();
 
+
+    statusLabelMap: Record<string, string> = {
+  connected: 'Live updates enabled',
+  connecting: 'Reconnecting to live updates...',
+  disconnected: 'Live updates disabled'
+};
+
+statusClassMap: Record<string, string> = {
+  connected: 'success',
+  connecting: 'warning',
+  disconnected: 'danger'
+};
+
+statusBorderClassMap: Record<string, string> = {
+  connected: 'border-emerald-500',
+  connecting: 'border-yellow-500',
+  disconnected: 'border-red-500'
+};
     private buildSvgIcon(url: string): google.maps.Icon {
         return {
             url,

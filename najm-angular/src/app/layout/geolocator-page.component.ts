@@ -16,6 +16,8 @@ import { ModelService } from '../ui-system/model/model.service';
 import { CaseManagementPageComponent } from '../features/cases/case-management-page.component';
 import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-management-page.component';
 import { CasesService } from '../features/cases/services/cases.service';
+import { ConnectionStateService } from '../core/services/connection-state.service';
+import { SignalRService } from '../core/signalr.service';
 
 @Component({
   selector: 'app-geolocator-page',
@@ -82,11 +84,50 @@ import { CasesService } from '../features/cases/services/cases.service';
                 <h2 class="text-sm font-bold text-gray-800">Live Map View</h2>
                 <p class="text-xs text-gray-400 mt-0.5">Realtime surveyor positions &amp; incident locations</p>
               </div>
-              <span class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600
-                           bg-emerald-50 px-3 py-1.5 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
-                Live
-              </span>
+             <div class="flex items-center gap-3">
+
+<div *ngIf="connection.status$ | async as status" class="flex items-center gap-2">
+
+<button
+  (click)="onToggleConnection()"
+  class="text-xs font-semibold px-5 py-2 rounded-full border transition-all duration-200 flex items-center gap-2"
+  [ngClass]="statusButtonClassMap[status]"
+  [disabled]="status === 'connecting'"
+>
+    <span class="w-4 h-4 flex items-center justify-center">
+ <ng-container [ngSwitch]="status">
+
+    <img *ngSwitchCase="'connected'" src="assets/dashboard/wifi.svg">
+
+    <img *ngSwitchCase="'disconnected'" src="assets/dashboard/wifi-off.svg">
+
+     <img *ngSwitchCase="'connecting'" src="assets/dashboard/wifi-sync.svg">
+  
+
+  </ng-container>
+
+  </span>
+
+  {{ statusLabelMap[status] }}
+
+</button>
+
+  <span
+    class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+    [ngClass]="statusBadgeClassMap[status]"
+  >
+    <span
+      class="w-1.5 h-1.5 rounded-full inline-block"
+      [ngClass]="statusDotClassMap[status]"
+    ></span>
+
+    {{ statusBadgeTextMap[status] }}
+  </span>
+
+</div>
+
+</div>
+ 
             </div>
             <app-filter-panel
             [model]="filters"
@@ -141,10 +182,12 @@ export class GeoLocatorPageComponent implements OnInit {
   @ViewChild('map') mapComponent!: MapViewComponent;
 
   readonly state = inject(StateFacade);
+  public connection:ConnectionStateService = inject(ConnectionStateService)
   private readonly api = inject(ApiService);
   private geoService: GeoService = inject(GeoService);
   private modal: ModelService = inject(ModelService);
   private casesServices: CasesService = inject(CasesService);
+  private signalR:SignalRService = inject(SignalRService)
 
 
   filters: FiltersModel = this.state.filters$.value;
@@ -310,4 +353,51 @@ export class GeoLocatorPageComponent implements OnInit {
       console.log('NEW Sur:', result);
     }
   }
+
+  onToggleConnection() {
+  const status = this.connection.status;
+
+  if (status === 'connected') {
+    this.signalR.disconnect();
+  } else if (status === 'disconnected') {
+    this.signalR.connect();
+  }
+}
+
+
+statusLabelMap: Record<string, string> = {
+  connected: 'Disconnect',
+  connecting: 'Connecting...',
+  disconnected: 'Connect'
+};
+
+statusIconMap: Record<string, string> = {
+  connected: 'wifi',
+  disconnected: 'wifi-off',
+  connecting: 'loader'
+};
+
+statusBadgeTextMap: Record<string, string> = {
+  connected: 'Online',
+  connecting: 'Reconnecting...',
+  disconnected: 'Offline'
+};
+
+statusButtonClassMap: Record<string, string> = {
+  connected: 'border-red-500 text-red-500 hover:bg-red-50',
+  connecting: 'border-gray-300 text-gray-400 cursor-not-allowed opacity-70',
+  disconnected: 'border-emerald-500 text-emerald-600 hover:bg-emerald-50'
+};
+
+statusBadgeClassMap: Record<string, string> = {
+  connected: 'text-emerald-600 bg-emerald-50',
+  connecting: 'text-yellow-600 bg-yellow-50',
+  disconnected: 'text-red-600 bg-red-50'
+};
+
+statusDotClassMap: Record<string, string> = {
+  connected: 'bg-emerald-500 animate-pulse',
+  connecting: 'bg-yellow-500 animate-pulse',
+  disconnected: 'bg-red-500'
+};
 }

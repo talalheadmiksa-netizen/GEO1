@@ -1,4 +1,12 @@
-<section class="card map-shell">
+<section
+ *ngIf="connection.status$ | async as status"
+  class="card map-shell transition-all duration-300"
+  [ngClass]="{
+    'border-live-connected': status === 'connected',
+    'border-live-connecting': status === 'connecting',
+    'border-live-disconnected': status === 'disconnected'
+  }"
+>
   <div class="map-toolbar">
     <div>
       <div class="title">Live Geo Map</div>
@@ -6,7 +14,13 @@
         Cases, surveyors, routes and live operational signals
       </div>
     </div>
-    <div class="badge success">Push updates enabled</div>
+  <div *ngIf="connection.status$ | async as status"
+     class="badge"
+     [ngClass]="statusClassMap[status]">
+
+  {{ statusLabelMap[status] }}
+
+</div>
   </div>
 
   <div class="map-wrapper" #mapWrapper>

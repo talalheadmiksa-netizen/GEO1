@@ -23,6 +23,7 @@ import {
   getSurveyorStatusClasses,
   getSurveyorStatusText,
 } from "../../../shared/constants/surveyor-status.map";
+import { ToastService } from "../../../ui-system/toast/toast.service";
 
 @Component({
   selector: "app-available-surveyors",
@@ -34,6 +35,7 @@ import {
 export class AvailableSurveyorsComponent implements OnInit {
   private caseServices: CasesService = inject(CasesService);
   private surveyorsService: SurveyorsService = inject(SurveyorsService);
+  private readonly toast = inject(ToastService);
   public loadingRows: { [key: string]: boolean } = {};
 
   UIHelper = UIHelper;
@@ -78,16 +80,25 @@ export class AvailableSurveyorsComponent implements OnInit {
     const api$ = this.caseServices.assignCase({ caseId: this.caseId, surveyorId: selectedSurveyor.surveyorId, })
 
     api$.subscribe({
-      next: (result: any) => {
+      next: () => {
         this.disabled = true;
+        const action = this.isAssigned ? 'assigned' : 'reassigned';
+        this.toast.success(
+          `Case ${action} to ${selectedSurveyor.surveyorName} successfully.`,
+          action === 'assigned' ? 'Assigned' : 'Reassigned'
+        );
         this.modalRef.close({
           surveyorName: selectedSurveyor.surveyorName,
           surveyorId: selectedSurveyor.surveyorId,
         });
       },
-      error: (error: Error) => {
+      error: (err: any) => {
         this.disabled = false;
-        console.error(error.message);
+        this.loadingRows[row.surveyorId] = false;
+        this.toast.error(
+          err?.error?.message ?? 'Failed to assign case. Please try again.',
+          'Assignment Failed'
+        );
       },
       complete: () => {
         this.loadingRows[row.surveyorId] = false;

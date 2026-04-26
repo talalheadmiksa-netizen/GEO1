@@ -23,7 +23,7 @@ export const SURVEYORS_COLUMNS = (
   },
   {
     key: 'assignedCaseCount',
-    label: 'Number Of Assigned Cases',
+    label: 'cases NO.',
     type: 'text',
     sortable: true,
     sortType: 'number'

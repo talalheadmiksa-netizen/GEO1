@@ -4,13 +4,16 @@ import {  Subject } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 import { RealtimeEnvelope } from '../models/realtime.models';
 import { ConnectionStateService } from './services/connection-state.service';
+import { ToastService } from '../ui-system/toast/toast.service';
 
 @Injectable({ providedIn: 'root' })
 export class SignalRService {
   private readonly configService = inject(AppConfigService);
-  private readonly connectionStateService:ConnectionStateService = inject(ConnectionStateService)
+  private readonly connectionStateService: ConnectionStateService = inject(ConnectionStateService);
+  private readonly toast = inject(ToastService);
   private readonly queueSubject = new Subject<RealtimeEnvelope<unknown>>();
   private connection?: signalR.HubConnection;
+  private _reconnectingToastShown = false;
 
   readonly messages$ = this.queueSubject.asObservable();
  
@@ -27,11 +30,27 @@ export class SignalRService {
 
     this.connection.on('mapUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
     this.connection.on('dashboardUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
-    this.connection.onclose(() => this.connectionStateService.setStatus('disconnected'));
-    this.connection.onreconnected(() =>  this.connectionStateService.setStatus('connected'));
+    this.connection.onreconnecting(() => {
+      this.connectionStateService.setStatus('disconnected');
+      if (!this._reconnectingToastShown) {
+        this._reconnectingToastShown = true;
+        this.toast.warning('Attempting to reconnect...', 'Connection Lost');
+      }
+    });
+    this.connection.onreconnected(() => {
+      this._reconnectingToastShown = false;
+      this.connectionStateService.setStatus('connected');
+      this.toast.success('You are back online.', 'Reconnected');
+    });
+    this.connection.onclose(() => {
+      this._reconnectingToastShown = false;
+      this.connectionStateService.setStatus('disconnected');
+      this.toast.error('Real-time connection lost.', 'Disconnected');
+    });
 
     await this.connection.start();
-    this.connectionStateService.setStatus('connected')
+    this.connectionStateService.setStatus('connected');
+    this.toast.success('Real-time connection established.', 'Connected');
     await this.connection.invoke("JoinDefaultGroups");
   }
 

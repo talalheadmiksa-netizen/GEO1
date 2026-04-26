@@ -84,7 +84,7 @@ export class ApiService {
 
   GetSurveyorDetails(id: string): Observable<Surveyor> {
     return this.http.get<Surveyor>(
-      this.url(`/surveyors/Details/${id}`)
+      this.url(`/surveyors/details/${id}`)
     );
   }
 
@@ -154,5 +154,13 @@ export class ApiService {
       this.url('/surveyors/create'),
       payload
     );
+  }
+
+  updateCase(id: string, payload: Partial<CaseItem>): Observable<unknown> {
+    return this.http.put(this.url(`/cases/update/${id}`), payload);
+  }
+
+  updateSurveyor(id: string, payload: Partial<Surveyor>): Observable<unknown> {
+    return this.http.put(this.url(`/surveyors/update/${id}`), payload);
   }
 }

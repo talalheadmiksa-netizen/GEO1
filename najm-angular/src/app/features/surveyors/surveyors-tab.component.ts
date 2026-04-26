@@ -40,9 +40,7 @@ import { ExportService } from "../../core/export.service";
            border border-blue-500 rounded-xl
            hover:bg-blue-600
            transition shadow-sm">
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-    </svg>
+    <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
     Create Surveyor
   </button>
 
@@ -54,13 +52,7 @@ import { ExportService } from "../../core/export.service";
            hover:bg-emerald-50 hover:border-emerald-300 
            transition shadow-sm">
 
-    <!-- Icon -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
-         fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-    </svg>
-
+    <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
     CSV
   </button>
  
@@ -72,13 +64,7 @@ import { ExportService } from "../../core/export.service";
            hover:bg-emerald-50 hover:border-emerald-300 
            transition shadow-sm">
 
-    <!-- Same Icon -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
-         fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-    </svg>
-
+    <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
     Excel
   </button> 
 
@@ -90,12 +76,7 @@ import { ExportService } from "../../core/export.service";
          hover:bg-emerald-50 hover:border-emerald-300 
          transition shadow-sm">
 
-  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
-       fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-  </svg>
-
+  <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
   PDF
 </button>
 
@@ -137,45 +118,32 @@ import { ExportService } from "../../core/export.service";
 
     <ng-template #actionsTpl let-row>
       <div class="flex items-center gap-2">
+       
+
         <!-- View Eye -->
         <button
-          class="text-blue-600 hover:text-blue-800"
+          class="hover:opacity-75 transition-opacity"
           (click)="openSurveyorsDetails(row)"
           title="View"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="w-5 h-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
+        </button>
+         <button
+          class="hover:opacity-75 transition-opacity"
+          (click)="openEditSurveyor(row)"
+          title="Edit"
+        >
+          <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
         </button>
 
         <!-- Map Icon -->
         <button
           *ngIf="showMapAction"
-          class="text-green-600 hover:text-green-800"
+          class="hover:opacity-75 transition-opacity"
           (click)="viewInMap(row)"
           title="Show on map"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="w-5 h-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M21 10c0 6-9 13-9 13S3 16 3 10a9 9 0 0 1 18 0z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
+          <img src="assets/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
         </button>
       </div>
     </ng-template>
@@ -304,6 +272,18 @@ exportPdf(): void {
     }));
 
     this.exportService.exportToCsv(exportData, 'Surveyors-List');
+  }
+
+  public openEditSurveyor(row: Surveyor): void {
+    const ref = this.modal.open({
+      title: `Edit Surveyor — ${row.name ?? ''}`,
+      component: SurveyorManagementPageComponent,
+      size: 'lg',
+      data: { id: row.id },
+    });
+    ref.result.then(result => {
+      if (result) this.refresh.emit();
+    });
   }
 
   public openCreateSurveyor(): void {

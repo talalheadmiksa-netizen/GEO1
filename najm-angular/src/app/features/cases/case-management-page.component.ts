@@ -17,7 +17,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
   standalone: true,
   imports: [CommonModule, FormsModule, CustomSelectComponent],
   template: `
-    <div class="flex flex-col gap-6">
+    <div *ngIf="!fetchLoading" class="flex flex-col gap-6">
 
       <p class="text-sm text-gray-400 -mt-1">
         Fill in the details below to register a new case in the system.
@@ -103,12 +103,9 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
         <label class="flex flex-col gap-1.5">
           <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Latitude</span>
           <div class="relative">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none"
-                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.5"/>
-            </svg>
+            <img src="assets/icons/location-pin-gray.svg"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 alt="" />
             <input
               [(ngModel)]="model.latitude"
               type="number"
@@ -124,12 +121,9 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
         <label class="flex flex-col gap-1.5">
           <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Longitude</span>
           <div class="relative">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none"
-                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.5"/>
-            </svg>
+            <img src="assets/icons/location-pin-gray.svg"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 alt="" />
             <input
               [(ngModel)]="model.longitude"
               type="number"
@@ -156,14 +150,18 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
           <span *ngIf="loading"
                 class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0">
           </span>
-          <svg *ngIf="!loading" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor"
-               viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-          </svg>
-          {{ loading ? 'Creating...' : 'Create Case' }}
+          <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
+          <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
+          {{ loading ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Case' : 'Create Case') }}
         </button>
       </div>
 
+    </div>
+
+    <!-- Fetch loading overlay -->
+    <div *ngIf="fetchLoading" class="flex flex-col items-center justify-center py-16 gap-3">
+      <span class="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
+      <span class="text-sm text-gray-400">Loading case details...</span>
     </div>
   `,
 })
@@ -172,10 +170,12 @@ export class CaseManagementPageComponent implements OnInit {
   private readonly geoService = inject(GeoService);
   private readonly toast = inject(ToastService);
 
-  data = inject(MODAL_DATA);
+  data = inject<{ id?: string } | null>(MODAL_DATA);
   modalRef = inject(MODAL_REF);
 
+  readonly isEditMode = !!this.data?.id;
   loading = false;
+  fetchLoading = false;
 
   readonly v = new FormValidation(
     'border-gray-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-50'
@@ -206,6 +206,37 @@ export class CaseManagementPageComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.cities = await firstValueFrom(this.geoService.getCities());
+
+    if (this.isEditMode) {
+      this.fetchLoading = true;
+      try {
+        const details = await firstValueFrom(this.api.getCaseById(this.data!.id!));
+        this.model = {
+          caseNumber: details.caseNumber ?? '',
+          caseType: details.caseType ?? CaseTypeEnum.Normal,
+          cityId: details.cityId ?? 0,
+          zoneId: details.zoneId ?? 0,
+          subzoneId: details.subzoneId ?? 0,
+          latitude: details.latitude ?? 0,
+          longitude: details.longitude ?? 0,
+        };
+        await this.prefillCascades(details.cityId, details.zoneId, details.subzoneId);
+      } finally {
+        this.fetchLoading = false;
+      }
+    }
+  }
+
+  private async prefillCascades(cityId: number, zoneId: number, subzoneId: number): Promise<void> {
+    this.selectedCity = this.cities.find(c => c.id === cityId) ?? null;
+    if (!this.selectedCity) return;
+
+    this.zones = await firstValueFrom(this.geoService.getZones(cityId));
+    this.selectedZone = this.zones.find(z => z.id === zoneId) ?? null;
+    if (!this.selectedZone) return;
+
+    this.subzones = await firstValueFrom(this.geoService.getSubzones(zoneId));
+    this.selectedSubzone = this.subzones.find(s => s.id === subzoneId) ?? null;
   }
 
   async onCityChange(city: LocationOption): Promise<void> {
@@ -252,17 +283,22 @@ export class CaseManagementPageComponent implements OnInit {
       zoneId: this.model.zoneId,
       subzoneId: this.model.subzoneId,
       latitude: this.model.latitude,
-      longitude: this.model.longitude
+      longitude: this.model.longitude,
     };
-    this.api.createCase(payload).subscribe({
+
+    const request$ = this.isEditMode
+      ? this.api.updateCase(this.data!.id!, payload)
+      : this.api.createCase(payload);
+
+    request$.subscribe({
       next: () => {
         this.loading = false;
-        this.toast.success('Case created successfully.');
+        this.toast.success(this.isEditMode ? 'Case updated successfully.' : 'Case created successfully.');
         this.modalRef.close(payload);
       },
       error: (err) => {
         this.loading = false;
-        this.toast.error(err?.error?.message ?? 'Failed to create case. Please try again.');
+        this.toast.error(err?.error?.message ?? `Failed to ${this.isEditMode ? 'update' : 'create'} case. Please try again.`);
       }
     });
   }

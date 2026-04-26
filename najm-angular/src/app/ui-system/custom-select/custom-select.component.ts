@@ -32,12 +32,11 @@ import { FormsModule } from '@angular/forms';
           {{ selectedLabel || placeholder }}
         </span>
 
-        <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 shrink-0
+        <img src="assets/icons/chevron-down.svg"
+             class="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0
                     transition-transform duration-200 pointer-events-none"
              [class.rotate-180]="isOpen"
-             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-        </svg>
+             alt="" />
       </button>
 
       <!-- Dropdown panel -->
@@ -50,11 +49,7 @@ import { FormsModule } from '@angular/forms';
           <div class="flex items-center gap-2 px-2.5 py-1.5 bg-gray-50 rounded-lg
                       ring-1 ring-transparent focus-within:ring-emerald-400 focus-within:bg-white
                       transition-all duration-150">
-            <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor"
-                 viewBox="0 0 24 24" stroke-width="2">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.35-4.35"/>
-            </svg>
+            <img src="assets/icons/search.svg" class="w-3.5 h-3.5 shrink-0" alt="" />
             <input
               #searchInput
               type="text"
@@ -112,11 +107,10 @@ import { FormsModule } from '@angular/forms';
             <!-- Highlighted label -->
             <span class="flex-1" [innerHTML]="highlight(getLabel(opt))"></span>
 
-            <svg *ngIf="isSelected(opt)"
-                 class="w-3.5 h-3.5 text-emerald-500 ml-auto shrink-0"
-                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
+            <img *ngIf="isSelected(opt)"
+                 src="assets/icons/check.svg"
+                 class="w-3.5 h-3.5 ml-auto shrink-0"
+                 alt="" />
           </button>
 
         </div>

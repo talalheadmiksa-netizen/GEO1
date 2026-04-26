@@ -150,7 +150,7 @@ import { firstValueFrom } from 'rxjs';
               <div class="pl-3">
                 <p class="text-xs font-bold text-slate-600">Registered</p>
                 <p *ngIf="details.registrationTimeUtc" class="text-xs text-slate-500 mt-0.5">
-                  {{ details.registrationTimeUtc | date:'EEE, dd MMM yyyy HH:mm:ss' }}
+                  {{ details.registrationTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
                 <p *ngIf="!details.registrationTimeUtc" class="text-xs text-slate-400 mt-0.5">—</p>
               </div>
@@ -166,7 +166,7 @@ import { firstValueFrom } from 'rxjs';
                   Assigned
                 </p>
                 <p *ngIf="details.assignmentTimeUtc" class="text-xs text-slate-500 mt-0.5">
-                  {{ details.assignmentTimeUtc | date:'EEE, dd MMM yyyy HH:mm:ss' }}
+                  {{ details.assignmentTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
                 <p *ngIf="!details.assignmentTimeUtc" class="text-xs text-slate-400 mt-0.5">Not yet assigned</p>
               </div>
@@ -182,7 +182,7 @@ import { firstValueFrom } from 'rxjs';
                   Arrived
                 </p>
                 <p *ngIf="details.arrivalTimeUtc" class="text-xs text-slate-500 mt-0.5">
-                  {{ details.arrivalTimeUtc | date:'EEE, dd MMM yyyy HH:mm:ss' }}
+                  {{ details.arrivalTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
                 <p *ngIf="!details.arrivalTimeUtc" class="text-xs text-slate-400 mt-0.5">Not yet arrived</p>
               </div>
@@ -198,7 +198,7 @@ import { firstValueFrom } from 'rxjs';
                   Closed
                 </p>
                 <p *ngIf="details.closedTimeUtc" class="text-xs text-slate-500 mt-0.5">
-                  {{ details.closedTimeUtc | date:'EEE, dd MMM yyyy HH:mm:ss' }}
+                  {{ details.closedTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
                 <p *ngIf="!details.closedTimeUtc" class="text-xs text-slate-400 mt-0.5">Not yet closed</p>
               </div>

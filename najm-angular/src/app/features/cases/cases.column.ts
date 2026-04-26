@@ -44,13 +44,13 @@ export const CASES_COLUMNS = (
       sortable: true,
       sortType: 'date'
     },
-    {
-      key: 'assignmentTimeUtc',
-      label: 'Assigned at',
-      type: 'date',
-      sortable: true,
-      sortType: 'date'
-    },
+    // {
+    //   key: 'assignmentTimeUtc',
+    //   label: 'Assigned at',
+    //   type: 'date',
+    //   sortable: true,
+    //   sortType: 'date'
+    // },
     ...(actionsTpl ? [{
       key: 'actions',
       label: 'Actions',

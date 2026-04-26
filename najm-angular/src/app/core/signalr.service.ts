@@ -8,7 +8,7 @@ import { RealtimeEnvelope } from '../models/realtime.models';
 export class SignalRService {
   private readonly configService = inject(AppConfigService);
   private readonly queueSubject = new Subject<RealtimeEnvelope<unknown>>();
-  private readonly statusSubject = new BehaviorSubject<'disconnected' | 'connecting' | 'connected'>('disconnected');
+  public readonly statusSubject = new BehaviorSubject<'disconnected' | 'connecting' | 'connected'>('disconnected');
   private connection?: signalR.HubConnection;
 
   readonly messages$ = this.queueSubject.asObservable();
@@ -33,4 +33,25 @@ export class SignalRService {
     this.statusSubject.next('connected');
     await this.connection.invoke("JoinDefaultGroups");
   }
+
+  async disconnect(): Promise<void> {
+    if (!this.connection) return;
+
+    try {
+      this.statusSubject.next('disconnected');
+
+      // Stop the connection gracefully
+      await this.connection.stop();
+
+      // Optional: remove handlers if you plan to reuse the instance
+      this.connection.off('mapUpdate');
+      this.connection.off('dashboardUpdate');
+
+      this.statusSubject.next('disconnected');
+    } catch (error) {
+      console.error('Error while disconnecting:', error);
+      this.statusSubject.next('disconnected');
+    }
+  }
+
 }

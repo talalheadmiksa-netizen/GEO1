@@ -16,43 +16,31 @@ export class GeoService {
         cities.map(city => ({
           id: city.id,
           name: city.englishName,
+          nameAr: city.arabicName,
           latitude: city.latitude,
-          longitude: city.longitude
+          longitude: city.longitude,
         }))
       )
     );
   }
-  getCaseTypes(): LocationOption[] {
-    let types: LocationOption[] = [];
-     types.push({
-      id: CaseTypeEnum.All,
-      name: 'All',
-      latitude: 0,
-      longitude: 0
-    });
-    types.push({
-      id: CaseTypeEnum.Normal,
-      name: 'Normal',
-      latitude: 0,
-      longitude: 0
-    });
-    types.push({
-      id: CaseTypeEnum.RMS,
-      name: 'RMS',
-      latitude: 0,
-      longitude: 0
-    });
-    return types;
 
+  getCaseTypes(): LocationOption[] {
+    return [
+      { id: CaseTypeEnum.All,    name: 'All',    nameAr: 'الكل',   latitude: 0, longitude: 0 },
+      { id: CaseTypeEnum.Normal, name: 'Normal', nameAr: 'عادي',   latitude: 0, longitude: 0 },
+      { id: CaseTypeEnum.RMS,    name: 'RMS',    nameAr: 'RMS',    latitude: 0, longitude: 0 },
+    ];
   }
+
   getZones(cityId: number): Observable<LocationOption[]> {
     return this.http.get<Zone[]>(`/location/zones/${cityId}`).pipe(
       map(zones =>
         zones.map(zone => ({
           id: zone.id,
           name: zone.englishName,
+          nameAr: zone.arabicName,
           latitude: zone.latitude,
-          longitude: zone.longitude
+          longitude: zone.longitude,
         }))
       )
     );
@@ -64,8 +52,9 @@ export class GeoService {
         subzones.map(subzone => ({
           id: subzone.id,
           name: subzone.englishName,
+          nameAr: subzone.arabicName,
           latitude: subzone.latitude,
-          longitude: subzone.longitude
+          longitude: subzone.longitude,
         }))
       )
     );

@@ -1,13 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
+import { LanguageService } from '../../../core/language.service';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -17,15 +19,17 @@ export class LoginComponent {
   error = '';
   loading = false;
 
-  constructor(private auth: AuthService, private router: Router) { }
+  private readonly ls = inject(LanguageService);
 
+  constructor(private auth: AuthService, private router: Router) { }
 
   goHome() {
     this.router.navigate(['/landing']);
   }
+
   onSubmit(): void {
     if (!this.email || !this.password) {
-      this.error = 'Please enter your email and password.';
+      this.error = this.ls.instant('login.errorRequired');
       return;
     }
     this.error = '';
@@ -36,7 +40,7 @@ export class LoginComponent {
       if (success) {
         this.router.navigate(['/dashboard']);
       } else {
-        this.error = 'Invalid email or password. Please try again.';
+        this.error = this.ls.instant('login.errorInvalid');
       }
       this.loading = false;
     }, 600);

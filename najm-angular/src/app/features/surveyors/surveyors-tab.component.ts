@@ -15,18 +15,20 @@ import { ModelService } from "../../ui-system/model/model.service";
 import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor-details-modal.component";
 import { SurveyorManagementPageComponent } from "./surveyor-management-page.component";
 import { ExportService } from "../../core/export.service";
+import { TranslatePipe } from "../../shared/pipes/translate.pipe";
+import { LanguageService } from "../../core/language.service";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
   providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
-          <h3 class="text-sm font-bold text-gray-800">Surveyors</h3>
+          <h3 class="text-sm font-bold text-gray-800">{{ 'surveyors.title' | translate }}</h3>
           <span *ngIf="!loading" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
             {{ totalCount }}
           </span>
@@ -41,7 +43,7 @@ import { ExportService } from "../../core/export.service";
            hover:bg-blue-600
            transition shadow-sm">
     <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
-    Create Surveyor
+    {{ 'surveyors.create' | translate }}
   </button>
 
   <button
@@ -53,32 +55,30 @@ import { ExportService } from "../../core/export.service";
            transition shadow-sm">
 
     <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-    CSV
+    {{ 'common.csv' | translate }}
   </button>
- 
+
   <button
     (click)="exportExcel()"
-    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
-           text-emerald-600 bg-white 
-           border border-emerald-200 rounded-xl 
-           hover:bg-emerald-50 hover:border-emerald-300 
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
+           text-emerald-600 bg-white
+           border border-emerald-200 rounded-xl
+           hover:bg-emerald-50 hover:border-emerald-300
            transition shadow-sm">
-
     <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-    Excel
-  </button> 
+    {{ 'common.excel' | translate }}
+  </button>
 
   <button
-  (click)="exportPdf()"
-  class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
-         text-emerald-600 bg-white 
-         border border-emerald-200 rounded-xl 
-         hover:bg-emerald-50 hover:border-emerald-300 
-         transition shadow-sm">
-
-  <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-  PDF
-</button>
+    (click)="exportPdf()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
+           text-emerald-600 bg-white
+           border border-emerald-200 rounded-xl
+           hover:bg-emerald-50 hover:border-emerald-300
+           transition shadow-sm">
+    <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
+    {{ 'common.pdf' | translate }}
+  </button>
 
           <app-search-input (search)="onSearch($event)"></app-search-input>
         </div>
@@ -108,11 +108,9 @@ import { ExportService } from "../../core/export.service";
 
     <ng-template #statusTpl let-row>
       <div class="flex items-center gap-2">
- <p
-  class="px-2 py-1 rounded-full text-xs"
-  [ngClass]="UIHelper.getSurveryStatusClasses(row.status)">
-  {{ UIHelper.getSurveryStatusText(row.status) }}
-</p>
+        <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveryStatusClasses(row.status)">
+          {{ getSurveyorStatusText(row.status) }}
+        </p>
       </div>
     </ng-template>
 
@@ -150,7 +148,7 @@ import { ExportService } from "../../core/export.service";
 
     <ng-template #vehicleType let-row>
   <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)">
-    {{ SurveyorTypeEnum[row.vehicleType] }}
+    {{ getVehicleTypeText(row.vehicleType) }}
   </span>
 </ng-template>
   `,
@@ -160,6 +158,7 @@ export class SurveyorsTabComponent {
   UIHelper = UIHelper;
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
+  readonly ls = inject(LanguageService);
 
   private _surveyors: Surveyor[] = [];
   visibleCount = 10;
@@ -276,7 +275,7 @@ exportPdf(): void {
 
   public openEditSurveyor(row: Surveyor): void {
     const ref = this.modal.open({
-      title: `Edit Surveyor — ${row.name ?? ''}`,
+      title: `${this.ls.instant('surveyors.edit')} — ${row.name ?? ''}`,
       component: SurveyorManagementPageComponent,
       size: 'lg',
       data: { id: row.id },
@@ -288,7 +287,7 @@ exportPdf(): void {
 
   public openCreateSurveyor(): void {
     const ref = this.modal.open({
-      title: 'Create Surveyor',
+      title: this.ls.instant('surveyors.create'),
       component: SurveyorManagementPageComponent,
       size: 'lg',
       data: null,
@@ -338,17 +337,19 @@ exportPdf(): void {
 
 
 
-  public getSurveryStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Active';
-      case 2:
-        return 'Offline';
-      case 3:
-        return 'OnBreak';
-      default:
-        return 'Unknown Status';
-    }
+  public getSurveyorStatusText(status: number): string {
+    const keys: Record<number, string> = {
+      1: 'surveyors.statusActive',
+      2: 'surveyors.statusOffline',
+      3: 'surveyors.statusOnBreak',
+    };
+    return this.ls.instant(keys[status] ?? 'surveyors.statusOffline');
+  }
+
+  public getVehicleTypeText(type: number): string {
+    return type === 2
+      ? this.ls.instant('surveyors.vehicleMotorcycle')
+      : this.ls.instant('surveyors.vehicleCar');
   }
 
 }

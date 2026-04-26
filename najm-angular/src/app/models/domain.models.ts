@@ -121,6 +121,7 @@ export interface CaseItem {
 export interface LocationOption {
   id: number;
   name: string;
+  nameAr?: string;
   latitude: number;
   longitude: number;
 }

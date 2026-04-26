@@ -5,11 +5,12 @@ import { SurveyorsService } from '../../features/surveyors/services/surveyors.se
 import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { SurveyorsTabComponent } from '../../features/surveyors/surveyors-tab.component';
 import { SurveyorsFilterComponent, SurveyorsListFilter } from './surveyors-filter.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-surveyors-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, SurveyorsTabComponent, SurveyorsFilterComponent],
+  imports: [CommonModule, SidebarComponent, SurveyorsTabComponent, SurveyorsFilterComponent, TranslatePipe],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
       <app-sidebar />
@@ -18,8 +19,8 @@ import { SurveyorsFilterComponent, SurveyorsListFilter } from './surveyors-filte
 
         <header class="h-16 bg-white border-b border-gray-100 px-6 flex items-center shrink-0 shadow-sm">
           <div>
-            <h1 class="text-lg font-bold text-gray-900">Surveyors</h1>
-            <p class="text-xs text-gray-400 mt-0.5">Surveyors management center</p>
+            <h1 class="text-lg font-bold text-gray-900">{{ 'nav.surveyors' | translate }}</h1>
+            <p class="text-xs text-gray-400 mt-0.5">{{ 'surveyors.managementCenter' | translate }}</p>
           </div>
         </header>
 

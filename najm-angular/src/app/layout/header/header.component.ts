@@ -1,30 +1,36 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Component, HostListener, inject } from '@angular/core';
+import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
+import { LanguageService, Lang } from '../../core/language.service';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule, TranslatePipe],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
+  private readonly ls = inject(LanguageService);
 
   isDark = false;
-openLang = false;
-selectedLang = 'Eng';
+  openLang = false;
 
-toggleTheme() {
-  this.isDark = !this.isDark;
-  document.documentElement.classList.toggle('dark', this.isDark);
-}
+  get selectedLang(): string {
+    return this.ls.lang$.value === 'ar' ? 'AR' : 'EN';
+  }
 
-setLang(lang: string) {
-  this.selectedLang = lang;
-  this.openLang = false;
-}
+  toggleTheme() {
+    this.isDark = !this.isDark;
+    document.documentElement.classList.toggle('dark', this.isDark);
+  }
+
+  setLang(lang: Lang) {
+    this.ls.setLanguage(lang);
+    this.openLang = false;
+  }
 
 isScrolled = false;
   menuOpen = false;

@@ -9,65 +9,65 @@ import { CustomSelectComponent } from '../../ui-system/custom-select/custom-sele
 import { GeoService } from '../../data-access/services/geo.service';
 import { ToastService } from '../../ui-system/toast/toast.service';
 import { FormValidation } from '../../ui-system/form-validation';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../core/language.service';
 
 const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200';
 
 @Component({
   selector: 'app-surveyor-management-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, TranslatePipe],
   template: `
     <div *ngIf="!fetchLoading" class="flex flex-col gap-6">
 
-      <p class="text-sm text-gray-400 -mt-1">
-        Fill in the details below to register a new surveyor profile.
-      </p>
+      <p class="text-sm text-gray-400 -mt-1">{{ 'surveyors.fillDetails' | translate }}</p>
 
       <div class="grid grid-cols-2 gap-x-4 gap-y-5">
 
         <!-- Name -->
         <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Full Name</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.fullName' | translate }}</span>
           <div class="relative">
             <img src="assets/icons/user.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
                  alt="" />
             <input
               [(ngModel)]="model.name"
               type="text"
-              placeholder="e.g. Ahmed Al-Rashid"
-              class="${INPUT_BASE} pl-8 pr-3.5"
+              [placeholder]="ls.instant('surveyors.namePlaceholder')"
+              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
               [ngClass]="v.inputBorder(model.name)">
           </div>
-          <span *ngIf="v.showError(model.name)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.name)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Status -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.status' | translate }}</span>
           <app-custom-select
             [(ngModel)]="model.status"
             [options]="statusOptions"
             labelKey="name"
             valueKey="id"
             [invalid]="v.selectInvalid(model.status)"
-            placeholder="Select status">
+            [placeholder]="ls.instant('common.selectStatus')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.status)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.status)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Vehicle Type -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Vehicle Type</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.vehicleType' | translate }}</span>
           <app-custom-select
             [(ngModel)]="model.vehicleType"
             [options]="vehicleTypeOptions"
             labelKey="name"
             valueKey="id"
             [invalid]="v.selectInvalid(model.vehicleType)"
-            placeholder="Select vehicle">
+            [placeholder]="ls.instant('common.selectVehicle')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.vehicleType)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.vehicleType)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Divider -->
@@ -75,44 +75,44 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
 
         <!-- City -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">City</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.city' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedCity"
             (ngModelChange)="onCityChange($event)"
             [options]="cities"
             labelKey="name"
             [invalid]="v.selectInvalid(model.cityId)"
-            placeholder="Select city">
+            [placeholder]="ls.instant('common.selectCity')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.cityId)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.cityId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Zone -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Zone</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.zone' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedZone"
             (ngModelChange)="onZoneChange($event)"
             [options]="zones"
             labelKey="name"
             [invalid]="v.selectInvalid(model.zoneId)"
-            placeholder="{{ selectedCity ? 'Select zone' : 'Select city first' }}">
+            [placeholder]="selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.zoneId)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.zoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Subzone -->
         <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Subzone</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.subzone' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedSubzone"
             (ngModelChange)="onSubzoneChange($event)"
             [options]="subzones"
             labelKey="name"
             [invalid]="v.selectInvalid(model.subzoneId)"
-            placeholder="{{ selectedZone ? 'Select subzone' : 'Select zone first' }}">
+            [placeholder]="selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Divider -->
@@ -120,38 +120,38 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
 
         <!-- Latitude -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Latitude</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.latitude' | translate }}</span>
           <div class="relative">
             <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
                  alt="" />
             <input
               [(ngModel)]="model.latitude"
               type="number"
               step="0.0001"
-              placeholder="24.7136"
-              class="${INPUT_BASE} pl-8 pr-3.5"
+              [placeholder]="ls.instant('surveyors.latPlaceholder')"
+              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
               [ngClass]="v.coordBorder(model.latitude)">
           </div>
-          <span *ngIf="v.showCoordError(model.latitude)" class="text-xs text-red-500">Must be greater than 0.</span>
+          <span *ngIf="v.showCoordError(model.latitude)" class="text-xs text-red-500">{{ 'common.mustBePositive' | translate }}</span>
         </label>
 
         <!-- Longitude -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Longitude</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.longitude' | translate }}</span>
           <div class="relative">
             <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
                  alt="" />
             <input
               [(ngModel)]="model.longitude"
               type="number"
               step="0.0001"
-              placeholder="46.6753"
-              class="${INPUT_BASE} pl-8 pr-3.5"
+              [placeholder]="ls.instant('surveyors.lngPlaceholder')"
+              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
               [ngClass]="v.coordBorder(model.longitude)">
           </div>
-          <span *ngIf="v.showCoordError(model.longitude)" class="text-xs text-red-500">Must be greater than 0.</span>
+          <span *ngIf="v.showCoordError(model.longitude)" class="text-xs text-red-500">{{ 'common.mustBePositive' | translate }}</span>
         </label>
 
       </div>
@@ -171,7 +171,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
           </span>
           <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
           <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
-          {{ loading ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Surveyor' : 'Create Surveyor') }}
+          {{ loading ? ls.instant(isEditMode ? 'surveyors.updating' : 'surveyors.creating') : ls.instant(isEditMode ? 'surveyors.updateBtn' : 'surveyors.createBtn') }}
         </button>
       </div>
 
@@ -180,7 +180,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
     <!-- Fetch loading overlay -->
     <div *ngIf="fetchLoading" class="flex flex-col items-center justify-center py-16 gap-3">
       <span class="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></span>
-      <span class="text-sm text-gray-400">Loading surveyor details...</span>
+      <span class="text-sm text-gray-400">{{ 'surveyors.loadingDetails' | translate }}</span>
     </div>
   `,
 })
@@ -191,6 +191,7 @@ export class SurveyorManagementPageComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly geoService = inject(GeoService);
   private readonly toast = inject(ToastService);
+  readonly ls = inject(LanguageService);
 
   readonly isEditMode = !!this.data?.id;
   loading = false;

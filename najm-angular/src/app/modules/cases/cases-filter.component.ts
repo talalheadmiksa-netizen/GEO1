@@ -1,11 +1,13 @@
-import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import { LocationOption } from '../../models/domain.models';
 import { GeoService } from '../../data-access/services/geo.service';
 import { CasesService } from '../../features/cases/services/cases.service';
 import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../core/language.service';
 
 export interface CasesListFilter {
   cityId?: number;
@@ -18,81 +20,90 @@ export interface CasesListFilter {
 @Component({
   selector: 'app-cases-filter',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, TranslatePipe],
   template: `
     <section class="bg-[#F3F3F3] rounded-2xl border border-gray-100 shadow-sm p-5">
       <div class="grid gap-3 items-end" style="grid-template-columns: repeat(5, minmax(0,1fr)) auto">
 
         <label class="flex flex-col gap-1.5">
-          <span class="text-base font-semibold text-[#000000CC]">City</span>
+          <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.city' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedCity"
             (ngModelChange)="onCityChange($event)"
             [options]="cities"
             labelKey="name"
-            placeholder="Please select">
+            arabicLabelKey="nameAr"
+            [placeholder]="ls.instant('filter.pleaseSelect')">
           </app-custom-select>
         </label>
 
         <label class="flex flex-col gap-1.5">
-          <span class="text-base font-semibold text-[#000000CC]">Zone</span>
+          <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.zone' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedZone"
             (ngModelChange)="onZoneChange($event)"
             [options]="zones"
             labelKey="name"
-            placeholder="All zones">
+            arabicLabelKey="nameAr"
+            [placeholder]="ls.instant('filter.allZones')">
           </app-custom-select>
         </label>
 
         <label class="flex flex-col gap-1.5">
-          <span class="text-base font-semibold text-[#000000CC]">Subzone</span>
+          <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.subzone' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedSubzone"
             (ngModelChange)="onSubzoneChange($event)"
             [options]="subzones"
             labelKey="name"
-            placeholder="All subzones">
+            arabicLabelKey="nameAr"
+            [placeholder]="ls.instant('filter.allSubzones')">
           </app-custom-select>
         </label>
 
         <label class="flex flex-col gap-1.5">
-          <span class="text-base font-semibold text-black/80">Case Type</span>
+          <span class="text-base font-semibold text-black/80">{{ 'cases.caseType' | translate }}</span>
           <app-custom-select
             [(ngModel)]="filter.caseType"
             (ngModelChange)="emit()"
             [options]="caseTypes"
             labelKey="name"
+            arabicLabelKey="nameAr"
             valueKey="id"
-            placeholder="All types">
+            [placeholder]="ls.instant('filter.allTypes')">
           </app-custom-select>
         </label>
 
         <label class="flex flex-col gap-1.5">
-          <span class="text-base font-semibold text-black/80">Status</span>
+          <span class="text-base font-semibold text-black/80">{{ 'cases.status' | translate }}</span>
           <app-custom-select
             [(ngModel)]="filter.status"
             (ngModelChange)="emit()"
             [options]="caseStatuses"
             labelKey="name"
             valueKey="id"
-            placeholder="All statuses">
+            [placeholder]="ls.instant('filter.allStatuses')">
           </app-custom-select>
         </label>
 
         <button type="button" (click)="reset()"
           class="h-10 px-5 bg-gray-900 hover:bg-black text-white text-sm font-semibold
                  rounded-xl transition-colors duration-200 whitespace-nowrap">
-          Reset Filters
+          {{ 'filter.reset' | translate }}
         </button>
 
       </div>
     </section>
   `
 })
-export class CasesFilterComponent implements OnInit {
+export class CasesFilterComponent implements OnInit, OnDestroy {
   @Output() filterChange = new EventEmitter<CasesListFilter>();
   @Output() filterReset = new EventEmitter<void>();
+
+  readonly ls = inject(LanguageService);
+  private readonly geoService = inject(GeoService);
+  private readonly casesService = inject(CasesService);
+  private langSub?: Subscription;
 
   filter: CasesListFilter = {};
   selectedCity: LocationOption | null = null;
@@ -103,22 +114,28 @@ export class CasesFilterComponent implements OnInit {
   zones: LocationOption[] = [];
   subzones: LocationOption[] = [];
   caseTypes: LocationOption[] = [];
-
-  readonly caseStatuses: LocationOption[] = [
-    { id: 1, name: 'Registered', latitude: 0, longitude: 0 },
-    { id: 2, name: 'Assigned', latitude: 0, longitude: 0 },
-    { id: 3, name: 'Arrived', latitude: 0, longitude: 0 },
-    { id: 4, name: 'Closed', latitude: 0, longitude: 0 },
-    { id: 5, name: 'Rejected', latitude: 0, longitude: 0 },
-    { id: 6, name: 'Duplicate', latitude: 0, longitude: 0 },
-  ];
-
-  private readonly geoService = inject(GeoService);
-  private readonly casesService = inject(CasesService);
+  caseStatuses: LocationOption[] = [];
 
   async ngOnInit(): Promise<void> {
+    this.buildStaticOptions();
+    this.langSub = this.ls.translations$.subscribe(() => this.buildStaticOptions());
     this.cities = await firstValueFrom(this.geoService.getCities());
     this.caseTypes = await firstValueFrom(this.casesService.getCasesType());
+  }
+
+  ngOnDestroy(): void {
+    this.langSub?.unsubscribe();
+  }
+
+  private buildStaticOptions(): void {
+    this.caseStatuses = [
+      { id: 1, name: this.ls.instant('cases.statusRegistered'), latitude: 0, longitude: 0 },
+      { id: 2, name: this.ls.instant('cases.statusAssigned'),   latitude: 0, longitude: 0 },
+      { id: 3, name: this.ls.instant('cases.statusArrived'),    latitude: 0, longitude: 0 },
+      { id: 4, name: this.ls.instant('cases.statusClosed'),     latitude: 0, longitude: 0 },
+      { id: 5, name: this.ls.instant('cases.statusRejected'),   latitude: 0, longitude: 0 },
+      { id: 6, name: this.ls.instant('cases.statusDuplicate'),  latitude: 0, longitude: 0 },
+    ];
   }
 
   async onCityChange(city: LocationOption): Promise<void> {

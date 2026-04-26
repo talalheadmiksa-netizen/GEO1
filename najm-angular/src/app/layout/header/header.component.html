@@ -15,19 +15,10 @@
 
     <!-- NAV -->
     <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
-      <a 
-       class="nav-link"
-        routerLink="/"
-       
-      >HOME</a>
-
-      <a
-       
-        class="nav-link"
-      >SERVICES</a>
-
-      <a class="nav-link">ABOUT</a>
-      <a class="nav-link">CONTACT</a>
+      <a class="nav-link" routerLink="/">{{ 'landing.nav.home' | translate }}</a>
+      <a class="nav-link">{{ 'landing.nav.services' | translate }}</a>
+      <a class="nav-link">{{ 'landing.nav.about' | translate }}</a>
+      <a class="nav-link">{{ 'landing.nav.contact' | translate }}</a>
     </nav>
 
     <!-- RIGHT -->
@@ -77,14 +68,14 @@
       class="absolute top-full left-0 mt-1 bg-[#14F487] rounded-md shadow-lg py-2 w-32 z-50"
     >
       <button
-        (click)="setLang('Eng')"
+        (click)="setLang('en')"
         class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
       >
         English
       </button>
 
       <button
-        (click)="setLang('Ar')"
+        (click)="setLang('ar')"
         class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
       >
         العربية
@@ -102,7 +93,7 @@
     class="flex items-center gap-2 bg-[#2F7D57] hover:bg-[#2a6e4d] px-4 py-2 rounded-lg text-sm font-medium transition text-white shadow-md"
   >
     <img src="../../../assets/landing/FaRegUserCircle.svg" class="w-4 h-4" />
-    Login
+    {{ 'landing.nav.login' | translate }}
   </button>
 
   <!-- Mobile -->
@@ -118,10 +109,10 @@
     [ngClass]="menuOpen ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'"
   >
     <div class="px-6 pb-4 flex flex-col gap-4 text-sm bg-[#0f3d2e]/95">
-      <a routerLink="/" (click)="toggleMenu()">Home</a>
-      <a (click)="toggleMenu()">Services</a>
-      <a (click)="toggleMenu()">About</a>
-      <a (click)="toggleMenu()">Contact</a>
+      <a routerLink="/" (click)="toggleMenu()">{{ 'landing.nav.home' | translate }}</a>
+      <a (click)="toggleMenu()">{{ 'landing.nav.services' | translate }}</a>
+      <a (click)="toggleMenu()">{{ 'landing.nav.about' | translate }}</a>
+      <a (click)="toggleMenu()">{{ 'landing.nav.contact' | translate }}</a>
     </div>
   </div>
 </header>

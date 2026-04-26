@@ -3,14 +3,15 @@ import { CommonModule } from '@angular/common';
 import { MODAL_DATA, MODAL_REF } from '../../../ui-system/model/modal.tokens';
 import { Surveyor } from '../../../models/domain.models';
 import { ApiService } from '../../../core/api.service';
-import { UIHelper } from '../../../shared/ui-helpers/uiHelpers';
 import { getCaseStatusClass } from '../../../shared/constants/case-status.map';
 import { firstValueFrom } from 'rxjs';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../core/language.service';
 
 @Component({
   selector: 'app-surveyor-details-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   template: `
     <div class="space-y-5">
 
@@ -29,7 +30,7 @@ import { firstValueFrom } from 'rxjs';
           <!-- Name + meta -->
           <div class="flex-1 min-w-0">
             <h3 class="text-xl font-extrabold leading-tight truncate">
-              {{ surveyor.name ?? 'Unknown Surveyor' }}
+              {{ surveyor.name ?? ls.instant('surveyors.unknown') }}
             </h3>
             <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
               <span class="inline-flex items-center gap-1.5 bg-white/15
@@ -64,7 +65,7 @@ import { firstValueFrom } from 'rxjs';
               {{ surveyor.assignedCaseCount ?? 0 }}
             </span>
             <span class="text-[9px] font-bold uppercase tracking-wider opacity-75 mt-0.5">
-              cases
+              {{ 'surveyors.casesCount' | translate }}
             </span>
           </div>
 
@@ -76,7 +77,7 @@ import { firstValueFrom } from 'rxjs';
 
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-            City
+            {{ 'cases.city' | translate }}
           </div>
           <div class="text-sm font-bold text-slate-800 truncate">
             {{ surveyor.cityNameEn || '—' }}
@@ -89,7 +90,7 @@ import { firstValueFrom } from 'rxjs';
 
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-            Zone
+            {{ 'cases.zone' | translate }}
           </div>
           <div class="text-sm font-bold text-slate-800 truncate">
             {{ surveyor.zoneNameEn || '—' }}
@@ -102,7 +103,7 @@ import { firstValueFrom } from 'rxjs';
 
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-            Sub-zone
+            {{ 'details.subzone' | translate }}
           </div>
           <div class="text-sm font-bold text-slate-800 truncate">
             {{ surveyor.subZoneNameEn || '—' }}
@@ -115,7 +116,7 @@ import { firstValueFrom } from 'rxjs';
 
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-            Coordinates
+            {{ 'details.coordinates' | translate }}
           </div>
           <div class="text-xs font-mono font-semibold text-slate-700">
             {{ surveyor.latitude | number:'1.4-4' }}
@@ -141,7 +142,7 @@ import { firstValueFrom } from 'rxjs';
                   d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
                      M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
           </svg>
-          <h4 class="text-sm font-bold text-slate-700">Assigned Cases</h4>
+          <h4 class="text-sm font-bold text-slate-700">{{ 'details.assignedCases' | translate }}</h4>
           <span *ngIf="!loading"
                 class="text-xs font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full
                        border border-blue-100">
@@ -153,7 +154,7 @@ import { firstValueFrom } from 'rxjs';
         <div *ngIf="loading" class="py-12 flex flex-col items-center gap-3">
           <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent
                       rounded-full animate-spin"></div>
-          <span class="text-xs text-slate-400 font-semibold">Loading cases…</span>
+          <span class="text-xs text-slate-400 font-semibold">{{ 'details.loadingCases' | translate }}</span>
         </div>
 
         <!-- Empty state -->
@@ -161,8 +162,8 @@ import { firstValueFrom } from 'rxjs';
              class="py-10 flex flex-col items-center gap-2 text-center
                     bg-slate-50 rounded-xl border border-dashed border-slate-200">
           <div class="text-4xl mb-1">📭</div>
-          <div class="text-sm font-bold text-slate-500">No active cases</div>
-          <div class="text-xs text-slate-400">This surveyor has no cases assigned right now.</div>
+          <div class="text-sm font-bold text-slate-500">{{ 'details.noActiveCases' | translate }}</div>
+          <div class="text-xs text-slate-400">{{ 'details.noActiveCasesDesc' | translate }}</div>
         </div>
 
         <!-- Cases list -->
@@ -181,8 +182,6 @@ import { firstValueFrom } from 'rxjs';
 
             <!-- Main content -->
             <div class="flex-1 min-w-0">
-
-              <!-- Top row: case number + status badge + type badge -->
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-extrabold text-slate-900 tracking-tight">
                   {{ c.caseNumber }}
@@ -190,7 +189,7 @@ import { firstValueFrom } from 'rxjs';
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full
                              text-[10px] font-bold border"
                       [ngClass]="getCaseStatusClass(c.status)">
-                  {{ caseStatusLabel[c.status]  }}
+                  {{ getCaseStatusLabel(c.status) }}
                 </span>
                 <span class="text-[10px] font-semibold text-slate-500
                              bg-slate-100 px-1.5 py-0.5 rounded-md border border-slate-200">
@@ -198,10 +197,8 @@ import { firstValueFrom } from 'rxjs';
                 </span>
               </div>
 
-              <!-- Bottom row: city / zone + created time -->
               <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5
                           text-[11px] text-slate-500">
-
                 <span *ngIf="c.city" class="flex items-center gap-1">
                   <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24"
                        stroke="currentColor" stroke-width="2">
@@ -212,7 +209,6 @@ import { firstValueFrom } from 'rxjs';
                   </svg>
                   <span>{{ c.city }}<ng-container *ngIf="c.zone">, {{ c.zone }}</ng-container></span>
                 </span>
-
                 <span *ngIf="c.createdAt" class="flex items-center gap-1">
                   <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24"
                        stroke="currentColor" stroke-width="2">
@@ -221,7 +217,6 @@ import { firstValueFrom } from 'rxjs';
                   </svg>
                   {{ c.createdAt | date:'dd MMM yyyy HH:mm'}}
                 </span>
-
               </div>
             </div>
 
@@ -236,7 +231,7 @@ import { firstValueFrom } from 'rxjs';
               </span>
               <span class="text-[9px] font-bold text-slate-500 group-hover:text-blue-500
                            uppercase tracking-wider mt-0.5 transition-colors">
-                min
+                {{ 'details.min' | translate }}
               </span>
             </div>
 
@@ -251,19 +246,23 @@ export class SurveyorDetailsModalComponent implements OnInit {
   readonly surveyor: Surveyor = inject(MODAL_DATA);
   readonly modalRef = inject(MODAL_REF);
   private readonly apiService = inject(ApiService);
+  readonly ls = inject(LanguageService);
 
   cases: any[] = [];
   loading = true;
   getCaseStatusClass = getCaseStatusClass;
 
-  readonly caseStatusLabel: Record<number, string> = {
-    1: 'Registered',
-    2: 'Assigned',
-    3: 'Arrived',
-    4: 'Closed',
-    5: 'Rejected',
-    6: 'Duplicate',
-  };
+  getCaseStatusLabel(status: number): string {
+    const map: Record<number, string> = {
+      1: 'cases.statusRegistered',
+      2: 'cases.statusAssigned',
+      3: 'cases.statusArrived',
+      4: 'cases.statusClosed',
+      5: 'cases.statusRejected',
+      6: 'cases.statusDuplicate',
+    };
+    return this.ls.instant(map[status] ?? 'cases.typeUnknown');
+  }
 
   get headerGradient(): string {
     const m: Record<number, string> = {
@@ -275,11 +274,16 @@ export class SurveyorDetailsModalComponent implements OnInit {
   }
 
   get statusLabel(): string {
-    return UIHelper.getSurveryStatusText(this.surveyor.status);
+    const map: Record<number, string> = {
+      1: 'surveyors.statusActive',
+      2: 'surveyors.statusOffline',
+      3: 'surveyors.statusOnBreak',
+    };
+    return this.ls.instant(map[this.surveyor.status] ?? 'surveyors.unknown');
   }
 
   get vehicleLabel(): string {
-    return this.surveyor.vehicleType === 1 ? 'Car' : 'Motorcycle';
+    return this.ls.instant(this.surveyor.vehicleType === 1 ? 'surveyors.vehicleCar' : 'surveyors.vehicleMotorcycle');
   }
 
   get vehicleEmoji(): string {
@@ -303,7 +307,7 @@ export class SurveyorDetailsModalComponent implements OnInit {
       this.cases = res.map((item: any) => ({
         caseNumber: item?.caseNumber ?? item.caseNumber,
         status: item?.status ?? item.status,
-        caseType: UIHelper.getCaseTypeText(item?.caseType ?? item.caseType),
+        caseType: this.ls.instant(item?.caseType === 1 ? 'cases.typeNormal' : item?.caseType === 2 ? 'cases.typeRMS' : 'cases.typeUnknown'),
         city: item?.cityNameEn ?? item.cityNameEn,
         zone: item?.zoneNameEn ?? item.zoneNameEn,
         etaMinutes: item.etaMinutes,

@@ -5,11 +5,12 @@ import { CasesService } from '../../features/cases/services/cases.service';
 import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { CasesTabComponent } from '../../features/cases/cases-tab.component';
 import { CasesFilterComponent, CasesListFilter } from './cases-filter.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-cases-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent],
+  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, TranslatePipe],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
       <app-sidebar />
@@ -18,8 +19,8 @@ import { CasesFilterComponent, CasesListFilter } from './cases-filter.component'
 
         <header class="h-16 bg-white border-b border-gray-100 px-6 flex items-center shrink-0 shadow-sm">
           <div>
-            <h1 class="text-lg font-bold text-gray-900">Cases</h1>
-            <p class="text-xs text-gray-400 mt-0.5">Cases management center</p>
+            <h1 class="text-lg font-bold text-gray-900">{{ 'nav.cases' | translate }}</h1>
+            <p class="text-xs text-gray-400 mt-0.5">{{ 'cases.managementCenter' | translate }}</p>
           </div>
         </header>
 

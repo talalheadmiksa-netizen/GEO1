@@ -19,16 +19,15 @@ import { AssignStatus } from "../../../shared/constants/case-status.map";
 import { CasesService } from "../../cases/services/cases.service";
 import { SurveyorsService } from "../services/surveyors.service";
 import { AvailableSurveyor } from "../models/available-surveyor.mode";
-import {
-  getSurveyorStatusClasses,
-  getSurveyorStatusText,
-} from "../../../shared/constants/surveyor-status.map";
+import { getSurveyorStatusClasses } from "../../../shared/constants/surveyor-status.map";
 import { ToastService } from "../../../ui-system/toast/toast.service";
+import { LanguageService } from "../../../core/language.service";
+import { TranslatePipe } from "../../../shared/pipes/translate.pipe";
 
 @Component({
   selector: "app-available-surveyors",
   standalone: true,
-  imports: [SharedTableComponent, NgClass, NgIf],
+  imports: [SharedTableComponent, NgClass, NgIf, TranslatePipe],
   templateUrl: "./available-surveyors.component.html",
   styleUrl: "./available-surveyors.component.css",
 })
@@ -36,6 +35,7 @@ export class AvailableSurveyorsComponent implements OnInit {
   private caseServices: CasesService = inject(CasesService);
   private surveyorsService: SurveyorsService = inject(SurveyorsService);
   private readonly toast = inject(ToastService);
+  private readonly ls = inject(LanguageService);
   public loadingRows: { [key: string]: boolean } = {};
 
   UIHelper = UIHelper;
@@ -82,11 +82,10 @@ export class AvailableSurveyorsComponent implements OnInit {
     api$.subscribe({
       next: () => {
         this.disabled = true;
-        const action = this.isAssigned ? 'assigned' : 'reassigned';
-        this.toast.success(
-          `Case ${action} to ${selectedSurveyor.surveyorName} successfully.`,
-          action === 'assigned' ? 'Assigned' : 'Reassigned'
-        );
+        const msgKey = this.isAssigned ? 'toast.caseAssigned' : 'toast.caseReassigned';
+        const titleKey = this.isAssigned ? 'toast.assigned' : 'toast.reassigned';
+        const msg = this.ls.instant(msgKey).replace('{name}', selectedSurveyor.surveyorName);
+        this.toast.success(msg, this.ls.instant(titleKey));
         this.modalRef.close({
           surveyorName: selectedSurveyor.surveyorName,
           surveyorId: selectedSurveyor.surveyorId,
@@ -96,8 +95,8 @@ export class AvailableSurveyorsComponent implements OnInit {
         this.disabled = false;
         this.loadingRows[row.surveyorId] = false;
         this.toast.error(
-          err?.error?.message ?? 'Failed to assign case. Please try again.',
-          'Assignment Failed'
+          err?.error?.message ?? this.ls.instant('toast.assignFailed'),
+          this.ls.instant('toast.assignFailedTitle')
         );
       },
       complete: () => {
@@ -106,8 +105,13 @@ export class AvailableSurveyorsComponent implements OnInit {
     });
   }
 
-  getText(status: number) {
-    return getSurveyorStatusText(status);
+  getText(status: number): string {
+    const keys: Record<number, string> = {
+      1: 'surveyors.statusActive',
+      2: 'surveyors.statusOffline',
+      3: 'surveyors.statusOnBreak',
+    };
+    return this.ls.instant(keys[status] ?? 'surveyors.statusOffline');
   }
 
   getClass(status: number) {

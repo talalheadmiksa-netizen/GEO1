@@ -7,81 +7,58 @@ export const CASES_COLUMNS = (
   clickableCaseNumber = true,
   actionsTpl?: any
 ): TableColumn[] => [
-    {
-      key: 'caseNumber',
-      label: 'Case Number',
-      clickable: clickableCaseNumber,
-      onClick: clickableCaseNumber ? openCase : undefined,
-      sortable: true,
-      sortType: 'string'
-    },
-    {
-      key: 'status',
-      label: 'Case Status',
-      type: 'custom',
-      template: statusTpl,
-      sortable: true,
-      sortType: 'number'
-    },
-    {
-      key: 'caseType',
-      label: 'Case Type',
-      type: 'custom',
-      template: typepl,
-      sortable: true,
-      sortType: 'number'
-    },
-    {
-      key: 'assignedSurveyorId',
-      label: 'Surveyor',
-      sortable: true,
-      sortType: 'string'
-    },
-    {
-      key: 'registrationTimeUtc',
-      label: 'Registered at',
-      type: 'date',
-      sortable: true,
-      sortType: 'date'
-    },
-    // {
-    //   key: 'assignmentTimeUtc',
-    //   label: 'Assigned at',
-    //   type: 'date',
-    //   sortable: true,
-    //   sortType: 'date'
-    // },
-    ...(actionsTpl ? [{
-      key: 'actions',
-      label: 'Actions',
-      type: 'custom' as const,
-      template: actionsTpl
-    }] : [])
-  ];
+  {
+    key: 'caseNumber',
+    label: 'cases.caseNumber',
+    clickable: clickableCaseNumber,
+    onClick: clickableCaseNumber ? openCase : undefined,
+    sortable: true,
+    sortType: 'string'
+  },
+  {
+    key: 'status',
+    label: 'cases.status',
+    type: 'custom',
+    template: statusTpl,
+    sortable: true,
+    sortType: 'number'
+  },
+  {
+    key: 'caseType',
+    label: 'cases.caseType',
+    type: 'custom',
+    template: typepl,
+    sortable: true,
+    sortType: 'number'
+  },
+  {
+    key: 'assignedSurveyorId',
+    label: 'cases.surveyor',
+    sortable: true,
+    sortType: 'string'
+  },
+  {
+    key: 'registrationTimeUtc',
+    label: 'cases.registeredAt',
+    type: 'date',
+    sortable: true,
+    sortType: 'date'
+  },
+  ...(actionsTpl ? [{
+    key: 'actions',
+    label: 'common.actions',
+    type: 'custom' as const,
+    template: actionsTpl
+  }] : [])
+];
 
-  export const CASES_SURVEYOR_COLUMNS = (
+export const CASES_SURVEYOR_COLUMNS = (
   statusTpl: any,
- 
 ): TableColumn[] => [
-    {
-      key: 'caseNumber',
-      label: 'Case'
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      type: 'custom',
-      template: statusTpl
-    },
-    {
-      key: 'createdTimeUtc',
-      label: 'Created at',
-      type: 'date'
-    },
-   
-     {key: "latitude", label: "latitude" },
-      { key: "longitude", label: "longitude" },
-      { key: "etaMinutes", label: "Est Time" }
-  ];
-
- 
+  { key: 'caseNumber', label: 'cases.caseNumber' },
+  { key: 'status', label: 'cases.status', type: 'custom', template: statusTpl },
+  { key: 'createdTimeUtc', label: 'cases.registeredAt', type: 'date' },
+  { key: 'latitude', label: 'cases.latitude' },
+  { key: 'longitude', label: 'cases.longitude' },
+  { key: 'etaMinutes', label: 'map.colEstTime' }
+];

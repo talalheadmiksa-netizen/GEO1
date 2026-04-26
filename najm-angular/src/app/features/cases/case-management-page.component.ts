@@ -9,46 +9,46 @@ import { CustomSelectComponent } from '../../ui-system/custom-select/custom-sele
 import { GeoService } from '../../data-access/services/geo.service';
 import { ToastService } from '../../ui-system/toast/toast.service';
 import { FormValidation } from '../../ui-system/form-validation';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../core/language.service';
 
 const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200';
 
 @Component({
   selector: 'app-case-management-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, TranslatePipe],
   template: `
     <div *ngIf="!fetchLoading" class="flex flex-col gap-6">
 
-      <p class="text-sm text-gray-400 -mt-1">
-        Fill in the details below to register a new case in the system.
-      </p>
+      <p class="text-sm text-gray-400 -mt-1">{{ 'cases.fillDetails' | translate }}</p>
 
       <div class="grid grid-cols-2 gap-x-4 gap-y-5">
 
         <!-- Case Number -->
         <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Case Number</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.caseNumber' | translate }}</span>
           <input
             [(ngModel)]="model.caseNumber"
             type="text"
-            placeholder="e.g. CASE-2026-0001"
+            [placeholder]="ls.instant('cases.caseNumberPlaceholder')"
             class="${INPUT_BASE} px-3.5"
             [ngClass]="v.inputBorder(model.caseNumber)">
-          <span *ngIf="v.showError(model.caseNumber)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.caseNumber)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Case Type -->
         <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Case Type</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.caseType' | translate }}</span>
           <app-custom-select
             [(ngModel)]="model.caseType"
             [options]="caseTypeOptions"
             labelKey="name"
             valueKey="id"
             [invalid]="v.selectInvalid(model.caseType)"
-            placeholder="Select type">
+            [placeholder]="ls.instant('common.selectType')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.caseType)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.caseType)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Divider -->
@@ -56,44 +56,44 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
 
         <!-- City -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">City</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.city' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedCity"
             (ngModelChange)="onCityChange($event)"
             [options]="cities"
             labelKey="name"
             [invalid]="v.selectInvalid(model.cityId)"
-            placeholder="Select city">
+            [placeholder]="ls.instant('common.selectCity')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.cityId)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.cityId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Zone -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Zone</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.zone' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedZone"
             (ngModelChange)="onZoneChange($event)"
             [options]="zones"
             labelKey="name"
             [invalid]="v.selectInvalid(model.zoneId)"
-            placeholder="{{ selectedCity ? 'Select zone' : 'Select city first' }}">
+            [placeholder]="selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.zoneId)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.zoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Subzone -->
         <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Subzone</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.subzone' | translate }}</span>
           <app-custom-select
             [(ngModel)]="selectedSubzone"
             (ngModelChange)="onSubzoneChange($event)"
             [options]="subzones"
             labelKey="name"
             [invalid]="v.selectInvalid(model.subzoneId)"
-            placeholder="{{ selectedZone ? 'Select subzone' : 'Select zone first' }}">
+            [placeholder]="selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')">
           </app-custom-select>
-          <span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">This field is required.</span>
+          <span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
         </label>
 
         <!-- Divider -->
@@ -101,38 +101,38 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
 
         <!-- Latitude -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Latitude</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.latitude' | translate }}</span>
           <div class="relative">
             <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
                  alt="" />
             <input
               [(ngModel)]="model.latitude"
               type="number"
               step="0.0001"
-              placeholder="24.7136"
-              class="${INPUT_BASE} pl-8 pr-3.5"
+              [placeholder]="ls.instant('cases.latPlaceholder')"
+              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
               [ngClass]="v.coordBorder(model.latitude)">
           </div>
-          <span *ngIf="v.showCoordError(model.latitude)" class="text-xs text-red-500">Must be greater than 0.</span>
+          <span *ngIf="v.showCoordError(model.latitude)" class="text-xs text-red-500">{{ 'common.mustBePositive' | translate }}</span>
         </label>
 
         <!-- Longitude -->
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Longitude</span>
+          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.longitude' | translate }}</span>
           <div class="relative">
             <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
+                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
                  alt="" />
             <input
               [(ngModel)]="model.longitude"
               type="number"
               step="0.0001"
-              placeholder="46.6753"
-              class="${INPUT_BASE} pl-8 pr-3.5"
+              [placeholder]="ls.instant('cases.lngPlaceholder')"
+              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
               [ngClass]="v.coordBorder(model.longitude)">
           </div>
-          <span *ngIf="v.showCoordError(model.longitude)" class="text-xs text-red-500">Must be greater than 0.</span>
+          <span *ngIf="v.showCoordError(model.longitude)" class="text-xs text-red-500">{{ 'common.mustBePositive' | translate }}</span>
         </label>
 
       </div>
@@ -152,7 +152,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
           </span>
           <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
           <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
-          {{ loading ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Case' : 'Create Case') }}
+          {{ loading ? ls.instant(isEditMode ? 'cases.updating' : 'cases.creating') : ls.instant(isEditMode ? 'cases.updateBtn' : 'cases.createBtn') }}
         </button>
       </div>
 
@@ -161,7 +161,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
     <!-- Fetch loading overlay -->
     <div *ngIf="fetchLoading" class="flex flex-col items-center justify-center py-16 gap-3">
       <span class="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
-      <span class="text-sm text-gray-400">Loading case details...</span>
+      <span class="text-sm text-gray-400">{{ 'cases.loadingDetails' | translate }}</span>
     </div>
   `,
 })
@@ -169,6 +169,7 @@ export class CaseManagementPageComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly geoService = inject(GeoService);
   private readonly toast = inject(ToastService);
+  readonly ls = inject(LanguageService);
 
   data = inject<{ id?: string } | null>(MODAL_DATA);
   modalRef = inject(MODAL_REF);

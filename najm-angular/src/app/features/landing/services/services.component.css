@@ -1,5 +1,5 @@
 .service-card {
-  @apply bg-white p-6 rounded-2xl shadow-sm hover:shadow-xl transition text-left;
+  @apply bg-white p-6 rounded-2xl shadow-sm hover:shadow-xl transition text-start;
 }
 
 .service-card h3 {

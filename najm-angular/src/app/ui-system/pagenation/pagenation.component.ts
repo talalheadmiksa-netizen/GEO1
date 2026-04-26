@@ -1,14 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { LanguageService } from '../../core/language.service';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-pagenation',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './pagenation.component.html',
   styleUrl: './pagenation.component.css'
 })
 export class PagenationComponent {
+  readonly ls = inject(LanguageService);
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
   @Input() totalCount: number = 0;

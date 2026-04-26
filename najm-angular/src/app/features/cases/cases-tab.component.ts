@@ -11,18 +11,20 @@ import { ModelService } from '../../ui-system/model/model.service';
 import { CaseDetailsModalComponent } from './case-details-modal/case-details-modal.component';
 import { CaseManagementPageComponent } from './case-management-page.component';
 import { ExportService } from '../../core/export.service';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../core/language.service';
 
 @Component({
   selector: 'app-cases-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
   providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
-          <h3 class="text-sm font-bold text-gray-800">Cases</h3>
+          <h3 class="text-sm font-bold text-gray-800">{{ 'cases.title' | translate }}</h3>
           <span *ngIf="!loading" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
             {{ totalCount }}
           </span>
@@ -38,7 +40,7 @@ import { ExportService } from '../../core/export.service';
            hover:bg-emerald-600
            transition shadow-sm">
     <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
-    Create Case
+    {{ 'cases.create' | translate }}
   </button>
 
   <button
@@ -50,32 +52,30 @@ import { ExportService } from '../../core/export.service';
            transition shadow-sm">
 
     <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-
-    CSV
+    {{ 'common.csv' | translate }}
   </button>
- 
+
   <button
     (click)="exportExcel()"
-    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
-           text-emerald-600 bg-white 
-           border border-emerald-200 rounded-xl 
-           hover:bg-emerald-50 hover:border-emerald-300 
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
+           text-emerald-600 bg-white
+           border border-emerald-200 rounded-xl
+           hover:bg-emerald-50 hover:border-emerald-300
            transition shadow-sm">
-
     <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-    Excel
-  </button> 
-  <button
-  (click)="exportPdf()"
-  class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
-         text-emerald-600 bg-white 
-         border border-emerald-200 rounded-xl 
-         hover:bg-emerald-50 hover:border-emerald-300 
-         transition shadow-sm">
+    {{ 'common.excel' | translate }}
+  </button>
 
-  <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-  PDF
-</button>
+  <button
+    (click)="exportPdf()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
+           text-emerald-600 bg-white
+           border border-emerald-200 rounded-xl
+           hover:bg-emerald-50 hover:border-emerald-300
+           transition shadow-sm">
+    <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
+    {{ 'common.pdf' | translate }}
+  </button>
   
   <div class="w-52">
     <app-search-input (search)="onSearch($event)"></app-search-input>
@@ -108,12 +108,8 @@ import { ExportService } from '../../core/export.service';
 
     <ng-template #statusTpl let-row>
   <div class="flex items-center gap-2">
- 
-
-    <p
-      class="px-2 py-1 rounded-full text-xs"
-      ngClass="{{getCaseStatusClasses( row.status)}}">
-      {{ UIHelper.getCaseStatusText(row.status)}}
+    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getCaseStatusClasses(row.status)">
+      {{ getCaseStatusText(row.status) }}
     </p>
   </div>
 </ng-template>
@@ -154,6 +150,7 @@ export class CasesTabComponent implements OnInit {
 
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
+  readonly ls = inject(LanguageService);
 
   private _cases: CaseItem[] = [];
   visibleCount = 10;
@@ -268,15 +265,21 @@ export class CasesTabComponent implements OnInit {
 
     return this.datePipe.transform(date, 'dd MMM yyyy HH:mm') || '—';
   }
-  public getCaseTypeText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Normal';
-      case 2:
-        return 'RMS';
-      default:
-        return 'Unknown';
-    }
+  public getCaseTypeText(type: number): string {
+    const keys: Record<number, string> = { 1: 'cases.typeNormal', 2: 'cases.typeRMS' };
+    return this.ls.instant(keys[type] ?? 'cases.typeUnknown');
+  }
+
+  public getCaseStatusText(status: number): string {
+    const keys: Record<number, string> = {
+      1: 'cases.statusRegistered',
+      2: 'cases.statusAssigned',
+      3: 'cases.statusArrived',
+      4: 'cases.statusClosed',
+      5: 'cases.statusRejected',
+      6: 'cases.statusDuplicate',
+    };
+    return this.ls.instant(keys[status] ?? 'cases.statusRegistered');
   }
   public getCaseStatusClasses(status: number): string {
     switch (status) {
@@ -328,7 +331,7 @@ export class CasesTabComponent implements OnInit {
 
   public openEditCase(row: CaseItem): void {
     const ref = this.modal.open({
-      title: `Edit Case — ${row.caseNumber ?? ''}`,
+      title: `${this.ls.instant('cases.edit')} — ${row.caseNumber ?? ''}`,
       component: CaseManagementPageComponent,
       size: 'lg',
       data: { id: row.id },
@@ -340,7 +343,7 @@ export class CasesTabComponent implements OnInit {
 
   public openCreateCase(): void {
     const ref = this.modal.open({
-      title: 'Create Case',
+      title: this.ls.instant('cases.create'),
       component: CaseManagementPageComponent,
       size: 'lg',
       data: null,

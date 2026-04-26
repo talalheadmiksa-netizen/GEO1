@@ -3,10 +3,13 @@
   <!-- Left: Items count + page size selector -->
   <div class="flex items-center gap-3">
     <span class="text-xs text-gray-500 font-medium">
-      Showing <span class="font-semibold text-gray-700">{{ fromItem }}–{{ toItem }}</span> of <span class="font-semibold text-gray-700">{{ totalCount }}</span>
+      {{ 'pagination.showing' | translate }}
+      <span class="font-semibold text-gray-700">{{ fromItem }}–{{ toItem }}</span>
+      {{ 'pagination.of' | translate }}
+      <span class="font-semibold text-gray-700">{{ totalCount }}</span>
     </span>
     <div class="flex items-center gap-1.5">
-      <span class="text-xs text-gray-400">Rows:</span>
+      <span class="text-xs text-gray-400">{{ 'pagination.rows' | translate }}</span>
       <select
         [value]="pageSize"
         (change)="onPageSizeChange($event)"
@@ -25,7 +28,6 @@
       class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
       (click)="goToPage(1)"
       [disabled]="currentPage === 1"
-      title="First page"
     >
       «
     </button>
@@ -35,7 +37,6 @@
       class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
       (click)="goToPage(currentPage - 1)"
       [disabled]="currentPage === 1"
-      title="Previous"
     >
       ‹
     </button>
@@ -59,7 +60,6 @@
       class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
       (click)="goToPage(currentPage + 1)"
       [disabled]="currentPage === totalPages"
-      title="Next"
     >
       ›
     </button>
@@ -69,7 +69,6 @@
       class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
       (click)="goToPage(totalPages)"
       [disabled]="currentPage === totalPages"
-      title="Last page"
     >
       »
     </button>

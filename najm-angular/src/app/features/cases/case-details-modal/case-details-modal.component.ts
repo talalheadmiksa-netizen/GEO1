@@ -3,21 +3,22 @@ import { CommonModule } from '@angular/common';
 import { MODAL_DATA, MODAL_REF } from '../../../ui-system/model/modal.tokens';
 import { CaseItem } from '../../../models/domain.models';
 import { ApiService } from '../../../core/api.service';
-import { UIHelper } from '../../../shared/ui-helpers/uiHelpers';
 import { getCaseStatusClass } from '../../../shared/constants/case-status.map';
 import { firstValueFrom } from 'rxjs';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../core/language.service';
 
 @Component({
   selector: 'app-case-details-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   template: `
     <div class="space-y-5">
 
       <!-- Loading -->
       <div *ngIf="loading" class="py-16 flex flex-col items-center gap-3">
         <div class="w-9 h-9 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-        <span class="text-xs text-slate-400 font-semibold">Loading case details…</span>
+        <span class="text-xs text-slate-400 font-semibold">{{ 'cases.loadingDetails' | translate }}</span>
       </div>
 
       <ng-container *ngIf="!loading && details">
@@ -25,22 +26,17 @@ import { firstValueFrom } from 'rxjs';
         <!-- Header -->
         <div class="rounded-xl overflow-hidden shadow-sm" [ngStyle]="{ background: headerGradient }">
           <div class="px-5 py-4 text-white">
-
             <div class="flex items-start justify-between gap-3">
-
-              <!-- Case icon + number -->
               <div class="flex items-center gap-3">
                 <div class="flex-shrink-0 w-12 h-12 rounded-full bg-white/20
                             border-2 border-white/30 flex items-center justify-center">
                   <img src="assets/icons/case-file.svg" class="w-6 h-6" alt="case" />
                 </div>
                 <div>
-                  <p class="text-xs font-semibold opacity-75 uppercase tracking-wider">Case Number</p>
+                  <p class="text-xs font-semibold opacity-75 uppercase tracking-wider">{{ 'cases.caseNumber' | translate }}</p>
                   <h3 class="text-xl font-extrabold leading-tight">{{ details.caseNumber }}</h3>
                 </div>
               </div>
-
-              <!-- Badges -->
               <div class="flex flex-col items-end gap-1.5">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full
                              text-xs font-bold bg-white/20 border border-white/30">
@@ -51,7 +47,6 @@ import { firstValueFrom } from 'rxjs';
                   {{ typeLabel }}
                 </span>
               </div>
-
             </div>
           </div>
         </div>
@@ -60,17 +55,17 @@ import { firstValueFrom } from 'rxjs';
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
 
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Surveyor</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{{ 'cases.surveyor' | translate }}</div>
             <div class="text-sm font-bold text-slate-800">
               {{ details.assignedSurveyorName || details.assignedSurveyorId || '—' }}
             </div>
             <div *ngIf="details.etaMinutes != null" class="text-xs text-slate-500 mt-0.5">
-              ETA {{ details.etaMinutes }} min
+              {{ 'details.eta' | translate }} {{ details.etaMinutes }} {{ 'details.min' | translate }}
             </div>
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Status</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{{ 'cases.status' | translate }}</div>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border"
                   [ngClass]="getCaseStatusClass(details.status)">
               {{ statusLabel }}
@@ -78,12 +73,12 @@ import { firstValueFrom } from 'rxjs';
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Type</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{{ 'cases.caseType' | translate }}</div>
             <div class="text-sm font-bold text-slate-800">{{ typeLabel }}</div>
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Coordinates</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">{{ 'details.coordinates' | translate }}</div>
             <div class="text-xs font-mono font-semibold text-slate-700">
               {{ details.latitude | number:'1.4-4' }}
             </div>
@@ -100,31 +95,25 @@ import { firstValueFrom } from 'rxjs';
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div class="flex items-center gap-1.5 mb-1.5">
               <img src="assets/icons/location-pin.svg" class="w-3 h-3 flex-shrink-0" alt="city" />
-              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">City</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ 'cases.city' | translate }}</div>
             </div>
-            <div class="text-sm font-bold text-slate-800">
-              {{ details.cityNameEn || '—' }}
-            </div>
+            <div class="text-sm font-bold text-slate-800">{{ details.cityNameEn || '—' }}</div>
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div class="flex items-center gap-1.5 mb-1.5">
               <img src="assets/icons/map-zone.svg" class="w-3 h-3 flex-shrink-0" alt="zone" />
-              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Zone</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ 'cases.zone' | translate }}</div>
             </div>
-            <div class="text-sm font-bold text-slate-800">
-              {{ details.zoneNameEn || '—' }}
-            </div>
+            <div class="text-sm font-bold text-slate-800">{{ details.zoneNameEn || '—' }}</div>
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div class="flex items-center gap-1.5 mb-1.5">
               <img src="assets/icons/subzone.svg" class="w-3 h-3 flex-shrink-0" alt="subzone" />
-              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sub-zone</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ 'details.subzone' | translate }}</div>
             </div>
-            <div class="text-sm font-bold text-slate-800">
-              {{ details.subZoneNameEn || '—' }}
-            </div>
+            <div class="text-sm font-bold text-slate-800">{{ details.subZoneNameEn || '—' }}</div>
           </div>
 
         </div>
@@ -136,19 +125,19 @@ import { firstValueFrom } from 'rxjs';
         <div>
           <div class="flex items-center gap-2 mb-4">
             <img src="assets/icons/clock.svg" class="w-4 h-4" alt="timeline" />
-            <h4 class="text-sm font-bold text-slate-700">Case Timeline</h4>
+            <h4 class="text-sm font-bold text-slate-700">{{ 'timeline.title' | translate }}</h4>
           </div>
 
-          <div class="relative pl-5">
-            <!-- Vertical line -->
-            <div class="absolute left-1.5 top-2 bottom-2 w-px bg-slate-200"></div>
+          <div class="relative ps-5">
+            <!-- Vertical line: sits on the inline-start edge -->
+            <div class="absolute start-1.5 top-2 bottom-2 w-px bg-slate-200"></div>
 
             <!-- Registered -->
             <div class="relative mb-4">
-              <div class="absolute -left-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+              <div class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
                    [ngClass]="details.registrationTimeUtc ? 'border-blue-500' : 'border-slate-300'"></div>
-              <div class="pl-3">
-                <p class="text-xs font-bold text-slate-600">Registered</p>
+              <div class="ps-3">
+                <p class="text-xs font-bold text-slate-600">{{ 'timeline.registered' | translate }}</p>
                 <p *ngIf="details.registrationTimeUtc" class="text-xs text-slate-500 mt-0.5">
                   {{ details.registrationTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
@@ -158,49 +147,55 @@ import { firstValueFrom } from 'rxjs';
 
             <!-- Assigned -->
             <div class="relative mb-4">
-              <div class="absolute -left-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+              <div class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
                    [ngClass]="details.assignmentTimeUtc ? 'border-amber-500' : 'border-slate-300'"></div>
-              <div class="pl-3">
+              <div class="ps-3">
                 <p class="text-xs font-bold"
                    [ngClass]="details.assignmentTimeUtc ? 'text-slate-600' : 'text-slate-400'">
-                  Assigned
+                  {{ 'timeline.assigned' | translate }}
                 </p>
                 <p *ngIf="details.assignmentTimeUtc" class="text-xs text-slate-500 mt-0.5">
                   {{ details.assignmentTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
-                <p *ngIf="!details.assignmentTimeUtc" class="text-xs text-slate-400 mt-0.5">Not yet assigned</p>
+                <p *ngIf="!details.assignmentTimeUtc" class="text-xs text-slate-400 mt-0.5">
+                  {{ 'timeline.notYetAssigned' | translate }}
+                </p>
               </div>
             </div>
 
             <!-- Arrived -->
             <div class="relative mb-4">
-              <div class="absolute -left-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+              <div class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
                    [ngClass]="details.arrivalTimeUtc ? 'border-purple-500' : 'border-slate-300'"></div>
-              <div class="pl-3">
+              <div class="ps-3">
                 <p class="text-xs font-bold"
                    [ngClass]="details.arrivalTimeUtc ? 'text-slate-600' : 'text-slate-400'">
-                  Arrived
+                  {{ 'timeline.arrived' | translate }}
                 </p>
                 <p *ngIf="details.arrivalTimeUtc" class="text-xs text-slate-500 mt-0.5">
                   {{ details.arrivalTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
-                <p *ngIf="!details.arrivalTimeUtc" class="text-xs text-slate-400 mt-0.5">Not yet arrived</p>
+                <p *ngIf="!details.arrivalTimeUtc" class="text-xs text-slate-400 mt-0.5">
+                  {{ 'timeline.notYetArrived' | translate }}
+                </p>
               </div>
             </div>
 
             <!-- Closed -->
             <div class="relative">
-              <div class="absolute -left-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+              <div class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
                    [ngClass]="details.closedTimeUtc ? 'border-gray-500' : 'border-slate-300'"></div>
-              <div class="pl-3">
+              <div class="ps-3">
                 <p class="text-xs font-bold"
                    [ngClass]="details.closedTimeUtc ? 'text-slate-600' : 'text-slate-400'">
-                  Closed
+                  {{ 'timeline.closed' | translate }}
                 </p>
                 <p *ngIf="details.closedTimeUtc" class="text-xs text-slate-500 mt-0.5">
                   {{ details.closedTimeUtc | date:'dd MMM yyyy HH:mm' }}
                 </p>
-                <p *ngIf="!details.closedTimeUtc" class="text-xs text-slate-400 mt-0.5">Not yet closed</p>
+                <p *ngIf="!details.closedTimeUtc" class="text-xs text-slate-400 mt-0.5">
+                  {{ 'timeline.notYetClosed' | translate }}
+                </p>
               </div>
             </div>
 
@@ -216,17 +211,40 @@ export class CaseDetailsModalComponent implements OnInit {
   readonly caseItem: CaseItem = inject(MODAL_DATA);
   readonly modalRef = inject(MODAL_REF);
   private readonly api = inject(ApiService);
+  private readonly ls = inject(LanguageService);
 
   details: CaseItem | null = null;
   loading = true;
   getCaseStatusClass = getCaseStatusClass;
 
   get statusLabel(): string {
-    return UIHelper.getCaseStatusText(this.details?.status ?? 0);
+    const key = this.caseStatusKey(this.details?.status ?? 0);
+    return this.ls.instant(key);
   }
 
   get typeLabel(): string {
-    return UIHelper.getCaseTypeText(this.details?.caseType ?? 0);
+    const key = this.caseTypeKey(this.details?.caseType ?? 0);
+    return this.ls.instant(key);
+  }
+
+  private caseStatusKey(status: number): string {
+    const map: Record<number, string> = {
+      1: 'cases.statusRegistered',
+      2: 'cases.statusAssigned',
+      3: 'cases.statusArrived',
+      4: 'cases.statusClosed',
+      5: 'cases.statusRejected',
+      6: 'cases.statusDuplicate',
+    };
+    return map[status] ?? 'cases.typeUnknown';
+  }
+
+  private caseTypeKey(type: number): string {
+    const map: Record<number, string> = {
+      1: 'cases.typeNormal',
+      2: 'cases.typeRMS',
+    };
+    return map[type] ?? 'cases.typeUnknown';
   }
 
   get headerGradient(): string {

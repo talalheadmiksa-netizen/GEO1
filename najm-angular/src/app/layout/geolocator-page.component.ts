@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardCardsComponent } from '../features/dashboard/dashboard-cards.component';
@@ -10,20 +10,21 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { StateFacade } from '../core/state.facade';
 import { ApiService } from '../core/api.service';
 import { CaseTypeEnum, City, FiltersModel, GeoFilterLookup, LocationOption, Subzone, Zone } from '../models/domain.models';
-import { firstValueFrom } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import { GeoService } from '../data-access/services/geo.service';
 import { ModelService } from '../ui-system/model/model.service';
 import { CaseManagementPageComponent } from '../features/cases/case-management-page.component';
 import { SurveyorManagementPageComponent } from '../features/surveyors/surveyor-management-page.component';
-import { CasesService } from '../features/cases/services/cases.service';
 import { ConnectionStateService } from '../core/services/connection-state.service';
 import { SignalRService } from '../core/signalr.service';
+import { LanguageService, Lang } from '../core/language.service';
+import { TranslatePipe } from '../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-geolocator-page',
   standalone: true,
   imports: [
-    CommonModule, AsyncPipe,
+    CommonModule, AsyncPipe, TranslatePipe,
     DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
     CasesTabComponent, SurveyorsTabComponent,
     SidebarComponent
@@ -38,23 +39,52 @@ import { SignalRService } from '../core/signalr.service';
       <div class="flex-1 flex flex-col overflow-hidden">
 
         <!-- Top Header Bar -->
-        <header class="dash-topbar h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm">
+        <header class="dash-topbar h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm relative z-20">
           <div>
-            <h1 class="text-lg font-bold text-gray-900">Dashboard</h1>
-            <p class="text-xs text-gray-400 mt-0.5">Najem Cases Operations Center</p>
+            <h1 class="text-lg font-bold text-gray-900">{{ 'dashboard.title' | translate }}</h1>
+            <p class="text-xs text-gray-400 mt-0.5">{{ 'dashboard.subtitle' | translate }}</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="relative">
-              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none rtl:left-auto rtl:right-3"
                    fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.35-4.35"/>
               </svg>
-              <input type="text" placeholder="Search operations..."
+              <input type="text" [placeholder]="ls.instant('dashboard.searchPlaceholder')"
                 class="pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl
                        outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-50
-                       transition-all duration-200 w-56 text-gray-700 placeholder-gray-400">
+                       transition-all duration-200 w-56 text-gray-700 placeholder-gray-400
+                       rtl:pl-4 rtl:pr-9">
             </div>
+
+            <!-- Language toggle -->
+            <div class="relative" (mouseenter)="openLang = true" (mouseleave)="openLang = false">
+              <button class="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all duration-200">
+                🌐 {{ (ls.lang$ | async) === 'ar' ? 'AR' : 'EN' }}
+                <svg class="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <!-- invisible bridge so mouseleave doesn't fire in the gap -->
+              <div class="absolute top-full left-0 w-full h-2"></div>
+              <div *ngIf="openLang"
+                   class="absolute top-full right-0 rtl:right-auto rtl:left-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-lg py-1 w-32 z-50">
+                <button (click)="setLang('en')"
+                        class="flex items-center gap-2 w-full px-3 py-2 text-sm hover:bg-gray-50 transition"
+                        [class.text-emerald-600]="(ls.lang$ | async) === 'en'"
+                        [class.font-semibold]="(ls.lang$ | async) === 'en'">
+                  {{ 'common.english' | translate }}
+                </button>
+                <button (click)="setLang('ar')"
+                        class="flex items-center gap-2 w-full px-3 py-2 text-sm hover:bg-gray-50 transition text-right"
+                        [class.text-emerald-600]="(ls.lang$ | async) === 'ar'"
+                        [class.font-semibold]="(ls.lang$ | async) === 'ar'">
+                  {{ 'common.arabic' | translate }}
+                </button>
+              </div>
+            </div>
+
             <button class="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center
                            text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -81,8 +111,8 @@ import { SignalRService } from '../core/signalr.service';
           <div class="dash-map bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-3">
             <div class="flex items-center justify-between px-5 py-3 border-b border-gray-100">
               <div>
-                <h2 class="text-sm font-bold text-gray-800">Live Map View</h2>
-                <p class="text-xs text-gray-400 mt-0.5">Realtime surveyor positions &amp; incident locations</p>
+                <h2 class="text-sm font-bold text-gray-800">{{ 'dashboard.liveMap' | translate }}</h2>
+                <p class="text-xs text-gray-400 mt-0.5">{{ 'dashboard.liveMapDesc' | translate }}</p>
               </div>
              <div class="flex items-center gap-3">
 
@@ -180,41 +210,56 @@ import { SignalRService } from '../core/signalr.service';
   `,
   styles: []
 })
-export class GeoLocatorPageComponent implements OnInit {
+export class GeoLocatorPageComponent implements OnInit, OnDestroy {
   @ViewChild('map') mapComponent!: MapViewComponent;
 
   readonly state = inject(StateFacade);
-  public connection:ConnectionStateService = inject(ConnectionStateService)
+  readonly ls = inject(LanguageService);
+  public connection: ConnectionStateService = inject(ConnectionStateService);
   private readonly api = inject(ApiService);
   private geoService: GeoService = inject(GeoService);
   private modal: ModelService = inject(ModelService);
-  private casesServices: CasesService = inject(CasesService);
-  private signalR:SignalRService = inject(SignalRService)
+  private signalR: SignalRService = inject(SignalRService);
+
+  openLang = false;
+  private langSub?: Subscription;
+
+  setLang(lang: Lang): void {
+    this.ls.setLanguage(lang);
+    this.openLang = false;
+  }
+
+  ngOnDestroy(): void {
+    this.langSub?.unsubscribe();
+  }
 
 
   filters: FiltersModel = this.state.filters$.value;
   lookups: GeoFilterLookup = { cities: [], zones: [], subzones: [], casesType: [] };
 
   async ngOnInit(): Promise<void> {
-    await this.loadCasesType();
+    this.buildCaseTypes();
+    this.langSub = this.ls.translations$.subscribe(() => this.buildCaseTypes());
 
     await this.loadCities();
-    await this.loadCasesTypes();
 
     await this.restoreFiltersFromState();
     await this.state.initialize();
     this.state.initDefaultFilters();
+  }
 
+  private buildCaseTypes(): void {
+    this.lookups = {
+      ...this.lookups,
+      casesType: [
+        { id: CaseTypeEnum.Normal, name: this.ls.instant('cases.typeNormal'), nameAr: this.ls.instant('cases.typeNormal'), latitude: 0, longitude: 0 },
+        { id: CaseTypeEnum.RMS,    name: this.ls.instant('cases.typeRMS'),    nameAr: this.ls.instant('cases.typeRMS'),    latitude: 0, longitude: 0 },
+      ]
+    };
   }
-  private async loadCasesType(): Promise<void> {
-    this.lookups.casesType = this.geoService.getCaseTypes();
-  }
+
   private async loadCities(): Promise<void> {
     this.lookups.cities = await firstValueFrom(this.geoService.getCities());
-  }
-
-  private async loadCasesTypes(): Promise<void> {
-    this.lookups.casesType = await firstValueFrom(this.casesServices.getCasesType());
   }
 
   private async restoreFiltersFromState(): Promise<void> {
@@ -367,11 +412,13 @@ export class GeoLocatorPageComponent implements OnInit {
 }
 
 
-statusLabelMap: Record<string, string> = {
-  connected: 'Disconnect',
-  connecting: 'Connecting...',
-  disconnected: 'Connect'
-};
+get statusLabelMap(): Record<string, string> {
+  return {
+    connected: this.ls.instant('dashboard.disconnect'),
+    connecting: this.ls.instant('dashboard.connectingDots'),
+    disconnected: this.ls.instant('dashboard.connect')
+  };
+}
 
 statusIconMap: Record<string, string> = {
   connected: 'wifi',
@@ -379,11 +426,13 @@ statusIconMap: Record<string, string> = {
   connecting: 'loader'
 };
 
-statusBadgeTextMap: Record<string, string> = {
-  connected: 'Online',
-  connecting: 'Reconnecting...',
-  disconnected: 'Offline'
-};
+get statusBadgeTextMap(): Record<string, string> {
+  return {
+    connected: this.ls.instant('dashboard.online'),
+    connecting: this.ls.instant('dashboard.reconnecting'),
+    disconnected: this.ls.instant('dashboard.offline')
+  };
+}
 
 statusButtonClassMap: Record<string, string> = {
   connected: 'border-red-500 text-red-500 hover:bg-red-50',

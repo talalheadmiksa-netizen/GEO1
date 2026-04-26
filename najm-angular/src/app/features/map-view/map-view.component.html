@@ -7,10 +7,8 @@
 >
   <div class="map-toolbar">
     <div>
-      <div class="title">Live Geo Map</div>
-      <div class="muted">
-        Cases, surveyors, routes and live operational signals
-      </div>
+      <div class="title">{{ 'map.title' | translate }}</div>
+      <div class="muted">{{ 'map.subtitle' | translate }}</div>
     </div>
   <div *ngIf="connection.status$ | async as status"
      class="badge"
@@ -37,7 +35,7 @@
         <ng-container *ngIf="popupType === 'case' && selectedCase">
           <div class="popup-card">
             <div class="popup-header" [ngStyle]="{ background: caseColor(selectedCase.caseType,selectedCase.status) }">
-              <span class="popup-badge">Case</span>
+              <span class="popup-badge">{{ 'map.caseLabel' | translate }}</span>
               <span class="popup-title">{{ selectedCase.caseNumber }}</span>
             </div>
             <div class="popup-body">
@@ -47,12 +45,12 @@
               </div>
               @if (selectedCase.status === caseStatusEnum.Registered) {
               <button class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.Assign)">
-                Assign
+                {{ 'map.assign' | translate }}
               </button>
               }
               @if (selectedCase.status === caseStatusEnum.Assigned) {
               <button class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.ReAssign)">
-                Reassign
+                {{ 'map.reassign' | translate }}
               </button>
               }
             </div>
@@ -77,9 +75,7 @@
                   <span class="inline-flex items-center gap-1 font-semibold">
                     <span *ngIf="selectedSurveyor.vehicleType === 2" class="text-[11px] leading-none">🏍</span>
                     <span *ngIf="selectedSurveyor.vehicleType === 1 "class="text-[11px] leading-none">🚓</span>
-                    {{
-                    selectedSurveyor.vehicleType === 1 ?  "Car":"Motorcycle"
-                    }}
+                    {{ (selectedSurveyor.vehicleType === 1 ? 'surveyors.vehicleCar' : 'surveyors.vehicleMotorcycle') | translate }}
                   </span>
                   <span class="h-1 w-1 rounded-full bg-white/80"></span>
                   <span class="font-semibold">
@@ -146,7 +142,7 @@
                   <div
                     class="flex h-10 w-[42px] min-w-[42px] flex-col items-center justify-center rounded-[10px] border border-slate-200 bg-slate-50">
                     <div class="mt-0.5 text-[9px] font-bold uppercase text-slate-500">
-                      {{ item.etaMinutes }} min
+                      {{ item.etaMinutes }} {{ 'details.min' | translate }}
                     </div>
                   </div>
                 </div>
@@ -158,7 +154,7 @@
               <div class="px-3 py-5 text-center">
                 <div class="mb-1.5 text-[22px]">📭</div>
                 <div class="text-xs font-semibold text-slate-500">
-                  No active cases
+                  {{ 'map.noActiveCases' | translate }}
                 </div>
               </div>
             </ng-template>

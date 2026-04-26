@@ -1,16 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
-import {  Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 import { RealtimeEnvelope } from '../models/realtime.models';
 import { ConnectionStateService } from './services/connection-state.service';
 import { ToastService } from '../ui-system/toast/toast.service';
+import { LanguageService } from './language.service';
 
 @Injectable({ providedIn: 'root' })
 export class SignalRService {
   private readonly configService = inject(AppConfigService);
   private readonly connectionStateService: ConnectionStateService = inject(ConnectionStateService);
   private readonly toast = inject(ToastService);
+  private readonly ls = inject(LanguageService);
   private readonly queueSubject = new Subject<RealtimeEnvelope<unknown>>();
   private connection?: signalR.HubConnection;
   private _reconnectingToastShown = false;
@@ -34,23 +36,23 @@ export class SignalRService {
       this.connectionStateService.setStatus('disconnected');
       if (!this._reconnectingToastShown) {
         this._reconnectingToastShown = true;
-        this.toast.warning('Attempting to reconnect...', 'Connection Lost');
+        this.toast.warning(this.ls.instant('toast.reconnecting'), this.ls.instant('toast.connectionLost'));
       }
     });
     this.connection.onreconnected(() => {
       this._reconnectingToastShown = false;
       this.connectionStateService.setStatus('connected');
-      this.toast.success('You are back online.', 'Reconnected');
+      this.toast.success(this.ls.instant('toast.backOnline'), this.ls.instant('toast.reconnected'));
     });
     this.connection.onclose(() => {
       this._reconnectingToastShown = false;
       this.connectionStateService.setStatus('disconnected');
-      this.toast.error('Real-time connection lost.', 'Disconnected');
+      this.toast.error(this.ls.instant('toast.connectionLostMsg'), this.ls.instant('toast.disconnected'));
     });
 
     await this.connection.start();
     this.connectionStateService.setStatus('connected');
-    this.toast.success('Real-time connection established.', 'Connected');
+    this.toast.success(this.ls.instant('toast.connectionEstablished'), this.ls.instant('toast.connected'));
     await this.connection.invoke("JoinDefaultGroups");
   }
 

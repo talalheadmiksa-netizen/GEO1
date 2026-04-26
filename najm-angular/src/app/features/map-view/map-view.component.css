@@ -83,7 +83,7 @@
 .legend-anchor {
   position: absolute;
   top: 54px;
-  right: 10px;
+  inset-inline-end: 10px;
   z-index: 10;
 }
 

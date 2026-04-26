@@ -7,7 +7,7 @@ export const SURVEYORS_COLUMNS = (
 ): TableColumn[] => [
   {
     key: 'name',
-    label: 'Surveyor Name',
+    label: 'surveyors.name',
     clickable: clickableName,
     onClick: clickableName ? viewInMap : undefined,
     sortable: true,
@@ -15,7 +15,7 @@ export const SURVEYORS_COLUMNS = (
   },
   {
     key: 'status',
-    label: 'Surveyor Status',
+    label: 'surveyors.status',
     type: 'custom',
     template: statusTpl,
     sortable: true,
@@ -23,14 +23,14 @@ export const SURVEYORS_COLUMNS = (
   },
   {
     key: 'assignedCaseCount',
-    label: 'cases NO.',
+    label: 'surveyors.assignedCases',
     type: 'text',
     sortable: true,
     sortType: 'number'
   },
   {
     key: 'vehicleType',
-    label: 'Vehicle Type',
+    label: 'surveyors.vehicleType',
     type: 'custom',
     template: vehicleTpl,
     sortable: true,
@@ -38,49 +38,20 @@ export const SURVEYORS_COLUMNS = (
   },
   {
     key: 'actions',
-    label: 'Actions',
+    label: 'common.actions',
     type: 'custom',
     template: actionsTpl
   }
- 
-  
 ];
 
 
 export const AVAILABLE_SURVEYORS_COLUMNS = (
-statusTpl:any,
-  actionsTpl:any
+  statusTpl: any,
+  actionsTpl: any
 ): TableColumn[] => [
-  {
-    key: 'surveyorId',
-    label: 'Name',
-  
-  },
-  {
-    key: 'status',
-    label: 'Status',
-    type:'custom',
-    template:statusTpl
-  
-  },
-  {
-    key: 'activeCasesCount',
-    label: 'Number of cases',
-  },
-  {
-    key: 'distanceToCaseKm',
-    label: 'Distance',
-  },
-  {
-    key: 'actions',
-    label: 'Action',
-    type: 'custom',
-    template: actionsTpl
-  },
-
-  
-  
-
- 
-  
+  { key: 'surveyorId', label: 'surveyors.name' },
+  { key: 'status', label: 'surveyors.status', type: 'custom', template: statusTpl },
+  { key: 'activeCasesCount', label: 'surveyors.assignedCases' },
+  { key: 'distanceToCaseKm', label: 'surveyors.distanceKm' },
+  { key: 'actions', label: 'common.actions', type: 'custom', template: actionsTpl },
 ];

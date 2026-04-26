@@ -9,12 +9,14 @@ import { LegendTabComponent } from "../legend/legend-tab.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { AvailableSurveyorsComponent } from "../surveyors/available-surveyors/available-surveyors.component";
 import { ApiService } from "../../core/api.service";
-import { firstValueFrom } from "rxjs";
+import { Subscription, firstValueFrom } from "rxjs";
 import { UIHelper } from "../../shared/ui-helpers/uiHelpers";
 import { StateFacade } from "../../core/state.facade";
 import { createRotatingMarkerClass } from "./helpers/extensions";
 import { SurveyorMarkerRef } from "./interfaces";
 import { ConnectionStateService } from "../../core/services/connection-state.service";
+import { LanguageService } from "../../core/language.service";
+import { TranslatePipe } from "../../shared/pipes/translate.pipe";
 
 type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
 type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void) => CoordTracker;
@@ -24,14 +26,16 @@ type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: numb
 @Component({
     selector: "app-map-view",
     standalone: true,
-    imports: [CommonModule, SharedTableComponent, LegendTabComponent],
+    imports: [CommonModule, SharedTableComponent, LegendTabComponent, TranslatePipe],
     templateUrl: "./map-view.component.html",
     styleUrl: "./map-view.component.css"
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
     readonly state = inject(StateFacade);
     private readonly apiService = inject(ApiService);
-    public connection:ConnectionStateService = inject(ConnectionStateService)
+    public connection: ConnectionStateService = inject(ConnectionStateService);
+    readonly ls = inject(LanguageService);
+    private langSub?: Subscription;
     @ViewChild("mapHost", { static: true })
     private readonly mapHost!: ElementRef<HTMLDivElement>;
     @ViewChild("mapWrapper", { static: true })
@@ -88,11 +92,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private routeCache = new Map<string, string>();
 
 
-    statusLabelMap: Record<string, string> = {
-  connected: 'Live updates enabled',
-  connecting: 'Reconnecting to live updates...',
-  disconnected: 'Live updates disabled'
-};
+    get statusLabelMap(): Record<string, string> {
+        return {
+            connected: this.ls.instant('map.liveEnabled'),
+            connecting: this.ls.instant('map.liveReconnecting'),
+            disconnected: this.ls.instant('map.liveDisabled'),
+        };
+    }
 
 statusClassMap: Record<string, string> = {
   connected: 'success',
@@ -155,6 +161,7 @@ statusBorderClassMap: Record<string, string> = {
 
 
     ngOnDestroy(): void {
+        this.langSub?.unsubscribe();
         this.closePopup();
         this.surveyorMarkers.forEach(m => m.setMap(null));
         this.surveyorMarkers.clear();
@@ -200,19 +207,24 @@ statusBorderClassMap: Record<string, string> = {
         this.renderSurveyors();
         this.renderCases();
 
+        this.buildSurveyorColumns();
+        this.langSub = this.ls.translations$.subscribe(() => this.buildSurveyorColumns());
+    }
+
+    private buildSurveyorColumns(): void {
         this.surveyorTableColumns = [
-            { key: "caseNumber", label: "Case #" },
+            { key: "caseNumber", label: this.ls.instant('map.colCaseNumber') },
             {
                 key: "status",
-                label: "Status",
+                label: this.ls.instant('map.colStatus'),
                 type: "custom",
                 template: this.statusTpl,
             },
-            { key: "caseType", label: "Case Type" },
-            { key: "createdAt", label: "Created At" },
-            { key: "city", label: "City" },
-            { key: "zone", label: "Zone" },
-            { key: "etaMinutes", label: "Est Time" },
+            { key: "caseType", label: this.ls.instant('map.colCaseType') },
+            { key: "createdAt", label: this.ls.instant('map.colCreatedAt') },
+            { key: "city", label: this.ls.instant('cases.city') },
+            { key: "zone", label: this.ls.instant('cases.zone') },
+            { key: "etaMinutes", label: this.ls.instant('map.colEstTime') },
         ];
     }
     private isCaseActiveForRouting(c: CaseItem | undefined): boolean {
@@ -522,32 +534,29 @@ statusBorderClassMap: Record<string, string> = {
     }
 
     private buildCaseFields(c: CaseItem): Array<{ label: string; value: string | number }> {
-        const statusLabels: Record<number, string> = {
-            1: "Registered",
-            2: "Assigned",
-            3: "Arrived",
-            4: "Closed",
-            5: "Rejected",
-            6: "Duplicate",
+        const statusKey: Record<number, string> = {
+            1: 'cases.statusRegistered',
+            2: 'cases.statusAssigned',
+            3: 'cases.statusArrived',
+            4: 'cases.statusClosed',
+            5: 'cases.statusRejected',
+            6: 'cases.statusDuplicate',
         };
         const rows: Array<{ label: string; value: string | number }> = [
-            { label: "Status", value: statusLabels[c.status] ?? "Unknown" },
+            { label: this.ls.instant('map.fieldStatus'), value: this.ls.instant(statusKey[c.status] ?? 'cases.typeUnknown') },
             {
-                label: "Type",
-                value: c.caseType === CaseTypeEnum.RMS ? "RMS" : "Normal",
+                label: this.ls.instant('map.fieldType'),
+                value: c.caseType === CaseTypeEnum.RMS ? this.ls.instant('cases.typeRMS') : this.ls.instant('cases.typeNormal'),
             },
-            { label: "Surveyor", value: c.assignedSurveyorId ?? "—" },
-            { label: "Created at", value: this.fmtTime(c.createdTimeUtc || c.registrationTimeUtc) },
+            { label: this.ls.instant('map.fieldSurveyor'), value: c.assignedSurveyorName ?? c.assignedSurveyorId ?? '—' },
+            { label: this.ls.instant('map.fieldCreatedAt'), value: this.fmtTime(c.createdTimeUtc || c.registrationTimeUtc) },
         ];
         if (c.assignmentTimeUtc)
-            rows.push({
-                label: "Assigned at",
-                value: this.fmtTime(c.assignmentTimeUtc),
-            });
+            rows.push({ label: this.ls.instant('map.fieldAssignedAt'), value: this.fmtTime(c.assignmentTimeUtc) });
         if (c.arrivalTimeUtc)
-            rows.push({ label: "Arrived at", value: this.fmtTime(c.arrivalTimeUtc) });
+            rows.push({ label: this.ls.instant('map.fieldArrivedAt'), value: this.fmtTime(c.arrivalTimeUtc) });
         if (c.status === CaseStatusEnum.Assigned)
-            rows.push({ label: "ES.Time", value: c.etaMinutes ? c.etaMinutes : 0 });
+            rows.push({ label: this.ls.instant('map.fieldEstTime'), value: c.etaMinutes ?? 0 });
         return rows;
     }
     private async buildSurveyorRows(s: Surveyor): Promise<any[]> {
@@ -772,7 +781,7 @@ statusBorderClassMap: Record<string, string> = {
         const wasAlreadyAssigned = selectedCase.status === CaseStatusEnum.Assigned;
         const previousSurveyorId = selectedCase.assignedSurveyorId;
 
-        const title = assign === this.AssignStatus.Assign ? `Assign ${selectedCase.caseNumber}` : `Re-assign ${selectedCase.caseNumber}`
+        const title = `${this.ls.instant(assign === this.AssignStatus.Assign ? 'map.assignTitle' : 'map.reassignTitle')} ${selectedCase.caseNumber}`;
         const modalRef = this.modal.open({
             title: title,
             component: AvailableSurveyorsComponent,

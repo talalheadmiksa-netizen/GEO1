@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, Input, TemplateRef } from "@angular/core";
 import { NgxSkeletonLoaderModule } from "ngx-skeleton-loader";
+import { TranslatePipe } from "../shared/pipes/translate.pipe";
 
 export interface TableColumn<T = any> {
   key: string;
@@ -18,7 +19,7 @@ export interface TableColumn<T = any> {
 @Component({
   selector: "app-shared-table",
   standalone: true,
-  imports: [CommonModule, NgxSkeletonLoaderModule],
+  imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe],
   template: `
     <div class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white">
       <table class="w-full border-collapse text-sm">
@@ -27,12 +28,12 @@ export interface TableColumn<T = any> {
             <th
               *ngFor="let col of columns"
               [style.width]="col.width"
-              class="text-left px-4 py-3 font-semibold text-black whitespace-nowrap"
+              class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap"
               [ngClass]="col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 transition-colors' : ''"
               (click)="col.sortable && onSort(col)"
             >
               <div class="flex items-center gap-1.5">
-                {{ col.label }}
+                {{ col.label | translate }}
 
                 <ng-container *ngIf="col.sortable">
 
@@ -65,7 +66,7 @@ export interface TableColumn<T = any> {
             </th>
 
             <th *ngIf="actionsTemplate" class="px-4 py-3 text-black font-semibold">
-              Actions
+              {{ 'common.actions' | translate }}
             </th>
           </tr>
         </thead>
@@ -86,7 +87,7 @@ export interface TableColumn<T = any> {
           <!-- Empty -->
           <tr *ngIf="!loading && sortedData.length === 0">
             <td [attr.colspan]="columns.length + 1" class="py-10 text-center text-gray-400">
-              No data available
+              {{ 'common.noData' | translate }}
             </td>
           </tr>
 

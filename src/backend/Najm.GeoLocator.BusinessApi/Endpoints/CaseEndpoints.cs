@@ -16,7 +16,7 @@ public static class CaseEndpoints
             return Results.Ok(await service.CreateCaseAsync(request, ct));
         });
 
-        group.MapPost("/Update", async (UpdateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        group.MapPut("/Update", async (UpdateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             return Results.Ok(await service.UpdateCaseAsync(request, ct));
         });

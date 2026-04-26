@@ -188,28 +188,20 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             dbContext.Surveyors.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            var evt = new EventEnvelope<SurveyorStatusChangedPayload>
+            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
             {
-                EventType = EventTypes.SurveyorCreated,
-                PartitionKey = $"surveyor-{entity.Id}",
-                EntityType = "Surveyor",
-                EntityId = entity.Id,
-                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
-                Payload = new SurveyorStatusChangedPayload
-                {
-                    SurveyorId = entity.Id,
-                    Name = entity.Name,
-                    NewStatus = entity.Status,
-                    VehicleType = entity.VehicleType,
-                    Latitude = entity.Latitude,
-                    Longitude = entity.Longitude,
-                    CityId = entity.CityId,
-                    ZoneId = entity.ZoneId,
-                    SubzoneId = entity.SubzoneId
-                }
-            };
-
-            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, evt, cancellationToken);
+                Id = entity.Id,
+                Name = entity.Name,
+                Status = (int)entity.Status,
+                VehicleType = (int)entity.VehicleType,
+                AssignedCaseCount = 0,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId,
+                LastLocationUpdateUtc = entity.LastLocationUpdateUtc
+            });
             return true;
         }
 
@@ -229,30 +221,22 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             entity.ZoneId = request.ZoneId;
             entity.SubzoneId = request.SubzoneId;
             entity.LastLocationUpdateUtc = DateTime.UtcNow;  
-            await dbContext.SaveChangesAsync(cancellationToken); 
+            await dbContext.SaveChangesAsync(cancellationToken);
 
-            var evt = new EventEnvelope<SurveyorStatusChangedPayload>
+            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
             {
-                EventType = EventTypes.SurveyorUpdated,
-                PartitionKey = $"surveyor-{entity.Id}",
-                EntityType = "Surveyor",
-                EntityId = entity.Id,
-                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
-                Payload = new SurveyorStatusChangedPayload
-                {
-                    SurveyorId = entity.Id,
-                    Name = entity.Name,
-                    NewStatus = entity.Status,
-                    VehicleType = entity.VehicleType,
-                    Latitude = entity.Latitude,
-                    Longitude = entity.Longitude,
-                    CityId = entity.CityId,
-                    ZoneId = entity.ZoneId,
-                    SubzoneId = entity.SubzoneId
-                }
-            };
-
-            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, evt, cancellationToken);
+                Id = entity.Id,
+                Name = entity.Name,
+                Status = (int)entity.Status,
+                VehicleType = (int)entity.VehicleType,
+                AssignedCaseCount = surveyor.AssignedCaseCount,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId,
+                LastLocationUpdateUtc = entity.LastLocationUpdateUtc
+            });
             return true;
         }
 

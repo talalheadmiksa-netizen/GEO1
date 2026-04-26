@@ -15,7 +15,7 @@ public static class SurveyorEndpoints
             return Results.Ok(await service.CreateSurveyorAsync(request, ct)); 
         });
 
-        group.MapPost("/Update", async (UpdateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
+        group.MapPut("/Update", async (UpdateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
         {
             return Results.Ok(await service.UpdateSurveyorAsync(request, ct));
         });

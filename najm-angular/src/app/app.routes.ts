@@ -41,10 +41,10 @@ export const APP_ROUTES: Routes = [
         path: 'users',
         canActivate: [roleGuard],
         data: { roles: ['Admin'] },
-        loadComponent: () =>
-          import('./features/users/user-management-page.component')
-            .then(m => m.UserManagementPageComponent)
-      },
+        loadChildren: () =>
+          import('./modules/users/users.module')
+            .then(m => m.UsersModule)
+      }
     ]
   },
 

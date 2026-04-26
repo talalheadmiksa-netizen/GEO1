@@ -84,7 +84,7 @@
     "noActiveCasesDesc": "This surveyor has no cases assigned right now."
   },
   "cases": {
-    "case":"Case",
+    "case": "Case",
     "title": "Cases",
     "create": "Create Case",
     "edit": "Edit Case",
@@ -128,7 +128,7 @@
     "rows": "Rows:"
   },
   "surveyors": {
-    "surveyor":"Surveyor",
+    "surveyor": "Surveyor",
     "title": "Surveyors",
     "create": "Create Surveyor",
     "edit": "Edit Surveyor",
@@ -319,5 +319,10 @@
       "postAccident": "Post-Accident Procedures",
       "carTips": "Car Accident Tips"
     }
+  },
+  "users": {
+    "resetPassword": "Reset Password",
+    "delete": "Delete User",
+    "confirmDelete": "Are you sure you want to delete this user?"
   }
 }

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Najm.GeoLocator.BusinessApi.Dtos;
 using Najm.GeoLocator.BusinessApi.Security;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
+using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data.Models;
 
 namespace Najm.GeoLocator.BusinessApi.Controllers;
@@ -22,15 +24,60 @@ public sealed class UsersController : ControllerBase
         _roleManager = roleManager;
     }
 
-    [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<UserResponse>>> GetUsers()
+    [HttpGet("GetPagination")]
+    public async Task<ActionResult<PagedResult<UserResponse>>> GetUsersPagination(
+      [FromQuery] UserFilterRequest filter)
     {
-        var users = await _userManager.Users.OrderBy(x => x.FullName).ToListAsync();
-        var result = new List<UserResponse>();
-        foreach (var user in users)
-            result.Add(await ToUserResponse(user));
+        int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
+        int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
-        return Ok(result);
+        var query = _userManager.Users.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim().ToLower();
+
+            query = query.Where(x =>
+                x.FullName.ToLower().Contains(search) ||
+                x.Email.ToLower().Contains(search) ||
+                x.UserName.ToLower().Contains(search) ||
+                x.PhoneNumber.ToLower().Contains(search));
+        }
+
+        if (filter.IsActive.HasValue)
+            query = query.Where(x => x.IsActive == filter.IsActive.Value);
+
+        var allFilteredUsers = await query
+            .OrderBy(x => x.FullName)
+            .ToListAsync();
+
+        var responses = new List<UserResponse>();
+
+        foreach (var user in allFilteredUsers)
+        {
+            var response = await ToUserResponse(user);
+
+            if (!string.IsNullOrWhiteSpace(filter.Role) &&
+                (response.Roles == null || !response.Roles.Contains(filter.Role)))
+            {
+                continue;
+            }
+
+            responses.Add(response);
+        }
+
+        var totalCount = responses.Count;
+
+        var items = responses
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+        return Ok(new PagedResult<UserResponse>
+        {
+            TotalCount = totalCount,
+            Items = items
+        });
     }
 
     [HttpGet("{id}")]
@@ -124,6 +171,18 @@ public sealed class UsersController : ControllerBase
         user.UpdatedAtUtc = DateTime.UtcNow;
         var result = await _userManager.UpdateAsync(user);
         return result.Succeeded ? Ok(await ToUserResponse(user)) : BadRequest(result.Errors);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteUser(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null)
+            return NotFound();
+
+        var result = await _userManager.DeleteAsync(user);
+
+        return result.Succeeded ? NoContent() : BadRequest(result.Errors);
     }
 
     private static string NormalizeRole(string role) =>

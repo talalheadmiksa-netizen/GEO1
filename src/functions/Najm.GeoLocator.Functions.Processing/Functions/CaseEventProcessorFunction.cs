@@ -98,8 +98,8 @@ public class CaseEventProcessorFunction(
                 ZoneId = payload.ZoneId,
                 SubzoneId = payload.SubzoneId,
                 ArrivalTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
-                AssignedSurveyorId = cachedCaseDto?.AssignedSurveyorId,
-                AssignedSurveyorName = cachedCaseDto?.AssignedSurveyorName,
+                AssignedSurveyorId = cachedCaseDto?.AssignedSurveyorId ?? string.Empty,
+                AssignedSurveyorName = cachedCaseDto?.AssignedSurveyorName ?? string.Empty,
                 AssignmentTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
                 ClosedTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
                 DistanceFromSurveyorKm = cachedCaseDto?.DistanceFromSurveyorKm ?? 0,
@@ -114,7 +114,7 @@ public class CaseEventProcessorFunction(
             if (cachedCaseDto is null) return;
 
             cachedCaseDto.Status = (int)CaseStatus.Assigned;
-            cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId;
+            cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId!;
             cachedCaseDto.AssignmentTimeUtc = payload.AssignmentTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
 
@@ -135,7 +135,7 @@ public class CaseEventProcessorFunction(
             if (cachedCaseDto is null) return;
 
             cachedCaseDto.Status = (int)payload.NewStatus;
-            cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId;
+            cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId!;
             cachedCaseDto.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? cachedCaseDto.ArrivalTimeUtc;
             cachedCaseDto.ClosedTimeUtc = payload.ClosedTimeUtc ?? cachedCaseDto.ClosedTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);

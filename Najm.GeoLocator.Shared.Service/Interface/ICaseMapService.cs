@@ -13,7 +13,8 @@ namespace Najm.GeoLocator.Shared.Service.Interface
         Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId);
 
         //Commands
-        Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
+        Task<bool> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
+        Task<bool> UpdateCaseAsync(UpdateCaseRequest request, CancellationToken cancellationToken);
         Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken);
     }
 }

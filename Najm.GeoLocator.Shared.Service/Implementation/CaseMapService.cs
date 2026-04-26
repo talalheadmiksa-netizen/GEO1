@@ -13,6 +13,7 @@ using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
+using System.Net.NetworkInformation;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
 {
@@ -155,45 +156,89 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 .ToListAsync();
         }
 
-        public async Task<Result<object>> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
+        public async Task<bool> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
         {
-            var caseMapDto = new CaseMapDto
+            var entity = new CaseEntity
             {
                 Id = Guid.NewGuid().ToString(),
                 CaseNumber = request.CaseNumber,
-                CaseType = (int)request.CaseType,
+                CaseType = (CaseType)request.CaseType,
+                Status = CaseStatus.Registered,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
-                Status = (int)CaseStatus.Registered,
                 CityId = request.CityId,
                 ZoneId = request.ZoneId,
-                SubzoneId = request.SubzoneId
-            };
+                SubzoneId = request.SubzoneId,
+                CreatedTimeUtc = DateTime.UtcNow
+            }; 
+            dbContext.Cases.Add(entity);
+            await dbContext.SaveChangesAsync(cancellationToken);
 
-            await caseCacheRepository.UpsertAsync(caseMapDto);
             var evt = new EventEnvelope<CaseEventPayload>
             {
                 EventType = EventTypes.CaseCreated,
-                PartitionKey = $"case-{caseMapDto.Id}",
+                PartitionKey = $"case-{entity.Id}",
                 EntityType = "Case",
-                EntityId = caseMapDto.Id,
+                EntityId = entity.Id,
                 Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
                 Payload = new CaseEventPayload
                 {
-                    CaseId = caseMapDto.Id,
-                    CaseNumber = caseMapDto.CaseNumber,
-                    CaseType = (CaseType)caseMapDto.CaseType,
-                    Latitude = caseMapDto.Latitude,
-                    Longitude = caseMapDto.Longitude,
-                    CreatedTimeUtc = caseMapDto.RegistrationTimeUtc,
-                    CityId = caseMapDto.CityId,
-                    ZoneId = caseMapDto.ZoneId,
-                    SubzoneId = caseMapDto.SubzoneId
+                    CaseId = entity.Id,
+                    CaseNumber = entity.CaseNumber,
+                    CaseType = entity.CaseType,
+                    Status = entity.Status,
+                    Latitude = entity.Latitude,
+                    Longitude = entity.Longitude,
+                    CityId = entity.CityId,
+                    ZoneId = entity.ZoneId,
+                    SubzoneId = entity.SubzoneId,
+                    CreatedTimeUtc = entity.CreatedTimeUtc
                 }
             };
 
-            await eventPublisher.PublishAsync(hubNames.CaseEvent, evt, cancellationToken);
-            return Result<object>.Success(new { caseMapDto.Id, caseMapDto.CaseNumber });
+            await eventPublisher.PublishAsync(hubNames.CaseEvent, evt, cancellationToken); 
+            return true; 
+        }
+
+        public async Task<bool> UpdateCaseAsync(UpdateCaseRequest request, CancellationToken cancellationToken)
+        { 
+            var caseDto = await caseCacheRepository.GetCaseDetailsAsync(request.Id);
+            if (caseDto == null) return false;
+
+            var entity = caseDto.ToCaseEntity();
+            entity.CaseNumber = request.CaseNumber;
+            entity.Status = (CaseStatus)request.Status;
+            entity.CaseType = (CaseType)request.CaseType;
+            entity.Latitude = request.Latitude;
+            entity.Longitude = request.Longitude;
+            entity.CityId = request.CityId;
+            entity.ZoneId = request.ZoneId;
+            entity.SubzoneId = request.SubzoneId; 
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            var evt = new EventEnvelope<CaseEventPayload>
+            {
+                EventType = EventTypes.CaseCreated,
+                PartitionKey = $"case-{entity.Id}",
+                EntityType = "Case",
+                EntityId = entity.Id,
+                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                Payload = new CaseEventPayload
+                {
+                    CaseId = entity.Id,
+                    CaseNumber = entity.CaseNumber,
+                    CaseType = entity.CaseType,
+                    Status = entity.Status,
+                    Latitude = entity.Latitude,
+                    Longitude = entity.Longitude,
+                    CityId = entity.CityId,
+                    ZoneId = entity.ZoneId,
+                    SubzoneId = entity.SubzoneId
+                }
+            };
+
+            await eventPublisher.PublishAsync(hubNames.CaseEvent, evt, cancellationToken); 
+            return true; 
         }
 
 
@@ -265,7 +310,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 Payload = new SurveyorStatusChangedPayload
                 {
                     SurveyorId = surveyor.Id,
-                    PreviousStatus = (SurveyorStatus)surveyor.Status,
                     Name = surveyor.Name,
                     NewStatus = (SurveyorStatus)surveyor.Status,
                     VehicleType = (VehicleType)surveyor.VehicleType,
@@ -309,8 +353,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
                     Payload = new SurveyorStatusChangedPayload
                     {
-                        SurveyorId = previousSurveyor.Id,
-                        PreviousStatus = (SurveyorStatus)previousSurveyor.Status,
+                        SurveyorId = previousSurveyor.Id, 
                         Name = previousSurveyor.Name,
                         NewStatus = (SurveyorStatus)previousSurveyor.Status,
                         VehicleType = (VehicleType)previousSurveyor.VehicleType,

@@ -6,7 +6,7 @@ public class SurveyorStatusChangedPayload
 {
     public string SurveyorId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
-    public SurveyorStatus PreviousStatus { get; set; }
+   // public SurveyorStatus PreviousStatus { get; set; }
     public SurveyorStatus NewStatus { get; set; }
     public VehicleType VehicleType { get; set; } = VehicleType.Car;
     public int AssignedCaseCount { get; set; }

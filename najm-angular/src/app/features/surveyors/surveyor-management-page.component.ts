@@ -305,6 +305,7 @@ export class SurveyorManagementPageComponent implements OnInit {
 
     this.loading = true;
     const payload = {
+      id: this.isEditMode ? this.data!.id! : "",
       name: this.model.name,
       status: this.model.status,
       vehicleType: this.model.vehicleType,
@@ -315,7 +316,7 @@ export class SurveyorManagementPageComponent implements OnInit {
       longitude: this.model.longitude,
     };
     const request$ = this.isEditMode
-      ? this.api.updateSurveyor(this.data!.id!, payload)
+      ? this.api.updateSurveyor(payload)
       : this.api.createSurveyor(payload);
 
     request$.subscribe({

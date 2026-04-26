@@ -32,11 +32,11 @@ public static class RedisKeyBuilder
     public static string CasesByCity(int cityId) => $"cases:city:{cityId}";
     public static string CasesByZone(int zoneId) => $"cases:zone:{zoneId}";
     public static string CasesBySubzone(int subzoneId) => $"cases:subzone:{subzoneId}";
+    public static string AssignedCasesBySurveyor(string surveyorId) => $"assignedCases:surveyor:{surveyorId}";
 
     // Temp key for intersect results (TTL-based, per-request)
     public static string TempCasesFilter(string token) => $"temp:cases:filter:{token}"; 
 
 
-    public static string AssignedCasesBySurveyor(string surveyorId) => $"assignedCases:surveyor:{surveyorId}";
     public static string DashboardMetrics() => "dashboard:metrics";
 }

@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { Subject, debounceTime } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { LanguageService } from '../../../core/language.service';
 
 @Component({
   selector: 'app-search-input',
@@ -19,7 +20,7 @@ import { CommonModule } from '@angular/common';
         <!-- Input -->
         <input
           type="text"
-          placeholder="Search..."
+          [placeholder]="ls.instant('common.search')"
           [value]="value"
           (input)="onInput($event)"
           class="w-full outline-none text-sm text-gray-700 placeholder-gray-400 bg-transparent"
@@ -45,6 +46,7 @@ export class SearchInputComponent {
   value = '';
 
   private searchSubject = new Subject<string>();
+  public ls:LanguageService = inject(LanguageService)
 
   constructor() {
     this.searchSubject.pipe(

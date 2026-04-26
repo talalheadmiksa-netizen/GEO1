@@ -84,6 +84,7 @@
     "noActiveCasesDesc": "This surveyor has no cases assigned right now."
   },
   "cases": {
+    "case":"Case",
     "title": "Cases",
     "create": "Create Case",
     "edit": "Edit Case",
@@ -115,7 +116,11 @@
     "statusDuplicate": "Duplicate",
     "typeNormal": "Normal",
     "typeRMS": "RMS",
-    "typeUnknown": "Unknown"
+    "typeUnknown": "Unknown",
+    "createSuccess": "Case created successfully.",
+    "updateSuccess": "Case updated successfully.",
+    "createFail": "Failed to create case. Please try again.",
+    "updateFail": "Failed to update case. Please try again."
   },
   "pagination": {
     "showing": "Showing",
@@ -123,6 +128,7 @@
     "rows": "Rows:"
   },
   "surveyors": {
+    "surveyor":"Surveyor",
     "title": "Surveyors",
     "create": "Create Surveyor",
     "edit": "Edit Surveyor",
@@ -153,7 +159,11 @@
     "statusActive": "Active",
     "statusOffline": "Offline",
     "statusOnBreak": "On Break",
-    "casesCount": "cases"
+    "casesCount": "cases",
+    "createSuccess": "Surveyor created successfully.",
+    "updateSuccess": "Surveyor updated successfully.",
+    "createFail": "Failed to create surveyor. Please try again.",
+    "updateFail": "Failed to update surveyor. Please try again."
   },
   "legend": {
     "title": "Legends",
@@ -211,6 +221,10 @@
     "errorInvalid": "Invalid email or password. Please try again."
   },
   "toast": {
+    "successTitle": "Success",
+    "errorTitle": "Error",
+    "warningTitle": "Warning",
+    "infoTitle": "Info",
     "reconnecting": "Attempting to reconnect...",
     "connectionLost": "Connection Lost",
     "backOnline": "You are back online.",
@@ -225,6 +239,27 @@
     "reassigned": "Reassigned",
     "assignFailed": "Failed to assign case. Please try again.",
     "assignFailedTitle": "Assignment Failed"
+  },
+  "footer": {
+    "companyType": "Closed Joint-Stock Company",
+    "commercialReg": "Commercial Registration :",
+    "licenseNumber": "License Number :",
+    "supervision": "Under the supervision of the insurance authority",
+    "quickLinks": "Quick Links",
+    "aboutUs": "About Us",
+    "services": "Services",
+    "faq": "FAQ",
+    "careers": "Careers",
+    "servicesTitle": "Services",
+    "reportAccident": "Report Accident",
+    "trackClaim": "Track Claim",
+    "emergencySupport": "Emergency Support",
+    "paymentPortal": "Payment Portal",
+    "contact": "Contact",
+    "emergency": "Emergency",
+    "support": "Support",
+    "address": "Thumamah Road, Al Sahafa, 3244, Riyadh 13315",
+    "rights": "© 2026 Najm. All rights reserved."
   },
   "landing": {
     "nav": {

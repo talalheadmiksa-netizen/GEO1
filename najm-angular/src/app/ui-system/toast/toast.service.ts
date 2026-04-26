@@ -1,7 +1,8 @@
-import { ApplicationRef, createComponent, EnvironmentInjector, Injectable } from '@angular/core';
+import { ApplicationRef, createComponent, EnvironmentInjector, inject, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Toast, ToastType } from './toast.model';
 import { ToastContainerComponent } from './toast-container.component';
+import { LanguageService } from '../../core/language.service';
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
@@ -9,26 +10,27 @@ export class ToastService {
 
   private counter = 0;
   private mounted = false;
+  private readonly ls = inject(LanguageService);
 
   constructor(
     private appRef: ApplicationRef,
     private environmentInjector: EnvironmentInjector,
   ) {}
 
-  success(message: string, title = 'Success', duration = 4000): void {
-    this.show(message, 'success', title, duration);
+  success(message: string, title?: string, duration = 4000): void {
+    this.show(message, 'success', title ?? this.ls.instant('toast.successTitle'), duration);
   }
 
-  error(message: string, title = 'Error', duration = 5000): void {
-    this.show(message, 'error', title, duration);
+  error(message: string, title?: string, duration = 5000): void {
+    this.show(message, 'error', title ?? this.ls.instant('toast.errorTitle'), duration);
   }
 
-  warning(message: string, title = 'Warning', duration = 4000): void {
-    this.show(message, 'warning', title, duration);
+  warning(message: string, title?: string, duration = 4000): void {
+    this.show(message, 'warning', title ?? this.ls.instant('toast.warningTitle'), duration);
   }
 
-  info(message: string, title = 'Info', duration = 4000): void {
-    this.show(message, 'info', title, duration);
+  info(message: string, title?: string, duration = 4000): void {
+    this.show(message, 'info', title ?? this.ls.instant('toast.infoTitle'), duration);
   }
 
   dismiss(id: number): void {

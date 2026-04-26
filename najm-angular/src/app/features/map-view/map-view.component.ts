@@ -568,10 +568,10 @@ statusBorderClassMap: Record<string, string> = {
             var data = res.map((item: any) => ({
                 caseNumber: item.caseNumber,
                 status: item.status,
-                caseType: UIHelper.getCaseTypeText(item.caseType),
+                caseType: item.caseType,
                 createdDate: item.createdDate,
-                city: item.cityNameEn,
-                zone: item.zoneNameEn,
+                city: this.ls.isRtl ? item.cityNameAr : item.cityNameEn,
+                zone: this.ls.isRtl ? item.zoneNameAr : item.zoneNameEn,
                 etaMinutes: item.etaMinutes,
                 createdAt: item.registrationTimeUtc,
             }));
@@ -771,10 +771,24 @@ statusBorderClassMap: Record<string, string> = {
     }
 
     getSurveyorStatus(status: number): string {
-        return (
-            SURVEYOR_STATUS_MAP[status as keyof typeof SURVEYOR_STATUS_MAP] ??
-            "Unknown"
-        );
+        const keyMap: Record<number, string> = {
+            1: 'surveyors.statusActive',
+            2: 'surveyors.statusOffline',
+            3: 'surveyors.statusOnBreak',
+        };
+        return this.ls.instant(keyMap[status] ?? 'surveyors.unknown');
+    }
+
+    getCaseStatusText(status: number): string {
+        const keyMap: Record<number, string> = {
+            1: 'cases.statusRegistered',
+            2: 'cases.statusAssigned',
+            3: 'cases.statusArrived',
+            4: 'cases.statusClosed',
+            5: 'cases.statusRejected',
+            6: 'cases.statusDuplicate',
+        };
+        return this.ls.instant(keyMap[status] ?? 'cases.typeUnknown');
     }
 
     async assignToCase(selectedCase: CaseItem, assign: number) {
@@ -785,7 +799,7 @@ statusBorderClassMap: Record<string, string> = {
         const modalRef = this.modal.open({
             title: title,
             component: AvailableSurveyorsComponent,
-            size: 'lg',
+            size: 'xl',
             data: {
                 selectedCase: selectedCase,
                 assigned: assign

@@ -337,7 +337,18 @@ export class CasesTabComponent implements OnInit {
       data: { id: row.id },
     });
     ref.result.then(result => {
-      if (result) this.refresh.emit();
+      if (!result) return;
+      if (result.id) {
+        this._cases = this._cases.map((c: CaseItem) =>
+          c.id === result.id ? { ...c, ...result } : c
+        );
+        const stateUpdated = this.state.cases$.value.map((c: CaseItem) =>
+          c.id === result.id ? { ...c, ...result } : c
+        );
+        this.state.cases$.next(stateUpdated);
+      } else {
+        this.refresh.emit();
+      }
     });
   }
 
@@ -355,7 +366,7 @@ export class CasesTabComponent implements OnInit {
 
   public openCaseDetails(row: CaseItem): void {
     this.modal.open({
-      title: `Case — ${row.caseNumber ?? ''}`,
+      title: `${this.ls.instant('cases.case')} — ${row.caseNumber ?? ''}`,
       component: CaseDetailsModalComponent,
       size: 'lg',
       data: row,

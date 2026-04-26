@@ -44,6 +44,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             [(ngModel)]="model.caseType"
             [options]="caseTypeOptions"
             labelKey="name"
+            arabicLabelKey="nameAr"
             valueKey="id"
             [invalid]="v.selectInvalid(model.caseType)"
             [placeholder]="ls.instant('common.selectType')">
@@ -62,6 +63,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             (ngModelChange)="onCityChange($event)"
             [options]="cities"
             labelKey="name"
+            arabicLabelKey="nameAr"
             [invalid]="v.selectInvalid(model.cityId)"
             [placeholder]="ls.instant('common.selectCity')">
           </app-custom-select>
@@ -76,6 +78,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             (ngModelChange)="onZoneChange($event)"
             [options]="zones"
             labelKey="name"
+            arabicLabelKey="nameAr"
             [invalid]="v.selectInvalid(model.zoneId)"
             [placeholder]="selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')">
           </app-custom-select>
@@ -90,6 +93,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             (ngModelChange)="onSubzoneChange($event)"
             [options]="subzones"
             labelKey="name"
+            arabicLabelKey="nameAr"
             [invalid]="v.selectInvalid(model.subzoneId)"
             [placeholder]="selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')">
           </app-custom-select>
@@ -191,8 +195,8 @@ export class CaseManagementPageComponent implements OnInit {
   selectedSubzone: LocationOption | null = null;
 
   readonly caseTypeOptions = [
-    { id: CaseTypeEnum.Normal, name: 'Normal' },
-    { id: CaseTypeEnum.RMS, name: 'RMS' },
+    { id: CaseTypeEnum.Normal, name: 'Normal', nameAr: 'عادي' },
+    { id: CaseTypeEnum.RMS,    name: 'RMS',    nameAr: 'RMS'  },
   ];
 
   model = {
@@ -259,6 +263,8 @@ export class CaseManagementPageComponent implements OnInit {
 
   onSubzoneChange(subzone: LocationOption): void {
     this.model.subzoneId = subzone?.id ?? 0;
+    if (subzone?.latitude) this.model.latitude = subzone.latitude;
+    if (subzone?.longitude) this.model.longitude = subzone.longitude;
   }
 
   private isFormValid(): boolean {
@@ -286,6 +292,9 @@ export class CaseManagementPageComponent implements OnInit {
       subzoneId: this.model.subzoneId,
       latitude: this.model.latitude,
       longitude: this.model.longitude,
+      cityNameEn: this.selectedCity?.name ?? '',
+      zoneNameEn: this.selectedZone?.name ?? '',
+      subZoneNameEn: this.selectedSubzone?.name ?? '',
     };
 
     const request$ = this.isEditMode
@@ -295,12 +304,12 @@ export class CaseManagementPageComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.loading = false;
-        this.toast.success(this.isEditMode ? 'Case updated successfully.' : 'Case created successfully.');
+        this.toast.success(this.ls.instant(this.isEditMode ? 'cases.updateSuccess' : 'cases.createSuccess'));
         this.modalRef.close(payload);
       },
       error: (err) => {
         this.loading = false;
-        this.toast.error(err?.error?.message ?? `Failed to ${this.isEditMode ? 'update' : 'create'} case. Please try again.`);
+        this.toast.error(err?.error?.message ?? this.ls.instant(this.isEditMode ? 'cases.updateFail' : 'cases.createFail'));
       }
     });
   }

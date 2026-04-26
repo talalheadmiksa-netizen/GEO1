@@ -49,6 +49,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             [(ngModel)]="model.status"
             [options]="statusOptions"
             labelKey="name"
+            arabicLabelKey="nameAr"
             valueKey="id"
             [invalid]="v.selectInvalid(model.status)"
             [placeholder]="ls.instant('common.selectStatus')">
@@ -63,6 +64,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             [(ngModel)]="model.vehicleType"
             [options]="vehicleTypeOptions"
             labelKey="name"
+            arabicLabelKey="nameAr"
             valueKey="id"
             [invalid]="v.selectInvalid(model.vehicleType)"
             [placeholder]="ls.instant('common.selectVehicle')">
@@ -81,6 +83,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             (ngModelChange)="onCityChange($event)"
             [options]="cities"
             labelKey="name"
+            arabicLabelKey="nameAr"
             [invalid]="v.selectInvalid(model.cityId)"
             [placeholder]="ls.instant('common.selectCity')">
           </app-custom-select>
@@ -95,6 +98,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             (ngModelChange)="onZoneChange($event)"
             [options]="zones"
             labelKey="name"
+            arabicLabelKey="nameAr"
             [invalid]="v.selectInvalid(model.zoneId)"
             [placeholder]="selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')">
           </app-custom-select>
@@ -109,6 +113,7 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
             (ngModelChange)="onSubzoneChange($event)"
             [options]="subzones"
             labelKey="name"
+            arabicLabelKey="nameAr"
             [invalid]="v.selectInvalid(model.subzoneId)"
             [placeholder]="selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')">
           </app-custom-select>
@@ -210,14 +215,14 @@ export class SurveyorManagementPageComponent implements OnInit {
   selectedSubzone: LocationOption | null = null;
 
   readonly statusOptions = [
-    { id: 1, name: 'Active' },
-    { id: 2, name: 'Offline' },
-    { id: 3, name: 'On Break' },
+    { id: 1, name: 'Active',    nameAr: 'نشط'         },
+    { id: 2, name: 'Offline',   nameAr: 'غير متصل'    },
+    { id: 3, name: 'On Break',  nameAr: 'في استراحة'  },
   ];
 
   readonly vehicleTypeOptions = [
-    { id: SurveyorTypeEnum.Car, name: 'Car' },
-    { id: SurveyorTypeEnum.Motorcycle, name: 'Motorcycle' },
+    { id: SurveyorTypeEnum.Car,        name: 'Car',        nameAr: 'سيارة'       },
+    { id: SurveyorTypeEnum.Motorcycle, name: 'Motorcycle', nameAr: 'دراجة نارية' },
   ];
 
   model = {
@@ -286,6 +291,8 @@ export class SurveyorManagementPageComponent implements OnInit {
 
   onSubzoneChange(subzone: LocationOption): void {
     this.model.subzoneId = subzone?.id ?? 0;
+    if (subzone?.latitude) this.model.latitude = subzone.latitude;
+    if (subzone?.longitude) this.model.longitude = subzone.longitude;
   }
 
   private isFormValid(): boolean {
@@ -314,6 +321,12 @@ export class SurveyorManagementPageComponent implements OnInit {
       subzoneId: this.model.subzoneId,
       latitude: this.model.latitude,
       longitude: this.model.longitude,
+      cityNameEn: this.selectedCity?.name ?? '',
+      cityNameAr: this.selectedCity?.nameAr ?? '',
+      zoneNameEn: this.selectedZone?.name ?? '',
+      zoneNameAr: this.selectedZone?.nameAr ?? '',
+      subZoneNameEn: this.selectedSubzone?.name ?? '',
+      subZoneNameAr: this.selectedSubzone?.nameAr ?? '',
     };
     const request$ = this.isEditMode
       ? this.api.updateSurveyor(payload)
@@ -322,12 +335,12 @@ export class SurveyorManagementPageComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.loading = false;
-        this.toast.success(this.isEditMode ? 'Surveyor updated successfully.' : 'Surveyor created successfully.');
+        this.toast.success(this.ls.instant(this.isEditMode ? 'surveyors.updateSuccess' : 'surveyors.createSuccess'));
         this.modalRef.close(payload);
       },
       error: (err) => {
         this.loading = false;
-        this.toast.error(err?.error?.message ?? `Failed to ${this.isEditMode ? 'update' : 'create'} surveyor. Please try again.`);
+        this.toast.error(err?.error?.message ?? this.ls.instant(this.isEditMode ? 'surveyors.updateFail' : 'surveyors.createFail'));
       }
     });
   }

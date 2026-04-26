@@ -7,6 +7,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LanguageService } from '../../core/language.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { Subject, filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+const dropdownOpened$ = new Subject<CustomSelectComponent>();
 
 @Component({
   selector: 'app-custom-select',
@@ -131,6 +135,13 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
 
   private readonly ls = inject(LanguageService);
 
+  constructor() {
+    dropdownOpened$.pipe(
+      filter(comp => comp !== this),
+      takeUntilDestroyed(),
+    ).subscribe(() => this.close());
+  }
+
   get triggerBorderClass(): string {
     if (this.isOpen) {
       return this.invalid
@@ -166,6 +177,7 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
   }
 
   open(): void {
+    dropdownOpened$.next(this);
     this.searchQuery = '';
     this.isOpen = true;
     setTimeout(() => this.searchInputRef?.nativeElement.focus(), 50);
@@ -220,7 +232,7 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
     if (this.value === null || this.value === undefined) return '';
     if (this.valueKey) {
       const opt = this.options.find(o => o[this.valueKey!] === this.value);
-      return opt ? this.resolveLabel(opt) : String(this.value);
+      return opt ? this.resolveLabel(opt) : '';
     }
     return this.resolveLabel(this.value);
   }

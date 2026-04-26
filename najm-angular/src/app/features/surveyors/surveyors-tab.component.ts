@@ -281,7 +281,18 @@ exportPdf(): void {
       data: { id: row.id },
     });
     ref.result.then(result => {
-      if (result) this.refresh.emit();
+      if (!result) return;
+      if (result.id) {
+        this._surveyors = this._surveyors.map((s: Surveyor) =>
+          s.id === result.id ? { ...s, ...result } : s
+        );
+        const stateUpdated = this.state.surveyors$.value.map((s: Surveyor) =>
+          s.id === result.id ? { ...s, ...result } : s
+        );
+        this.state.surveyors$.next(stateUpdated);
+      } else {
+        this.refresh.emit();
+      }
     });
   }
 
@@ -299,7 +310,7 @@ exportPdf(): void {
 
   public openSurveyorsDetails(row: Surveyor): void {
     this.modal.open({
-      title: `Surveyor — ${row.name ?? ''}`,
+      title: `${this.ls.instant('surveyors.surveyor')} — ${row.name ?? ''}`,
       component: SurveyorDetailsModalComponent,
       size: 'lg',
       data: row,

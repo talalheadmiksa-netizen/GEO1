@@ -84,6 +84,7 @@
     "noActiveCasesDesc": "لا توجد حوادث معيّنة لهذا المعاين حالياً."
   },
   "cases": {
+    "case":"حادثة",
     "title": "الحوادث",
     "create": "إضافة حادثة",
     "edit": "تعديل الحادثة",
@@ -115,7 +116,11 @@
     "statusDuplicate": "مكرر",
     "typeNormal": "عادي",
     "typeRMS": "RMS",
-    "typeUnknown": "غير معروف"
+    "typeUnknown": "غير معروف",
+    "createSuccess": "تم إنشاء الحادثة بنجاح.",
+    "updateSuccess": "تم تحديث الحادثة بنجاح.",
+    "createFail": "فشل إنشاء الحادثة. يرجى المحاولة مرة أخرى.",
+    "updateFail": "فشل تحديث الحادثة. يرجى المحاولة مرة أخرى."
   },
   "pagination": {
     "showing": "عرض",
@@ -123,6 +128,7 @@
     "rows": "الصفوف:"
   },
   "surveyors": {
+    "surveyor":"المعاين",
     "title": "المعاينون",
     "create": "إضافة معاين",
     "edit": "تعديل المعاين",
@@ -153,7 +159,11 @@
     "statusActive": "نشط",
     "statusOffline": "غير متصل",
     "statusOnBreak": "في استراحة",
-    "casesCount": "حادثة"
+    "casesCount": "حادثة",
+    "createSuccess": "تم إنشاء المعاين بنجاح.",
+    "updateSuccess": "تم تحديث المعاين بنجاح.",
+    "createFail": "فشل إنشاء المعاين. يرجى المحاولة مرة أخرى.",
+    "updateFail": "فشل تحديث المعاين. يرجى المحاولة مرة أخرى."
   },
   "legend": {
     "title": "المفتاح",
@@ -211,6 +221,10 @@
     "errorInvalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى."
   },
   "toast": {
+    "successTitle": "نجاح",
+    "errorTitle": "خطأ",
+    "warningTitle": "تحذير",
+    "infoTitle": "معلومة",
     "reconnecting": "جار محاولة إعادة الاتصال...",
     "connectionLost": "انقطع الاتصال",
     "backOnline": "أنت متصل مجدداً.",
@@ -225,6 +239,27 @@
     "reassigned": "تمت إعادة التعيين",
     "assignFailed": "فشل تعيين الحادثة. يرجى المحاولة مرة أخرى.",
     "assignFailedTitle": "فشل التعيين"
+  },
+  "footer": {
+    "companyType": "شركة مساهمة مقفلة",
+    "commercialReg": "السجل التجاري :",
+    "licenseNumber": "رقم الترخيص :",
+    "supervision": "تحت إشراف هيئة التأمين",
+    "quickLinks": "روابط سريعة",
+    "aboutUs": "من نحن",
+    "services": "الخدمات",
+    "faq": "الأسئلة الشائعة",
+    "careers": "وظائف",
+    "servicesTitle": "الخدمات",
+    "reportAccident": "الإبلاغ عن حادث",
+    "trackClaim": "تتبع المطالبة",
+    "emergencySupport": "الدعم الطارئ",
+    "paymentPortal": "بوابة الدفع",
+    "contact": "تواصل معنا",
+    "emergency": "طوارئ",
+    "support": "الدعم",
+    "address": "طريق التمامة، الصحافة، 3244، الرياض 13315",
+    "rights": "© 2026 نجم. جميع الحقوق محفوظة."
   },
   "landing": {
     "nav": {

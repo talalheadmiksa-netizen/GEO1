@@ -12,10 +12,13 @@ public static class SurveyorEndpoints
 
         group.MapPost("/Create", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
         {
-            var result = await service.CreateSurveyorAsync(request, ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
+            return Results.Ok(await service.CreateSurveyorAsync(request, ct)); 
         });
-         
+
+        group.MapPost("/Update", async (UpdateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
+        {
+            return Results.Ok(await service.UpdateSurveyorAsync(request, ct));
+        });
 
         group.MapPost("/Get", async (ISurveyorMapService service, SurveyorFilterRequest filter) =>
         {

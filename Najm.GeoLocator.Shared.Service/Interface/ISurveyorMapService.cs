@@ -13,7 +13,8 @@ namespace Najm.GeoLocator.Shared.Service.Interface
         Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId);
 
         //Commands
-        Task<Result<object>> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken);
+        Task<bool> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken);
+        Task<bool> UpdateSurveyorAsync(UpdateSurveyorRequest request, CancellationToken cancellationToken);
 
     }
 }

@@ -13,8 +13,12 @@ public static class CaseEndpoints
 
         group.MapPost("/Create", async (CreateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
-            var result = await service.CreateCaseAsync(request, ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
+            return Results.Ok(await service.CreateCaseAsync(request, ct));
+        });
+
+        group.MapPost("/Update", async (UpdateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        {
+            return Results.Ok(await service.UpdateCaseAsync(request, ct));
         });
 
         group.MapPost("/Assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>

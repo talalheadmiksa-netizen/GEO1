@@ -8,9 +8,12 @@ using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
+using Najm.GeoLocator.Shared.Data.Entities.Location;
+using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
+using System.Net.NetworkInformation;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
 {
@@ -166,14 +169,14 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         }
 
 
-        public async Task<Result<object>> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
-        {
+        public async Task<bool> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
+        { 
             var entity = new SurveyorEntity
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = request.Name,
-                Status = request.Status,
-                VehicleType = request.VehicleType,
+                Status = (SurveyorStatus)request.Status,
+                VehicleType = (VehicleType)request.VehicleType,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 CityId = request.CityId,
@@ -195,18 +198,62 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 Payload = new SurveyorStatusChangedPayload
                 {
                     SurveyorId = entity.Id,
-                    PreviousStatus = request.Status,
-                    Name = entity.Id,
-                    NewStatus = request.Status,
-                    VehicleType = Enum.TryParse<VehicleType>(request.VehicleType.ToString(), out var vehicleType) ? vehicleType : VehicleType.Car,
-                    CityId = request.CityId,
-                    ZoneId = request.ZoneId,
-                    SubzoneId = request.SubzoneId
+                    Name = entity.Name,
+                    NewStatus = entity.Status,
+                    VehicleType = entity.VehicleType,
+                    Latitude = entity.Latitude,
+                    Longitude = entity.Longitude,
+                    CityId = entity.CityId,
+                    ZoneId = entity.ZoneId,
+                    SubzoneId = entity.SubzoneId
                 }
             };
 
             await eventPublisher.PublishAsync(hubNames.SurveyorEvent, evt, cancellationToken);
-            return Result<object>.Success(new { entity.Id, entity.Name });
+            return true;
+        }
+
+
+        public async Task<bool> UpdateSurveyorAsync(UpdateSurveyorRequest request, CancellationToken cancellationToken)
+        { 
+            var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(request.Id, true);
+            if(surveyor == null) return false;
+
+            var entity = surveyor.ToSurveyorEntity(); 
+            entity.Name = request.Name;
+            entity.Status = (SurveyorStatus)request.Status;
+            entity.VehicleType = (VehicleType)request.VehicleType;
+            entity.Latitude = request.Latitude;
+            entity.Longitude = request.Longitude;
+            entity.CityId = request.CityId;
+            entity.ZoneId = request.ZoneId;
+            entity.SubzoneId = request.SubzoneId;
+            entity.LastLocationUpdateUtc = DateTime.UtcNow;  
+            await dbContext.SaveChangesAsync(cancellationToken); 
+
+            var evt = new EventEnvelope<SurveyorStatusChangedPayload>
+            {
+                EventType = EventTypes.SurveyorUpdated,
+                PartitionKey = $"surveyor-{entity.Id}",
+                EntityType = "Surveyor",
+                EntityId = entity.Id,
+                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                Payload = new SurveyorStatusChangedPayload
+                {
+                    SurveyorId = entity.Id,
+                    Name = entity.Name,
+                    NewStatus = entity.Status,
+                    VehicleType = entity.VehicleType,
+                    Latitude = entity.Latitude,
+                    Longitude = entity.Longitude,
+                    CityId = entity.CityId,
+                    ZoneId = entity.ZoneId,
+                    SubzoneId = entity.SubzoneId
+                }
+            };
+
+            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, evt, cancellationToken);
+            return true;
         }
 
 

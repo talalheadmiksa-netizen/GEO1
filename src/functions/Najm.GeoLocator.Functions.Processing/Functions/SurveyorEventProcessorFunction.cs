@@ -28,12 +28,12 @@ public class SurveyorEventProcessorFunction(
                 if (envelope is null) continue;
 
                 var payload = envelope.Payload;
-                var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(payload.SurveyorId, true);
+                var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(payload.SurveyorId, true); 
 
                 await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
                 {
                     Id = payload.SurveyorId,
-                    Name = payload.SurveyorId,
+                    Name = !string.IsNullOrEmpty(payload.Name) ? payload.Name : payload.SurveyorId,
                     Status = (int)payload.NewStatus,
                     VehicleType = (int)payload.VehicleType,
                     AssignedCaseCount = surveyor?.AssignedCaseCount ?? 0,

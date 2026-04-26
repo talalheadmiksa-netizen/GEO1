@@ -29,7 +29,7 @@ public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionF
         var activeSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Active));
         var offlineSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Offline));
         var breakSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.OnBreak));
-        var assignedSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsWithCases()); 
+        var assignedSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsWithAssignedCases()); 
         var totalCasesTask = batch.SortedSetLengthAsync(RedisKeyBuilder.AllCasesIds());
         var metricTask = batch.HashGetAllAsync(RedisKeyBuilder.DashboardMetrics());
         batch.Execute();

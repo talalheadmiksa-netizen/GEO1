@@ -41,9 +41,14 @@ public class CaseCacheRepository(
             if (!string.IsNullOrWhiteSpace(caseDto.AssignedSurveyorId))
             {
                 _ = transaction.SortedSetAddAsync(RedisKeyBuilder.CasesBySurveyor(caseDto.AssignedSurveyorId), caseDto.Id, score);
-                _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsWithCases(), caseDto.AssignedSurveyorId, score); 
+                 
+                if (caseDto.Status == (int)CaseStatus.Assigned)
+                {
+                    _ = transaction.SortedSetAddAsync(RedisKeyBuilder.AssignedCasesBySurveyor(caseDto.AssignedSurveyorId), caseDto.Id, score);
+                    _ = transaction.SortedSetAddAsync(RedisKeyBuilder.SurveyorsWithAssignedCases(), caseDto.AssignedSurveyorId, score); 
+                } 
             }
-            
+
             // 3. Remove from Old Indexes if changed
             if (oldCase != null)
             {
@@ -56,20 +61,23 @@ public class CaseCacheRepository(
                 if (oldCase.ZoneId != caseDto.ZoneId)
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesByZone(oldCase.ZoneId), caseDto.Id);
                 if (oldCase.SubzoneId != caseDto.SubzoneId)
-                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesBySubzone(oldCase.SubzoneId), caseDto.Id); 
+                    _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesBySubzone(oldCase.SubzoneId), caseDto.Id);
 
                 if (!string.IsNullOrWhiteSpace(oldCase.CaseNumber) && oldCase.CaseNumber != caseDto.CaseNumber)
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesByCaseNumber(oldCase.CaseNumber), caseDto.Id);
 
                 if (!string.IsNullOrWhiteSpace(oldCase.AssignedSurveyorId) && oldCase.AssignedSurveyorId != caseDto.AssignedSurveyorId)
-                {
                     _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.CasesBySurveyor(oldCase.AssignedSurveyorId), caseDto.Id);
-                      
-                    // Check if surveyor still has any other cases
-                    var remainingCases = await _db.SortedSetLengthAsync(RedisKeyBuilder.CasesBySurveyor(oldCase.AssignedSurveyorId));
-                    if (remainingCases <= 1) 
-                        _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsWithCases(), oldCase.AssignedSurveyorId); 
-                }
+
+                if (oldCase.Status == (int)CaseStatus.Assigned && !string.IsNullOrWhiteSpace(oldCase.AssignedSurveyorId)
+                    && (caseDto.Status != (int)CaseStatus.Assigned || oldCase.AssignedSurveyorId != caseDto.AssignedSurveyorId))
+                {
+                    var assignedKey = RedisKeyBuilder.AssignedCasesBySurveyor(oldCase.AssignedSurveyorId);
+                    _ = transaction.SortedSetRemoveAsync(assignedKey, caseDto.Id);
+                    var remaining = await _db.SortedSetLengthAsync(assignedKey);
+                    if (remaining <= 1)
+                        _ = transaction.SortedSetRemoveAsync(RedisKeyBuilder.SurveyorsWithAssignedCases(), oldCase.AssignedSurveyorId);
+                } 
             } 
             var committed = await transaction.ExecuteAsync(); 
         }
@@ -208,103 +216,7 @@ public class CaseCacheRepository(
     #endregion
 
 
-
-
-    #region Old Implementation 
-
-    public async Task<List<CaseMapDto>> GetCasesByStatusAsync(int status)
-    {
-        var ids = await _db.SortedSetRangeByRankAsync(RedisKeyBuilder.CasesByStatus(status),
-                                                        start: 0, stop: 1000,
-                                                        order: Order.Descending);
-        return await GetCasesByIdsAsync(ids);
-    }
-
-    public async Task<List<CaseMapDto>> GetCasesByCityIdAsync(int cityId)
-    {
-        var ids = await _db.SortedSetRangeByRankAsync(RedisKeyBuilder.CasesByCity(cityId),
-                                                        start: 0, stop: 1000,
-                                                        order: Order.Descending);
-        return await GetCasesByIdsAsync(ids);
-    }
-
-    public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
-    {
-        var ids = await _db.SortedSetRangeByRankAsync(RedisKeyBuilder.CasesBySurveyor(surveyorId),
-                                                        start: 0, stop: 1000,
-                                                        order: Order.Descending);
-        return await GetCasesByIdsAsync(ids);
-    }
-
-
-    public async Task UpsertAsync_v1(CaseMapDto @case)
-    {
-        var key = RedisKeyBuilder.Case(@case.Id);
-        var entries = new HashEntry[]
-        {
-            new("CaseId", @case.Id),
-            new("CaseNumber", @case.CaseNumber),
-            new("CaseType", @case.CaseType),
-            new("Status", @case.Status),
-            new("AssignedSurveyorId", @case.AssignedSurveyorId ?? string.Empty),
-            new("Latitude", @case.Latitude),
-            new("Longitude", @case.Longitude),
-            new("CityId", @case.CityId),
-            new("ZoneId", @case.ZoneId),
-            new("SubzoneId", @case.SubzoneId)
-        };
-
-        await _db.HashSetAsync(key, entries);
-
-        //await _db.SetAddAsync(RedisKeyBuilder.ActiveCases(), @case.Id);
-        foreach (CaseStatus status in Enum.GetValues<CaseStatus>())
-        {
-            await _db.SetRemoveAsync(RedisKeyBuilder.CasesByStatus((int)status), @case.Id);
-        }
-
-        await _db.SetAddAsync(RedisKeyBuilder.CasesByStatus(@case.Status), @case.Id);
-        await _db.SetAddAsync(RedisKeyBuilder.CasesByCity(@case.CityId), @case.Id);
-
-        if (!string.IsNullOrWhiteSpace(@case.AssignedSurveyorId))
-        {
-            await _db.SetAddAsync(RedisKeyBuilder.CasesBySurveyor(@case.AssignedSurveyorId), @case.Id);
-        }
-    }
-    public async Task<List<CaseMapDto>> GetAllActiveAsync_V1()
-    {
-        var ids = await _db.SetMembersAsync(RedisKeyBuilder.AllCasesIds());
-        var list = new List<CaseMapDto>();
-
-        foreach (var id in ids)
-        {
-            try
-            {
-                var values = await _db.HashGetAllAsync(RedisKeyBuilder.Case(id!));
-                if (values.Length == 0) continue;
-
-                list.Add(new CaseMapDto
-                {
-                    Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
-                    CaseNumber = values.FirstOrDefault(x => x.Name == "CaseNumber").Value!,
-                    CaseType = (int)values.FirstOrDefault(x => x.Name == "CaseType").Value!,
-                    Status = (int)values.FirstOrDefault(x => x.Name == "Status").Value,
-                    //Status = (int)(Enum.TryParse<CaseStatus>(values.FirstOrDefault(x => x.Name == "Status").Value!, out var status) ? status : CaseStatus.Registered),
-                    AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
-                    Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
-                    Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
-                    CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,
-                    ZoneId = (int)values.FirstOrDefault(x => x.Name == "ZoneId").Value,
-                    SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value
-                });
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message, "Error during dashboard metrics aggregation.");
-            }
-        }
-        return list;
-    }
-
+    #region Clear Redis For Test  
     public async Task ClearAllAsync()
     {
         var endpoints = _db.Multiplexer.GetEndPoints();
@@ -318,7 +230,5 @@ public class CaseCacheRepository(
         }
     }
     #endregion
-
-
-
+     
 }

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { CaseItem } from '../../models/domain.models';
+import { CaseItem, CaseStatusEnum } from '../../models/domain.models';
 import { SharedTableComponent, TableColumn } from '../../ui-system/shared-table.component';
 import { CASES_COLUMNS } from './cases.column';
 import { StateFacade } from '../../core/state.facade';
@@ -13,6 +13,8 @@ import { CaseManagementPageComponent } from './case-management-page.component';
 import { ExportService } from '../../core/export.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LanguageService } from '../../core/language.service';
+import { AssignStatus } from '../../shared/constants/case-status.map';
+import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/available-surveyors.component';
 import { AuthService } from '../../core/auth.service';
 
 @Component({
@@ -139,6 +141,13 @@ import { AuthService } from '../../core/auth.service';
       (click)="openEditCase(row)"
       title="Edit">
       <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
+    </button>
+    <button
+      *ngIf="row.status === 1 || row.status === 2"
+      class="hover:opacity-75 transition-opacity"
+      (click)="openAssignCase(row)"
+      [title]="row.status === 2 ? ('map.reassign' | translate) : ('map.assign' | translate)">
+      <img src="assets/icons/user.svg" class="w-5 h-5" alt="Assign" />
     </button>
   </div>
 </ng-template>
@@ -382,6 +391,34 @@ export class CasesTabComponent implements OnInit {
     if (mapElement) {
       mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
+
+  public openAssignCase(row: CaseItem): void {
+    const isAssigned = row.status === CaseStatusEnum.Assigned;
+    const assignStatus = isAssigned ? AssignStatus.ReAssign : AssignStatus.Assign;
+    const titleKey = isAssigned ? 'map.reassignTitle' : 'map.assignTitle';
+    const title = `${this.ls.instant(titleKey)} ${row.caseNumber}`;
+
+    const ref = this.modal.open({
+      title,
+      component: AvailableSurveyorsComponent,
+      size: 'xl',
+      data: { selectedCase: row, assigned: assignStatus },
+    });
+
+    ref.result.then(result => {
+      if (!result) return;
+      const updated: CaseItem = {
+        ...row,
+        status: CaseStatusEnum.Assigned,
+        assignedSurveyorId: result.surveyorId,
+        assignedSurveyorName: result.surveyorName,
+      };
+      this._cases = this._cases.map(c => c.id === row.id ? updated : c);
+      this.state.cases$.next(
+        this.state.cases$.value.map((c: CaseItem) => c.id === row.id ? updated : c)
+      );
+    });
   }
 
 }

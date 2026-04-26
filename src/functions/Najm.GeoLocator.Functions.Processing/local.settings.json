@@ -25,6 +25,6 @@
   },
 
   "ConnectionStrings": {
-    "Sql": "Server=TCS_JORDAN\\SQLEXPRESS;Database=MapTest;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=False;"
+    "Sql": "Server=tcp:najm-poc-db-server.database.windows.net,1433;Initial Catalog=Najem-POC;Persist Security Info=False;User ID=devadmin;Password=P@ssw0rd2026;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
   }
 }

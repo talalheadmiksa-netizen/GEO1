@@ -18,6 +18,7 @@ import { SurveyorMarkerRef } from "./interfaces";
 import { ConnectionStateService } from "../../core/services/connection-state.service";
 import { LanguageService } from "../../core/language.service";
 import { TranslatePipe } from "../../shared/pipes/translate.pipe";
+import { AuthService } from "../../core/auth.service";
 
 type CoordTracker = google.maps.OverlayView & { dismiss(): void; updateLatLng(pos: google.maps.LatLng): void; };
 type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: number, y: number) => void) => CoordTracker;
@@ -40,6 +41,7 @@ type SurveyorMoveState = {
     styleUrl: "./map-view.component.css"
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
+    private readonly auth = inject(AuthService);
     readonly state = inject(StateFacade);
     private readonly apiService = inject(ApiService);
     public connection: ConnectionStateService = inject(ConnectionStateService);
@@ -109,17 +111,17 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         };
     }
 
-statusClassMap: Record<string, string> = {
-  connected: 'success',
-  connecting: 'warning',
-  disconnected: 'danger'
-};
+    statusClassMap: Record<string, string> = {
+        connected: 'success',
+        connecting: 'warning',
+        disconnected: 'danger'
+    };
 
-statusBorderClassMap: Record<string, string> = {
-  connected: 'border-emerald-500',
-  connecting: 'border-yellow-500',
-  disconnected: 'border-red-500'
-};
+    statusBorderClassMap: Record<string, string> = {
+        connected: 'border-emerald-500',
+        connecting: 'border-yellow-500',
+        disconnected: 'border-red-500'
+    };
     private buildSvgIcon(url: string): google.maps.Icon {
         return {
             url,
@@ -219,6 +221,10 @@ statusBorderClassMap: Record<string, string> = {
         window.removeEventListener('resize', this.onResize);
         document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
         document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
+    }
+
+    isAdmin(): boolean {
+        return this.auth.isAdmin();
     }
     async ngAfterViewInit(): Promise<void> {
         await this.mapsService.load();

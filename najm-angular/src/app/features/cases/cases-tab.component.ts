@@ -13,6 +13,7 @@ import { CaseManagementPageComponent } from './case-management-page.component';
 import { ExportService } from '../../core/export.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LanguageService } from '../../core/language.service';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-cases-tab',
@@ -133,7 +134,7 @@ import { LanguageService } from '../../core/language.service';
       title="View">
       <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
     </button>
-    <button
+    <button *ngIf="isAdmin()"
       class="hover:opacity-75 transition-opacity"
       (click)="openEditCase(row)"
       title="Edit">
@@ -147,11 +148,13 @@ import { LanguageService } from '../../core/language.service';
 export class CasesTabComponent implements OnInit {
 
   constructor(private exportService: ExportService, private datePipe: DatePipe) { }
-
+  private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
-
+  isAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
   private _cases: CaseItem[] = [];
   visibleCount = 10;
   private _scrollGuard = false;

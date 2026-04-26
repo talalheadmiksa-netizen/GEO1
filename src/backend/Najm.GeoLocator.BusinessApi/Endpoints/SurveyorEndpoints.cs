@@ -1,6 +1,7 @@
-using Najm.GeoLocator.Shared.Service.Interface;
+using Najm.GeoLocator.BusinessApi.Security;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Requests;
+using Najm.GeoLocator.Shared.Service.Interface;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
@@ -8,17 +9,21 @@ public static class SurveyorEndpoints
 {
     public static IEndpointRouteBuilder MapSurveyorEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/surveyors").WithTags("Surveyors");
+        var group = app.MapGroup("/api/surveyors")
+            .WithTags("Surveyors")
+            .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         group.MapPost("/Create", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
         {
-            return Results.Ok(await service.CreateSurveyorAsync(request, ct)); 
-        });
+            return Results.Ok(await service.CreateSurveyorAsync(request, ct));
+        })
+        .RequireAuthorization(AuthPolicies.RequireAdmin);
 
         group.MapPut("/Update", async (UpdateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
         {
             return Results.Ok(await service.UpdateSurveyorAsync(request, ct));
-        });
+        })
+        .RequireAuthorization(AuthPolicies.RequireAdmin);
 
         group.MapPost("/Get", async (ISurveyorMapService service, SurveyorFilterRequest filter) =>
         {
@@ -42,13 +47,8 @@ public static class SurveyorEndpoints
         {
             var result = await service.GetAvailableSurveyorsForReassignmentAsync(caseId);
             return Results.Ok(result);
-        });
-       
-        //group.MapPost("/reassign", async (string caseId, string newSurveyorId, ISurveyorMapService service) =>
-        //{
-        //    var result = await service.ReassignCaseAsync(caseId, newSurveyorId);
-        //    return result ? Results.Ok() : Results.BadRequest();
-        //});
+        })
+        .RequireAuthorization(AuthPolicies.RequireAdmin);
 
         return app;
     }

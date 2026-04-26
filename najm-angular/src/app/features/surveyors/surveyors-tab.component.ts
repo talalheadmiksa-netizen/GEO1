@@ -17,6 +17,7 @@ import { SurveyorManagementPageComponent } from "./surveyor-management-page.comp
 import { ExportService } from "../../core/export.service";
 import { TranslatePipe } from "../../shared/pipes/translate.pipe";
 import { LanguageService } from "../../core/language.service";
+import { AuthService } from "../../core/auth.service";
 
 @Component({
   selector: "app-surveyors-tab",
@@ -126,7 +127,7 @@ import { LanguageService } from "../../core/language.service";
         >
           <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
         </button>
-         <button
+         <button *ngIf="isAdmin()"
           class="hover:opacity-75 transition-opacity"
           (click)="openEditSurveyor(row)"
           title="Edit"
@@ -156,6 +157,7 @@ import { LanguageService } from "../../core/language.service";
 export class SurveyorsTabComponent {
   constructor(private exportService: ExportService, private datePipe: DatePipe) { }
   UIHelper = UIHelper;
+  private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
@@ -174,7 +176,9 @@ export class SurveyorsTabComponent {
   get displayedSurveyors(): Surveyor[] {
     return this.infiniteScroll ? this._surveyors.slice(0, this.visibleCount) : this._surveyors;
   }
-
+ isAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
   @Input() loading = false;
   @Input() page: number = 1;
   @Input() totalPages: number = 1;
@@ -219,25 +223,25 @@ export class SurveyorsTabComponent {
     );
   }
 
-exportPdf(): void {
-  const exportData = this._surveyors.map(x => ({
-    'Surveyor Name': x.name || '—',
-    'Status': getSurveyorStatusText(x.status),
-    'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
-    'Assigned Cases': x.assignedCaseCount ?? 0,
-    'City': x.cityNameEn || '—',
-    'Zone': x.zoneNameEn || '—',
-    'Sub Zone': x.subZoneNameEn || '—',
-    'Latitude': x.latitude,
-    'Longitude': x.longitude
-  }));
+  exportPdf(): void {
+    const exportData = this._surveyors.map(x => ({
+      'Surveyor Name': x.name || '—',
+      'Status': getSurveyorStatusText(x.status),
+      'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
+      'Assigned Cases': x.assignedCaseCount ?? 0,
+      'City': x.cityNameEn || '—',
+      'Zone': x.zoneNameEn || '—',
+      'Sub Zone': x.subZoneNameEn || '—',
+      'Latitude': x.latitude,
+      'Longitude': x.longitude
+    }));
 
-  this.exportService.exportToPdf(
-    exportData,
-    'Surveyors-List',
-    'Surveyors List'
-  );
-}
+    this.exportService.exportToPdf(
+      exportData,
+      'Surveyors-List',
+      'Surveyors List'
+    );
+  }
 
   exportExcel(): void {
     const exportData = this._surveyors.map(x => ({

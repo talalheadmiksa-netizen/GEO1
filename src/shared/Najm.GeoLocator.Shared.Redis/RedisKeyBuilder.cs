@@ -13,7 +13,7 @@ public static class RedisKeyBuilder
     public static string SurveyorsByCity(int cityId) => $"surveyors:city:{cityId}";
     public static string SurveyorsByZone(int zoneId) => $"surveyors:zone:{zoneId}";
     public static string SurveyorsBySubzone(int subzoneId) => $"surveyors:subzone:{subzoneId}";
-    public static string SurveyorsWithCases() => "surveyors:withCases";
+    public static string SurveyorsWithAssignedCases() => "surveyors:withAssignedCases";
 
     // Temp key for intersect results (TTL-based, per-request)
     public static string TempSurveyorsFilter(string token) => $"temp:surveyors:filter:{token}";
@@ -26,7 +26,7 @@ public static class RedisKeyBuilder
     // Sorted Sets (score = creation timestamp for stable ordering)
     public static string AllCasesIds() => "cases:all";
     public static string CasesBySurveyor(string surveyorId) => $"cases:surveyor:{surveyorId}";
-    public static string CasesByStatus(int status) => $"cases:status:{status}";
+    public static string CasesByStatus(int status) => $"cases:status:{status}"; 
     public static string CasesByCaseNumber(string caseNumber) => $"cases:caseNumber:{caseNumber}";
     public static string CasesByType(int type) => $"cases:type:{type}"; 
     public static string CasesByCity(int cityId) => $"cases:city:{cityId}";
@@ -37,5 +37,6 @@ public static class RedisKeyBuilder
     public static string TempCasesFilter(string token) => $"temp:cases:filter:{token}"; 
 
 
+    public static string AssignedCasesBySurveyor(string surveyorId) => $"assignedCases:surveyor:{surveyorId}";
     public static string DashboardMetrics() => "dashboard:metrics";
 }

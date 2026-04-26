@@ -277,6 +277,7 @@ export class CaseManagementPageComponent implements OnInit {
 
     this.loading = true;
     const payload = {
+      id: this.isEditMode ? this.data!.id! : "",
       caseNumber: this.model.caseNumber,
       caseType: this.model.caseType,
       cityId: this.model.cityId,
@@ -287,7 +288,7 @@ export class CaseManagementPageComponent implements OnInit {
     };
 
     const request$ = this.isEditMode
-      ? this.api.updateCase(this.data!.id!, payload)
+      ? this.api.updateCase(payload)
       : this.api.createCase(payload);
 
     request$.subscribe({

@@ -156,11 +156,11 @@ export class ApiService {
     );
   }
 
-  updateCase(id: string, payload: Partial<CaseItem>): Observable<unknown> {
-    return this.http.put(this.url(`/cases/update/${id}`), payload);
+  updateCase(payload: Partial<CaseItem>): Observable<unknown> {
+    return this.http.put(this.url(`/cases/update`), payload);
   }
 
-  updateSurveyor(id: string, payload: Partial<Surveyor>): Observable<unknown> {
-    return this.http.put(this.url(`/surveyors/update/${id}`), payload);
+  updateSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
+    return this.http.put(this.url(`/surveyors/update`), payload);
   }
 }

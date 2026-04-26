@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserItem } from '../models/user.models';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../core/language.service';
 
 @Component({
   selector: 'app-reset-password-modal',
@@ -18,9 +19,10 @@ import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
           </div>
           <button
             type="button"
-            class="h-8 w-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200"
+            class="h-8 w-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center"
+            [title]="ls.instant('common.cancel')"
             (click)="close.emit()">
-            ✕
+            <img src="assets/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
           </button>
         </div>
 
@@ -32,6 +34,7 @@ import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
               name="newPassword"
               type="password"
               required
+              [placeholder]="ls.instant('users.newPasswordPlaceholder')"
               class="w-full h-11 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:ring-2 focus:ring-blue-100" />
             <p class="text-xs text-gray-400 mt-1">{{ 'users.passwordHint' | translate }}</p>
           </div>
@@ -43,6 +46,7 @@ import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
               name="confirmPassword"
               type="password"
               required
+              [placeholder]="ls.instant('users.confirmPasswordPlaceholder')"
               class="w-full h-11 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:ring-2 focus:ring-blue-100" />
           </div>
 
@@ -71,6 +75,8 @@ import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
   `
 })
 export class ResetPasswordModalComponent {
+  readonly ls = inject(LanguageService);
+
   @Input() user: UserItem | null = null;
   @Input() saving = false;
 

@@ -6,23 +6,25 @@ import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { SurveyorsTabComponent } from '../../features/surveyors/surveyors-tab.component';
 import { SurveyorsFilterComponent, SurveyorsListFilter } from './surveyors-filter.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
 
 @Component({
   selector: 'app-surveyors-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, SurveyorsTabComponent, SurveyorsFilterComponent, TranslatePipe],
+  imports: [CommonModule, SidebarComponent, SurveyorsTabComponent, SurveyorsFilterComponent, TranslatePipe, AppPageHeaderComponent],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
       <app-sidebar />
 
       <div class="flex-1 flex flex-col overflow-hidden">
 
-        <header class="h-16 bg-white border-b border-gray-100 px-6 flex items-center shrink-0 shadow-sm">
-          <div>
-            <h1 class="text-lg font-bold text-gray-900">{{ 'nav.surveyors' | translate }}</h1>
-            <p class="text-xs text-gray-400 mt-0.5">{{ 'surveyors.managementCenter' | translate }}</p>
-          </div>
-        </header>
+        <app-page-header
+          titleKey="nav.surveyors"
+          subtitleKey="surveyors.managementCenter"
+          searchPlaceholderKey="common.search"
+          [searchValue]="searchQuery"
+          (search)="onSearch($event)">
+        </app-page-header>
 
         <main class="flex-1 flex flex-col overflow-hidden p-5 gap-4">
 
@@ -66,7 +68,7 @@ export class SurveyorsListComponent implements OnInit {
   pageSize = 10;
 
   private activeFilter: SurveyorsListFilter = {};
-  private searchQuery = '';
+  searchQuery = '';
 
   ngOnInit(): void {
     this.loadSurveyors();

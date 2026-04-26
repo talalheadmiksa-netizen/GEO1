@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using Najm.GeoLocator.BusinessApi.Dtos;
 using Najm.GeoLocator.BusinessApi.Security;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
@@ -128,6 +129,10 @@ public sealed class UsersController : ControllerBase
         user.FullName = request.FullName.Trim();
         user.Email = request.Email.Trim();
         user.UserName = request.Email.Trim();
+
+        if (IsCurrentUser(id) && !request.IsActive)
+            return BadRequest(new { message = "You cannot deactivate your own account." });
+
         user.IsActive = request.IsActive;
         user.UpdatedAtUtc = DateTime.UtcNow;
 
@@ -167,6 +172,9 @@ public sealed class UsersController : ControllerBase
         if (user is null)
             return NotFound();
 
+        if (!isActive && IsCurrentUser(id))
+            return BadRequest(new { message = "You cannot deactivate your own account." });
+
         user.IsActive = isActive;
         user.UpdatedAtUtc = DateTime.UtcNow;
         var result = await _userManager.UpdateAsync(user);
@@ -180,6 +188,9 @@ public sealed class UsersController : ControllerBase
         if (user is null)
             return NotFound();
 
+        if (IsCurrentUser(id))
+            return BadRequest(new { message = "You cannot delete your own account." });
+
         var result = await _userManager.DeleteAsync(user);
 
         return result.Succeeded ? NoContent() : BadRequest(result.Errors);
@@ -187,6 +198,9 @@ public sealed class UsersController : ControllerBase
 
     private static string NormalizeRole(string role) =>
         string.Equals(role, AppRoles.Admin, StringComparison.OrdinalIgnoreCase) ? AppRoles.Admin : AppRoles.ViewUser;
+
+    private bool IsCurrentUser(string id) =>
+        string.Equals(User.FindFirstValue(ClaimTypes.NameIdentifier), id, StringComparison.Ordinal);
 
     private async Task<UserResponse> ToUserResponse(ApplicationUser user) => new(
         user.Id,

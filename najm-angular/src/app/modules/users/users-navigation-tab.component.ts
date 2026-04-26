@@ -6,17 +6,19 @@ import { SearchInputComponent } from '../../ui-system/search-input/search-input/
 import { PagenationComponent } from '../../ui-system/pagenation/pagenation.component';
 import { ExportService } from '../../core/export.service';
 import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../core/language.service';
 
 @Component({
   selector: 'app-users-navigation-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
-          <h3 class="text-sm font-bold text-gray-800">Users List</h3>
+          <h3 class="text-sm font-bold text-gray-800">{{ 'users.listTitle' | translate }}</h3>
           <span *ngIf="!loading" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
             {{ totalCount }}
           </span>
@@ -31,7 +33,7 @@ import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
                    text-white bg-emerald-500 border border-emerald-500 rounded-xl
                    hover:bg-emerald-600 transition shadow-sm">
             <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
-            Add User
+            {{ 'users.create' | translate }}
           </button>
 
           <button
@@ -41,7 +43,7 @@ import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
                    text-emerald-600 bg-white border border-emerald-200 rounded-xl
                    hover:bg-emerald-50 hover:border-emerald-300 transition shadow-sm">
             <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-            CSV
+            {{ 'common.csv' | translate }}
           </button>
 
           <button
@@ -51,7 +53,7 @@ import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
                    text-emerald-600 bg-white border border-emerald-200 rounded-xl
                    hover:bg-emerald-50 hover:border-emerald-300 transition shadow-sm">
             <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-            Excel
+            {{ 'common.excel' | translate }}
           </button>
 
           <button
@@ -61,7 +63,7 @@ import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
                    text-emerald-600 bg-white border border-emerald-200 rounded-xl
                    hover:bg-emerald-50 hover:border-emerald-300 transition shadow-sm">
             <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
-            PDF
+            {{ 'common.pdf' | translate }}
           </button>
 
           <div class="w-52">
@@ -100,7 +102,7 @@ import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
       <span
         class="px-2 py-1 rounded-full text-xs font-semibold"
         [ngClass]="row.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'">
-        {{ row.isActive ? 'Active' : 'Inactive' }}
+        {{ (row.isActive ? 'users.statusActive' : 'users.statusInactive') | translate }}
       </span>
     </ng-template>
 
@@ -110,23 +112,47 @@ import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
           type="button"
           class="hover:opacity-75 transition-opacity"
           (click)="edit.emit(row)"
-          title="Edit">
-          <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
+          [title]="ls.instant('users.edit')">
+          <img src="assets/icons/edit.svg" class="w-5 h-5" [alt]="ls.instant('users.edit')" />
+        </button>
+
+          <button
+          *ngIf="canToggleActive(row)"
+          type="button"
+          class="hover:opacity-75 transition-opacity"
+          (click)="toggleActive.emit(row)"
+          [title]="row.isActive ? ls.instant('users.deactivate') : ls.instant('users.activate')">
+          <img
+            [src]="row.isActive ? 'assets/icons/user-deactivate.svg' : 'assets/icons/check-circle-green.svg'"
+            class="w-5 h-5"
+            [alt]="row.isActive ? ls.instant('users.deactivate') : ls.instant('users.activate')" />
         </button>
 
         <button
           type="button"
           class="hover:opacity-75 transition-opacity"
-          (click)="toggleActive.emit(row)"
-          [title]="row.isActive ? 'Deactivate' : 'Activate'">
-          <img [src]="row.isActive ? 'assets/icons/x-circle-red.svg' : 'assets/icons/check-circle-green.svg'" class="w-5 h-5" alt="Status" />
+          (click)="resetPassword.emit(row)"
+          [title]="ls.instant('users.resetPassword')">
+          <img src="assets/icons/password-reset.svg" class="w-5 h-5" [alt]="ls.instant('users.resetPassword')" />
+        </button>
+
+        <button
+          *ngIf="canDelete(row)"
+          type="button"
+          class="hover:opacity-75 transition-opacity"
+          (click)="deleteUser.emit(row)"
+          [title]="ls.instant('users.delete')">
+          <img src="assets/icons/x-circle-red.svg" class="w-5 h-5" [alt]="ls.instant('users.delete')" />
         </button>
       </div>
     </ng-template>
   `
 })
 export class UsersNavigationTabComponent implements OnInit {
-  constructor(private readonly exportService: ExportService) {}
+  constructor(
+    private readonly exportService: ExportService,
+    readonly ls: LanguageService
+  ) {}
 
   @Input() users: UserItem[] = [];
   @Input() loading = false;
@@ -134,10 +160,14 @@ export class UsersNavigationTabComponent implements OnInit {
   @Input() totalPages = 1;
   @Input() totalCount = 0;
   @Input() pageSize = 10;
+  @Input() canManageUsers = false;
+  @Input() currentUserId: string | null = null;
 
   @Output() create = new EventEmitter<void>();
   @Output() edit = new EventEmitter<UserItem>();
   @Output() toggleActive = new EventEmitter<UserItem>();
+  @Output() resetPassword = new EventEmitter<UserItem>();
+  @Output() deleteUser = new EventEmitter<UserItem>();
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();
@@ -154,16 +184,37 @@ export class UsersNavigationTabComponent implements OnInit {
   }
 
   getRoleText(user: UserItem): string {
-    return user.roles?.[0] || '—';
+    const role = user.roles?.[0];
+    if (role === 'Admin') return this.ls.instant('users.roleAdmin');
+    if (role === 'ViewUser') return this.ls.instant('users.roleViewUser');
+    return '-';
+  }
+
+  canToggleActive(user: UserItem): boolean {
+    return this.canManageUsers && !this.isCurrentUser(user);
+  }
+
+  canDelete(user: UserItem): boolean {
+    return this.canManageUsers && !this.isCurrentUser(user);
+  }
+
+  private isCurrentUser(user: UserItem): boolean {
+    return !!this.currentUserId && user.id === this.currentUserId;
   }
 
   private exportRows(): Record<string, string>[] {
+    const fullName = this.ls.instant('users.fullName');
+    const email = this.ls.instant('users.email');
+    const userName = this.ls.instant('users.userName');
+    const role = this.ls.instant('users.role');
+    const status = this.ls.instant('users.status');
+
     return this.users.map(user => ({
-      'Full Name': user.fullName || '—',
-      'Email': user.email || '—',
-      'Username': user.userName || '—',
-      'Role': this.getRoleText(user),
-      'Status': user.isActive ? 'Active' : 'Inactive'
+      [fullName]: user.fullName || '-',
+      [email]: user.email || '-',
+      [userName]: user.userName || '-',
+      [role]: this.getRoleText(user),
+      [status]: user.isActive ? this.ls.instant('users.statusActive') : this.ls.instant('users.statusInactive')
     }));
   }
 
@@ -182,6 +233,6 @@ export class UsersNavigationTabComponent implements OnInit {
   exportPdf(): void {
     const rows = this.exportRows();
     if (!rows.length) return;
-    this.exportService.exportToPdf(rows, 'Users-List', 'Users List');
+    this.exportService.exportToPdf(rows, 'Users-List', this.ls.instant('users.listTitle'));
   }
 }

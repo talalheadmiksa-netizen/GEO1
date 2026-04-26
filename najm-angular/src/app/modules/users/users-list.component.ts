@@ -4,9 +4,16 @@ import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { UsersService } from '../../features/users/services/users.service';
 import { UsersNavigationTabComponent } from './users-navigation-tab.component';
 import { UserFormModalComponent } from '../../features/users/user-details-modal/user-form-modal.component';
+import { ResetPasswordModalComponent } from '../../features/users/reset-password-modal/reset-password-modal.component';
+import { DeleteUserConfirmationModalComponent } from '../../features/users/delete-user-confirmation-modal/delete-user-confirmation-modal.component';
+import { DeactivateUserConfirmationModalComponent } from '../../features/users/deactivate-user-confirmation-modal/deactivate-user-confirmation-modal.component';
 import { AppRole, UserItem, UsersListFilter } from '../../features/users/models/user.models';
 import { UsersFilterComponent } from './users-filter.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { ToastService } from '../../ui-system/toast/toast.service';
+import { LanguageService } from '../../core/language.service';
+import { AuthService } from '../../core/auth.service';
+import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
 
 @Component({
   selector: 'app-users-list',
@@ -17,6 +24,10 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     UsersFilterComponent,
     UsersNavigationTabComponent,
     UserFormModalComponent,
+    ResetPasswordModalComponent,
+    DeleteUserConfirmationModalComponent,
+    DeactivateUserConfirmationModalComponent,
+    AppPageHeaderComponent,
     TranslatePipe
   ],
   template: `
@@ -24,12 +35,13 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
       <app-sidebar />
 
       <div class="flex-1 flex flex-col overflow-hidden">
-        <header class="h-16 bg-white border-b border-gray-100 px-6 flex items-center shrink-0 shadow-sm">
-          <div>
-            <h1 class="text-lg font-bold text-gray-900">Users</h1>
-            <p class="text-xs text-gray-400 mt-0.5">User management center</p>
-          </div>
-        </header>
+        <app-page-header
+          titleKey="nav.users"
+          subtitleKey="users.managementCenter"
+          searchPlaceholderKey="common.search"
+          [searchValue]="searchQuery"
+          (search)="onSearch($event)">
+        </app-page-header>
 
         <main class="flex-1 flex flex-col overflow-hidden p-5 gap-4">
           <div class="shrink-0">
@@ -47,13 +59,17 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
               [totalPages]="totalPages"
               [totalCount]="totalCount"
               [pageSize]="pageSize"
+              [canManageUsers]="canManageUsers"
+              [currentUserId]="currentUserId"
               (emitSearch)="onSearch($event)"
               (pageChange)="onPageChange($event)"
               (pageSizeChange)="onPageSizeChange($event)"
               (refresh)="loadUsers()"
               (create)="openCreate()"
               (edit)="openEdit($event)"
-              (toggleActive)="toggleActive($event)">
+              (toggleActive)="toggleActive($event)"
+              (resetPassword)="openResetPassword($event)"
+              (deleteUser)="openDeleteConfirm($event)">
             </app-users-navigation-tab>
           </div>
         </main>
@@ -64,13 +80,41 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
       *ngIf="dialogOpen"
       [user]="selectedUser"
       [saving]="saving"
+      [currentUserId]="currentUserId"
       (close)="closeDialog()"
       (save)="saveUser($event)">
     </app-user-form-modal>
+
+    <app-reset-password-modal
+      *ngIf="resetPasswordDialogOpen"
+      [user]="resetPasswordUser"
+      [saving]="resetSaving"
+      (close)="closeResetPassword()"
+      (save)="saveResetPassword($event)">
+    </app-reset-password-modal>
+
+    <app-delete-user-confirmation-modal
+      *ngIf="deleteConfirmOpen"
+      [user]="deleteUserToConfirm"
+      [saving]="deleteSaving"
+      (close)="closeDeleteConfirm()"
+      (confirm)="confirmDeleteUser()">
+    </app-delete-user-confirmation-modal>
+
+    <app-deactivate-user-confirmation-modal
+      *ngIf="deactivateConfirmOpen"
+      [user]="deactivateUserToConfirm"
+      [saving]="deactivateSaving"
+      (close)="closeDeactivateConfirm()"
+      (confirm)="confirmDeactivateUser()">
+    </app-deactivate-user-confirmation-modal>
   `
 })
 export class UsersListComponent implements OnInit {
   private readonly usersService = inject(UsersService);
+  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  readonly ls = inject(LanguageService);
 
   users: UserItem[] = [];
   loading = false;
@@ -84,8 +128,28 @@ export class UsersListComponent implements OnInit {
   dialogOpen = false;
   selectedUser: UserItem | null = null;
 
+  resetPasswordDialogOpen = false;
+  resetPasswordUser: UserItem | null = null;
+  resetSaving = false;
+
+  deleteConfirmOpen = false;
+  deleteUserToConfirm: UserItem | null = null;
+  deleteSaving = false;
+
+  deactivateConfirmOpen = false;
+  deactivateUserToConfirm: UserItem | null = null;
+  deactivateSaving = false;
+
   private activeFilter: UsersListFilter = {};
-  private searchQuery = '';
+  searchQuery = '';
+
+  get currentUserId(): string | null {
+    return this.auth.getCurrentUser()?.id ?? null;
+  }
+
+  get canManageUsers(): boolean {
+    return this.auth.isAdmin();
+  }
 
   ngOnInit(): void {
     this.loadUsers();
@@ -137,7 +201,7 @@ export class UsersListComponent implements OnInit {
           email: value.email,
           userName: value.userName,
           role: value.role as AppRole,
-          isActive: value.isActive
+          isActive: this.isCurrentUser(this.selectedUser) ? true : value.isActive
         })
       : this.usersService.createUser({
           fullName: value.fullName,
@@ -151,21 +215,134 @@ export class UsersListComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.saving = false;
+        this.toast.success(this.ls.instant(this.selectedUser ? 'users.updateSuccess' : 'users.createSuccess'));
         this.closeDialog();
         this.loadUsers();
       },
       error: () => {
         this.saving = false;
+        this.toast.error(this.ls.instant(this.selectedUser ? 'users.updateFail' : 'users.createFail'));
       }
     });
   }
 
   toggleActive(user: UserItem): void {
-    const request$ = user.isActive
-      ? this.usersService.deactivateUser(user.id)
-      : this.usersService.activateUser(user.id);
+    if (!this.canManageUsers || this.isCurrentUser(user)) return;
 
-    request$.subscribe(() => this.loadUsers());
+    if (user.isActive) {
+      this.openDeactivateConfirm(user);
+      return;
+    }
+
+    this.usersService.activateUser(user.id).subscribe({
+      next: () => {
+        this.toast.success(this.ls.instant('users.activateSuccess'));
+        this.loadUsers();
+      },
+      error: () => this.toast.error(this.ls.instant('users.statusFail'))
+    });
+  }
+
+  openDeactivateConfirm(user: UserItem): void {
+    if (!this.canManageUsers || this.isCurrentUser(user)) return;
+
+    this.deactivateUserToConfirm = user;
+    this.deactivateConfirmOpen = true;
+  }
+
+  closeDeactivateConfirm(): void {
+    if (this.deactivateSaving) return;
+    this.deactivateConfirmOpen = false;
+    this.deactivateUserToConfirm = null;
+  }
+
+  confirmDeactivateUser(): void {
+    if (!this.deactivateUserToConfirm) return;
+    if (!this.canManageUsers || this.isCurrentUser(this.deactivateUserToConfirm)) {
+      this.closeDeactivateConfirm();
+      return;
+    }
+
+    this.deactivateSaving = true;
+    this.usersService.deactivateUser(this.deactivateUserToConfirm.id).subscribe({
+      next: () => {
+        this.deactivateSaving = false;
+        this.toast.success(this.ls.instant('users.deactivateSuccess'));
+        this.deactivateConfirmOpen = false;
+        this.deactivateUserToConfirm = null;
+        this.loadUsers();
+      },
+      error: () => {
+        this.deactivateSaving = false;
+        this.toast.error(this.ls.instant('users.statusFail'));
+      }
+    });
+  }
+
+  openResetPassword(user: UserItem): void {
+    this.resetPasswordUser = user;
+    this.resetPasswordDialogOpen = true;
+  }
+
+  closeResetPassword(): void {
+    this.resetPasswordDialogOpen = false;
+    this.resetPasswordUser = null;
+    this.resetSaving = false;
+  }
+
+  saveResetPassword(newPassword: string): void {
+    if (!this.resetPasswordUser) return;
+
+    this.resetSaving = true;
+    this.usersService.resetPassword(this.resetPasswordUser.id, newPassword).subscribe({
+      next: () => {
+        this.toast.success(this.ls.instant('users.resetPasswordSuccess'));
+        this.closeResetPassword();
+      },
+      error: () => {
+        this.resetSaving = false;
+        this.toast.error(this.ls.instant('users.resetPasswordFail'));
+      }
+    });
+  }
+
+  openDeleteConfirm(user: UserItem): void {
+    if (!this.canManageUsers || this.isCurrentUser(user)) return;
+
+    this.deleteUserToConfirm = user;
+    this.deleteConfirmOpen = true;
+  }
+
+  closeDeleteConfirm(): void {
+    if (this.deleteSaving) return;
+    this.deleteConfirmOpen = false;
+    this.deleteUserToConfirm = null;
+  }
+
+  confirmDeleteUser(): void {
+    if (!this.deleteUserToConfirm) return;
+    if (!this.canManageUsers || this.isCurrentUser(this.deleteUserToConfirm)) {
+      this.closeDeleteConfirm();
+      return;
+    }
+
+    this.deleteSaving = true;
+    this.usersService.deleteUser(this.deleteUserToConfirm.id).subscribe({
+      next: () => {
+        this.deleteSaving = false;
+        this.toast.success(this.ls.instant('users.deleteSuccess'));
+        this.deleteConfirmOpen = false;
+        this.deleteUserToConfirm = null;
+        if (this.users.length === 1 && this.currentPage > 1) {
+          this.currentPage -= 1;
+        }
+        this.loadUsers();
+      },
+      error: () => {
+        this.deleteSaving = false;
+        this.toast.error(this.ls.instant('users.deleteFail'));
+      }
+    });
   }
 
   onFilterChange(filter: UsersListFilter): void {
@@ -197,5 +374,9 @@ export class UsersListComponent implements OnInit {
     this.pageSize = size;
     this.currentPage = 1;
     this.loadUsers();
+  }
+
+  private isCurrentUser(user: UserItem): boolean {
+    return !!this.currentUserId && user.id === this.currentUserId;
   }
 }

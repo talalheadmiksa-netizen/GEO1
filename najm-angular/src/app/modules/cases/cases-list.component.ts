@@ -6,23 +6,25 @@ import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { CasesTabComponent } from '../../features/cases/cases-tab.component';
 import { CasesFilterComponent, CasesListFilter } from './cases-filter.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
 
 @Component({
   selector: 'app-cases-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, TranslatePipe],
+  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, TranslatePipe, AppPageHeaderComponent],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
       <app-sidebar />
 
       <div class="flex-1 flex flex-col overflow-hidden">
 
-        <header class="h-16 bg-white border-b border-gray-100 px-6 flex items-center shrink-0 shadow-sm">
-          <div>
-            <h1 class="text-lg font-bold text-gray-900">{{ 'nav.cases' | translate }}</h1>
-            <p class="text-xs text-gray-400 mt-0.5">{{ 'cases.managementCenter' | translate }}</p>
-          </div>
-        </header>
+        <app-page-header
+          titleKey="nav.cases"
+          subtitleKey="cases.managementCenter"
+          searchPlaceholderKey="common.search"
+          [searchValue]="searchQuery"
+          (search)="onSearch($event)">
+        </app-page-header>
 
         <main class="flex-1 flex flex-col overflow-hidden p-5 gap-4">
 
@@ -65,7 +67,7 @@ export class CasesListComponent implements OnInit {
   pageSize = 10;
 
   private activeFilter: CasesListFilter = {};
-  private searchQuery = '';
+  searchQuery = '';
 
   ngOnInit(): void {
     this.loadCases();

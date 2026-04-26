@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
 import { DashboardCardsComponent } from '../features/dashboard/dashboard-cards.component';
 import { FilterPanelComponent } from '../features/filters/filter-panel.component';
 import { MapViewComponent } from '../features/map-view/map-view.component';
@@ -19,6 +18,7 @@ import { ConnectionStateService } from '../core/services/connection-state.servic
 import { SignalRService } from '../core/signalr.service';
 import { LanguageService, Lang } from '../core/language.service';
 import { TranslatePipe } from '../shared/pipes/translate.pipe';
+import { AppPageHeaderComponent } from './app-page-header/app-page-header.component';
 
 @Component({
   selector: 'app-geolocator-page',
@@ -27,7 +27,7 @@ import { TranslatePipe } from '../shared/pipes/translate.pipe';
     CommonModule, AsyncPipe, TranslatePipe,
     DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
     CasesTabComponent, SurveyorsTabComponent,
-    SidebarComponent
+    SidebarComponent, AppPageHeaderComponent
   ],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
@@ -38,8 +38,16 @@ import { TranslatePipe } from '../shared/pipes/translate.pipe';
       <!-- Main Content -->
       <div class="flex-1 flex flex-col overflow-hidden">
 
-        <!-- Top Header Bar -->
-        <header class="dash-topbar h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm relative z-20">
+        <app-page-header
+          titleKey="dashboard.title"
+          subtitleKey="dashboard.subtitle"
+          searchPlaceholderKey="dashboard.searchPlaceholder"
+          [searchValue]="dashboardSearchQuery"
+          (search)="onDashboardSearch($event)">
+        </app-page-header>
+
+        <!-- Legacy header kept hidden while all nav pages use the shared header above. -->
+        <header class="hidden dash-topbar h-16 bg-white border-b border-gray-100 px-6 items-center justify-between shrink-0 shadow-sm relative z-20">
           <div>
             <h1 class="text-lg font-bold text-gray-900">{{ 'dashboard.title' | translate }}</h1>
             <p class="text-xs text-gray-400 mt-0.5">{{ 'dashboard.subtitle' | translate }}</p>
@@ -223,6 +231,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
 
   openLang = false;
   private langSub?: Subscription;
+  dashboardSearchQuery = '';
 
   setLang(lang: Lang): void {
     this.ls.setLanguage(lang);
@@ -349,6 +358,14 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
 
   async onSurveyorsSearch(query: string): Promise<void> {
     await this.state.applySurveyorsFilter(query);
+  }
+
+  async onDashboardSearch(query: string): Promise<void> {
+    this.dashboardSearchQuery = query;
+    await Promise.all([
+      this.state.applyCasesFilter(query),
+      this.state.applySurveyorsFilter(query),
+    ]);
   }
 
 

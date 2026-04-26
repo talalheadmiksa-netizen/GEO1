@@ -42,6 +42,14 @@ export class UsersService {
     return this.http.patch<UserItem>(`/users/${id}/deactivate`, {});
   }
 
+  resetPassword(id: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`/users/${id}/reset-password`, { newPassword });
+  }
+
+  deleteUser(id: string): Observable<void> {
+    return this.http.delete<void>(`/users/${id}`);
+  }
+
   private toBackendParamName(key: string): string {
     const names: Record<string, string> = {
       search: 'Search',

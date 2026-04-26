@@ -9,31 +9,31 @@ export const USERS_NAVIGATION_COLUMNS = (
 ): TableColumn<UserItem>[] => [
   {
     key: 'fullName',
-    label: 'Full Name',
+    label: 'users.fullName',
     type: 'text',
     sortable: true,
     sortType: 'string',
-    render: row => row.fullName || '—'
+    render: row => row.fullName || '-'
   },
   {
     key: 'email',
-    label: 'Email',
+    label: 'users.email',
     type: 'text',
     sortable: true,
     sortType: 'string',
-    render: row => row.email || '—'
+    render: row => row.email || '-'
   },
   {
     key: 'userName',
-    label: 'Username',
+    label: 'users.userName',
     type: 'text',
     sortable: true,
     sortType: 'string',
-    render: row => row.userName || '—'
+    render: row => row.userName || '-'
   },
   {
     key: 'roles',
-    label: 'Role',
+    label: 'users.role',
     type: 'custom',
     template: roleTpl,
     sortable: true,
@@ -41,7 +41,7 @@ export const USERS_NAVIGATION_COLUMNS = (
   },
   {
     key: 'isActive',
-    label: 'Status',
+    label: 'users.status',
     type: 'custom',
     template: statusTpl,
     sortable: true,
@@ -49,7 +49,7 @@ export const USERS_NAVIGATION_COLUMNS = (
   },
   {
     key: 'actions',
-    label: 'Actions',
+    label: 'common.actions',
     type: 'custom',
     template: actionsTpl
   }

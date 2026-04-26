@@ -1,11 +1,9 @@
 <section
- *ngIf="connection.status$ | async as status"
-  class="card map-shell transition-all duration-300"
-  [ngClass]="{
-    'border-live-connected': status === 'connected',
-    'border-live-connecting': status === 'connecting',
-    'border-live-disconnected': status === 'disconnected'
-  }"
+[ngClass]="{
+  'border-live-connected': (connection.status$ | async) === 'connected',
+  'border-live-connecting': (connection.status$ | async) === 'connecting',
+  'border-live-disconnected': (connection.status$ | async) === 'disconnected'
+}"
 >
   <div class="map-toolbar">
     <div>

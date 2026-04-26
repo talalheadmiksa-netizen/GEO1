@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { CommonModule, DatePipe } from "@angular/common";
 import { Surveyor, SurveyorTypeEnum } from "../../models/domain.models";
 import {
   SharedTableComponent,
@@ -9,15 +9,17 @@ import { SURVEYORS_COLUMNS } from "./surveyors.column";
 import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 import { StateFacade } from "../../core/state.facade";
 import { SearchInputComponent } from "../../ui-system/search-input/search-input/search-input.component";
-import { getSurveyorTypeClass } from "../../shared/constants/surveyor-status.map";
+import { getSurveyorStatusText, getSurveyorTypeClass } from "../../shared/constants/surveyor-status.map";
 import { PagenationComponent } from "../../ui-system/pagenation/pagenation.component";
 import { ModelService } from "../../ui-system/model/model.service";
 import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor-details-modal.component";
+import { ExportService } from "../../core/export.service";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
+  providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
@@ -29,7 +31,60 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
           </span>
           <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
-        <div class="w-52">
+       <div class="flex items-center gap-2">
+  <button
+    (click)="exportCsv()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
+           text-emerald-600 bg-white 
+           border border-emerald-200 rounded-xl 
+           hover:bg-emerald-50 hover:border-emerald-300 
+           transition shadow-sm">
+
+    <!-- Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+    </svg>
+
+    CSV
+  </button>
+ 
+  <button
+    (click)="exportExcel()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
+           text-emerald-600 bg-white 
+           border border-emerald-200 rounded-xl 
+           hover:bg-emerald-50 hover:border-emerald-300 
+           transition shadow-sm">
+
+    <!-- Same Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+    </svg>
+
+    Excel
+  </button> 
+
+  <button
+  (click)="exportPdf()"
+  class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
+         text-emerald-600 bg-white 
+         border border-emerald-200 rounded-xl 
+         hover:bg-emerald-50 hover:border-emerald-300 
+         transition shadow-sm">
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+       fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+  </svg>
+
+  PDF
+</button>
+
           <app-search-input (search)="onSearch($event)"></app-search-input>
         </div>
       </div>
@@ -119,6 +174,7 @@ import { SurveyorDetailsModalComponent } from "./surveyor-details-modal/surveyor
   `,
 })
 export class SurveyorsTabComponent {
+  constructor(private exportService: ExportService, private datePipe: DatePipe) { }
   UIHelper = UIHelper;
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
@@ -181,6 +237,59 @@ export class SurveyorsTabComponent {
     );
   }
 
+exportPdf(): void {
+  const exportData = this._surveyors.map(x => ({
+    'Surveyor Name': x.name || '—',
+    'Status': getSurveyorStatusText(x.status),
+    'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
+    'Assigned Cases': x.assignedCaseCount ?? 0,
+    'City': x.cityNameEn || '—',
+    'Zone': x.zoneNameEn || '—',
+    'Sub Zone': x.subZoneNameEn || '—',
+    'Latitude': x.latitude,
+    'Longitude': x.longitude
+  }));
+
+  this.exportService.exportToPdf(
+    exportData,
+    'Surveyors-List',
+    'Surveyors List'
+  );
+}
+
+  exportExcel(): void {
+    const exportData = this._surveyors.map(x => ({
+      'Surveyor Name': x.name || '—',
+      'Status': getSurveyorStatusText(x.status),
+      'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
+      'Assigned Cases': x.assignedCaseCount ?? 0,
+      'City': x.cityNameEn || '—',
+      'Zone': x.zoneNameEn || '—',
+      'Sub Zone': x.subZoneNameEn || '—',
+      'Latitude': x.latitude,
+      'Longitude': x.longitude,
+      'Location': `https://www.google.com/maps?q=${x.latitude},${x.longitude}`
+
+    }));
+    this.exportService.exportToExcel(exportData, 'Surveyors-List');
+  }
+
+  exportCsv(): void {
+    const exportData = this._surveyors.map(x => ({
+      'Surveyor Name': x.name || '—',
+      'Status': getSurveyorStatusText(x.status),
+      'Vehicle Type': "",
+      'Assigned Cases': x.assignedCaseCount ?? 0,
+      'City': x.cityNameEn || '—',
+      'Zone': x.zoneNameEn || '—',
+      'Sub Zone': x.subZoneNameEn || '—',
+      'Latitude': x.latitude,
+      'Longitude': x.longitude,
+      'Location': `https://www.google.com/maps?q=${x.latitude},${x.longitude}`
+    }));
+
+    this.exportService.exportToCsv(exportData, 'Surveyors-List');
+  }
 
   public openSurveyorsDetails(row: Surveyor): void {
     this.modal.open({

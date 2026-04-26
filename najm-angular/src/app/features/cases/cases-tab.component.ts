@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { CaseItem } from '../../models/domain.models';
 import { SharedTableComponent, TableColumn } from '../../ui-system/shared-table.component';
 import { CASES_COLUMNS } from './cases.column';
@@ -9,11 +9,13 @@ import { PagenationComponent } from '../../ui-system/pagenation/pagenation.compo
 import { UIHelper } from '../../shared/ui-helpers/uiHelpers';
 import { ModelService } from '../../ui-system/model/model.service';
 import { CaseDetailsModalComponent } from './case-details-modal/case-details-modal.component';
+import { ExportService } from '../../core/export.service';
 
 @Component({
   selector: 'app-cases-tab',
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent],
+  providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
@@ -25,9 +27,65 @@ import { CaseDetailsModalComponent } from './case-details-modal/case-details-mod
           </span>
           <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
-        <div class="w-52">
-          <app-search-input (search)="onSearch($event)"></app-search-input>
-        </div>
+       <div class="flex items-center gap-2">
+
+  <button
+    (click)="exportCsv()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
+           text-emerald-600 bg-white 
+           border border-emerald-200 rounded-xl 
+           hover:bg-emerald-50 hover:border-emerald-300 
+           transition shadow-sm">
+
+    <!-- Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+    </svg>
+
+    CSV
+  </button>
+ 
+  <button
+    (click)="exportExcel()"
+    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
+           text-emerald-600 bg-white 
+           border border-emerald-200 rounded-xl 
+           hover:bg-emerald-50 hover:border-emerald-300 
+           transition shadow-sm">
+
+    <!-- Same Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+    </svg>
+
+    Excel
+  </button> 
+  <button
+  (click)="exportPdf()"
+  class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium 
+         text-emerald-600 bg-white 
+         border border-emerald-200 rounded-xl 
+         hover:bg-emerald-50 hover:border-emerald-300 
+         transition shadow-sm">
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
+       fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+  </svg>
+
+  PDF
+</button>
+  
+  <div class="w-52">
+    <app-search-input (search)="onSearch($event)"></app-search-input>
+  </div>
+
+</div>
       </div>
 
       <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
@@ -93,6 +151,9 @@ import { CaseDetailsModalComponent } from './case-details-modal/case-details-mod
   `,
 })
 export class CasesTabComponent implements OnInit {
+
+  constructor(private exportService: ExportService, private datePipe: DatePipe) { }
+
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
 
@@ -140,8 +201,74 @@ export class CasesTabComponent implements OnInit {
     );
   }
 
-  
+  exportPdf(): void {
+  const exportData = this._cases.map(x => ({
+    'Case Number': x.caseNumber,
+    'Case Status': this.UIHelper.getCaseStatusText(x.status),
+    'Case Type': this.getCaseTypeText(x.caseType),
+    'City': x.cityNameEn || '—',
+    'Zone': x.zoneNameEn || '—',
+    'Sub Zone': x.subZoneNameEn || '—',
+    'Assigned Surveyor': x.assignedSurveyorName || '—',
+    'ETA Minutes': x.etaMinutes ?? '—',
+    'Registered At': this.formatDate(x.registrationTimeUtc),
+    'Assigned At': this.formatDate(x.assignmentTimeUtc),
+    'Arrival At': this.formatDate(x.arrivalTimeUtc),
+    'Closed At': this.formatDate(x.closedTimeUtc)
+  }));
 
+  this.exportService.exportToPdf(
+    exportData,
+    'Cases-List',
+    'Cases List'
+  );
+}
+
+  exportExcel(): void {
+    const exportData = this._cases.map(x => ({
+      "Case Number": x.caseNumber,
+      "Case Status": this.UIHelper.getCaseStatusText(x.status),
+      "Case Type": this.getCaseTypeText(x.caseType),
+      "City": x.cityNameEn,
+      "Zone": x.zoneNameEn,
+      "Sub Zone": x.subZoneNameEn,
+      "Assigned Surveyor": x.assignedSurveyorName || '—',
+      "ETA Minutes": x.etaMinutes ?? '—',
+      "Registered At": this.formatDate(x.registrationTimeUtc),
+      "Assigned At": this.formatDate(x.assignmentTimeUtc),
+      "Arrival At": this.formatDate(x.arrivalTimeUtc),
+      "Closed At": this.formatDate(x.closedTimeUtc),
+      'Location': `https://www.google.com/maps?q=${x.latitude},${x.longitude}`
+    }));
+
+    this.exportService.exportToExcel(exportData, 'Cases-List');
+  }
+
+  exportCsv(): void {
+    const exportData = this._cases.map(x => ({
+      "Case Number": x.caseNumber,
+      "Case Status": this.UIHelper.getCaseStatusText(x.status),
+      "Case Type": this.getCaseTypeText(x.caseType),
+      "City": x.cityNameEn,
+      "Zone": x.zoneNameEn,
+      "Sub Zone": x.subZoneNameEn,
+      "Assigned Surveyor": x.assignedSurveyorName || '—',
+      "ETA Minutes": x.etaMinutes ?? '—',
+      "Registered At": this.formatDate(x.registrationTimeUtc),
+      "Assigned At": this.formatDate(x.assignmentTimeUtc),
+      "Arrival At": this.formatDate(x.arrivalTimeUtc),
+      "Closed At": this.formatDate(x.closedTimeUtc),
+      'Location': `https://www.google.com/maps?q=${x.latitude},${x.longitude}`
+    }));
+
+    this.exportService.exportToCsv(exportData, 'Cases-List');
+  }
+
+  formatDate(date?: string | null): string {
+    if (!date) return '—';
+
+    return this.datePipe.transform(date, 'dd MMM yyyy HH:mm') || '—';
+  }
   public getCaseTypeText(status: number): string {
     switch (status) {
       case 1:
@@ -171,7 +298,7 @@ export class CasesTabComponent implements OnInit {
     }
   }
 
- 
+
 
 
   onSearch(value: string): void {

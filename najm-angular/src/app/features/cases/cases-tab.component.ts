@@ -143,7 +143,7 @@ import { AuthService } from '../../core/auth.service';
       <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
     </button>
     <button
-      *ngIf="row.status === 1 || row.status === 2"
+      *ngIf="isAdmin() && (row.status === 1 || row.status === 2)"
       class="hover:opacity-75 transition-opacity"
       (click)="openAssignCase(row)"
       [title]="row.status === 2 ? ('map.reassign' | translate) : ('map.assign' | translate)">

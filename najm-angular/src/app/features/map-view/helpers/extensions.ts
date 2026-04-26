@@ -6,6 +6,7 @@ export function createRotatingMarkerClass() {
     private currentRotation = 0;
     private targetRotation = 0;
     private rotationFrame: number | null = null;
+    private visible = true;
 
     constructor(
       position: google.maps.LatLng,
@@ -31,6 +32,7 @@ export function createRotatingMarkerClass() {
       if (this.labelEl) {
         pane.appendChild(this.labelEl);
       }
+      this.applyVisibility();
     }
 
     override draw(): void {
@@ -70,6 +72,15 @@ export function createRotatingMarkerClass() {
       this.div.src = url;
     }
 
+    getVisible(): boolean {
+      return this.visible;
+    }
+
+    setVisible(visible: boolean): void {
+      this.visible = visible;
+      this.applyVisibility();
+    }
+
     setLabel(label: google.maps.MarkerLabel | null): void {
       if (!label) {
         this.labelEl?.remove();
@@ -93,6 +104,14 @@ export function createRotatingMarkerClass() {
       this.labelEl.style.position = "absolute";
       this.labelEl.style.pointerEvents = "none";
       this.draw();
+    }
+
+    private applyVisibility(): void {
+      const display = this.visible ? "" : "none";
+      this.div.style.display = display;
+      if (this.labelEl) {
+        this.labelEl.style.display = display;
+      }
     }
 
     setRotation(target: number): void {

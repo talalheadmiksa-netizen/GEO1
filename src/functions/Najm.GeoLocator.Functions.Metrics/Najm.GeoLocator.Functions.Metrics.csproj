@@ -24,4 +24,9 @@
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Configuration\Najm.GeoLocator.Shared.Configuration.csproj" />
     <ProjectReference Include="..\..\shared\Najm.GeoLocator.Shared.Logging\Najm.GeoLocator.Shared.Logging.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="local.settings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

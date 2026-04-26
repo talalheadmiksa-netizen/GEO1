@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, TemplateRef, ViewChild, inject, } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { MarkerClusterer, SuperClusterAlgorithm, type Cluster, type Renderer } from "@googlemaps/markerclusterer";
 import { CaseItem, CaseStatusEnum, CaseTypeEnum, LatLongCoordinate, Surveyor, SurveyorStatusEnum, } from "../../models/domain.models";
 import { GoogleMapsService } from "../../core/google-maps.service";
 import { SURVEYOR_ICON_PATH, SURVEYOR_STATUS_MAP, SurveyorIconKey, } from "../../shared/constants/surveyor-status.map";
@@ -122,9 +123,18 @@ statusBorderClassMap: Record<string, string> = {
     private directionsRenderer!: google.maps.DirectionsRenderer;
     private directionsService!: google.maps.DirectionsService;
     private readonly surveyorMarkers = new Map<string, SurveyorMarkerRef>();
+    private surveyorClusterProjection?: google.maps.OverlayView;
+    private surveyorClusterIdleListener?: google.maps.MapsEventListener;
+    private readonly surveyorClusterMarkers = new Map<string, google.maps.Marker>();
+    private readonly surveyorClusterMembers = new Map<string, string[]>();
+    private surveyorClusterRenderTimer: number | null = null;
+    private readonly SURVEYOR_CLUSTER_RENDER_DELAY_MS = 120;
+    private readonly SURVEYOR_CLUSTER_GRID_SIZE_PX = 72;
+    private readonly SURVEYOR_CLUSTER_MAX_ZOOM = 15;
     private RotatingMarkerClass?: ReturnType<typeof createRotatingMarkerClass>;
     private readonly routePaths = new Map<string, google.maps.LatLng[]>();
     private readonly caseMarkers = new Map<string, google.maps.Marker>();
+    private caseClusterer?: MarkerClusterer;
     private readonly lastRouteOrigin = new Map<string, { lat: number; lng: number }>();
     private mapClickListener?: google.maps.MapsEventListener;
     private TrackerClass?: CoordTrackerCtor;
@@ -163,6 +173,20 @@ statusBorderClassMap: Record<string, string> = {
     ngOnDestroy(): void {
         this.langSub?.unsubscribe();
         this.closePopup();
+        if (this.surveyorClusterRenderTimer !== null) {
+            window.clearTimeout(this.surveyorClusterRenderTimer);
+            this.surveyorClusterRenderTimer = null;
+        }
+        this.caseClusterer?.clearMarkers();
+        this.caseClusterer?.setMap(null);
+        this.caseClusterer = undefined;
+        this.caseMarkers.forEach(m => m.setMap(null));
+        this.caseMarkers.clear();
+        this.clearSurveyorClusterMarkers();
+        this.surveyorClusterProjection?.setMap(null);
+        this.surveyorClusterProjection = undefined;
+        this.surveyorClusterIdleListener?.remove();
+        this.surveyorClusterIdleListener = undefined;
         this.surveyorMarkers.forEach(m => m.setMap(null));
         this.surveyorMarkers.clear();
         this.routePaths.clear();
@@ -184,6 +208,11 @@ statusBorderClassMap: Record<string, string> = {
             zoom: 13,
             mapId: "najm-geolocator",
         });
+        this.surveyorClusterProjection = this.createSurveyorClusterProjection();
+        this.surveyorClusterProjection.setMap(this.map);
+        this.surveyorClusterIdleListener = this.map.addListener("idle", () =>
+            this.scheduleSurveyorClusterRender(true)
+        );
         this.directionsService = new google.maps.DirectionsService();
         this.directionsRenderer = new google.maps.DirectionsRenderer({
             map: this.map, // attach it to the map
@@ -208,7 +237,11 @@ statusBorderClassMap: Record<string, string> = {
         this.renderCases();
 
         this.buildSurveyorColumns();
-        this.langSub = this.ls.translations$.subscribe(() => this.buildSurveyorColumns());
+        this.langSub = this.ls.translations$.subscribe(() => {
+            this.buildSurveyorColumns();
+            this.caseClusterer?.render();
+            this.scheduleSurveyorClusterRender(true);
+        });
     }
 
     private buildSurveyorColumns(): void {
@@ -597,10 +630,233 @@ statusBorderClassMap: Record<string, string> = {
             return "—";
         }
     }
+    private readonly relaxedClusterClick = (_event: google.maps.MapMouseEvent, cluster: Cluster, map: google.maps.Map): void => {
+        const currentZoom = map.getZoom() ?? 13;
+        const maxNextZoom = Math.min(currentZoom + 2, 15);
+
+        if (cluster.bounds) {
+            google.maps.event.addListenerOnce(map, "idle", () => {
+                const zoom = map.getZoom();
+                if (zoom !== undefined && zoom > maxNextZoom) {
+                    map.setZoom(maxNextZoom);
+                }
+            });
+            map.fitBounds(cluster.bounds, 96);
+            return;
+        }
+
+        map.panTo(cluster.position);
+        map.setZoom(maxNextZoom);
+    };
+
+    private createSurveyorClusterProjection(): google.maps.OverlayView {
+        return new class extends google.maps.OverlayView {
+            override onAdd(): void { }
+            override draw(): void { }
+            override onRemove(): void { }
+        }();
+    }
+
+    private scheduleSurveyorClusterRender(immediate = false): void {
+        if (!this.map) return;
+
+        if (immediate) {
+            if (this.surveyorClusterRenderTimer !== null) {
+                window.clearTimeout(this.surveyorClusterRenderTimer);
+                this.surveyorClusterRenderTimer = null;
+            }
+            this.renderSurveyorClusters();
+            return;
+        }
+
+        if (this.surveyorClusterRenderTimer !== null) return;
+
+        this.surveyorClusterRenderTimer = window.setTimeout(() => {
+            this.surveyorClusterRenderTimer = null;
+            this.renderSurveyorClusters();
+        }, this.SURVEYOR_CLUSTER_RENDER_DELAY_MS);
+    }
+
+    private clearSurveyorClusterMarkers(): void {
+        this.surveyorClusterMarkers.forEach(marker => {
+            google.maps.event.clearInstanceListeners(marker);
+            marker.setMap(null);
+        });
+        this.surveyorClusterMarkers.clear();
+        this.surveyorClusterMembers.clear();
+        this.surveyorMarkers.forEach(marker => marker.setVisible(true));
+    }
+
+    private renderSurveyorClusters(): void {
+        if (!this.map) return;
+
+        const projection = this.surveyorClusterProjection?.getProjection();
+        const zoom = this.map.getZoom() ?? 13;
+
+        if (!projection || zoom >= this.SURVEYOR_CLUSTER_MAX_ZOOM) {
+            this.clearSurveyorClusterMarkers();
+            return;
+        }
+
+        const buckets = new Map<string, Array<{ id: string; position: google.maps.LatLng }>>();
+
+        this.surveyorMarkers.forEach((marker, id) => {
+            const point = projection.fromLatLngToDivPixel(marker.getPosition());
+            if (!point) return;
+
+            const key = `${Math.floor(point.x / this.SURVEYOR_CLUSTER_GRID_SIZE_PX)}:${Math.floor(point.y / this.SURVEYOR_CLUSTER_GRID_SIZE_PX)}`;
+            const bucket = buckets.get(key) ?? [];
+            bucket.push({ id, position: marker.getPosition() });
+            buckets.set(key, bucket);
+        });
+
+        const nextClusterKeys = new Set<string>();
+        const hiddenSurveyorIds = new Set<string>();
+
+        buckets.forEach(bucket => {
+            if (bucket.length <= 1) return;
+
+            const ids = bucket.map(item => item.id).sort();
+            const key = ids.join("|");
+            const position = this.averageLatLng(bucket.map(item => item.position));
+            nextClusterKeys.add(key);
+            ids.forEach(id => hiddenSurveyorIds.add(id));
+            this.upsertSurveyorClusterMarker(key, ids, position);
+        });
+
+        this.surveyorMarkers.forEach((marker, id) => {
+            marker.setVisible(!hiddenSurveyorIds.has(id));
+        });
+
+        for (const [key, marker] of this.surveyorClusterMarkers.entries()) {
+            if (!nextClusterKeys.has(key)) {
+                google.maps.event.clearInstanceListeners(marker);
+                marker.setMap(null);
+                this.surveyorClusterMarkers.delete(key);
+                this.surveyorClusterMembers.delete(key);
+            }
+        }
+    }
+
+    private averageLatLng(positions: google.maps.LatLng[]): google.maps.LatLng {
+        const totals = positions.reduce(
+            (acc, pos) => ({ lat: acc.lat + pos.lat(), lng: acc.lng + pos.lng() }),
+            { lat: 0, lng: 0 }
+        );
+
+        return new google.maps.LatLng(
+            totals.lat / positions.length,
+            totals.lng / positions.length
+        );
+    }
+
+    private upsertSurveyorClusterMarker(key: string, ids: string[], position: google.maps.LatLng): void {
+        if (!this.map) return;
+
+        const count = ids.length;
+        const title = `${count} ${this.ls.instant("nav.surveyors") || "Surveyors"}`;
+        let marker = this.surveyorClusterMarkers.get(key);
+        this.surveyorClusterMembers.set(key, ids);
+
+        if (!marker) {
+            marker = new google.maps.Marker({
+                map: this.map,
+                position,
+                icon: this.buildSurveyorClusterIcon(count),
+                title,
+                optimized: true,
+                zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count,
+            });
+            marker.addListener("click", () => this.zoomToSurveyorCluster(key));
+            this.surveyorClusterMarkers.set(key, marker);
+            return;
+        }
+
+        marker.setPosition(position);
+        marker.setIcon(this.buildSurveyorClusterIcon(count));
+        marker.setTitle(title);
+        marker.setZIndex(Number(google.maps.Marker.MAX_ZINDEX) + count);
+        if (!marker.getMap()) marker.setMap(this.map);
+    }
+
+    private buildSurveyorClusterIcon(count: number): google.maps.Icon {
+        const countText = count > 999 ? "999+" : String(count);
+        const surveyorsLabelText = this.ls.instant("nav.surveyors") || "Surveyors";
+        const surveyorsLabel = this.escapeSvgText(surveyorsLabelText);
+        const size = count > 999 ? 92 : count >= 100 ? 86 : 80;
+        const center = size / 2;
+        const countFontSize = count > 999 ? 16 : count >= 100 ? 18 : 21;
+        const labelFontSize = surveyorsLabel.length > 9 ? 8 : 9;
+        const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                <defs>
+                    <radialGradient id="surveyorClusterBody" cx="31%" cy="24%" r="78%">
+                        <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+                        <stop offset="0.28" stop-color="#38bdf8" stop-opacity="0.88"/>
+                        <stop offset="1" stop-color="#166534" stop-opacity="0.94"/>
+                    </radialGradient>
+                    <linearGradient id="surveyorClusterGlass" x1="0" y1="0" x2="0" y2="${size}">
+                        <stop offset="0" stop-color="#ffffff" stop-opacity="0.46"/>
+                        <stop offset="0.58" stop-color="#ffffff" stop-opacity="0"/>
+                    </linearGradient>
+                    <filter id="surveyorClusterGlow" x="-70%" y="-70%" width="240%" height="240%">
+                        <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#22c55e" flood-opacity="0.7"/>
+                        <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#064e3b" flood-opacity="0.22"/>
+                    </filter>
+                    <clipPath id="surveyorClusterClip">
+                        <circle cx="${center}" cy="${center}" r="${center - 10}"/>
+                    </clipPath>
+                </defs>
+                <circle cx="${center}" cy="${center}" r="${center - 5}" fill="#22c55e" opacity="0.18"/>
+                <circle cx="${center}" cy="${center}" r="${center - 10}" fill="url(#surveyorClusterBody)" filter="url(#surveyorClusterGlow)"/>
+                <circle cx="${center}" cy="${center}" r="${center - 10}" fill="none" stroke="#dcfce7" stroke-opacity="0.82" stroke-width="1.5"/>
+                <g clip-path="url(#surveyorClusterClip)">
+                    <ellipse cx="${center - 10}" cy="${center - 17}" rx="${center - 14}" ry="16" fill="url(#surveyorClusterGlass)"/>
+                    <path d="M 12 ${center + 8} C 25 ${center + 17} ${size - 25} ${center + 17} ${size - 12} ${center + 8} V ${size} H 12 Z" fill="#dcfce7" fill-opacity="0.17"/>
+                </g>
+                <circle cx="${center}" cy="${center}" r="${center - 18}" fill="#052e16" opacity="0.13"/>
+                <path d="M ${center - 9} ${center - 17} H ${center + 9} M ${center - 6} ${center - 20} L ${center - 9} ${center - 17} L ${center - 6} ${center - 14} M ${center + 6} ${center - 20} L ${center + 9} ${center - 17} L ${center + 6} ${center - 14}" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="${center}" y="${center + 3}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${countFontSize}" font-weight="800" fill="#ffffff">${countText}</text>
+                <text x="${center}" y="${center + 20}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${labelFontSize}" font-weight="800" fill="#dcfce7">${surveyorsLabel}</text>
+            </svg>
+        `;
+
+        return {
+            url: this.svgDataUrl(svg),
+            scaledSize: new google.maps.Size(size, size),
+            anchor: new google.maps.Point(center, center),
+        };
+    }
+
+    private zoomToSurveyorCluster(key: string): void {
+        if (!this.map) return;
+
+        const ids = this.surveyorClusterMembers.get(key) ?? [];
+        const bounds = new google.maps.LatLngBounds();
+        ids.forEach(id => {
+            const marker = this.surveyorMarkers.get(id);
+            if (marker) bounds.extend(marker.getPosition());
+        });
+
+        if (bounds.isEmpty()) return;
+
+        const currentZoom = this.map.getZoom() ?? 13;
+        const maxNextZoom = Math.min(currentZoom + 2, this.SURVEYOR_CLUSTER_MAX_ZOOM);
+        google.maps.event.addListenerOnce(this.map, "idle", () => {
+            const zoom = this.map?.getZoom();
+            if (zoom !== undefined && zoom > maxNextZoom) {
+                this.map?.setZoom(maxNextZoom);
+            }
+        });
+        this.map.fitBounds(bounds, 96);
+    }
+
     private async renderSurveyors(): Promise<void> {
         if (!this.map) return;
 
         const incoming = new Map(this._surveyors.map(s => [s.id, s]));
+        let clusterChanged = false;
+        let clusterPositionChanged = false;
 
         // 1. Remove missing surveyors
         for (const [id, marker] of this.surveyorMarkers.entries()) {
@@ -608,6 +864,7 @@ statusBorderClassMap: Record<string, string> = {
                 marker.setMap(null);
                 this.surveyorMarkers.delete(id);
                 this.removeRoute(id);
+                clusterChanged = true;
             }
         }
 
@@ -633,10 +890,12 @@ statusBorderClassMap: Record<string, string> = {
                 );
                 marker.setLabel(label);
                 this.surveyorMarkers.set(s.id, marker);
+                clusterChanged = true;
             } else {
                 const current = marker.getPosition();
                 if (current.lat() !== s.latitude || current.lng() !== s.longitude) {
                     marker.setPosition(newPos);
+                    clusterPositionChanged = true;
                 }
                 marker.setIconUrl(iconUrl);
                 marker.setLabel(label);
@@ -658,6 +917,12 @@ statusBorderClassMap: Record<string, string> = {
                 this.activeTracker.updateLatLng(newPos);
                 this.selectedSurveyor = s;
             }
+        }
+
+        if (clusterChanged) {
+            this.scheduleSurveyorClusterRender(true);
+        } else if (clusterPositionChanged) {
+            this.scheduleSurveyorClusterRender();
         }
     }
     private lastPositions = new Map<string, google.maps.LatLng>();
@@ -690,6 +955,92 @@ statusBorderClassMap: Record<string, string> = {
         }
         return this.caseIconCache.get(key)!;
     }
+
+    private ensureCaseClusterer(): MarkerClusterer | undefined {
+        if (!this.map) return undefined;
+
+        if (!this.caseClusterer) {
+            this.caseClusterer = new MarkerClusterer({
+                map: this.map,
+                algorithm: new SuperClusterAlgorithm({
+                    maxZoom: 15,
+                    radius: 70,
+                }),
+                renderer: this.caseClusterRenderer,
+                onClusterClick: this.relaxedClusterClick,
+            });
+        }
+
+        return this.caseClusterer;
+    }
+
+    private svgDataUrl(svg: string): string {
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    private escapeSvgText(text: string): string {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    private readonly caseClusterRenderer: Renderer = {
+        render: ({ count, position }) => {
+            const countText = count > 999 ? "999+" : String(count);
+            const casesLabelText = this.ls.instant("nav.cases") || "Cases";
+            const casesLabel = this.escapeSvgText(casesLabelText);
+            const size = count > 999 ? 88 : count >= 100 ? 82 : 76;
+            const center = size / 2;
+            const countFontSize = count > 999 ? 16 : count >= 100 ? 18 : 21;
+            const labelFontSize = casesLabel.length > 7 ? 9 : 10;
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                    <defs>
+                        <radialGradient id="caseClusterBody" cx="30%" cy="22%" r="80%">
+                            <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+                            <stop offset="0.26" stop-color="#86efac" stop-opacity="0.92"/>
+                            <stop offset="1" stop-color="#15803d" stop-opacity="0.94"/>
+                        </radialGradient>
+                        <linearGradient id="caseClusterGlass" x1="0" y1="0" x2="0" y2="${size}">
+                            <stop offset="0" stop-color="#ffffff" stop-opacity="0.48"/>
+                            <stop offset="0.56" stop-color="#ffffff" stop-opacity="0"/>
+                        </linearGradient>
+                        <filter id="caseClusterGlow" x="-70%" y="-70%" width="240%" height="240%">
+                            <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#22c55e" flood-opacity="0.74"/>
+                            <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#064e3b" flood-opacity="0.22"/>
+                        </filter>
+                        <clipPath id="caseClusterClip">
+                            <circle cx="${center}" cy="${center}" r="${center - 10}"/>
+                        </clipPath>
+                    </defs>
+                    <circle cx="${center}" cy="${center}" r="${center - 5}" fill="#22c55e" opacity="0.2"/>
+                    <circle cx="${center}" cy="${center}" r="${center - 10}" fill="url(#caseClusterBody)" filter="url(#caseClusterGlow)"/>
+                    <circle cx="${center}" cy="${center}" r="${center - 10}" fill="none" stroke="#bbf7d0" stroke-opacity="0.86" stroke-width="1.5"/>
+                    <g clip-path="url(#caseClusterClip)">
+                        <ellipse cx="${center - 9}" cy="${center - 16}" rx="${center - 14}" ry="15" fill="url(#caseClusterGlass)"/>
+                        <path d="M 11 ${center + 7} C 24 ${center + 16} ${size - 24} ${center + 16} ${size - 11} ${center + 7} V ${size} H 11 Z" fill="#bbf7d0" fill-opacity="0.18"/>
+                    </g>
+                    <circle cx="${center}" cy="${center}" r="${center - 18}" fill="#052e16" opacity="0.12"/>
+                    <circle cx="${center - 18}" cy="${center - 18}" r="3" fill="#dcfce7" fill-opacity="0.9"/>
+                    <text x="${center}" y="${center + 3}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${countFontSize}" font-weight="800" fill="#ffffff">${countText}</text>
+                    <text x="${center}" y="${center + 20}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${labelFontSize}" font-weight="800" fill="#dcfce7">${casesLabel}</text>
+                </svg>
+            `;
+
+            return new google.maps.Marker({
+                position,
+                icon: {
+                    url: this.svgDataUrl(svg),
+                    scaledSize: new google.maps.Size(size, size),
+                    anchor: new google.maps.Point(center, center),
+                },
+                title: `${count} ${casesLabelText}`,
+                zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count,
+            });
+        },
+    };
     private iconCache = new Map<string, google.maps.Icon>();
 
     getCachedIcon(vehicleType: number, status: number): google.maps.Icon {
@@ -720,11 +1071,13 @@ statusBorderClassMap: Record<string, string> = {
     private renderCases(): void {
         if (!this.map) return;
 
+        const clusterer = this.ensureCaseClusterer();
         const incoming = new Map(this._cases.map(c => [c.id, c]));
 
         // 1. Remove missing cases
         for (const [id, marker] of this.caseMarkers.entries()) {
             if (!incoming.has(id)) {
+                clusterer?.removeMarker(marker, true);
                 marker.setMap(null);
                 this.caseMarkers.delete(id);
             }
@@ -738,7 +1091,6 @@ statusBorderClassMap: Record<string, string> = {
 
             if (!marker) {
                 marker = new google.maps.Marker({
-                    map: this.map,
                     title: c.caseNumber,
                     position: newPos,
                     icon: this.getCaseIcon(c.caseType, c.status),
@@ -754,6 +1106,7 @@ statusBorderClassMap: Record<string, string> = {
                 );
 
                 this.caseMarkers.set(c.id, marker);
+                clusterer?.addMarker(marker, true);
 
             } else {
                 // ✅ UPDATE only (no new listeners)
@@ -768,6 +1121,8 @@ statusBorderClassMap: Record<string, string> = {
                 this.caseFields = this.buildCaseFields(c);
             }
         }
+
+        clusterer?.render();
     }
 
     getSurveyorStatus(status: number): string {
@@ -888,7 +1243,4 @@ statusBorderClassMap: Record<string, string> = {
     trackByCaseNumber(index: number, item: any): string {
         return item.caseNumber;
     }
-
-  
 }
- 

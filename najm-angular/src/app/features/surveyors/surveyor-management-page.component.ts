@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { LocationOption, SurveyorTypeEnum } from '../../models/domain.models';
+import { LocationOption, SurveyorStatusEnum, SurveyorTypeEnum } from '../../models/domain.models';
 import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
 import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
 import { GeoService } from '../../data-access/services/geo.service';
@@ -227,7 +227,7 @@ export class SurveyorManagementPageComponent implements OnInit {
 
   model = {
     name: '',
-    status: 1,
+    status: SurveyorStatusEnum.Active,
     vehicleType: SurveyorTypeEnum.Car,
     cityId: 0,
     zoneId: 0,
@@ -245,7 +245,7 @@ export class SurveyorManagementPageComponent implements OnInit {
         const details = await firstValueFrom(this.api.GetSurveyorDetails(this.data!.id!));
         this.model = {
           name: details.name ?? '',
-          status: details.status ?? 1,
+          status: details.status ?? SurveyorStatusEnum.Active,
           vehicleType: details.vehicleType ?? SurveyorTypeEnum.Car,
           cityId: details.cityId ?? 0,
           zoneId: details.zoneId ?? 0,

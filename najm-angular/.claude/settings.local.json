@@ -8,7 +8,10 @@
       "Bash(npx ng *)",
       "Bash(grep -E \"\\\\.\\(ts|html\\)$\")",
       "Bash(node -e \"const tw = require\\('tailwindcss/package.json'\\); console.log\\(tw.version\\)\")",
-      "Bash(xargs ls *)"
+      "Bash(xargs ls *)",
+      "Bash(grep -i \"\\\\.ts$\")",
+      "Bash(python3 *)",
+      "mcp__ide__getDiagnostics"
     ]
   }
 }

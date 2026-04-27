@@ -25,8 +25,10 @@ type CoordTrackerCtor = new (pos: google.maps.LatLng, zone: NgZone, cb: (x: numb
 
 type SurveyorMoveState = {
     marker: SurveyorMarkerRef;
+    start: google.maps.LatLng;
     target: google.maps.LatLng;
-    lastFrameTime: number;
+    startTime: number;
+    durationMs: number;
     currentRotation: number;
     targetRotation: number;
 };
@@ -149,11 +151,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     // One shared requestAnimationFrame loop is much lighter than one timer per marker.
     private readonly surveyorMoveStates = new Map<string, SurveyorMoveState>();
     private surveyorMoveRaf: number | null = null;
-    private readonly SURVEYOR_MIN_MOVE_METERS = 0.6;
-    private readonly SURVEYOR_STOP_DISTANCE_METERS = 0.25;
+    private readonly SURVEYOR_MIN_MOVE_METERS = 0.25;
     private readonly SURVEYOR_TELEPORT_DISTANCE_METERS = 2500;
-    private readonly SURVEYOR_POSITION_SMOOTHING = 3.8;
-    private readonly SURVEYOR_ROTATION_SMOOTHING = 5.5;
+    private readonly SURVEYOR_MOVE_MIN_DURATION_MS = 1400;
+    private readonly SURVEYOR_MOVE_MAX_DURATION_MS = 3200;
+    private readonly SURVEYOR_MOVE_MS_PER_METER = 75;
+    private readonly SURVEYOR_ROTATION_SMOOTHING = 10;
     private RotatingMarkerClass?: ReturnType<typeof createRotatingMarkerClass>;
     private readonly routePaths = new Map<string, google.maps.LatLng[]>();
     private readonly caseMarkers = new Map<string, google.maps.Marker>();
@@ -975,15 +978,22 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         marker: SurveyorMarkerRef,
         target: google.maps.LatLng,
     ): void {
-        const currentPos = marker.getPosition();
+        const start = marker.getPosition();
         const existing = this.surveyorMoveStates.get(surveyorId);
-        const currentRotation = existing?.currentRotation ?? this.getCurrentSurveyorRotation(surveyorId, currentPos, target);
-        const targetRotation = this.getBearingFromLatLng(currentPos, target);
+        const distance = google.maps.geometry.spherical.computeDistanceBetween(start, target);
+        const durationMs = this.getSurveyorMoveDuration(distance);
+        const routeBearing = this.getSurveyorBearing(surveyorId, start);
+        const targetRotation = routeBearing ?? this.getBearingFromLatLng(start, target);
+        const currentRotation = existing?.currentRotation ?? this.getCurrentSurveyorRotation(surveyorId, start, target);
 
+        // Always restart from the marker's current visual position. This removes
+        // GPS-update snapping and keeps the marker moving smoothly between live points.
         this.surveyorMoveStates.set(surveyorId, {
             marker,
+            start,
             target,
-            lastFrameTime: performance.now(),
+            startTime: performance.now(),
+            durationMs,
             currentRotation,
             targetRotation,
         });
@@ -1005,27 +1015,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         if (this.surveyorMoveStates.size === 0) return;
 
         for (const [id, state] of this.surveyorMoveStates.entries()) {
-            const current = state.marker.getPosition();
-            const distance = google.maps.geometry.spherical.computeDistanceBetween(current, state.target);
+            const progress = Math.min(1, Math.max(0, (now - state.startTime) / state.durationMs));
+            const nextPos = google.maps.geometry.spherical.interpolate(state.start, state.target, progress);
 
-            if (distance <= this.SURVEYOR_STOP_DISTANCE_METERS) {
-                state.marker.setPosition(state.target);
-                state.marker.setRotation(state.targetRotation);
-                this.surveyorMoveStates.delete(id);
-
-                if (this.activeMarkerId === id && this.activeTracker) {
-                    this.activeTracker.updateLatLng(state.target);
-                }
-                continue;
-            }
-
-            const dtSeconds = Math.min(0.08, Math.max(0.001, (now - state.lastFrameTime) / 1000));
-            state.lastFrameTime = now;
-
-            const positionAlpha = 1 - Math.exp(-this.SURVEYOR_POSITION_SMOOTHING * dtSeconds);
-            const rotationAlpha = 1 - Math.exp(-this.SURVEYOR_ROTATION_SMOOTHING * dtSeconds);
-
-            const nextPos = google.maps.geometry.spherical.interpolate(current, state.target, positionAlpha);
+            // Rotation is eased, but position is linear. Linear position prevents the
+            // visible slow-down/stop effect that happens with exponential smoothing.
+            const rotationDtSeconds = 1 / 60;
+            const rotationAlpha = 1 - Math.exp(-this.SURVEYOR_ROTATION_SMOOTHING * rotationDtSeconds);
             const nextRotation = this.interpolateAngle(state.currentRotation, state.targetRotation, rotationAlpha);
 
             state.marker.setPosition(nextPos);
@@ -1034,6 +1030,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
             if (this.activeMarkerId === id && this.activeTracker) {
                 this.activeTracker.updateLatLng(nextPos);
+            }
+
+            if (progress >= 1) {
+                state.marker.setPosition(state.target);
+                state.marker.setRotation(state.targetRotation);
+                this.surveyorMoveStates.delete(id);
+
+                if (this.activeMarkerId === id && this.activeTracker) {
+                    this.activeTracker.updateLatLng(state.target);
+                }
             }
         }
 
@@ -1047,6 +1053,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             window.cancelAnimationFrame(this.surveyorMoveRaf);
             this.surveyorMoveRaf = null;
         }
+    }
+
+    private getSurveyorMoveDuration(distanceMeters: number): number {
+        return Math.min(
+            this.SURVEYOR_MOVE_MAX_DURATION_MS,
+            Math.max(
+                this.SURVEYOR_MOVE_MIN_DURATION_MS,
+                distanceMeters * this.SURVEYOR_MOVE_MS_PER_METER
+            )
+        );
     }
 
     private getCurrentSurveyorRotation(

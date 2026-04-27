@@ -106,6 +106,7 @@ builder.Services.AddScoped<ISurveyorMapService, SurveyorMapService>();
 builder.Services.AddScoped<ICaseMapService, CaseMapService>();
 builder.Services.AddScoped<ICaseSyncService, CaseSyncService>();
 builder.Services.AddScoped<ISurveyorSyncService, SurveyorSyncService>();
+builder.Services.AddScoped<IAuditTrailService, AuditTrailService>();
 builder.Services.AddSingleton<DashboardMetricsCalculator>();
 
 builder.Services.Configure<SyncSettingsOptions>(
@@ -148,6 +149,7 @@ app.MapTestEndpoints();
 app.MapDashboardEndpoints();
 app.MapMapEndpoints();
 app.MapLookupLocationEndpoints();
+app.MapAuditTrailEndpoints();
 app.MapHub<GeoLocator>("/hubs/geolocator");
 await DbSeeder.SeedIdentityAsync(app.Services);
 app.Run();

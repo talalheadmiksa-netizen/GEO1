@@ -45,6 +45,7 @@ import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-he
               [pageSize]="pageSize"
               [clickableName]="false"
               [showMapAction]="false"
+              [highlightQuery]="searchQuery"
               (emitSearch)="onSearch($event)"
               (pageChangEmitter)="onPageChange($event)"
               (pageSizeChange)="onPageSizeChange($event)"

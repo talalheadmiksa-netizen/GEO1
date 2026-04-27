@@ -18,11 +18,12 @@ import { ExportService } from "../../core/export.service";
 import { TranslatePipe } from "../../shared/pipes/translate.pipe";
 import { LanguageService } from "../../core/language.service";
 import { AuthService } from "../../core/auth.service";
+import { HighlightTextPipe } from "../../shared/pipes/highlight-text.pipe";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
@@ -90,7 +91,8 @@ import { AuthService } from "../../core/auth.service";
         <app-shared-table
           [data]="displayedSurveyors"
           [columns]="columns"
-          [loading]="loading">
+          [loading]="loading"
+          [highlightQuery]="highlightQuery">
         </app-shared-table>
       </div>
 
@@ -107,10 +109,10 @@ import { AuthService } from "../../core/auth.service";
 
     </div>
 
-    <ng-template #statusTpl let-row>
+    <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
       <div class="flex items-center gap-2">
-        <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveryStatusClasses(row.status)">
-          {{ getSurveyorStatusText(row.status) }}
+        <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveryStatusClasses(row.status)"
+           [innerHTML]="getSurveyorStatusText(row.status) | highlightText: highlightQuery">
         </p>
       </div>
     </ng-template>
@@ -147,9 +149,9 @@ import { AuthService } from "../../core/auth.service";
       </div>
     </ng-template>
 
-    <ng-template #vehicleType let-row>
-  <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)">
-    {{ getVehicleTypeText(row.vehicleType) }}
+    <ng-template #vehicleType let-row let-highlightQuery="highlightQuery">
+  <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)"
+        [innerHTML]="getVehicleTypeText(row.vehicleType) | highlightText: highlightQuery">
   </span>
 </ng-template>
   `,
@@ -188,6 +190,7 @@ export class SurveyorsTabComponent {
   @Input() clickableName = true;
   @Input() showMapAction = true;
   @Input() infiniteScroll = false;
+  @Input() highlightQuery = '';
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();

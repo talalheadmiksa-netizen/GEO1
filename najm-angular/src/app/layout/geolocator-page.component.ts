@@ -195,6 +195,7 @@ import { AppPageHeaderComponent } from './app-page-header/app-page-header.compon
                 [totalCount]="(state.cases$ | async)?.length ?? 0"
                 [showPagination]="false"
                 [infiniteScroll]="true"
+                [highlightQuery]="dashboardSearchQuery"
                 (emitSearch)="onCasesSearch($event)"
                 (refresh)="state.applyFilters()" />
             </div>
@@ -206,6 +207,7 @@ import { AppPageHeaderComponent } from './app-page-header/app-page-header.compon
                 [totalCount]="(state.surveyors$ | async)?.length ?? 0"
                 [showPagination]="false"
                 [infiniteScroll]="true"
+                [highlightQuery]="dashboardSearchQuery"
                 (emitSearch)="onSurveyorsSearch($event)"
                 (refresh)="state.applyFilters()" />
             </div>

@@ -16,11 +16,12 @@ import { LanguageService } from '../../core/language.service';
 import { AssignStatus } from '../../shared/constants/case-status.map';
 import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/available-surveyors.component';
 import { AuthService } from '../../core/auth.service';
+import { HighlightTextPipe } from '../../shared/pipes/highlight-text.pipe';
 
 @Component({
   selector: 'app-cases-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
@@ -92,7 +93,8 @@ import { AuthService } from '../../core/auth.service';
         <app-shared-table
           [data]="displayedCases"
           [columns]="columns"
-          [loading]="loading">
+          [loading]="loading"
+          [highlightQuery]="highlightQuery">
         </app-shared-table>
       </div>
 
@@ -109,21 +111,21 @@ import { AuthService } from '../../core/auth.service';
 
     </div>
 
-    <ng-template #statusTpl let-row>
+    <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
-    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getCaseStatusClasses(row.status)">
-      {{ getCaseStatusText(row.status) }}
+    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getCaseStatusClasses(row.status)"
+       [innerHTML]="getCaseStatusText(row.status) | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>
 
 
-  <ng-template #typeTpl let-row>
+  <ng-template #typeTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
     <p
       class="px-2 py-1 rounded-full text-xs"
-      ngClass="{{getCaseStatusClasses(row.caseType)}}">
-      {{ getCaseTypeText(row.caseType)}}
+      ngClass="{{getCaseStatusClasses(row.caseType)}}"
+      [innerHTML]="getCaseTypeText(row.caseType) | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>
@@ -187,6 +189,7 @@ export class CasesTabComponent implements OnInit {
   @Input() showPagination = true;
   @Input() clickableCaseNumber = true;
   @Input() infiniteScroll = false;
+  @Input() highlightQuery = '';
   UIHelper = UIHelper;
 
   @Output() emitSearch = new EventEmitter<string>();

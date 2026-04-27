@@ -8,11 +8,12 @@ import { ExportService } from '../../core/export.service';
 import { USERS_NAVIGATION_COLUMNS } from './users-navigation.columns';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LanguageService } from '../../core/language.service';
+import { HighlightTextPipe } from '../../shared/pipes/highlight-text.pipe';
 
 @Component({
   selector: 'app-users-navigation-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
@@ -76,7 +77,8 @@ import { LanguageService } from '../../core/language.service';
         <app-shared-table
           [data]="users"
           [columns]="columns"
-          [loading]="loading">
+          [loading]="loading"
+          [highlightQuery]="highlightQuery">
         </app-shared-table>
       </div>
 
@@ -92,17 +94,17 @@ import { LanguageService } from '../../core/language.service';
       </div>
     </div>
 
-    <ng-template #roleTpl let-row>
-      <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-        {{ getRoleText(row) }}
+    <ng-template #roleTpl let-row let-highlightQuery="highlightQuery">
+      <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"
+            [innerHTML]="getRoleText(row) | highlightText: highlightQuery">
       </span>
     </ng-template>
 
-    <ng-template #statusTpl let-row>
+    <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
       <span
         class="px-2 py-1 rounded-full text-xs font-semibold"
-        [ngClass]="row.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'">
-        {{ (row.isActive ? 'users.statusActive' : 'users.statusInactive') | translate }}
+        [ngClass]="row.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'"
+        [innerHTML]="(row.isActive ? 'users.statusActive' : 'users.statusInactive') | translate | highlightText: highlightQuery">
       </span>
     </ng-template>
 
@@ -162,6 +164,7 @@ export class UsersNavigationTabComponent implements OnInit {
   @Input() pageSize = 10;
   @Input() canManageUsers = false;
   @Input() currentUserId: string | null = null;
+  @Input() highlightQuery = '';
 
   @Output() create = new EventEmitter<void>();
   @Output() edit = new EventEmitter<UserItem>();

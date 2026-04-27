@@ -61,6 +61,7 @@ import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-he
               [pageSize]="pageSize"
               [canManageUsers]="canManageUsers"
               [currentUserId]="currentUserId"
+              [highlightQuery]="searchQuery"
               (emitSearch)="onSearch($event)"
               (pageChange)="onPageChange($event)"
               (pageSizeChange)="onPageSizeChange($event)"

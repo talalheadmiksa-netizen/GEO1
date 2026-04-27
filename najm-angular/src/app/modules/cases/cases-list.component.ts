@@ -44,6 +44,7 @@ import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-he
               [totalCount]="totalCount"
               [pageSize]="pageSize"
               [clickableCaseNumber]="false"
+              [highlightQuery]="searchQuery"
               (emitSearch)="onSearch($event)"
               (pageChange)="onPageChange($event)"
               (pageSizeChange)="onPageSizeChange($event)"

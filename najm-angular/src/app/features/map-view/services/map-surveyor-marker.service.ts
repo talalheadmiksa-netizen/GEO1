@@ -49,6 +49,7 @@ type SurveyorMoveState = {
     start: google.maps.LatLng;
     target: google.maps.LatLng;
     startTime: number;
+    lastFrameTime: number;
     durationMs: number;
     currentRotation: number;
     targetRotation: number;
@@ -86,6 +87,7 @@ export class MapSurveyorMarkerService {
     private readonly surveyorMoveMaxDurationMs = 3200;
     private readonly surveyorMoveMsPerMeter = 75;
     private readonly surveyorRotationSmoothing = 10;
+    private readonly surveyorRotationMinMoveMeters = 1.5;
 
     init(map: google.maps.Map, options: SurveyorMarkerServiceOptions): void {
         this.map = map;
@@ -432,18 +434,22 @@ export class MapSurveyorMarkerService {
         const existing = this.moveStates.get(surveyorId);
         const distance = google.maps.geometry.spherical.computeDistanceBetween(start, target);
         const durationMs = this.getSurveyorMoveDuration(distance);
-        const routeBearing = this.options?.getRouteBearing(surveyorId, start) ?? null;
-        const targetRotation = routeBearing ?? bearingFromLatLng(start, target);
         const currentRotation =
             existing?.currentRotation ??
             this.markerRotations.get(surveyorId) ??
-            targetRotation;
+            this.options?.getRouteBearing(surveyorId, start) ??
+            bearingFromLatLng(start, target);
+        const targetRotation = distance >= this.surveyorRotationMinMoveMeters
+            ? bearingFromLatLng(start, target)
+            : currentRotation;
+        const now = performance.now();
 
         this.moveStates.set(surveyorId, {
             marker,
             start,
             target,
-            startTime: performance.now(),
+            startTime: now,
+            lastFrameTime: now,
             durationMs,
             currentRotation,
             targetRotation,
@@ -479,8 +485,12 @@ export class MapSurveyorMarkerService {
                 state.target,
                 progress,
             );
+            const frameSeconds = Math.min(
+                0.1,
+                Math.max(0, (now - state.lastFrameTime) / 1000),
+            );
             const rotationAlpha =
-                1 - Math.exp(-this.surveyorRotationSmoothing * (1 / 60));
+                1 - Math.exp(-this.surveyorRotationSmoothing * frameSeconds);
             const nextRotation = interpolateAngle(
                 state.currentRotation,
                 state.targetRotation,
@@ -490,6 +500,7 @@ export class MapSurveyorMarkerService {
             state.marker.setPosition(nextPosition);
             state.marker.setRotation(nextRotation);
             state.currentRotation = nextRotation;
+            state.lastFrameTime = now;
             this.markerRotations.set(id, nextRotation);
             this.emitActivePositionUpdate(id, nextPosition);
 

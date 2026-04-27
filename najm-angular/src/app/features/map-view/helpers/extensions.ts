@@ -4,6 +4,7 @@ export function createRotatingMarkerClass() {
     private labelEl: HTMLDivElement | null = null;
     private position: google.maps.LatLng;
     private currentRotation = 0;
+    private renderedRotation = 0;
     private visible = true;
     private lastPixelX: number | null = null;
     private lastPixelY: number | null = null;
@@ -24,6 +25,8 @@ export function createRotatingMarkerClass() {
       this.div.style.width = `${size}px`;
       this.div.style.height = `${size}px`;
       this.div.style.transformOrigin = "center center";
+      this.div.style.transition = "transform 120ms linear";
+      this.div.style.willChange = "transform";
       this.div.style.cursor = "pointer";
       this.div.draggable = false;
     }
@@ -152,12 +155,16 @@ export function createRotatingMarkerClass() {
     }
 
     setRotation(target: number): void {
-      if (Math.abs(target - this.currentRotation) < 0.2) {
+      const normalizedTarget = normalizeDegrees(target);
+      const delta = shortestAngleDelta(this.currentRotation, normalizedTarget);
+
+      if (Math.abs(delta) < 0.2) {
         return;
       }
 
-      this.currentRotation = target;
-      this.div.style.transform = `rotate(${target}deg)`;
+      this.currentRotation = normalizedTarget;
+      this.renderedRotation += delta;
+      this.div.style.transform = `rotate(${this.renderedRotation}deg)`;
     }
 
     addClickListener(handler: () => void): void {
@@ -176,4 +183,12 @@ export function createRotatingMarkerClass() {
       }
     }
   };
+}
+
+function normalizeDegrees(value: number): number {
+  return ((value % 360) + 360) % 360;
+}
+
+function shortestAngleDelta(from: number, to: number): number {
+  return ((to - from + 540) % 360) - 180;
 }

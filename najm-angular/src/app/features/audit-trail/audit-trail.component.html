@@ -17,12 +17,7 @@
         <div class="grid grid-cols-12 gap-4 items-end">
 
           <div class="col-span-12 md:col-span-2">
-            <!-- <label class="text-xs font-bold text-slate-500">Entity Type</label>
-            <select [(ngModel)]="entityType"
-              class="mt-1 w-full h-11 rounded-xl border px-3 focus:ring-2 focus:ring-blue-500">
-              <option value="Surveyor">Surveyor</option>
-              <option value="Case">Case</option>
-            </select> -->
+          
 
              <app-custom-select
             [(ngModel)]="entityType"
@@ -32,8 +27,19 @@
             [placeholder]="ls.instant('filter.allTypes')">
           </app-custom-select>
           </div>
+ <div class="col-span-12 md:col-span-2">
+          
 
-          <div class="col-span-12 md:col-span-4">
+             <app-custom-select
+            [(ngModel)]="selectedEventType"
+            [options]="eventTypes || []"
+            labelKey="name"
+            valueKey="value"
+            [placeholder]="ls.instant('filter.allTypes')">
+          </app-custom-select>
+          </div>
+
+          <div class="col-span-12 md:col-span-2">
             <label class="text-xs font-bold text-slate-500">Entity ID</label>
             <input [(ngModel)]="entityId"
               class="mt-1 w-full h-11 rounded-xl border px-3 focus:ring-2 focus:ring-blue-500"
@@ -100,75 +106,87 @@
 
   </div>
 
-  <!-- ✅ DETAILS CARD -->
-  <div *ngIf="result()" 
-       class="space-y-4 animate-fadeIn">
+<div *ngIf="result()" class="space-y-4 animate-fadeIn">
 
-    <div class="bg-white rounded-2xl shadow-xl border p-5 space-y-5">
+  <div class="bg-white rounded-2xl shadow-xl border p-5 space-y-5">
 
-      <!-- HEADER -->
-      <div class="flex justify-between items-start">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-800">
-            {{ result()?.entityId }}
-          </h2>
-          <p class="text-sm text-slate-500">
-            {{ result()?.entityType }}
-          </p>
-        </div>
+    <!-- HEADER -->
+    <div class="flex justify-between items-start">
 
-        <span
-          class="px-3 py-1 rounded-full text-xs font-bold"
-          [ngClass]="getSeverityClass(result()?.currentStatus)">
-          {{ result()?.currentStatus || 'Unknown' }}
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-800">
+          {{ result()?.entityId }}
+        </h2>
+
+        <p class="text-sm text-slate-500">
+          {{ result()?.entityType }}
+        </p>
+      </div>
+
+      <!-- STATUS BADGE 🔥 -->
+      <span
+        class="px-3 py-1 rounded-full text-xs font-bold"
+        [ngClass]="getSeverityClass(result()?.currentStatus)">
+        {{ result()?.currentStatus || 'Unknown' }}
+      </span>
+
+    </div>
+
+    <!-- QUICK STATS -->
+    <div class="grid grid-cols-2 gap-3">
+
+      <div class="bg-blue-50 rounded-xl p-3 border">
+        <p class="text-xs text-blue-500">Total Events</p>
+        <strong class="block text-blue-700 text-lg">
+          {{ result()?.totalEvents }}
+        </strong>
+      </div>
+
+      <div class="bg-indigo-50 rounded-xl p-3 border">
+        <p class="text-xs text-indigo-500">Visible</p>
+        <strong class="block text-indigo-700 text-lg">
+          {{ filteredEvents().length }}
+        </strong>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3 border">
+        <p class="text-xs text-slate-500">First Event</p>
+        <strong class="block">
+          {{ result()?.firstEventTime | date:'short' }}
+        </strong>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3 border">
+        <p class="text-xs text-slate-500">Last Event</p>
+        <strong class="block">
+          {{ result()?.lastEventTime | date:'short' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <!-- LIFECYCLE INFO 🔥 -->
+    <div class="bg-gradient-to-r from-slate-50 to-slate-100 p-4 rounded-xl border">
+
+      <div class="flex justify-between text-sm mb-2">
+        <span class="text-slate-500">Lifecycle</span>
+        <span class="font-semibold text-slate-700">
+          {{ getLifecycleQualityLabel() }}
         </span>
       </div>
 
-      <!-- STATS -->
-      <div class="grid grid-cols-2 gap-3">
-
-        <div class="bg-slate-50 rounded-xl p-3 border">
-          <p class="text-xs text-slate-500">Total Events</p>
-          <strong class="block font-extrabold">{{ result()?.totalEvents }}</strong>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-3 border">
-          <p class="text-xs text-slate-500">Visible</p>
-          <strong class="block font-extrabold">{{ filteredEvents().length }}</strong>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-3 border">
-          <p class="text-xs text-slate-500">Duration</p>
-          <strong class="block font-extrabold">{{ getDurationText() }}</strong>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-3 border">
-          <p class="text-xs text-slate-500">Last Update</p>
-          <strong class="block font-extrabold">
-            {{ result()?.lastEventTime | date:'mediumDate' }}
-          </strong>
-        </div>
-
-      </div>
-
-      <!-- EXTRA -->
-      <div class="space-y-2 text-sm">
-
-        <div class="flex justify-between border-b pb-1">
-          <span class="text-slate-500">First Event</span>
-          <span>{{ result()?.firstEventTime | date:'mediumDate' }}</span>
-        </div>
-
-        <div class="flex justify-between border-b pb-1">
-          <span class="text-slate-500">Lifecycle</span>
-          <span>{{ getLifecycleQualityLabel() }}</span>
-        </div>
-
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Duration</span>
+        <span class="font-semibold text-slate-700">
+          {{ getDurationText() }}
+        </span>
       </div>
 
     </div>
 
   </div>
+
+</div>
 
 </div>
 
@@ -181,68 +199,59 @@
             <div class="flex justify-between items-center mb-6">
               <h2 class="text-xl font-extrabold">Timeline</h2>
 
-              <div class="flex gap-2">
-                <button class="tab-btn"
-                  [class.active]="activeView==='timeline'"
-                  (click)="setView('timeline')">Timeline</button>
-
-                <button class="tab-btn"
-                  [class.active]="activeView==='table'"
-                  (click)="setView('table')">Table</button>
-              </div>
+          
             </div>
 
-            <!-- EMPTY -->
-            <div *ngIf="filteredEvents().length === 0"
-              class="text-center py-16 text-slate-400">
-              No events found
-            </div>
+        
 
-            <!-- TIMELINE -->
-            <div *ngIf="activeView==='timeline'"
-              class="relative border-l-2 border-blue-200 pl-6 space-y-6">
+         <!-- TIMELINE -->
+<div *ngIf="filteredEvents().length === 0"
+     class="text-center py-16 text-slate-400">
+  No events found
+</div>
 
-              <div *ngFor="let event of filteredEvents(); let i = index"
-                class="relative animate-slideUp"
-                [style.animationDelay]="i * 50 + 'ms'">
+<div *ngIf="filteredEvents().length > 0"
+     class="relative border-l-2 border-blue-200 pl-6 space-y-6">
 
-                <!-- DOT -->
-                <div class="absolute -left-10 top-2 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg">
-                  {{ getEventIcon(event) }}
-                </div>
+  <div *ngFor="let event of filteredEvents(); let i = index"
+       class="relative">
 
-                <!-- CARD -->
-                <div class="bg-slate-50 p-4 rounded-xl border shadow-sm hover:shadow-lg hover:-translate-y-1 transition">
+    <!-- DOT -->
+    <div class="absolute -left-10 top-2 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
+      {{ getEventIcon(event) }}
+    </div>
 
-                  <div class="flex justify-between items-start gap-3">
+    <!-- CARD -->
+    <div class="bg-slate-50 p-4 rounded-xl border shadow-sm">
 
-                    <div>
-                      <h3 class="font-bold text-slate-800">
-                        {{ event.displayTitle }}
-                      </h3>
+      <div class="flex justify-between items-start">
 
-                      <p class="text-sm text-slate-600 mt-1">
-                        {{ event.displayDescription }}
-                      </p>
-                    </div>
+        <div>
+          <h3 class="font-bold text-slate-800">
+            {{ event.displayTitle }}
+          </h3>
 
-                    <span class="severity"
-                      [ngClass]="getSeverityClass(event.severity)">
-                      {{ event.severity }}
-                    </span>
+          <p class="text-sm text-slate-600 mt-1">
+            {{ event.displayDescription }}
+          </p>
+        </div>
 
-                  </div>
+        <span class="px-2 py-1 text-xs rounded"
+              [ngClass]="getSeverityClass(event.severity)">
+          {{ event.severity }}
+        </span>
 
-                  <div class="flex gap-4 text-xs text-slate-400 mt-3">
-                    <span>{{ event.eventTime | date:'mediumDate' }}</span>
-                    <span>{{ event.eventType }}</span>
-                  </div>
+      </div>
 
-                </div>
+      <div class="text-xs text-slate-400 mt-2">
+        {{ event.eventTime | date:'medium' }} • {{ event.eventType }}
+      </div>
 
-              </div>
+    </div>
 
-            </div>
+  </div>
+
+</div>
 
           </div>
 

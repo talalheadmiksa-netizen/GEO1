@@ -1,13 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { CommonModule, DatePipe, JsonPipe } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 
-import {
-  AuditEntityType,
-  AuditTimelineEventDto,
-  AuditTimelineResponseDto
-} from './audit-trail.models';
 import { AuditTrailService } from './audit-trail.service';
 import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
@@ -16,17 +11,46 @@ import { LanguageService } from '../../core/language.service';
 
 type AuditViewMode = 'timeline' | 'table';
 
+interface AuditTimelineEventDto {
+  auditTrailId: number;
+  eventType: string;
+  eventTime: string;
+  severity: string;
+  displayTitle: string;
+  displayDescription: string;
+  payload: any;
+}
+
+interface AuditTimelineResponseDto {
+  entityId: string;
+  entityType: string;
+  currentStatus: string;
+  totalEvents: number;
+  firstEventTime: string;
+  lastEventTime: string;
+  events: AuditTimelineEventDto[];
+}
+
 @Component({
   selector: 'app-audit-trail',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, JsonPipe, SidebarComponent, AppPageHeaderComponent , CustomSelectComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DatePipe,
+    SidebarComponent,
+    AppPageHeaderComponent,
+    CustomSelectComponent
+  ],
   templateUrl: './audit-trail.component.html',
-  styleUrls: ['./audit-trail.component.scss']
 })
-export class AuditTrailComponent {
+export class AuditTrailComponent implements OnInit {
 
-  public ls:LanguageService = inject(LanguageService)
-  entityType: AuditEntityType = 'Surveyor';
+  private auditService = inject(AuditTrailService);
+  public ls = inject(LanguageService);
+
+  // 🔹 Filters
+  entityType: number | null = null;
   entityId = '';
   fromDate = '';
   toDate = '';
@@ -35,145 +59,159 @@ export class AuditTrailComponent {
 
   activeView: AuditViewMode = 'timeline';
 
-  public entityTypes = [
-    {name:"Surveyor" , id:1},
-    {name:"Case" , id:2}
-  ]
+  entityTypes = [
+    { name: 'Surveyor', id: 1 },
+    { name: 'Case', id: 2 }
+  ];
+
+  eventTypes: any[] = [];
 
   loading = false;
   errorMessage = '';
 
   result = signal<AuditTimelineResponseDto | undefined>(undefined);
-  expandedPayloadId = signal<number | undefined>(undefined);
-  selectedEvent = signal<AuditTimelineEventDto | undefined>(undefined);
 
-  readonly eventTypeOptions = computed(() => {
-    const events = this.result()?.events ?? [];
-    return Array.from(new Set(events.map(e => e.eventType).filter(Boolean))).sort();
-  });
+  ngOnInit(): void {
+    this.getEvents();
+  }
 
-  readonly filteredEvents = computed(() => {
-    const events = this.result()?.events ?? [];
-
-    return events.filter(event => {
-      const eventTypeMatch =
-        !this.selectedEventType || event.eventType === this.selectedEventType;
-
-      const severityMatch =
-        !this.selectedSeverity ||
-        (event.severity || '').toLowerCase() === this.selectedSeverity.toLowerCase();
-
-      return eventTypeMatch && severityMatch;
-    });
-  });
-
-  readonly groupedEvents = computed(() => {
-    const groups = new Map<string, AuditTimelineEventDto[]>();
-
-    for (const event of this.filteredEvents()) {
-      const groupKey =
-        event.journeyId ||
-        event.caseId ||
-        event.correlationId ||
-        'General Lifecycle';
-
-      if (!groups.has(groupKey)) groups.set(groupKey, []);
-      groups.get(groupKey)!.push(event);
-    }
-
-    return Array.from(groups.entries()).map(([key, events]) => ({
-      key,
-      events
-    }));
-  });
-
-  constructor(private readonly auditTrailService: AuditTrailService) {}
-
+  // 🔥 LOAD
   loadTimeline(): void {
     this.errorMessage = '';
 
+    if (!this.entityType) {
+      this.errorMessage = 'Please select entity type';
+      return;
+    }
+
     if (!this.entityId.trim()) {
-      this.errorMessage = 'Please enter a Surveyor ID or Case ID.';
+      this.errorMessage = 'Please enter Entity ID';
       return;
     }
 
     this.loading = true;
     this.result.set(undefined);
-    this.expandedPayloadId.set(undefined);
-    this.selectedEvent.set(undefined);
-    this.selectedEventType = '';
-    this.selectedSeverity = '';
 
-    this.auditTrailService
-      .getTimeline(this.entityType, this.entityId.trim(), this.fromDate, this.toDate)
-      .pipe(finalize(() => (this.loading = false)))
-      .subscribe({
-        next: response => {
-          response.events = [...(response.events ?? [])].sort(
-            (a, b) => new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime()
-          );
-          this.result.set(response);
-        },
-        error: error => {
-          console.error('Failed to load audit trail', error);
-          this.errorMessage =
-            'Failed to load audit trail timeline. Please check the API URL and backend response.';
-        }
-      });
+    this.auditService.getTimeline(
+      this.entityType,
+      this.entityId,
+      this.fromDate,
+      this.toDate,
+      this.selectedEventType,
+      this.selectedSeverity
+    )
+    .pipe(finalize(() => (this.loading = false)))
+    .subscribe({
+      next: (res: any) => {
+        this.result.set(this.mapResponse(res));
+      },
+      error: () => {
+        this.errorMessage = 'Failed to load timeline';
+      }
+    });
   }
 
-  setView(view: AuditViewMode): void {
-    this.activeView = view;
+  // 🔥 MAPPING
+  private mapResponse(res: any): AuditTimelineResponseDto {
+    const events = (res.auditTrailLogs || [])
+      .map((e: any) => this.mapEvent(e))
+      .sort((a: any, b: any) =>
+        new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime()
+      );
+
+    return {
+      entityId: res.auditTrailLogs?.[0]?.entityId,
+      entityType: res.summary?.entity,
+      currentStatus: res.summary?.currentStatus,
+      totalEvents: res.summary?.totalEvents,
+      firstEventTime: events[0]?.eventTime,
+      lastEventTime: events[events.length - 1]?.eventTime,
+      events
+    };
   }
 
-  clearFilters(): void {
-    this.selectedEventType = '';
-    this.selectedSeverity = '';
+  private mapEvent(e: any): AuditTimelineEventDto {
+    return {
+      auditTrailId: e.id,
+      eventType: e.eventType,
+      eventTime: e.performedAtUtc,
+      severity: this.resolveSeverity(e.eventType),
+      displayTitle: this.getTitle(e),
+      displayDescription: e.description,
+      payload: e.dataJson
+    };
   }
 
-  togglePayload(event: AuditTimelineEventDto): void {
-    if (this.expandedPayloadId() === event.auditTrailId) {
-      this.expandedPayloadId.set(undefined);
-      this.selectedEvent.set(undefined);
-      return;
+  private resolveSeverity(eventType: string): string {
+    const t = eventType?.toLowerCase() || '';
+
+    if (t.includes('error')) return 'Error';
+    if (t.includes('warning')) return 'Warning';
+    if (t.includes('created')) return 'Success';
+    if (t.includes('closed')) return 'Success';
+
+    return 'Info';
+  }
+
+  private getTitle(e: any): string {
+    if (!e.dataJson) return e.eventType;
+
+    if (e.entityType === 'CaseEntity') {
+      return `Case ${e.dataJson.caseNumber}`;
     }
 
-    this.expandedPayloadId.set(event.auditTrailId);
-    this.selectedEvent.set(event);
+    if (e.entityType === 'SurveyorEntity') {
+      return `Surveyor ${e.dataJson.name}`;
+    }
+
+    return e.eventType;
   }
 
-  isPayloadExpanded(eventId: number): boolean {
-    return this.expandedPayloadId() === eventId;
-  }
+  // 🔥 FILTERED EVENTS
+  readonly filteredEvents = computed(() => {
+    const events = this.result()?.events ?? [];
 
-getSeverityClass(severity: string | undefined) {
-  if (!severity) return '';
-  return {
-    'bg-blue-100 text-blue-700': severity === 'Info',
-    'bg-green-100 text-green-700': severity === 'Success',
-    'bg-yellow-100 text-yellow-700': severity === 'Warning',
-    'bg-red-100 text-red-700': severity === 'Error',
-  };
-}
+    return events.filter(event => {
+      const typeMatch =
+        !this.selectedEventType || event.eventType === this.selectedEventType;
+
+      const severityMatch =
+        !this.selectedSeverity || event.severity === this.selectedSeverity;
+
+      return typeMatch && severityMatch;
+    });
+  });
+
+  // 🔥 UI HELPERS
+  getSeverityClass(severity: any) {
+    return {
+      'bg-blue-100 text-blue-700': severity === 'Info',
+      'bg-green-100 text-green-700': severity === 'Success',
+      'bg-yellow-100 text-yellow-700': severity === 'Warning',
+      'bg-red-100 text-red-700': severity === 'Error',
+    };
+  }
 
   getEventIcon(event: AuditTimelineEventDto): string {
-    const type = event.eventType?.toLowerCase() || '';
+    const t = event.eventType.toLowerCase();
 
-    if (type.includes('online')) return '🟢';
-    if (type.includes('offline')) return '⚫';
-    if (type.includes('break')) return '☕';
-    if (type.includes('journey') || type.includes('trip')) return '🚗';
-    if (type.includes('arrived') || type.includes('reach')) return '📍';
-    if (type.includes('assigned')) return '👤';
-    if (type.includes('closed')) return '✅';
-    if (type.includes('created')) return '🆕';
-    if (type.includes('location')) return '🧭';
-    if (type.includes('fallback')) return '🔁';
+    if (t.includes('created')) return '🆕';
+    if (t.includes('assigned')) return '👤';
+    if (t.includes('closed')) return '✅';
 
     return '📌';
   }
 
-  getDurationText(): string {
+  getEvents() {
+    this.auditService.getEvents().subscribe((res: any) => {
+      this.eventTypes = res.map((v: any) => ({
+        name: v,
+        value: v
+      }));
+    });
+  }
+
+    getDurationText(): string {
     const current = this.result();
 
     if (!current?.firstEventTime || !current?.lastEventTime) return '-';
@@ -199,16 +237,6 @@ getSeverityClass(severity: string | undefined) {
     return `${days}d ${remainingHours}h ${minutes}m`;
   }
 
-  getPayloadPreview(payload: unknown): string {
-    if (!payload) return '-';
-
-    try {
-      const text = JSON.stringify(payload);
-      return text.length > 120 ? `${text.slice(0, 120)}...` : text;
-    } catch {
-      return String(payload);
-    }
-  }
 
   getLifecycleQualityLabel(): string {
     const events = this.result()?.events ?? [];
@@ -222,31 +250,5 @@ getSeverityClass(severity: string | undefined) {
     if (hasWarning) return 'Warning observed';
 
     return 'Healthy lifecycle';
-  }
-
-  exportCurrentJson(): void {
-    const current = this.result();
-    if (!current) return;
-
-    const blob = new Blob([JSON.stringify(current, null, 2)], {
-      type: 'application/json'
-    });
-
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = `audit-trail-${current.entityType}-${current.entityId}.json`;
-    anchor.click();
-
-    URL.revokeObjectURL(url);
-  }
-
-  trackByAuditId(index: number, event: AuditTimelineEventDto): number {
-    return event.auditTrailId;
-  }
-
-  trackByGroup(index: number, group: { key: string }): string {
-    return group.key;
   }
 }

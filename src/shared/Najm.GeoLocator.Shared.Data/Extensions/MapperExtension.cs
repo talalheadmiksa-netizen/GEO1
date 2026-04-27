@@ -1,7 +1,6 @@
 ﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Data.Entities;
-using Najm.GeoLocator.Shared.Data.Entities.Location;
 
 namespace Najm.GeoLocator.Shared.Data.Extensions
 {
@@ -101,6 +100,20 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             };
         }
 
+        public static AuditTrailDto ToAuditTrailDto(this AuditTrailEntity entity)
+        {   
+            return new AuditTrailDto
+            {
+                Id = entity.Id,
+                AuditType = entity.AuditType,
+                EntityId = entity.EntityId,
+                EntityType = entity.EntityType,
+                PerformedBy = entity.PerformedBy,
+                PerformedAtUtc = entity.PerformedAtUtc,
+                Description = entity.Description,
+                DataJson = entity.DataJson, 
+            };
+        }
 
         public static Dictionary<string, string?> ToCaseDictionary(this CaseMapDto caseDto)
         {

@@ -1,6 +1,7 @@
 ﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Data.Entities;
+using System.Text.Json;
 
 namespace Najm.GeoLocator.Shared.Data.Extensions
 {
@@ -101,17 +102,34 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
         }
 
         public static AuditTrailDto ToAuditTrailDto(this AuditTrailEntity entity)
-        {   
+        {
+            object? data = null;
+
+            var json = entity.DataJson;
+
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                // handle double-encoded JSON
+                if (json.TrimStart().StartsWith("\""))
+                {
+                    json = JsonSerializer.Deserialize<string>(json);
+                }
+
+                data = entity.EntityType == AuditEntityType.SurveyorEntity.ToString()
+                    ? JsonSerializer.Deserialize<SurveyorMapDto>(json!)
+                    : JsonSerializer.Deserialize<CaseMapDto>(json!);
+            }
+
             return new AuditTrailDto
             {
                 Id = entity.Id,
-                AuditType = entity.AuditType,
+                EventType = entity.AuditType,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
                 PerformedBy = entity.PerformedBy,
                 PerformedAtUtc = entity.PerformedAtUtc,
                 Description = entity.Description,
-                DataJson = entity.DataJson, 
+                DataJson = data
             };
         }
 

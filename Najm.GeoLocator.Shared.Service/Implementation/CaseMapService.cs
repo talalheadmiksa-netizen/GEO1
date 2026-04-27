@@ -14,6 +14,7 @@ using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
 using System.Net.NetworkInformation;
+using System.Text.Json;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
 {
@@ -380,7 +381,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     PerformedBy = nameof(CaseMapService),
                     PerformedAtUtc = DateTime.UtcNow,
                     Description = description,
-                    Data = caseDto.ToCaseDictionary()
+                    DataJson = JsonSerializer.Serialize(caseDto)
                 }
             };
             await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);

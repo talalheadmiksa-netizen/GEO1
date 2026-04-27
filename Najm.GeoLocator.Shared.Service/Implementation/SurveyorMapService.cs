@@ -14,6 +14,7 @@ using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
 using System.Net.NetworkInformation;
+using System.Text.Json;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
 {
@@ -266,7 +267,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     PerformedBy = nameof(SurveyorMapService),
                     PerformedAtUtc = DateTime.UtcNow,
                     Description = description,
-                    Data = surveyorDto.ToSurveyorDictionary()
+                    DataJson = JsonSerializer.Serialize(surveyorDto)
                 }
             };
             await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);

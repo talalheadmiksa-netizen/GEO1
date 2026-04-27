@@ -192,7 +192,7 @@ public class CaseEventProcessorFunction(
                 PerformedBy = nameof(CaseEventProcessorFunction),
                 PerformedAtUtc = DateTime.UtcNow,
                 Description = description,
-                Data = caseDto.ToCaseDictionary()
+                DataJson = JsonSerializer.Serialize(caseDto)
             }
         }; 
         await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);

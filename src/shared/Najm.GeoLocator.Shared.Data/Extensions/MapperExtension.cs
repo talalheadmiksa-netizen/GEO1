@@ -1,7 +1,7 @@
 ﻿using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Data.Entities;
-using Newtonsoft.Json.Linq;
+using Najm.GeoLocator.Shared.Data.Entities.Location;
 
 namespace Najm.GeoLocator.Shared.Data.Extensions
 {
@@ -65,6 +65,7 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             };
 
         }
+         
         public static SurveyorEntity ToSurveyorEntity(this SurveyorMapDto surveyorDto)
         {
             return new SurveyorEntity
@@ -81,5 +82,68 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 SubzoneId = surveyorDto.SubzoneId
             };
         }
+
+        public static SurveyorMapDto ToSurveyorMapDto(this SurveyorEntity entity,int assignedCaseCount )
+        { 
+            return new SurveyorMapDto
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                Status = (int)entity.Status,
+                VehicleType = (int)entity.VehicleType,
+                Latitude = entity.Latitude,
+                Longitude = entity.Longitude,
+                CityId = entity.CityId,
+                ZoneId = entity.ZoneId,
+                SubzoneId = entity.SubzoneId,
+                LastLocationUpdateUtc = entity.LastLocationUpdateUtc,
+                AssignedCaseCount = assignedCaseCount,
+            };
+        }
+
+
+        public static Dictionary<string, string?> ToCaseDictionary(this CaseMapDto caseDto)
+        {
+            return new Dictionary<string, string?>
+            {
+                ["Id"] = caseDto.Id,
+                ["CaseNumber"] = caseDto.CaseNumber,
+                ["Status"] = caseDto.Status.ToString(),
+                ["CaseType"] = caseDto.CaseType.ToString(),
+                ["AssignedSurveyorId"] = caseDto.AssignedSurveyorId,
+                ["AssignedSurveyorName"] = caseDto.AssignedSurveyorName,
+                ["Latitude"] = caseDto.Latitude.ToString(),
+                ["Longitude"] = caseDto.Longitude.ToString(),
+                ["CityId"] = caseDto.CityId.ToString(),
+                ["ZoneId"] = caseDto.ZoneId.ToString(),
+                ["SubzoneId"] = caseDto.SubzoneId.ToString(),
+                ["RegistrationTimeUtc"] = caseDto.RegistrationTimeUtc.ToString("yyyy-MM-dd HH:mm:ss"),
+                ["AssignmentTimeUtc"] = caseDto.AssignmentTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
+                ["ArrivalTimeUtc"] = caseDto.ArrivalTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
+                ["ClosedTimeUtc"] = caseDto.ClosedTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
+                ["EtaMinutes"] = caseDto.EtaMinutes.ToString(),
+                ["DistanceFromSurveyorKm"] = caseDto.DistanceFromSurveyorKm.ToString(),
+                ["Priority"] = caseDto.Priority.ToString()
+            };
+        }
+
+        public static Dictionary<string, string?> ToSurveyorDictionary(this SurveyorMapDto surveyorDto)
+        {
+            return new Dictionary<string, string?>
+            {
+                ["Id"] = surveyorDto.Id,
+                ["Name"] = surveyorDto.Name,
+                ["Status"] = surveyorDto.Status.ToString(),
+                ["VehicleType"] = surveyorDto.VehicleType.ToString(),
+                ["Latitude"] = surveyorDto.Latitude.ToString(),
+                ["Longitude"] = surveyorDto.Longitude.ToString(),
+                ["CityId"] = surveyorDto.CityId.ToString(),
+                ["ZoneId"] = surveyorDto.ZoneId.ToString(),
+                ["SubzoneId"] = surveyorDto.SubzoneId.ToString(),
+                ["AssignedCaseCount"] = surveyorDto.AssignedCaseCount.ToString(),
+                ["LastLocationUpdateUtc"] = surveyorDto.LastLocationUpdateUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
+            };
+        }
+
     }
 }

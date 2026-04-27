@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { CaseTypeEnum, LocationOption } from '../../models/domain.models';
+import { CaseTypeEnum, CaseStatusEnum, LocationOption } from '../../models/domain.models';
 import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
 import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
 import { GeoService } from '../../data-access/services/geo.service';
@@ -200,6 +200,7 @@ export class CaseManagementPageComponent implements OnInit {
   ];
 
   model = {
+    status: CaseStatusEnum.Registered,
     caseNumber: '',
     caseType: CaseTypeEnum.Normal,
     cityId: 0,
@@ -217,6 +218,7 @@ export class CaseManagementPageComponent implements OnInit {
       try {
         const details = await firstValueFrom(this.api.getCaseById(this.data!.id!));
         this.model = {
+          status: details.status ?? CaseStatusEnum.Registered,
           caseNumber: details.caseNumber ?? '',
           caseType: details.caseType ?? CaseTypeEnum.Normal,
           cityId: details.cityId ?? 0,
@@ -285,6 +287,7 @@ export class CaseManagementPageComponent implements OnInit {
     this.loading = true;
     const payload = {
       id: this.isEditMode ? this.data!.id! : "",
+      status: this.isEditMode ? this.model.status : CaseStatusEnum.Registered,
       caseNumber: this.model.caseNumber,
       caseType: this.model.caseType,
       cityId: this.model.cityId,
@@ -296,6 +299,7 @@ export class CaseManagementPageComponent implements OnInit {
       zoneNameEn: this.selectedZone?.name ?? '',
       subZoneNameEn: this.selectedSubzone?.name ?? '',
     };
+
 
     const request$ = this.isEditMode
       ? this.api.updateCase(payload)

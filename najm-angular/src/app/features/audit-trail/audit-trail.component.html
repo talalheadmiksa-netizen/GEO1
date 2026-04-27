@@ -1,0 +1,235 @@
+<div class="audit-page">
+  <header class="page-header">
+    <div>
+      <div class="eyebrow">Najm GeoLocator</div>
+      <h1>Audit Trail Intelligence</h1>
+      <p>Smart lifecycle timeline and detailed audit table for surveyors and accident cases.</p>
+    </div>
+
+    <button class="secondary-btn" type="button" [disabled]="!result()" (click)="exportCurrentJson()">
+      Export JSON
+    </button>
+  </header>
+
+  <section class="filter-card">
+    <div class="filter-grid">
+      <div class="field">
+        <label>Entity Type</label>
+        <select [(ngModel)]="entityType">
+          <option value="Surveyor">Surveyor</option>
+          <option value="Case">Case</option>
+        </select>
+      </div>
+
+      <div class="field wide">
+        <label>Entity ID</label>
+        <input
+          type="text"
+          [(ngModel)]="entityId"
+          placeholder="Example: SURV-1001 or CASE-2026-0001"
+          (keyup.enter)="loadTimeline()" />
+      </div>
+
+      <div class="field">
+        <label>From Date</label>
+        <input type="datetime-local" [(ngModel)]="fromDate" />
+      </div>
+
+      <div class="field">
+        <label>To Date</label>
+        <input type="datetime-local" [(ngModel)]="toDate" />
+      </div>
+
+      <div class="field action-field">
+        <button class="primary-btn" type="button" (click)="loadTimeline()" [disabled]="loading">
+          <span *ngIf="!loading">Load Timeline</span>
+          <span *ngIf="loading">Loading...</span>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+  </section>
+
+  <section *ngIf="result()" class="summary-grid">
+    <article class="summary-card primary-summary">
+      <span>Entity</span>
+      <strong>{{ result()?.entityType }} - {{ result()?.entityId }}</strong>
+      <small>{{ getLifecycleQualityLabel() }}</small>
+    </article>
+
+    <article class="summary-card">
+      <span>Current Status</span>
+      <strong>{{ result()?.currentStatus || '-' }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>Total Events</span>
+      <strong>{{ result()?.totalEvents || 0 }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>Visible Events</span>
+      <strong>{{ filteredEvents().length }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>Duration</span>
+      <strong>{{ getDurationText() }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>First Event</span>
+      <strong>{{ result()?.firstEventTime | date:'medium' }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span>Last Event</span>
+      <strong>{{ result()?.lastEventTime | date:'medium' }}</strong>
+    </article>
+  </section>
+
+  <section *ngIf="result()" class="content-card">
+    <div class="toolbar">
+      <div class="view-tabs">
+        <button type="button" [class.active]="activeView === 'timeline'" (click)="setView('timeline')">
+          Timeline View
+        </button>
+
+        <button type="button" [class.active]="activeView === 'table'" (click)="setView('table')">
+          Tabular View
+        </button>
+      </div>
+
+      <div class="inline-filters">
+        <select [(ngModel)]="selectedEventType">
+          <option value="">All Event Types</option>
+          <option *ngFor="let eventType of eventTypeOptions()" [value]="eventType">
+            {{ eventType }}
+          </option>
+        </select>
+
+        <select [(ngModel)]="selectedSeverity">
+          <option value="">All Severities</option>
+          <option value="Info">Info</option>
+          <option value="Success">Success</option>
+          <option value="Warning">Warning</option>
+          <option value="Error">Error</option>
+        </select>
+
+        <button type="button" class="clear-btn" (click)="clearFilters()">Clear</button>
+      </div>
+    </div>
+
+    <div *ngIf="filteredEvents().length === 0" class="empty-state">
+      No audit events found for the selected criteria.
+    </div>
+
+    <ng-container *ngIf="activeView === 'timeline' && filteredEvents().length > 0">
+      <div class="timeline-group" *ngFor="let group of groupedEvents(); trackBy: trackByGroup">
+        <div class="group-header">
+          <span>Lifecycle Group</span>
+          <strong>{{ group.key }}</strong>
+          <small>{{ group.events.length }} event(s)</small>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let event of group.events; trackBy: trackByAuditId">
+            <div class="timeline-icon">{{ getEventIcon(event) }}</div>
+
+            <article class="timeline-card">
+              <div class="event-header">
+                <div>
+                  <h3>{{ event.displayTitle }}</h3>
+                  <p>{{ event.displayDescription }}</p>
+                </div>
+
+                <span class="severity" [ngClass]="getSeverityClass(event.severity)">
+                  {{ event.severity }}
+                </span>
+              </div>
+
+              <div class="event-meta">
+                <span>🕒 {{ event.eventTime | date:'medium' }}</span>
+                <span>🔖 {{ event.eventType }}</span>
+                <span *ngIf="event.sourceService">⚙️ {{ event.sourceService }}</span>
+                <span *ngIf="event.correlationId">🔗 {{ event.correlationId }}</span>
+              </div>
+
+              <div class="payload-preview">
+                <span>Payload Preview:</span>
+                <code>{{ getPayloadPreview(event.payload) }}</code>
+              </div>
+
+              <button class="payload-btn" type="button" (click)="togglePayload(event)">
+                {{ isPayloadExpanded(event.auditTrailId) ? 'Hide Payload' : 'View Payload' }}
+              </button>
+
+              <pre *ngIf="isPayloadExpanded(event.auditTrailId)" class="payload-box">{{ event.payload | json }}</pre>
+            </article>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div *ngIf="activeView === 'table' && filteredEvents().length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Event</th>
+            <th>Description</th>
+            <th>Severity</th>
+            <th>Source</th>
+            <th>Correlation</th>
+            <th>Payload</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <ng-container *ngFor="let event of filteredEvents(); trackBy: trackByAuditId">
+            <tr>
+              <td class="nowrap">{{ event.eventTime | date:'medium' }}</td>
+              <td>
+                <strong>{{ event.displayTitle }}</strong>
+                <small>{{ event.eventType }}</small>
+              </td>
+              <td>{{ event.displayDescription }}</td>
+              <td>
+                <span class="severity" [ngClass]="getSeverityClass(event.severity)">
+                  {{ event.severity }}
+                </span>
+              </td>
+              <td>{{ event.sourceService || '-' }}</td>
+              <td>
+                <small *ngIf="event.correlationId">{{ event.correlationId }}</small>
+                <small *ngIf="event.journeyId">Journey: {{ event.journeyId }}</small>
+                <small *ngIf="event.caseId">Case: {{ event.caseId }}</small>
+                <span *ngIf="!event.correlationId && !event.journeyId && !event.caseId">-</span>
+              </td>
+              <td>
+                <button class="payload-btn small" type="button" (click)="togglePayload(event)">
+                  {{ isPayloadExpanded(event.auditTrailId) ? 'Hide' : 'View' }}
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="isPayloadExpanded(event.auditTrailId)" class="payload-row">
+              <td colspan="7">
+                <div class="payload-title">Raw event payload for {{ event.eventType }}</div>
+                <pre class="payload-box">{{ event.payload | json }}</pre>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section *ngIf="!result() && !loading" class="welcome-card">
+    <h2>Start by selecting an entity</h2>
+    <p>Select Surveyor or Case, enter the ID, then load the timeline to inspect the complete lifecycle.</p>
+  </section>
+</div>

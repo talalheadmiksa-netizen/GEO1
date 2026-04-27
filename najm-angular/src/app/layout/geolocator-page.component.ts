@@ -19,6 +19,7 @@ import { ConnectionStateService } from '../core/services/connection-state.servic
 import { SignalRService } from '../core/signalr.service';
 import { LanguageService, Lang } from '../core/language.service';
 import { TranslatePipe } from '../shared/pipes/translate.pipe';
+import { AuditTrailComponent } from "../features/audit-trail/audit-trail.component";
 
 @Component({
   selector: 'app-geolocator-page',
@@ -27,8 +28,9 @@ import { TranslatePipe } from '../shared/pipes/translate.pipe';
     CommonModule, AsyncPipe, TranslatePipe,
     DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
     CasesTabComponent, SurveyorsTabComponent,
-    SidebarComponent
-  ],
+    SidebarComponent,
+    AuditTrailComponent
+],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
 
@@ -203,8 +205,10 @@ import { TranslatePipe } from '../shared/pipes/translate.pipe';
             </div>
 
           </div>
+       <app-audit-trail></app-audit-trail>
 
         </main>
+       
       </div>
     </div>
   `,

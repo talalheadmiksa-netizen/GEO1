@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
 import { AppRole, AuthUser } from '../../core/auth.service';
 import { SaveUserRequest, UserManagementService } from '../../core/user-management.service';
+import { FormValidation } from '../../ui-system/form-validation';
 
 interface UserFormModel {
   id?: string;
@@ -78,9 +79,9 @@ interface UserFormModel {
             <p class="text-sm text-gray-500 mt-1 mb-5">Assign Admin or ViewUser based on POC permissions.</p>
 
             <form (ngSubmit)="saveUser()" class="space-y-4">
-              <label class="form-field"><span>Full Name</span><input name="fullName" [(ngModel)]="form.fullName" required placeholder="Full name" /></label>
+              <label class="form-field"><span>Full Name</span><input name="fullName" [(ngModel)]="form.fullName" required placeholder="Full name" /><span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span></label>
               <label class="form-field"><span>Email</span><input name="email" type="email" [(ngModel)]="form.email" required placeholder="name@najm.com" /></label>
-              <label class="form-field" *ngIf="!form.id"><span>Password</span><input name="password" type="password" [(ngModel)]="form.password" required placeholder="Minimum 8 characters" /></label>
+              <label class="form-field" *ngIf="!form.id"><span>Password</span><input name="password" type="password" [(ngModel)]="form.password" required placeholder="Minimum 8 characters" /><span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span></label>
               <label class="form-field"><span>Role</span><select name="role" [(ngModel)]="form.role"><option value="Admin">Admin - View + Edit</option><option value="ViewUser">ViewUser - View only</option></select></label>
               <label class="flex items-center gap-3 text-sm text-gray-700"><input type="checkbox" name="isActive" [(ngModel)]="form.isActive" class="w-4 h-4 accent-emerald-600" />Active account</label>
               <div class="flex gap-3 pt-2"><button type="submit" [disabled]="saving" class="flex-1 px-4 py-2.5 rounded-xl bg-[#2f7d57] text-white text-sm font-semibold hover:bg-[#27694a] disabled:opacity-50">{{ saving ? 'Saving...' : 'Save User' }}</button><button type="button" (click)="resetForm()" class="px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50">Clear</button></div>
@@ -115,7 +116,9 @@ export class UserManagementPageComponent implements OnInit {
   resetUser: AuthUser | null = null;
   newPassword = '';
   form: UserFormModel = this.getEmptyForm();
-
+  readonly v = new FormValidation(
+    'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50'
+  );
   ngOnInit(): void { this.loadUsers(); }
 
   loadUsers(): void {

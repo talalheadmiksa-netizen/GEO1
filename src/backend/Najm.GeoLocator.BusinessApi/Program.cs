@@ -21,12 +21,7 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// SignalR
-// For local POC use AddSignalR only.
-// If Azure SignalR is configured and package exists, use AddAzureSignalR().
-builder.Services.AddSignalR();
-// builder.Services.AddSignalR().AddAzureSignalR();
-
+builder.Services.AddSignalR().AddAzureSignalR();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -56,12 +51,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 });
 
-// Existing project registrations
 builder.Services.AddGeoLocatorData(builder.Configuration);
 builder.Services.AddGeoLocatorRedis(builder.Configuration);
 builder.Services.AddGeoLocatorEventHub(builder.Configuration);
-
-// Identity + JWT
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 8;
@@ -107,8 +99,6 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
-
-// Existing services
 builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
 builder.Services.AddScoped<ILookupLocationService, LookupLocationService>();
@@ -130,8 +120,6 @@ builder.Services.ConfigureHttpJsonOptions(options =>
         )
     );
 });
-
-// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
@@ -148,29 +136,18 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
-
 app.UseCors("CorsPolicy");
-
 app.UseSwagger();
 app.UseSwaggerUI();
-
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
-
-// Existing minimal API endpoints
 app.MapCaseEndpoints();
 app.MapSurveyorEndpoints();
 app.MapTestEndpoints();
 app.MapDashboardEndpoints();
 app.MapMapEndpoints();
 app.MapLookupLocationEndpoints();
-
-// SignalR Hub
 app.MapHub<GeoLocator>("/hubs/geolocator");
-
-// Seed Admin/ViewUser roles and default admin
 await DbSeeder.SeedIdentityAsync(app.Services);
-
 app.Run();

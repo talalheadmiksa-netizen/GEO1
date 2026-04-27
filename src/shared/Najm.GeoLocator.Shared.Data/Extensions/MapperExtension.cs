@@ -104,17 +104,12 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
         public static AuditTrailDto ToAuditTrailDto(this AuditTrailEntity entity)
         {
             object? data = null;
-
             var json = entity.DataJson;
-
             if (!string.IsNullOrWhiteSpace(json))
             {
-                // handle double-encoded JSON
                 if (json.TrimStart().StartsWith("\""))
-                {
                     json = JsonSerializer.Deserialize<string>(json);
-                }
-
+                
                 data = entity.EntityType == AuditEntityType.SurveyorEntity.ToString()
                     ? JsonSerializer.Deserialize<SurveyorMapDto>(json!)
                     : JsonSerializer.Deserialize<CaseMapDto>(json!);

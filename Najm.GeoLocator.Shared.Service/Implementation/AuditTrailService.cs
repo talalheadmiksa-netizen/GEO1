@@ -83,16 +83,22 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 query = query.Where(x => x.AuditType == request.EventType);
             }
 
-            if (request.FromUtc.HasValue)
+            if (request.FromUtc.HasValue && request.ToUtc.HasValue)
             {
-                var from = request.FromUtc.Value;
+                var from = request.FromUtc.Value.Date;
+                var to = request.ToUtc.Value.Date.AddDays(1);
+
+                query = query.Where(x => x.PerformedAtUtc >= from && x.PerformedAtUtc < to);
+            }
+            else if (request.FromUtc.HasValue)
+            {
+                var from = request.FromUtc.Value.Date;
                 query = query.Where(x => x.PerformedAtUtc >= from);
             }
-
-            if (request.ToUtc.HasValue)
+            else if (request.ToUtc.HasValue)
             {
-                var to = request.ToUtc.Value;
-                query = query.Where(x => x.PerformedAtUtc <= to);
+                var to = request.ToUtc.Value.Date.AddDays(1);
+                query = query.Where(x => x.PerformedAtUtc < to);
             }
 
             return query;

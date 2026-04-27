@@ -44,6 +44,12 @@ export const APP_ROUTES: Routes = [
         loadChildren: () =>
           import('./modules/users/users.module')
             .then(m => m.UsersModule)
+      },
+      {
+        path: 'audit',
+        loadChildren: () =>
+          import('./modules/audit/audit.module')
+            .then(m => m.AuditModule)
       }
     ]
   },

@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe, JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
@@ -9,17 +9,23 @@ import {
   AuditTimelineResponseDto
 } from './audit-trail.models';
 import { AuditTrailService } from './audit-trail.service';
+import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
+import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
+import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
+import { LanguageService } from '../../core/language.service';
 
 type AuditViewMode = 'timeline' | 'table';
 
 @Component({
   selector: 'app-audit-trail',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, JsonPipe],
+  imports: [CommonModule, FormsModule, DatePipe, JsonPipe, SidebarComponent, AppPageHeaderComponent , CustomSelectComponent],
   templateUrl: './audit-trail.component.html',
   styleUrls: ['./audit-trail.component.scss']
 })
 export class AuditTrailComponent {
+
+  public ls:LanguageService = inject(LanguageService)
   entityType: AuditEntityType = 'Surveyor';
   entityId = '';
   fromDate = '';
@@ -28,6 +34,11 @@ export class AuditTrailComponent {
   selectedSeverity = '';
 
   activeView: AuditViewMode = 'timeline';
+
+  public entityTypes = [
+    {name:"Surveyor" , id:1},
+    {name:"Case" , id:2}
+  ]
 
   loading = false;
   errorMessage = '';
@@ -135,14 +146,15 @@ export class AuditTrailComponent {
     return this.expandedPayloadId() === eventId;
   }
 
-  getSeverityClass(severity?: string): string {
-    switch ((severity || '').toLowerCase()) {
-      case 'success': return 'severity-success';
-      case 'warning': return 'severity-warning';
-      case 'error': return 'severity-error';
-      default: return 'severity-info';
-    }
-  }
+getSeverityClass(severity: string | undefined) {
+  if (!severity) return '';
+  return {
+    'bg-blue-100 text-blue-700': severity === 'Info',
+    'bg-green-100 text-green-700': severity === 'Success',
+    'bg-yellow-100 text-yellow-700': severity === 'Warning',
+    'bg-red-100 text-red-700': severity === 'Error',
+  };
+}
 
   getEventIcon(event: AuditTimelineEventDto): string {
     const type = event.eventType?.toLowerCase() || '';

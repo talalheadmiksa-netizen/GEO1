@@ -1,235 +1,256 @@
-<div class="audit-page">
-  <header class="page-header">
-    <div>
-      <div class="eyebrow">Najm GeoLocator</div>
-      <h1>Audit Trail Intelligence</h1>
-      <p>Smart lifecycle timeline and detailed audit table for surveyors and accident cases.</p>
-    </div>
+<div class="flex h-screen bg-gradient-to-br from-slate-100 to-blue-50 overflow-hidden">
 
-    <button class="secondary-btn" type="button" [disabled]="!result()" (click)="exportCurrentJson()">
-      Export JSON
-    </button>
-  </header>
+  <app-sidebar />
 
-  <section class="filter-card">
-    <div class="filter-grid">
-      <div class="field">
-        <label>Entity Type</label>
-        <select [(ngModel)]="entityType">
-          <option value="Surveyor">Surveyor</option>
-          <option value="Case">Case</option>
-        </select>
-      </div>
+  <div class="flex-1 flex flex-col overflow-hidden">
 
-      <div class="field wide">
-        <label>Entity ID</label>
-        <input
-          type="text"
-          [(ngModel)]="entityId"
-          placeholder="Example: SURV-1001 or CASE-2026-0001"
-          (keyup.enter)="loadTimeline()" />
-      </div>
+    <app-page-header
+      titleKey="nav.audit"
+      subtitleKey="nav.auditSubtitle">
+    </app-page-header>
 
-      <div class="field">
-        <label>From Date</label>
-        <input type="datetime-local" [(ngModel)]="fromDate" />
-      </div>
+    <main class="flex-1 overflow-auto p-6 space-y-6">
 
-      <div class="field">
-        <label>To Date</label>
-        <input type="datetime-local" [(ngModel)]="toDate" />
-      </div>
+      <!-- 🔵 FILTERS (TOP CARD) -->
+      <div class="bg-white rounded-2xl shadow-xl border p-6">
 
-      <div class="field action-field">
-        <button class="primary-btn" type="button" (click)="loadTimeline()" [disabled]="loading">
-          <span *ngIf="!loading">Load Timeline</span>
-          <span *ngIf="loading">Loading...</span>
-        </button>
-      </div>
-    </div>
+        <div class="grid grid-cols-12 gap-4 items-end">
 
-    <div *ngIf="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-  </section>
+          <div class="col-span-12 md:col-span-2">
+            <!-- <label class="text-xs font-bold text-slate-500">Entity Type</label>
+            <select [(ngModel)]="entityType"
+              class="mt-1 w-full h-11 rounded-xl border px-3 focus:ring-2 focus:ring-blue-500">
+              <option value="Surveyor">Surveyor</option>
+              <option value="Case">Case</option>
+            </select> -->
 
-  <section *ngIf="result()" class="summary-grid">
-    <article class="summary-card primary-summary">
-      <span>Entity</span>
-      <strong>{{ result()?.entityType }} - {{ result()?.entityId }}</strong>
-      <small>{{ getLifecycleQualityLabel() }}</small>
-    </article>
+             <app-custom-select
+            [(ngModel)]="entityType"
+            [options]="entityTypes || []"
+            labelKey="name"
+            valueKey="id"
+            [placeholder]="ls.instant('filter.allTypes')">
+          </app-custom-select>
+          </div>
 
-    <article class="summary-card">
-      <span>Current Status</span>
-      <strong>{{ result()?.currentStatus || '-' }}</strong>
-    </article>
+          <div class="col-span-12 md:col-span-4">
+            <label class="text-xs font-bold text-slate-500">Entity ID</label>
+            <input [(ngModel)]="entityId"
+              class="mt-1 w-full h-11 rounded-xl border px-3 focus:ring-2 focus:ring-blue-500"
+              placeholder="CASE-2026..." />
+          </div>
 
-    <article class="summary-card">
-      <span>Total Events</span>
-      <strong>{{ result()?.totalEvents || 0 }}</strong>
-    </article>
+          <div class="col-span-6 md:col-span-2">
+            <label class="text-xs text-slate-500">From</label>
+            <input type="date" [(ngModel)]="fromDate"
+              class="mt-1 w-full h-11 rounded-xl border px-3" />
+          </div>
 
-    <article class="summary-card">
-      <span>Visible Events</span>
-      <strong>{{ filteredEvents().length }}</strong>
-    </article>
+          <div class="col-span-6 md:col-span-2">
+            <label class="text-xs text-slate-500">To</label>
+            <input type="date" [(ngModel)]="toDate"
+              class="mt-1 w-full h-11 rounded-xl border px-3" />
+          </div>
 
-    <article class="summary-card">
-      <span>Duration</span>
-      <strong>{{ getDurationText() }}</strong>
-    </article>
+          <div class="col-span-12 md:col-span-2">
+            <button (click)="loadTimeline()"
+              class="w-full h-11 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold shadow-lg hover:scale-[1.03] transition">
 
-    <article class="summary-card">
-      <span>First Event</span>
-      <strong>{{ result()?.firstEventTime | date:'medium' }}</strong>
-    </article>
+              <span *ngIf="!loading">Load</span>
+              <span *ngIf="loading" class="animate-pulse">Loading...</span>
 
-    <article class="summary-card">
-      <span>Last Event</span>
-      <strong>{{ result()?.lastEventTime | date:'medium' }}</strong>
-    </article>
-  </section>
+            </button>
+          </div>
 
-  <section *ngIf="result()" class="content-card">
-    <div class="toolbar">
-      <div class="view-tabs">
-        <button type="button" [class.active]="activeView === 'timeline'" (click)="setView('timeline')">
-          Timeline View
-        </button>
-
-        <button type="button" [class.active]="activeView === 'table'" (click)="setView('table')">
-          Tabular View
-        </button>
-      </div>
-
-      <div class="inline-filters">
-        <select [(ngModel)]="selectedEventType">
-          <option value="">All Event Types</option>
-          <option *ngFor="let eventType of eventTypeOptions()" [value]="eventType">
-            {{ eventType }}
-          </option>
-        </select>
-
-        <select [(ngModel)]="selectedSeverity">
-          <option value="">All Severities</option>
-          <option value="Info">Info</option>
-          <option value="Success">Success</option>
-          <option value="Warning">Warning</option>
-          <option value="Error">Error</option>
-        </select>
-
-        <button type="button" class="clear-btn" (click)="clearFilters()">Clear</button>
-      </div>
-    </div>
-
-    <div *ngIf="filteredEvents().length === 0" class="empty-state">
-      No audit events found for the selected criteria.
-    </div>
-
-    <ng-container *ngIf="activeView === 'timeline' && filteredEvents().length > 0">
-      <div class="timeline-group" *ngFor="let group of groupedEvents(); trackBy: trackByGroup">
-        <div class="group-header">
-          <span>Lifecycle Group</span>
-          <strong>{{ group.key }}</strong>
-          <small>{{ group.events.length }} event(s)</small>
         </div>
 
-        <div class="timeline">
-          <div class="timeline-item" *ngFor="let event of group.events; trackBy: trackByAuditId">
-            <div class="timeline-icon">{{ getEventIcon(event) }}</div>
+      </div>
 
-            <article class="timeline-card">
-              <div class="event-header">
-                <div>
-                  <h3>{{ event.displayTitle }}</h3>
-                  <p>{{ event.displayDescription }}</p>
+      <!-- 🔵 MAIN GRID -->
+      <div class="grid grid-cols-12 gap-6">
+
+     <!-- 🟣 LEFT (4 columns - DETAILS) -->
+
+<div class="col-span-12 xl:col-span-4">
+
+  <!-- ✅ EMPTY STATE -->
+  <div *ngIf="!result()" 
+       class="bg-white rounded-2xl shadow-xl border p-6 h-full flex flex-col items-center justify-center text-center animate-fadeIn">
+
+    <!-- ICON -->
+    <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-4 text-3xl">
+      🔍
+    </div>
+
+    <!-- TEXT -->
+    <h2 class="text-lg font-extrabold text-slate-800">
+      No Data Selected
+    </h2>
+
+    <p class="text-sm text-slate-500 mt-2 max-w-xs">
+      Choose a <span class="font-semibold text-blue-600">Surveyor</span> or 
+      <span class="font-semibold text-blue-600">Case</span> above, then click 
+      <span class="font-semibold">Load</span> to view the full timeline.
+    </p>
+
+    <!-- HINT -->
+    <div class="mt-5 text-xs text-slate-400 bg-slate-50 px-4 py-2 rounded-lg border">
+      Example: CASE-2026-0001
+    </div>
+
+  </div>
+
+  <!-- ✅ DETAILS CARD -->
+  <div *ngIf="result()" 
+       class="space-y-4 animate-fadeIn">
+
+    <div class="bg-white rounded-2xl shadow-xl border p-5 space-y-5">
+
+      <!-- HEADER -->
+      <div class="flex justify-between items-start">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">
+            {{ result()?.entityId }}
+          </h2>
+          <p class="text-sm text-slate-500">
+            {{ result()?.entityType }}
+          </p>
+        </div>
+
+        <span
+          class="px-3 py-1 rounded-full text-xs font-bold"
+          [ngClass]="getSeverityClass(result()?.currentStatus)">
+          {{ result()?.currentStatus || 'Unknown' }}
+        </span>
+      </div>
+
+      <!-- STATS -->
+      <div class="grid grid-cols-2 gap-3">
+
+        <div class="bg-slate-50 rounded-xl p-3 border">
+          <p class="text-xs text-slate-500">Total Events</p>
+          <strong class="block font-extrabold">{{ result()?.totalEvents }}</strong>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border">
+          <p class="text-xs text-slate-500">Visible</p>
+          <strong class="block font-extrabold">{{ filteredEvents().length }}</strong>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border">
+          <p class="text-xs text-slate-500">Duration</p>
+          <strong class="block font-extrabold">{{ getDurationText() }}</strong>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border">
+          <p class="text-xs text-slate-500">Last Update</p>
+          <strong class="block font-extrabold">
+            {{ result()?.lastEventTime | date:'mediumDate' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- EXTRA -->
+      <div class="space-y-2 text-sm">
+
+        <div class="flex justify-between border-b pb-1">
+          <span class="text-slate-500">First Event</span>
+          <span>{{ result()?.firstEventTime | date:'mediumDate' }}</span>
+        </div>
+
+        <div class="flex justify-between border-b pb-1">
+          <span class="text-slate-500">Lifecycle</span>
+          <span>{{ getLifecycleQualityLabel() }}</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+        <!-- 🔵 RIGHT (8 columns - TIMELINE) -->
+        <div class="col-span-12 xl:col-span-8">
+
+          <div class="bg-white rounded-2xl shadow-xl border p-6">
+
+            <!-- HEADER -->
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-xl font-extrabold">Timeline</h2>
+
+              <div class="flex gap-2">
+                <button class="tab-btn"
+                  [class.active]="activeView==='timeline'"
+                  (click)="setView('timeline')">Timeline</button>
+
+                <button class="tab-btn"
+                  [class.active]="activeView==='table'"
+                  (click)="setView('table')">Table</button>
+              </div>
+            </div>
+
+            <!-- EMPTY -->
+            <div *ngIf="filteredEvents().length === 0"
+              class="text-center py-16 text-slate-400">
+              No events found
+            </div>
+
+            <!-- TIMELINE -->
+            <div *ngIf="activeView==='timeline'"
+              class="relative border-l-2 border-blue-200 pl-6 space-y-6">
+
+              <div *ngFor="let event of filteredEvents(); let i = index"
+                class="relative animate-slideUp"
+                [style.animationDelay]="i * 50 + 'ms'">
+
+                <!-- DOT -->
+                <div class="absolute -left-10 top-2 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg">
+                  {{ getEventIcon(event) }}
                 </div>
 
-                <span class="severity" [ngClass]="getSeverityClass(event.severity)">
-                  {{ event.severity }}
-                </span>
+                <!-- CARD -->
+                <div class="bg-slate-50 p-4 rounded-xl border shadow-sm hover:shadow-lg hover:-translate-y-1 transition">
+
+                  <div class="flex justify-between items-start gap-3">
+
+                    <div>
+                      <h3 class="font-bold text-slate-800">
+                        {{ event.displayTitle }}
+                      </h3>
+
+                      <p class="text-sm text-slate-600 mt-1">
+                        {{ event.displayDescription }}
+                      </p>
+                    </div>
+
+                    <span class="severity"
+                      [ngClass]="getSeverityClass(event.severity)">
+                      {{ event.severity }}
+                    </span>
+
+                  </div>
+
+                  <div class="flex gap-4 text-xs text-slate-400 mt-3">
+                    <span>{{ event.eventTime | date:'mediumDate' }}</span>
+                    <span>{{ event.eventType }}</span>
+                  </div>
+
+                </div>
+
               </div>
 
-              <div class="event-meta">
-                <span>🕒 {{ event.eventTime | date:'medium' }}</span>
-                <span>🔖 {{ event.eventType }}</span>
-                <span *ngIf="event.sourceService">⚙️ {{ event.sourceService }}</span>
-                <span *ngIf="event.correlationId">🔗 {{ event.correlationId }}</span>
-              </div>
+            </div>
 
-              <div class="payload-preview">
-                <span>Payload Preview:</span>
-                <code>{{ getPayloadPreview(event.payload) }}</code>
-              </div>
-
-              <button class="payload-btn" type="button" (click)="togglePayload(event)">
-                {{ isPayloadExpanded(event.auditTrailId) ? 'Hide Payload' : 'View Payload' }}
-              </button>
-
-              <pre *ngIf="isPayloadExpanded(event.auditTrailId)" class="payload-box">{{ event.payload | json }}</pre>
-            </article>
           </div>
+
         </div>
+
       </div>
-    </ng-container>
 
-    <div *ngIf="activeView === 'table' && filteredEvents().length > 0" class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Event</th>
-            <th>Description</th>
-            <th>Severity</th>
-            <th>Source</th>
-            <th>Correlation</th>
-            <th>Payload</th>
-          </tr>
-        </thead>
+    </main>
 
-        <tbody>
-          <ng-container *ngFor="let event of filteredEvents(); trackBy: trackByAuditId">
-            <tr>
-              <td class="nowrap">{{ event.eventTime | date:'medium' }}</td>
-              <td>
-                <strong>{{ event.displayTitle }}</strong>
-                <small>{{ event.eventType }}</small>
-              </td>
-              <td>{{ event.displayDescription }}</td>
-              <td>
-                <span class="severity" [ngClass]="getSeverityClass(event.severity)">
-                  {{ event.severity }}
-                </span>
-              </td>
-              <td>{{ event.sourceService || '-' }}</td>
-              <td>
-                <small *ngIf="event.correlationId">{{ event.correlationId }}</small>
-                <small *ngIf="event.journeyId">Journey: {{ event.journeyId }}</small>
-                <small *ngIf="event.caseId">Case: {{ event.caseId }}</small>
-                <span *ngIf="!event.correlationId && !event.journeyId && !event.caseId">-</span>
-              </td>
-              <td>
-                <button class="payload-btn small" type="button" (click)="togglePayload(event)">
-                  {{ isPayloadExpanded(event.auditTrailId) ? 'Hide' : 'View' }}
-                </button>
-              </td>
-            </tr>
-
-            <tr *ngIf="isPayloadExpanded(event.auditTrailId)" class="payload-row">
-              <td colspan="7">
-                <div class="payload-title">Raw event payload for {{ event.eventType }}</div>
-                <pre class="payload-box">{{ event.payload | json }}</pre>
-              </td>
-            </tr>
-          </ng-container>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section *ngIf="!result() && !loading" class="welcome-card">
-    <h2>Start by selecting an entity</h2>
-    <p>Select Surveyor or Case, enter the ID, then load the timeline to inspect the complete lifecycle.</p>
-  </section>
+  </div>
 </div>

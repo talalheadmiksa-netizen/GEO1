@@ -1,36 +1,58 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuditTimelineResponseDto } from './audit-trail.models';
+import { HttpRequestService } from '../../core/services/http-request.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuditTrailService {
   private readonly baseUrl = '/api/audit-trail';
+  private httpRequestServices = inject(HttpRequestService)
 
   constructor(private readonly http: HttpClient) {}
 
-  getTimeline(
-    entityType: string,
-    entityId: string,
-    fromDate?: string,
-    toDate?: string,
-    eventType?: string,
-    severity?: string
-  ): Observable<AuditTimelineResponseDto> {
-    let params = new HttpParams()
-      .set('entityType', entityType)
-      .set('entityId', entityId);
+getTimeline(
+  entityType: string,
+  entityId: string,
+  fromDate?: string,
+  toDate?: string,
+  eventType?: string,
+  severity?: string
+): Observable<AuditTimelineResponseDto> {
 
-    if (fromDate) params = params.set('fromDate', fromDate);
-    if (toDate) params = params.set('toDate', toDate);
-    if (eventType) params = params.set('eventType', eventType);
-    if (severity) params = params.set('severity', severity);
+  const body: any = {
+    entityType,
+    entityId,
+    fromDate,
+    toDate,
+    eventType,
+    severity
+  };
 
-    return this.http.get<AuditTimelineResponseDto>(
-      `${this.baseUrl}/timeline`,
-      { params }
-    );
+  // remove undefined fields (clean payload)
+  Object.keys(body).forEach(key => {
+    if (body[key] === undefined || body[key] === null || body[key] === '') {
+      delete body[key];
+    }
+  });
+
+  return this.httpRequestServices.post<AuditTimelineResponseDto>(
+    `auditTrail/Details`,
+    body
+  );
+}
+
+
+  public getEventType(){
+return this.httpRequestServices.get('GetAllEventTypesLookup')
+  }
+
+
+  public getEvents(){
+    
+    return this.httpRequestServices.get('auditTrail/api/GetAllEventTypesLookup')
+
   }
 }

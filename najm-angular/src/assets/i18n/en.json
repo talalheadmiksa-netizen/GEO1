@@ -31,6 +31,8 @@
     "cases": "Cases",
     "surveyors": "Surveyors",
     "users": "Users",
+    "audit": "Audit Trail",
+    "auditSubtitle": "Lifecycle timeline and event history for surveyors and cases",
     "logout": "Logout"
   },
   "dashboard": {

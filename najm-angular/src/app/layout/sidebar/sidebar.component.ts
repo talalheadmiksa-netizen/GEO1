@@ -37,6 +37,10 @@ import { LanguageService } from '../../core/language.service';
         <a *ngIf="isAdmin()" routerLink="/users" routerLinkActive="!bg-[#1a3020] !text-accent" class="nav-icon" [title]="ls.instant('nav.users')">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m3-4a4 4 0 100-8 4 4 0 000 8zm7 2a3 3 0 100-6 3 3 0 000 6z"/></svg>
         </a>
+
+        <a routerLink="/audit" routerLinkActive="!bg-[#1a3020] audit-active" class="nav-icon" [title]="ls.instant('nav.audit')">
+          <img src="assets/icons/audit.svg" class="w-5 h-5" alt="audit" />
+        </a>
       </nav>
 
       <button (click)="logout()" class="nav-icon hover:bg-red-900/30 hover:text-red-400 mt-auto" [title]="ls.instant('nav.logout')">
@@ -47,6 +51,9 @@ import { LanguageService } from '../../core/language.service';
   styles: [`
     .nav-icon { width: 2.5rem; height: 2.5rem; border-radius: .75rem; display: flex; align-items: center; justify-content: center; color: #6b7280; transition: all .2s; }
     .nav-icon:hover { background: #1a3020; color: var(--accent, #14f487); }
+    .nav-icon img { filter: brightness(0) saturate(100%) invert(47%) sepia(5%) saturate(432%) hue-rotate(183deg) brightness(93%) contrast(88%); transition: filter .2s; }
+    .nav-icon:hover img { filter: brightness(0) saturate(100%) invert(69%) sepia(65%) saturate(600%) hue-rotate(103deg) brightness(102%) contrast(97%); }
+    .audit-active img { filter: brightness(0) saturate(100%) invert(69%) sepia(65%) saturate(600%) hue-rotate(103deg) brightness(102%) contrast(97%); }
   `]
 })
 export class SidebarComponent {

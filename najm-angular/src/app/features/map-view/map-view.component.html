@@ -44,12 +44,12 @@
                 <span class="popup-value">{{ f.value }}</span>
               </div>
               @if (selectedCase.status === caseStatusEnum.Registered) {
-              <button class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.Assign)">
+              <button *ngIf="isAdmin()" class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.Assign)">
                 {{ 'map.assign' | translate }}
               </button>
               }
               @if (selectedCase.status === caseStatusEnum.Assigned) {
-              <button class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.ReAssign)">
+              <button *ngIf="isAdmin()" class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.ReAssign)">
                 {{ 'map.reassign' | translate }}
               </button>
               }

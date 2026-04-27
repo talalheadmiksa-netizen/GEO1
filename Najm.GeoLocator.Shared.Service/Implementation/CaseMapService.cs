@@ -174,19 +174,11 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             dbContext.Cases.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            await caseCacheRepository.UpsertAsync(new CaseMapDto
-            {
-                Id = entity.Id,
-                CaseNumber = entity.CaseNumber,
-                CaseType = (int)entity.CaseType,
-                Status = (int)entity.Status,
-                Latitude = entity.Latitude,
-                Longitude = entity.Longitude,
-                RegistrationTimeUtc = entity.CreatedTimeUtc,
-                CityId = entity.CityId,
-                ZoneId = entity.ZoneId,
-                SubzoneId = entity.SubzoneId,       
-            }); 
+            var caseDto = entity.ToCaseMapDto();
+            await caseCacheRepository.UpsertAsync(caseDto);
+
+            var desc = $"Case '{caseDto.CaseNumber}' created successfully";
+            await PublishAuditEventAsync(EventTypes.CaseCreated, caseDto, desc);
             return true; 
         }
 
@@ -206,19 +198,11 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             entity.SubzoneId = request.SubzoneId; 
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            await caseCacheRepository.UpsertAsync(new CaseMapDto
-            {
-                Id = entity.Id,
-                CaseNumber = entity.CaseNumber,
-                CaseType = (int)entity.CaseType,
-                Status = (int)entity.Status,
-                Latitude = entity.Latitude,
-                Longitude = entity.Longitude,
-                RegistrationTimeUtc = entity.CreatedTimeUtc,
-                CityId = entity.CityId,
-                ZoneId = entity.ZoneId,
-                SubzoneId = entity.SubzoneId,
-            });
+            caseDto = entity.ToCaseMapDto();
+            await caseCacheRepository.UpsertAsync(caseDto);
+
+            var desc = $"Case '{caseDto.CaseNumber}' updated successfully";
+            await PublishAuditEventAsync(EventTypes.CaseUpdated, caseDto, desc);
             return true; 
         }
 
@@ -235,6 +219,9 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             caseDto.Status = (int)CaseStatus.Assigned;
 
             await caseCacheRepository.UpsertAsync(caseDto);
+
+            var desc = $"Case '{caseDto.CaseNumber}' assign successfully";
+            await PublishAuditEventAsync(EventTypes.CaseAssigned, caseDto, desc);
 
             _ = Task.Run(async () =>
             {
@@ -299,26 +286,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     ZoneId = surveyor.ZoneId,
                     SubzoneId = surveyor.SubzoneId
                 }
-            };
-            var auditEvent = new EventEnvelope<AuditTrailPayload>
-            {
-                EventType = EventTypes.CaseReassignmentAudited,
-                PartitionKey = $"audit-case-{caseDto.Id}",
-                EntityType = "Audit",
-                EntityId = caseDto.Id,
-                Source = new() { System = "GeoLocator.BackendBusinessApi", Channel = "REST", ClientType = "AngularUI" },
-                Payload = new AuditTrailPayload
-                {
-                    AuditType = "CaseReassignment",
-                    EntityId = caseDto.Id,
-                    EntityType = "Case",
-                    PerformedBy = "POC-Dispatcher",
-                    PerformedAtUtc = DateTime.UtcNow,
-                    Description = $"Case '{caseDto.CaseNumber}' reassigned from '{previousSurveyorId}' to '{request.SurveyorId}'.",
-                    Data = new() { ["previousSurveyorId"] = previousSurveyorId, ["newSurveyorId"] = request.SurveyorId, ["reasonCode"] = request.ReasonCode }
-                }
-            };
-
+            }; 
             await eventPublisher.PublishAsync(hubNames.CaseEvent, reassignEvent, cancellationToken);
             await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt, cancellationToken);
 
@@ -345,9 +313,19 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     }
                 };
                 await eventPublisher.PublishAsync(hubNames.SurveyorEvent, previousSurveyorEvt, cancellationToken);
-            }
-            await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent, cancellationToken);
+            } 
         }
+
+
+
+
+
+
+
+
+        
+
+
 
         #region Helper Methods
 
@@ -385,6 +363,28 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             return query;
         }
 
+        private async Task PublishAuditEventAsync(string eventType, CaseMapDto caseDto, string description = "")
+        {
+            var auditEvent = new EventEnvelope<AuditTrailPayload>
+            {
+                EventType = eventType,
+                PartitionKey = $"audit-case-{caseDto.Id}",
+                EntityType = nameof(CaseEntity),
+                EntityId = caseDto.Id,
+                Source = new() { System = "GeoLocator.BusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                Payload = new AuditTrailPayload
+                {
+                    AuditType = eventType,
+                    EntityId = caseDto.Id,
+                    EntityType = nameof(CaseEntity),
+                    PerformedBy = nameof(CaseMapService),
+                    PerformedAtUtc = DateTime.UtcNow,
+                    Description = description,
+                    Data = caseDto.ToCaseDictionary()
+                }
+            };
+            await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
+        }
 
         #endregion
 

@@ -14,7 +14,7 @@ export class StateFacade {
   private readonly signalr = inject(SignalRService);
   private readonly ngZone = inject(NgZone);
 
-  private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: undefined };
+  private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 0 };
 
   readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
   readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString(), assignedSurveyors: 0, offlineSurveyors: 0 });

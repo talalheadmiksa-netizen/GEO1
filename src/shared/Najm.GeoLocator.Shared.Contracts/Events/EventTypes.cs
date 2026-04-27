@@ -8,6 +8,7 @@ public static class EventTypes
     public const string SurveyorUpdated = "SurveyorUpdated";
 
     public const string CaseCreated = "CaseCreated";
+    public const string CaseUpdated = "CaseUpdated";
     public const string CaseAssigned = "CaseAssigned";
     public const string CaseReassigned = "CaseReassigned";
     public const string CaseStatusChanged = "CaseStatusChanged";

@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
 import { PublicLayoutComponent } from './layout/public-layout/public-layout.component';
 import { authGuard, noAuthGuard } from './core/auth.guard';
+import { roleGuard } from './core/role.guard';
 
 export const APP_ROUTES: Routes = [
   { path: '', redirectTo: 'landing', pathMatch: 'full' },
 
-  // Public routes
   { path: 'landing', canActivate: [noAuthGuard], component: PublicLayoutComponent },
   {
     path: 'login',
@@ -15,7 +15,6 @@ export const APP_ROUTES: Routes = [
         .then(m => m.LoginComponent)
   },
 
-  // Protected routes
   {
     path: '',
     canActivate: [authGuard],
@@ -38,6 +37,14 @@ export const APP_ROUTES: Routes = [
           import('./modules/surveyors/surveyors.module')
             .then(m => m.SurveyorModule)
       },
+      {
+        path: 'users',
+        canActivate: [roleGuard],
+        data: { roles: ['Admin'] },
+        loadChildren: () =>
+          import('./modules/users/users.module')
+            .then(m => m.UsersModule)
+      }
     ]
   },
 

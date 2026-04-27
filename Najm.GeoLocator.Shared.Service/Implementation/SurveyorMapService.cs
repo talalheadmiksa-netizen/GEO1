@@ -188,30 +188,21 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             dbContext.Surveyors.Add(entity);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                Status = (int)entity.Status,
-                VehicleType = (int)entity.VehicleType,
-                AssignedCaseCount = 0,
-                Latitude = entity.Latitude,
-                Longitude = entity.Longitude,
-                CityId = entity.CityId,
-                ZoneId = entity.ZoneId,
-                SubzoneId = entity.SubzoneId,
-                LastLocationUpdateUtc = entity.LastLocationUpdateUtc
-            });
+            var surveyorDto = entity.ToSurveyorMapDto(0);
+            await surveyorCacheRepository.UpsertAsync(surveyorDto);
+
+            var desc = $"Surveyor '{surveyorDto.Name}' created successfully";
+            await PublishAuditEventAsync(EventTypes.SurveyorCreated, surveyorDto, desc);
             return true;
         }
 
 
         public async Task<bool> UpdateSurveyorAsync(UpdateSurveyorRequest request, CancellationToken cancellationToken)
         { 
-            var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(request.Id, true);
-            if(surveyor == null) return false;
+            var surveyorDto = await surveyorCacheRepository.GetSurveyorDetailsAsync(request.Id, true);
+            if(surveyorDto == null) return false;
 
-            var entity = surveyor.ToSurveyorEntity(); 
+            var entity = surveyorDto.ToSurveyorEntity(); 
             entity.Name = request.Name;
             entity.Status = (SurveyorStatus)request.Status;
             entity.VehicleType = (VehicleType)request.VehicleType;
@@ -223,20 +214,11 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             entity.LastLocationUpdateUtc = DateTime.UtcNow;  
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            await surveyorCacheRepository.UpsertAsync(new SurveyorMapDto
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                Status = (int)entity.Status,
-                VehicleType = (int)entity.VehicleType,
-                AssignedCaseCount = surveyor.AssignedCaseCount,
-                Latitude = entity.Latitude,
-                Longitude = entity.Longitude,
-                CityId = entity.CityId,
-                ZoneId = entity.ZoneId,
-                SubzoneId = entity.SubzoneId,
-                LastLocationUpdateUtc = entity.LastLocationUpdateUtc
-            });
+            surveyorDto = entity.ToSurveyorMapDto(surveyorDto.AssignedCaseCount);
+            await surveyorCacheRepository.UpsertAsync(surveyorDto);
+
+            var desc = $"Surveyor '{surveyorDto.Name}' updated successfully";
+            await PublishAuditEventAsync(EventTypes.SurveyorUpdated, surveyorDto, desc);
             return true;
         }
 
@@ -266,6 +248,30 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
             return query;
         }
+
+        private async Task PublishAuditEventAsync(string eventType, SurveyorMapDto surveyorDto, string description = "")
+        {
+            var auditEvent = new EventEnvelope<AuditTrailPayload>
+            {
+                EventType = eventType,
+                PartitionKey = $"audit-surveyor-{surveyorDto.Id}",
+                EntityType = nameof(SurveyorEntity),
+                EntityId = surveyorDto.Id,
+                Source = new() { System = "GeoLocator.BusinessApi", Channel = "REST", ClientType = "AngularUI" },
+                Payload = new AuditTrailPayload
+                {
+                    AuditType = eventType,
+                    EntityId = surveyorDto.Id,
+                    EntityType = nameof(SurveyorEntity),
+                    PerformedBy = nameof(SurveyorMapService),
+                    PerformedAtUtc = DateTime.UtcNow,
+                    Description = description,
+                    Data = surveyorDto.ToSurveyorDictionary()
+                }
+            };
+            await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
+        }
+
 
         #endregion
     }

@@ -1,6 +1,7 @@
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
+using Najm.GeoLocator.Shared.Data.Security;
 using Najm.GeoLocator.Shared.Service.Interface;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
@@ -9,23 +10,28 @@ public static class CaseEndpoints
 {
     public static IEndpointRouteBuilder MapCaseEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/cases").WithTags("Cases");
+        var group = app.MapGroup("/api/cases")
+            .WithTags("Cases")
+            .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         group.MapPost("/Create", async (CreateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             return Results.Ok(await service.CreateCaseAsync(request, ct));
-        });
+        })
+        .RequireAuthorization(AuthPolicies.RequireAdmin);
 
         group.MapPut("/Update", async (UpdateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             return Results.Ok(await service.UpdateCaseAsync(request, ct));
-        });
+        })
+        .RequireAuthorization(AuthPolicies.RequireAdmin);
 
         group.MapPost("/Assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
-        });
+        })
+        .RequireAuthorization(AuthPolicies.RequireAdmin);
 
         group.MapPost("/Get", async (ICaseMapService service, CaseFilterRequest filter) =>
         {
@@ -44,12 +50,12 @@ public static class CaseEndpoints
             var result = await service.GetCaseDetailsAsync(id);
             return Results.Ok(result);
         });
+
         group.MapGet("/GetCasesBySurveyorId/{id}", async (string id, ICaseMapService service) =>
         {
-           var result = await service.GetCasesBySurveyorIdAsync(id);
+            var result = await service.GetCasesBySurveyorIdAsync(id);
             return Results.Ok(result);
         });
-
 
         group.MapGet("/GetCaseTypesLookups", () =>
         {
@@ -63,7 +69,6 @@ public static class CaseEndpoints
 
             return Results.Ok(result);
         });
-
 
         group.MapGet("/GetCaseStatusLookups", () =>
         {

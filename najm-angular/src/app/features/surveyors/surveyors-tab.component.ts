@@ -17,11 +17,13 @@ import { SurveyorManagementPageComponent } from "./surveyor-management-page.comp
 import { ExportService } from "../../core/export.service";
 import { TranslatePipe } from "../../shared/pipes/translate.pipe";
 import { LanguageService } from "../../core/language.service";
+import { AuthService } from "../../core/auth.service";
+import { HighlightTextPipe } from "../../shared/pipes/highlight-text.pipe";
 
 @Component({
   selector: "app-surveyors-tab",
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
@@ -89,7 +91,8 @@ import { LanguageService } from "../../core/language.service";
         <app-shared-table
           [data]="displayedSurveyors"
           [columns]="columns"
-          [loading]="loading">
+          [loading]="loading"
+          [highlightQuery]="highlightQuery">
         </app-shared-table>
       </div>
 
@@ -106,10 +109,10 @@ import { LanguageService } from "../../core/language.service";
 
     </div>
 
-    <ng-template #statusTpl let-row>
+    <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
       <div class="flex items-center gap-2">
-        <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveryStatusClasses(row.status)">
-          {{ getSurveyorStatusText(row.status) }}
+        <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveryStatusClasses(row.status)"
+           [innerHTML]="getSurveyorStatusText(row.status) | highlightText: highlightQuery">
         </p>
       </div>
     </ng-template>
@@ -126,7 +129,7 @@ import { LanguageService } from "../../core/language.service";
         >
           <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
         </button>
-         <button
+         <button *ngIf="isAdmin()"
           class="hover:opacity-75 transition-opacity"
           (click)="openEditSurveyor(row)"
           title="Edit"
@@ -146,9 +149,9 @@ import { LanguageService } from "../../core/language.service";
       </div>
     </ng-template>
 
-    <ng-template #vehicleType let-row>
-  <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)">
-    {{ getVehicleTypeText(row.vehicleType) }}
+    <ng-template #vehicleType let-row let-highlightQuery="highlightQuery">
+  <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)"
+        [innerHTML]="getVehicleTypeText(row.vehicleType) | highlightText: highlightQuery">
   </span>
 </ng-template>
   `,
@@ -156,6 +159,7 @@ import { LanguageService } from "../../core/language.service";
 export class SurveyorsTabComponent {
   constructor(private exportService: ExportService, private datePipe: DatePipe) { }
   UIHelper = UIHelper;
+  private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
@@ -174,7 +178,9 @@ export class SurveyorsTabComponent {
   get displayedSurveyors(): Surveyor[] {
     return this.infiniteScroll ? this._surveyors.slice(0, this.visibleCount) : this._surveyors;
   }
-
+ isAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
   @Input() loading = false;
   @Input() page: number = 1;
   @Input() totalPages: number = 1;
@@ -184,6 +190,7 @@ export class SurveyorsTabComponent {
   @Input() clickableName = true;
   @Input() showMapAction = true;
   @Input() infiniteScroll = false;
+  @Input() highlightQuery = '';
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChangEmitter = new EventEmitter<number>();
@@ -219,25 +226,25 @@ export class SurveyorsTabComponent {
     );
   }
 
-exportPdf(): void {
-  const exportData = this._surveyors.map(x => ({
-    'Surveyor Name': x.name || '—',
-    'Status': getSurveyorStatusText(x.status),
-    'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
-    'Assigned Cases': x.assignedCaseCount ?? 0,
-    'City': x.cityNameEn || '—',
-    'Zone': x.zoneNameEn || '—',
-    'Sub Zone': x.subZoneNameEn || '—',
-    'Latitude': x.latitude,
-    'Longitude': x.longitude
-  }));
+  exportPdf(): void {
+    const exportData = this._surveyors.map(x => ({
+      'Surveyor Name': x.name || '—',
+      'Status': getSurveyorStatusText(x.status),
+      'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
+      'Assigned Cases': x.assignedCaseCount ?? 0,
+      'City': x.cityNameEn || '—',
+      'Zone': x.zoneNameEn || '—',
+      'Sub Zone': x.subZoneNameEn || '—',
+      'Latitude': x.latitude,
+      'Longitude': x.longitude
+    }));
 
-  this.exportService.exportToPdf(
-    exportData,
-    'Surveyors-List',
-    'Surveyors List'
-  );
-}
+    this.exportService.exportToPdf(
+      exportData,
+      'Surveyors-List',
+      'Surveyors List'
+    );
+  }
 
   exportExcel(): void {
     const exportData = this._surveyors.map(x => ({

@@ -32,17 +32,19 @@ export class LoginComponent {
       this.error = this.ls.instant('login.errorRequired');
       return;
     }
+
     this.error = '';
     this.loading = true;
 
-    setTimeout(() => {
-      const success = this.auth.login(this.email, this.password);
-      if (success) {
+    this.auth.login(this.email, this.password).subscribe({
+      next: () => {
+        this.loading = false;
         this.router.navigate(['/dashboard']);
-      } else {
+      },
+      error: () => {
+        this.loading = false;
         this.error = this.ls.instant('login.errorInvalid');
       }
-      this.loading = false;
-    }, 600);
+    });
   }
 }

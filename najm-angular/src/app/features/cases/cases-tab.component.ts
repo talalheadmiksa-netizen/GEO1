@@ -15,11 +15,13 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LanguageService } from '../../core/language.service';
 import { AssignStatus } from '../../shared/constants/case-status.map';
 import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/available-surveyors.component';
+import { AuthService } from '../../core/auth.service';
+import { HighlightTextPipe } from '../../shared/pipes/highlight-text.pipe';
 
 @Component({
   selector: 'app-cases-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe],
+  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
@@ -91,7 +93,8 @@ import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/av
         <app-shared-table
           [data]="displayedCases"
           [columns]="columns"
-          [loading]="loading">
+          [loading]="loading"
+          [highlightQuery]="highlightQuery">
         </app-shared-table>
       </div>
 
@@ -108,21 +111,21 @@ import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/av
 
     </div>
 
-    <ng-template #statusTpl let-row>
+    <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
-    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getCaseStatusClasses(row.status)">
-      {{ getCaseStatusText(row.status) }}
+    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getCaseStatusClasses(row.status)"
+       [innerHTML]="getCaseStatusText(row.status) | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>
 
 
-  <ng-template #typeTpl let-row>
+  <ng-template #typeTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
     <p
       class="px-2 py-1 rounded-full text-xs"
-      ngClass="{{getCaseStatusClasses(row.caseType)}}">
-      {{ getCaseTypeText(row.caseType)}}
+      ngClass="{{getCaseStatusClasses(row.caseType)}}"
+      [innerHTML]="getCaseTypeText(row.caseType) | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>
@@ -135,14 +138,14 @@ import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/av
       title="View">
       <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
     </button>
-    <button
+    <button *ngIf="isAdmin()"
       class="hover:opacity-75 transition-opacity"
       (click)="openEditCase(row)"
       title="Edit">
       <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
     </button>
     <button
-      *ngIf="row.status === 1 || row.status === 2"
+      *ngIf="isAdmin() && (row.status === 1 || row.status === 2)"
       class="hover:opacity-75 transition-opacity"
       (click)="openAssignCase(row)"
       [title]="row.status === 2 ? ('map.reassign' | translate) : ('map.assign' | translate)">
@@ -156,11 +159,13 @@ import { AvailableSurveyorsComponent } from '../surveyors/available-surveyors/av
 export class CasesTabComponent implements OnInit {
 
   constructor(private exportService: ExportService, private datePipe: DatePipe) { }
-
+  private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
-
+  isAdmin(): boolean {
+    return this.auth.isAdmin();
+  }
   private _cases: CaseItem[] = [];
   visibleCount = 10;
   private _scrollGuard = false;
@@ -184,6 +189,7 @@ export class CasesTabComponent implements OnInit {
   @Input() showPagination = true;
   @Input() clickableCaseNumber = true;
   @Input() infiniteScroll = false;
+  @Input() highlightQuery = '';
   UIHelper = UIHelper;
 
   @Output() emitSearch = new EventEmitter<string>();

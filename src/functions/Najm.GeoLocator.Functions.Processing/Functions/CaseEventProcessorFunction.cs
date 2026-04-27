@@ -1,9 +1,13 @@
 using Azure.Messaging.EventHubs;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Events;
 using Najm.GeoLocator.Shared.Contracts.Events.Payloads;
+using Najm.GeoLocator.Shared.Data.Entities;
+using Najm.GeoLocator.Shared.Data.Extensions;
+using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Utilities.Json;
 using System.Text.Json;
@@ -13,6 +17,8 @@ namespace Najm.GeoLocator.Functions.Processing.Functions;
 
 public class CaseEventProcessorFunction(
     ICaseCacheRepository caseCacheRepository,
+    IEventPublisher eventPublisher,
+    EventHubNames hubNames,
     ILogger<CaseEventProcessorFunction> logger)
 {
     [Function(nameof(CaseEventProcessorFunction))]
@@ -35,7 +41,7 @@ public class CaseEventProcessorFunction(
                             var created = JsonSerializer.Deserialize<EventEnvelope<CaseEventPayload>>(eventData.EventBody, options);
                             if (created is not null)
                             {
-                                await ProcessCreatedAsync(created.Payload, cancellationToken);
+                                await ProcessCreatedAsync(created.Payload, cancellationToken); 
                             }
                             break;
                         case EventTypes.CaseAssigned:
@@ -84,8 +90,7 @@ public class CaseEventProcessorFunction(
         async Task ProcessCreatedAsync(CaseEventPayload payload, CancellationToken ct)
         {
             var cachedCaseDto = await caseCacheRepository.GetCaseDetailsAsync(payload.CaseId);
-
-            await caseCacheRepository.UpsertAsync(new Shared.Contracts.Dtos.CaseMapDto
+            var caseDto = new CaseMapDto
             {
                 Id = payload.CaseId,
                 CaseNumber = payload.CaseNumber,
@@ -93,19 +98,23 @@ public class CaseEventProcessorFunction(
                 Status = payload.Status.HasValue ? (int)payload.Status.Value : (int)CaseStatus.Registered,
                 Latitude = payload.Latitude,
                 Longitude = payload.Longitude,
-                RegistrationTimeUtc = payload.CreatedTimeUtc,
                 CityId = payload.CityId,
                 ZoneId = payload.ZoneId,
                 SubzoneId = payload.SubzoneId,
-                ArrivalTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
+                RegistrationTimeUtc = payload.CreatedTimeUtc,
                 AssignedSurveyorId = cachedCaseDto?.AssignedSurveyorId ?? string.Empty,
                 AssignedSurveyorName = cachedCaseDto?.AssignedSurveyorName ?? string.Empty,
+                ArrivalTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
                 AssignmentTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
                 ClosedTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
                 DistanceFromSurveyorKm = cachedCaseDto?.DistanceFromSurveyorKm ?? 0,
                 EtaMinutes = cachedCaseDto?.EtaMinutes ?? 0,
                 Priority = cachedCaseDto?.Priority ?? 0
-            });
+            }; 
+            await caseCacheRepository.UpsertAsync(caseDto);
+        
+            var desc = $"Case '{caseDto.CaseNumber}' created successfully";
+            await PublishAuditEventAsync(EventTypes.CaseCreated, caseDto, desc);
         }
 
         async Task ProcessAssignedAsync(CaseAssignedPayload payload, CancellationToken ct)
@@ -118,6 +127,8 @@ public class CaseEventProcessorFunction(
             cachedCaseDto.AssignmentTimeUtc = payload.AssignmentTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
 
+            var desc = $"Case '{cachedCaseDto.CaseNumber}' assigned successfully";
+            await PublishAuditEventAsync(EventTypes.CaseAssigned, cachedCaseDto, desc);
         }
 
         async Task ProcessReassignedAsync(CaseReassignedPayload payload, CancellationToken ct)
@@ -127,6 +138,9 @@ public class CaseEventProcessorFunction(
             cachedCaseDto.AssignedSurveyorId = payload.NewSurveyorId;
             cachedCaseDto.AssignmentTimeUtc = payload.ReassignedAtUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
+
+            var desc = $"Case '{cachedCaseDto.CaseNumber}' reassigned successfully";
+            await PublishAuditEventAsync(EventTypes.CaseReassigned, cachedCaseDto, desc);
         }
 
         async Task ProcessStatusChangedAsync(CaseStatusChangedPayload payload, CancellationToken ct)
@@ -139,6 +153,9 @@ public class CaseEventProcessorFunction(
             cachedCaseDto.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? cachedCaseDto.ArrivalTimeUtc;
             cachedCaseDto.ClosedTimeUtc = payload.ClosedTimeUtc ?? cachedCaseDto.ClosedTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
+
+            var desc = $"Case '{cachedCaseDto.CaseNumber}' changed to {payload.NewStatus.ToString()} successfully";
+            await PublishAuditEventAsync(EventTypes.CaseStatusChanged, cachedCaseDto, desc);
         }
 
         async Task ProcessArrivedAsync(SurveyorArrivedAtCasePayload payload, CancellationToken ct)
@@ -149,6 +166,36 @@ public class CaseEventProcessorFunction(
             cachedCaseDto.Status = (int)CaseStatus.Arrived;
             cachedCaseDto.ArrivalTimeUtc = payload.ArrivalTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
+
+            var desc = $"Case '{cachedCaseDto.CaseNumber}' changed to {CaseStatus.Arrived.ToString()} successfully";
+            await PublishAuditEventAsync(EventTypes.SurveyorArrivedAtCase, cachedCaseDto, desc);
         }
     }
+
+
+
+   
+    private async Task PublishAuditEventAsync(string eventType, CaseMapDto caseDto, string description = "" )
+    {
+        var auditEvent = new EventEnvelope<AuditTrailPayload>
+        {
+            EventType = eventType,
+            PartitionKey = $"audit-case-{caseDto.Id}",
+            EntityType = nameof(CaseEntity),
+            EntityId = caseDto.Id,
+            Source = new() { System = "GeoLocator.Functions.Processing", Channel = "EventHub", ClientType = "AzureFunction" },
+            Payload = new AuditTrailPayload
+            {
+                AuditType = eventType,
+                EntityId = caseDto.Id,
+                EntityType = nameof(CaseEntity),
+                PerformedBy = nameof(CaseEventProcessorFunction),
+                PerformedAtUtc = DateTime.UtcNow,
+                Description = description,
+                Data = caseDto.ToCaseDictionary()
+            }
+        }; 
+        await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
+    }
+
 }

@@ -1,7 +1,8 @@
-import { CommonModule } from "@angular/common";
-import { Component, Input, TemplateRef } from "@angular/core";
+import { CommonModule, DatePipe } from "@angular/common";
+import { Component, Input, TemplateRef, inject } from "@angular/core";
 import { NgxSkeletonLoaderModule } from "ngx-skeleton-loader";
 import { TranslatePipe } from "../shared/pipes/translate.pipe";
+import { HighlightTextPipe } from "../shared/pipes/highlight-text.pipe";
 
 export interface TableColumn<T = any> {
   key: string;
@@ -19,7 +20,8 @@ export interface TableColumn<T = any> {
 @Component({
   selector: "app-shared-table",
   standalone: true,
-  imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe],
+  imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe, HighlightTextPipe],
+  providers: [DatePipe],
   template: `
     <div class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white">
       <table class="w-full border-collapse text-sm">
@@ -113,23 +115,27 @@ export interface TableColumn<T = any> {
                       <ng-container
                         *ngIf="col.template"
                         [ngTemplateOutlet]="col.template"
-                        [ngTemplateOutletContext]="{ $implicit: row }">
+                        [ngTemplateOutletContext]="{ $implicit: row, highlightQuery: highlightQuery }">
                       </ng-container>
                     </ng-container>
 
                     <!-- TEXT -->
-                    <span *ngSwitchCase="'text'">
-                      {{ col.render ? col.render(row) : row[col.key] }}
+                    <span
+                      *ngSwitchCase="'text'"
+                      [innerHTML]="cellText(row, col) | highlightText: highlightQuery">
                     </span>
 
                     <!-- DATE -->
-                    <span *ngSwitchCase="'date'" class="text-gray-500">
-                      {{ row[col.key] | date:'dd MMM yyyy HH:mm' }}
+                    <span
+                      *ngSwitchCase="'date'"
+                      class="text-gray-500"
+                      [innerHTML]="dateText(row[col.key]) | highlightText: highlightQuery">
                     </span>
 
                     <!-- DEFAULT -->
-                    <span *ngSwitchDefault>
-                      {{ row[col.key] }}
+                    <span
+                      *ngSwitchDefault
+                      [innerHTML]="cellText(row, col) | highlightText: highlightQuery">
                     </span>
 
                   </ng-container>
@@ -151,6 +157,7 @@ export interface TableColumn<T = any> {
   `,
 })
 export class SharedTableComponent {
+  private readonly datePipe = inject(DatePipe);
   private _data: any[] = [];
 
   @Input()
@@ -161,6 +168,7 @@ export class SharedTableComponent {
   @Input() loading = false;
   @Input() skeletonCount = 6;
   @Input() actionsTemplate?: TemplateRef<any>;
+  @Input() highlightQuery = '';
 
   sortKey: string | null = null;
   sortDirection: 'asc' | 'desc' = 'asc';
@@ -206,6 +214,16 @@ export class SharedTableComponent {
         ? String(valueA ?? '').localeCompare(String(valueB ?? ''))
         : String(valueB ?? '').localeCompare(String(valueA ?? ''));
     });
+  }
+
+  cellText(row: any, col: TableColumn<any>): string {
+    const value = col.render ? col.render(row) : row?.[col.key];
+    return String(value ?? '');
+  }
+
+  dateText(value: unknown): string {
+    if (!value) return '';
+    return this.datePipe.transform(value as any, 'dd MMM yyyy HH:mm') ?? '';
   }
 
   readonly cellSkeletonTheme = { height: '14px', borderRadius: '4px', marginBottom: '0' };

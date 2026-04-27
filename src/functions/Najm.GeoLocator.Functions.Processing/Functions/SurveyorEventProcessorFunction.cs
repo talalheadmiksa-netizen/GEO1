@@ -80,7 +80,7 @@ public class SurveyorEventProcessorFunction(
                 PerformedBy = nameof(SurveyorEventProcessorFunction),
                 PerformedAtUtc = DateTime.UtcNow,
                 Description = description,
-                Data = surveyorDto.ToSurveyorDictionary()
+                DataJson = JsonSerializer.Serialize(surveyorDto)
             }
         };
         await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);

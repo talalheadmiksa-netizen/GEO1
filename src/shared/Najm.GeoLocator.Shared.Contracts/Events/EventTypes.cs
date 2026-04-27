@@ -14,10 +14,13 @@ public static class EventTypes
     public const string CaseStatusChanged = "CaseStatusChanged";
     public const string CaseClosed = "CaseClosed";
     public const string SurveyorArrivedAtCase = "SurveyorArrivedAtCase";
-
-    public const string DashboardMetricsRefreshRequested = "DashboardMetricsRefreshRequested";
-    public const string DashboardMetricsCalculated = "DashboardMetricsCalculated";
-
-    public const string AuditTrailRecorded = "AuditTrailRecorded";
-    public const string CaseReassignmentAudited = "CaseReassignmentAudited";
+     
+    public static IReadOnlyList<string> GetAllEventTypes()
+    {
+        return typeof(EventTypes)
+                .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                .Where(f => f.IsLiteral && !f.IsInitOnly && f.FieldType == typeof(string))
+                .Select(f => (string)f.GetValue(null)!)
+                .ToList(); 
+    }
 }

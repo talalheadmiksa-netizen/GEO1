@@ -8,5 +8,5 @@ public class AuditTrailPayload
     public string? PerformedBy { get; set; }
     public DateTime PerformedAtUtc { get; set; } = DateTime.UtcNow;
     public string? Description { get; set; }
-    public Dictionary<string, string?> Data { get; set; } = new();
+    public string DataJson { get; set; } = string.Empty;
 }

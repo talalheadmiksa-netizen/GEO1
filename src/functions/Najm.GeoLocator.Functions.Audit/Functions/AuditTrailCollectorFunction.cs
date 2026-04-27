@@ -33,7 +33,7 @@ public class AuditTrailCollectorFunction(
                     PerformedBy = envelope.Payload.PerformedBy,
                     PerformedAtUtc = envelope.Payload.PerformedAtUtc,
                     Description = envelope.Payload.Description,
-                    DataJson = JsonSerializer.Serialize(envelope.Payload.Data)
+                    DataJson = envelope.Payload.DataJson
                 });
             }
 

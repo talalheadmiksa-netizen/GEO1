@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { UserItem } from '../models/user.models';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { LanguageService } from '../../../core/language.service';
+import { FormValidation } from '../../../ui-system/form-validation';
+
+const INPUT_BASE = 'w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200';
 
 @Component({
   selector: 'app-reset-password-modal',
@@ -19,24 +22,26 @@ import { LanguageService } from '../../../core/language.service';
           </div>
           <button
             type="button"
-            class="h-8 w-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center"
+            class="h-8 w-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center"
             [title]="ls.instant('common.cancel')"
+            [disabled]="saving"
             (click)="close.emit()">
             <img src="assets/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
           </button>
         </div>
 
-        <form class="p-5 space-y-4" (ngSubmit)="submit()">
+        <form class="p-5 space-y-4" (ngSubmit)="submit()" novalidate>
           <div>
             <label class="block text-xs font-semibold text-gray-500 mb-1">{{ 'users.newPassword' | translate }}</label>
             <input
               [(ngModel)]="newPassword"
               name="newPassword"
               type="password"
-              required
               [placeholder]="ls.instant('users.newPasswordPlaceholder')"
-              class="w-full h-11 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:ring-2 focus:ring-blue-100" />
-            <p class="text-xs text-gray-400 mt-1">{{ 'users.passwordHint' | translate }}</p>
+              class="${INPUT_BASE}"
+              [ngClass]="v.inputBorder(newPassword)" />
+            <span *ngIf="v.showError(newPassword)" class="text-xs text-red-500 mt-1 block">{{ 'common.required' | translate }}</span>
+            <p *ngIf="!v.showError(newPassword)" class="text-xs text-gray-400 mt-1">{{ 'users.passwordHint' | translate }}</p>
           </div>
 
           <div>
@@ -45,28 +50,31 @@ import { LanguageService } from '../../../core/language.service';
               [(ngModel)]="confirmPassword"
               name="confirmPassword"
               type="password"
-              required
               [placeholder]="ls.instant('users.confirmPasswordPlaceholder')"
-              class="w-full h-11 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:ring-2 focus:ring-blue-100" />
+              class="${INPUT_BASE}"
+              [ngClass]="confirmPasswordBorder()" />
+            <span *ngIf="v.showError(confirmPassword)" class="text-xs text-red-500 mt-1 block">{{ 'common.required' | translate }}</span>
           </div>
 
-          <p *ngIf="passwordMismatch" class="text-xs text-red-500">
+          <p *ngIf="showPasswordMismatch()" class="text-xs text-red-500">
             {{ 'users.passwordMismatch' | translate }}
           </p>
 
           <div class="pt-3 flex justify-end gap-2">
             <button
               type="button"
-              class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200"
+              class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200 disabled:opacity-60 disabled:cursor-not-allowed"
+              [disabled]="saving"
               (click)="close.emit()">
               {{ 'common.cancel' | translate }}
             </button>
 
             <button
               type="submit"
-              class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-60 hover:bg-blue-700"
-              [disabled]="saving || !newPassword || !confirmPassword || passwordMismatch">
-              {{ saving ? ('users.saving' | translate) : ('users.resetPassword' | translate) }}
+              class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700"
+              [disabled]="saving">
+              <span *ngIf="saving" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+              {{ saving ? ('users.resettingPassword' | translate) : ('users.resetPassword' | translate) }}
             </button>
           </div>
         </form>
@@ -76,6 +84,12 @@ import { LanguageService } from '../../../core/language.service';
 })
 export class ResetPasswordModalComponent {
   readonly ls = inject(LanguageService);
+  private readonly validBorder = 'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50';
+  private readonly invalidBorder = 'border-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-50';
+
+  readonly v = new FormValidation(
+    this.validBorder
+  );
 
   @Input() user: UserItem | null = null;
   @Input() saving = false;
@@ -91,7 +105,28 @@ export class ResetPasswordModalComponent {
   }
 
   submit(): void {
-    if (!this.newPassword || this.passwordMismatch) return;
+    this.v.submitted = true;
+    if (!this.isFormValid() || this.saving) return;
+
     this.save.emit(this.newPassword);
+  }
+
+  confirmPasswordBorder(): string {
+    if (!this.v.submitted) return this.validBorder;
+    return this.v.isBlank(this.confirmPassword) || this.passwordMismatch
+      ? this.invalidBorder
+      : this.validBorder;
+  }
+
+  showPasswordMismatch(): boolean {
+    return this.v.submitted && this.passwordMismatch;
+  }
+
+  private isFormValid(): boolean {
+    return (
+      !this.v.isBlank(this.newPassword) &&
+      !this.v.isBlank(this.confirmPassword) &&
+      !this.passwordMismatch
+    );
   }
 }

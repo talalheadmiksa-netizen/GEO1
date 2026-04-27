@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Identity;
-using Najm.GeoLocator.BusinessApi.Security;
+using Microsoft.Extensions.DependencyInjection;
 using Najm.GeoLocator.Shared.Data.Models;
+using Najm.GeoLocator.Shared.Data.Security;
 
-namespace Najm.GeoLocator.BusinessApi.Data;
+namespace Najm.GeoLocator.Shared.Data.Data;
 
 public static class DbSeeder
 {

@@ -1,6 +1,6 @@
-using Najm.GeoLocator.BusinessApi.Security;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Requests;
+using Najm.GeoLocator.Shared.Data.Security;
 using Najm.GeoLocator.Shared.Service.Interface;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;

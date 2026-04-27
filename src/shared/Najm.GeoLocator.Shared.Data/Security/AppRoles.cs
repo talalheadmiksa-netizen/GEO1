@@ -1,4 +1,4 @@
-namespace Najm.GeoLocator.BusinessApi.Security;
+namespace Najm.GeoLocator.Shared.Data.Security;
 
 public static class AppRoles
 {

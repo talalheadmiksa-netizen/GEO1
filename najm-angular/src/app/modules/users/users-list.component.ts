@@ -178,21 +178,26 @@ export class UsersListComponent implements OnInit {
   }
 
   openCreate(): void {
+    this.saving = false;
     this.selectedUser = null;
     this.dialogOpen = true;
   }
 
   openEdit(user: UserItem): void {
+    this.saving = false;
     this.selectedUser = user;
     this.dialogOpen = true;
   }
 
   closeDialog(): void {
+    if (this.saving) return;
     this.dialogOpen = false;
     this.selectedUser = null;
   }
 
   saveUser(value: any): void {
+    if (this.saving) return;
+
     this.saving = true;
 
     const request$ = this.selectedUser
@@ -219,9 +224,9 @@ export class UsersListComponent implements OnInit {
         this.closeDialog();
         this.loadUsers();
       },
-      error: () => {
+      error: err => {
         this.saving = false;
-        this.toast.error(this.ls.instant(this.selectedUser ? 'users.updateFail' : 'users.createFail'));
+        this.toast.error(err?.error?.message ?? this.ls.instant(this.selectedUser ? 'users.updateFail' : 'users.createFail'));
       }
     });
   }
@@ -280,11 +285,14 @@ export class UsersListComponent implements OnInit {
   }
 
   openResetPassword(user: UserItem): void {
+    this.resetSaving = false;
     this.resetPasswordUser = user;
     this.resetPasswordDialogOpen = true;
   }
 
   closeResetPassword(): void {
+    if (this.resetSaving) return;
+
     this.resetPasswordDialogOpen = false;
     this.resetPasswordUser = null;
     this.resetSaving = false;
@@ -292,16 +300,18 @@ export class UsersListComponent implements OnInit {
 
   saveResetPassword(newPassword: string): void {
     if (!this.resetPasswordUser) return;
+    if (this.resetSaving) return;
 
     this.resetSaving = true;
     this.usersService.resetPassword(this.resetPasswordUser.id, newPassword).subscribe({
       next: () => {
+        this.resetSaving = false;
         this.toast.success(this.ls.instant('users.resetPasswordSuccess'));
         this.closeResetPassword();
       },
-      error: () => {
+      error: err => {
         this.resetSaving = false;
-        this.toast.error(this.ls.instant('users.resetPasswordFail'));
+        this.toast.error(err?.error?.message ?? this.ls.instant('users.resetPasswordFail'));
       }
     });
   }

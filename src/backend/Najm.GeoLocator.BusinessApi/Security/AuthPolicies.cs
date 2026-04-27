@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 
-namespace Najm.GeoLocator.BusinessApi.Security;
+namespace Najm.GeoLocator.Shared.Data.Security;
 
 public static class AuthPolicies
 {

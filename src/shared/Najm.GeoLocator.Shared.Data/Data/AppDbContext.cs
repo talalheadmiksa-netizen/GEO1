@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Najm.GeoLocator.Shared.Data.Models;
 
-namespace Najm.GeoLocator.BusinessApi.Data;
+namespace Najm.GeoLocator.Shared.Data.Data;
 
 public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
 {

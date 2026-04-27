@@ -780,7 +780,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 position,
                 icon: this.buildSurveyorClusterIcon(count),
                 title,
-                optimized: true,
+                optimized: false,
                 zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count,
             });
             marker.addListener("click", () => this.zoomToSurveyorCluster(key));
@@ -796,59 +796,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
     private buildSurveyorClusterIcon(count: number): google.maps.Icon {
-        const countText = count > 999 ? "999+" : String(count);
         const surveyorsLabelText = this.ls.instant("nav.surveyors") || "Surveyors";
-        const surveyorsLabel = this.escapeSvgText(surveyorsLabelText);
 
-        // Surveyors now use the green glass circle. No inner icon for better readability.
-        const size = count > 999 ? 82 : count >= 100 ? 76 : 70;
-        const center = size / 2;
-        const mainRadius = center - 9;
-        const countFontSize = count > 999 ? 16 : count >= 100 ? 19 : 25;
-        const labelFontSize = surveyorsLabel.length > 10 ? 7 : 8;
-
-        const svg = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-                <defs>
-                    <radialGradient id="surveyorClusterFill" cx="34%" cy="24%" r="82%">
-                        <stop offset="0" stop-color="#ffffff" stop-opacity="0.50"/>
-                        <stop offset="0.32" stop-color="#34d399" stop-opacity="0.64"/>
-                        <stop offset="1" stop-color="#059669" stop-opacity="0.78"/>
-                    </radialGradient>
-                    <linearGradient id="surveyorClusterStroke" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#ffffff" stop-opacity="0.86"/>
-                        <stop offset="1" stop-color="#bbf7d0" stop-opacity="0.26"/>
-                    </linearGradient>
-                    <filter id="surveyorClusterShadow" x="-65%" y="-65%" width="230%" height="230%">
-                        <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#064e3b" flood-opacity="0.22"/>
-                        <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#22c55e" flood-opacity="0.42"/>
-                    </filter>
-                    <filter id="surveyorClusterTextShadow" x="-40%" y="-40%" width="180%" height="180%">
-                        <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#052e16" flood-opacity="0.30"/>
-                    </filter>
-                    <clipPath id="surveyorClusterClip">
-                        <circle cx="${center}" cy="${center}" r="${mainRadius}"/>
-                    </clipPath>
-                </defs>
-
-                <circle cx="${center}" cy="${center}" r="${center - 2}" fill="#22c55e" opacity="0.14"/>
-                <circle cx="${center}" cy="${center}" r="${mainRadius}" fill="url(#surveyorClusterFill)" filter="url(#surveyorClusterShadow)"/>
-                <circle cx="${center}" cy="${center}" r="${mainRadius}" fill="none" stroke="url(#surveyorClusterStroke)" stroke-width="1.8"/>
-                <g clip-path="url(#surveyorClusterClip)">
-                    <ellipse cx="${center - 9}" cy="${center - 15}" rx="${mainRadius * 0.70}" ry="15" fill="#ffffff" opacity="0.22"/>
-                    <path d="M ${center - mainRadius} ${center + 8} C ${center - 12} ${center + 17} ${center + 14} ${center + 17} ${center + mainRadius} ${center + 7} V ${center + mainRadius} H ${center - mainRadius} Z" fill="#ffffff" opacity="0.08"/>
-                </g>
-
-                <text x="${center}" y="${center + 1}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="${countFontSize}" font-weight="900" fill="#ffffff" letter-spacing="-0.6" filter="url(#surveyorClusterTextShadow)">${countText}</text>
-                <text x="${center}" y="${center + 16}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="${labelFontSize}" font-weight="800" fill="#ecfdf5" opacity="0.95">${surveyorsLabel}</text>
-            </svg>
-        `;
-
-        return {
-            url: this.svgDataUrl(svg),
-            scaledSize: new google.maps.Size(size, size),
-            anchor: new google.maps.Point(center, center),
-        };
+        return this.buildClusterIcon(count, surveyorsLabelText, {
+            accent: "#11a36a",
+            soft: "#0b6f49",
+            text: "#ecfdf5",
+        });
     }
 
     private zoomToSurveyorCluster(key: string): void {
@@ -1140,64 +1094,61 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             .replace(/"/g, "&quot;");
     }
 
+    private buildClusterIcon(
+        count: number,
+        labelText: string,
+        theme: { accent: string; soft: string; text: string }
+    ): google.maps.Icon {
+        const countText = count > 999 ? "999+" : String(count);
+        const label = labelText.trim();
+        const escapedLabel = this.escapeSvgText(label);
+        const labelLength = [...label].length;
+        const size = Math.max(
+            70,
+            Math.min(86, 66 + countText.length * 4 + Math.max(0, labelLength - 7) * 2)
+        );
+        const center = size / 2;
+        const mainRadius = center - 10;
+        const innerRadius = mainRadius - 5;
+        const countFontSize = countText.length > 3 ? 16 : countText.length > 2 ? 19 : 23;
+        const labelFontSize = labelLength > 12 ? 6.5 : labelLength > 8 ? 7.5 : 8.5;
+
+        const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                <circle cx="${center}" cy="${center}" r="${mainRadius + 6}" fill="${theme.accent}" opacity="0.10">
+                    <animate attributeName="r" values="${mainRadius + 2};${mainRadius + 7};${mainRadius + 2}" dur="2.6s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.08;0.18;0.08" dur="2.6s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="${center}" cy="${center + 2}" r="${mainRadius}" fill="#020617" opacity="0.18"/>
+                <circle cx="${center}" cy="${center}" r="${mainRadius}" fill="${theme.soft}" fill-opacity="0.56" stroke="${theme.accent}" stroke-opacity="0.58" stroke-width="1.5"/>
+                <circle cx="${center}" cy="${center}" r="${innerRadius}" fill="#020617" opacity="0.10"/>
+                <circle cx="${center - 8}" cy="${center - 10}" r="${innerRadius * 0.45}" fill="#ffffff" opacity="0.18"/>
+                <text x="${center}" y="${center - 2}" text-anchor="middle" direction="auto" unicode-bidi="plaintext" font-family="Inter, Arial, sans-serif" font-size="${countFontSize}" font-weight="800" fill="${theme.text}" opacity="0.98">${countText}</text>
+                <text x="${center}" y="${center + 12}" text-anchor="middle" direction="auto" unicode-bidi="plaintext" font-family="Inter, Arial, sans-serif" font-size="${labelFontSize}" font-weight="750" fill="${theme.text}" opacity="0.86">${escapedLabel}</text>
+            </svg>
+        `;
+
+        return {
+            url: this.svgDataUrl(svg),
+            scaledSize: new google.maps.Size(size, size),
+            anchor: new google.maps.Point(center, center),
+        };
+    }
+
     private readonly caseClusterRenderer: Renderer = {
         render: ({ count, position }) => {
-            const countText = count > 999 ? "999+" : String(count);
             const casesLabelText = this.ls.instant("nav.cases") || "Cases";
-            const casesLabel = this.escapeSvgText(casesLabelText);
-
-            // Cases now use the blue glass circle. No inner icon for better readability.
-            const size = count > 999 ? 82 : count >= 100 ? 76 : 70;
-            const center = size / 2;
-            const mainRadius = center - 9;
-            const countFontSize = count > 999 ? 16 : count >= 100 ? 19 : 25;
-            const labelFontSize = casesLabel.length > 8 ? 7 : 8;
-
-            const svg = `
-                <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-                    <defs>
-                        <radialGradient id="caseClusterFill" cx="34%" cy="24%" r="82%">
-                            <stop offset="0" stop-color="#ffffff" stop-opacity="0.50"/>
-                            <stop offset="0.32" stop-color="#60a5fa" stop-opacity="0.62"/>
-                            <stop offset="1" stop-color="#2563eb" stop-opacity="0.76"/>
-                        </radialGradient>
-                        <linearGradient id="caseClusterStroke" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#ffffff" stop-opacity="0.86"/>
-                            <stop offset="1" stop-color="#bfdbfe" stop-opacity="0.28"/>
-                        </linearGradient>
-                        <filter id="caseClusterShadow" x="-65%" y="-65%" width="230%" height="230%">
-                            <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#1e3a8a" flood-opacity="0.22"/>
-                            <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#60a5fa" flood-opacity="0.42"/>
-                        </filter>
-                        <filter id="caseClusterTextShadow" x="-40%" y="-40%" width="180%" height="180%">
-                            <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#172554" flood-opacity="0.30"/>
-                        </filter>
-                        <clipPath id="caseClusterClip">
-                            <circle cx="${center}" cy="${center}" r="${mainRadius}"/>
-                        </clipPath>
-                    </defs>
-
-                    <circle cx="${center}" cy="${center}" r="${center - 2}" fill="#60a5fa" opacity="0.14"/>
-                    <circle cx="${center}" cy="${center}" r="${mainRadius}" fill="url(#caseClusterFill)" filter="url(#caseClusterShadow)"/>
-                    <circle cx="${center}" cy="${center}" r="${mainRadius}" fill="none" stroke="url(#caseClusterStroke)" stroke-width="1.8"/>
-                    <g clip-path="url(#caseClusterClip)">
-                        <ellipse cx="${center - 9}" cy="${center - 15}" rx="${mainRadius * 0.70}" ry="15" fill="#ffffff" opacity="0.22"/>
-                        <path d="M ${center - mainRadius} ${center + 8} C ${center - 12} ${center + 17} ${center + 14} ${center + 17} ${center + mainRadius} ${center + 7} V ${center + mainRadius} H ${center - mainRadius} Z" fill="#ffffff" opacity="0.08"/>
-                    </g>
-
-                    <text x="${center}" y="${center + 1}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="${countFontSize}" font-weight="900" fill="#ffffff" letter-spacing="-0.6" filter="url(#caseClusterTextShadow)">${countText}</text>
-                    <text x="${center}" y="${center + 16}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="${labelFontSize}" font-weight="800" fill="#eff6ff" opacity="0.95">${casesLabel}</text>
-                </svg>
-            `;
+            const icon = this.buildClusterIcon(count, casesLabelText, {
+                accent: "#0b5fff",
+                soft: "#0b4fd5",
+                text: "#eff6ff",
+            });
 
             return new google.maps.Marker({
                 position,
-                icon: {
-                    url: this.svgDataUrl(svg),
-                    scaledSize: new google.maps.Size(size, size),
-                    anchor: new google.maps.Point(center, center),
-                },
+                icon,
                 title: `${count} ${casesLabelText}`,
+                optimized: false,
                 zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count,
             });
         },

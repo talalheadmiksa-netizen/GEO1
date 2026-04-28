@@ -3,18 +3,18 @@
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
-    "EventHub:ConnectionString": "Endpoint=sb://najm-poc-eventhub.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=ZcYB4+qCI8pd5IiTBkjsf4jMztXfEtsDq+AEhBTETMs=",
-    "EventHub:SurveyorLocationHubName": "eh-surveyor-location",
-    "EventHub:SurveyorEventHubName": "eh-surveyor-event",
-    "EventHub:CaseEventHubName": "eh-case-event",
-    "EventHub:AuditTrailHubName": "eh-audit-trail",
-    "Redis:ConnectionString": "najm-poc-redis.redis.cache.windows.net:6380,password=ND3Dyp20xjEY6n5nqTahSB08agKHnWcFsAzCaJb1Zww=,ssl=True,abortConnect=False",
-    "SignalR:ConnectionString": "Endpoint=https://najm-poc-signalr.service.signalr.net;AccessKey=5ZsI3bSixP047aHyCx4VZes4zluKbKEvSyxhsTFiiZEs4nbTgUvZJQQJ99CDACfhMk5XJ3w3AAAAASRShTT9;Version=1.0;"
+    "EventHub:ConnectionString": "Endpoint=sb://najmpoceventhub.servicebus.windows.net/;SharedAccessKeyName=fullAccess;SharedAccessKey=t0V+DrUMMKWu08LZCRrcnYt7TRT0csZmp+AEhM1qB0k=",
+    "EventHub:SurveyorLocationHubName": "eh-surveyor-location-dev",
+    "EventHub:SurveyorEventHubName": "eh-surveyor-event-dev",
+    "EventHub:CaseEventHubName": "eh-case-event-dev",
+    "EventHub:AuditTrailHubName": "eh-audit-trail-dev",
+    "Redis:ConnectionString": "najmpocredisdev.redis.cache.windows.net:6380,password=b0vCyJCCjdIx8E7yIjWffVPTtoO7ESh0JAzCaBNEayk=,ssl=True,abortConnect=False",
+    "SignalR:ConnectionString": "Endpoint=https://najmpocsignalrdev.service.signalr.net;AccessKey=4id7vhczBQmv2SQCc02ZZsILkIZaLgSjZQ5Z58PYYmJyhZaCwRXeJQQJ99CDACF24PCXJ3w3AAAAASRSVbRj;Version=1.0;"
   },
   "Host": {
     "LocalHttpPort": 7071
   },
   "ConnectionStrings": {
-    "Sql": "Server=tcp:najm-poc-db-server.database.windows.net,1433;Initial Catalog=Najem-POC;Persist Security Info=False;User ID=devadmin;Password=P@ssw0rd2026;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+    "Sql": "Server=tcp:najmpocdbserver.database.windows.net,1433;Initial Catalog=NajmPOC-DB;Persist Security Info=False;User ID=devadmin;Password=P@ssw0rd2026;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
   }
 }

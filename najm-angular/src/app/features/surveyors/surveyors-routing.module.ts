@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { SurveyorsListComponent } from './surveyors-list.component';
+import { SurveyorsListComponent } from './components/surveyors-list.component';
 
 const routes: Routes = [
   { path: '', component: SurveyorsListComponent }

@@ -238,7 +238,7 @@ import { LanguageService } from '../../core/language.service';
     }
 
     .sidebar-toggle {
-      width: 1.55rem;
+      // width: 1.55rem;
       height: 2rem;
       display: flex;
       align-items: center;

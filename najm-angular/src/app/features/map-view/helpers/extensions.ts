@@ -1,6 +1,7 @@
 export function createRotatingMarkerClass() {
   return class RotatingMarker extends google.maps.OverlayView {
-    private readonly div: HTMLImageElement;
+    private readonly container: HTMLDivElement;
+    private readonly img: HTMLImageElement;
     private labelEl: HTMLDivElement | null = null;
     private position: google.maps.LatLng;
     private currentRotation = 0;
@@ -19,24 +20,30 @@ export function createRotatingMarkerClass() {
       super();
       this.position = position;
 
-      this.div = document.createElement("img");
-      this.div.src = iconUrl;
-      this.div.style.position = "absolute";
-      this.div.style.width = `${size}px`;
-      this.div.style.height = `${size}px`;
-      this.div.style.transformOrigin = "center center";
-      this.div.style.transition = "transform 120ms linear";
-      this.div.style.willChange = "transform";
-      this.div.style.cursor = "pointer";
-      this.div.draggable = false;
+      this.container = document.createElement("div");
+      this.container.style.position = "absolute";
+      this.container.style.width = `${size}px`;
+      this.container.style.height = `${size}px`;
+      this.container.style.cursor = "pointer";
+
+      this.img = document.createElement("img");
+      this.img.src = iconUrl;
+      this.img.style.position = "absolute";
+      this.img.style.left = "0";
+      this.img.style.top = "0";
+      this.img.style.width = `${size}px`;
+      this.img.style.height = `${size}px`;
+      this.img.style.transformOrigin = "center center";
+      this.img.style.transition = "transform 120ms linear";
+      this.img.style.willChange = "transform";
+      this.img.draggable = false;
+
+      this.container.appendChild(this.img);
     }
 
     override onAdd(): void {
       const pane = this.getPanes()!.overlayMouseTarget;
-      pane.appendChild(this.div);
-      if (this.labelEl) {
-        pane.appendChild(this.labelEl);
-      }
+      pane.appendChild(this.container);
       this.applyVisibility();
       this.draw();
     }
@@ -64,18 +71,12 @@ export function createRotatingMarkerClass() {
       this.lastPixelY = pos.y;
 
       const half = this.size / 2;
-      this.div.style.left = `${pos.x - half}px`;
-      this.div.style.top = `${pos.y - half}px`;
-
-      if (this.labelEl) {
-        this.labelEl.style.left = `${pos.x + half - 6}px`;
-        this.labelEl.style.top = `${pos.y - half - 4}px`;
-      }
+      this.container.style.left = `${pos.x - half}px`;
+      this.container.style.top = `${pos.y - half}px`;
     }
 
     override onRemove(): void {
-      this.div.remove();
-      this.labelEl?.remove();
+      this.container.remove();
       this.lastPixelX = null;
       this.lastPixelY = null;
     }
@@ -99,7 +100,7 @@ export function createRotatingMarkerClass() {
       }
 
       this.iconUrl = url;
-      this.div.src = url;
+      this.img.src = url;
     }
 
     getVisible(): boolean {
@@ -136,10 +137,10 @@ export function createRotatingMarkerClass() {
         this.labelEl = document.createElement("div");
         this.labelEl.style.position = "absolute";
         this.labelEl.style.pointerEvents = "none";
-        const panes = this.getPanes();
-        if (panes) {
-          panes.overlayMouseTarget.appendChild(this.labelEl);
-        }
+        this.labelEl.style.top = "-4px";
+        this.labelEl.style.right = "-6px";
+        this.labelEl.style.zIndex = "2";
+        this.container.appendChild(this.labelEl);
       }
 
       this.labelText = label.text;
@@ -164,12 +165,12 @@ export function createRotatingMarkerClass() {
 
       this.currentRotation = normalizedTarget;
       this.renderedRotation += delta;
-      this.div.style.transform = `rotate(${this.renderedRotation}deg)`;
+      this.img.style.transform = `rotate(${this.renderedRotation}deg)`;
     }
 
     addClickListener(handler: () => void): void {
-      this.div.addEventListener("mousedown", (event) => event.stopPropagation());
-      this.div.addEventListener("click", (event) => {
+      this.container.addEventListener("mousedown", (event) => event.stopPropagation());
+      this.container.addEventListener("click", (event) => {
         event.stopPropagation();
         handler();
       });
@@ -177,10 +178,7 @@ export function createRotatingMarkerClass() {
 
     private applyVisibility(): void {
       const display = this.visible ? "" : "none";
-      this.div.style.display = display;
-      if (this.labelEl) {
-        this.labelEl.style.display = display;
-      }
+      this.container.style.display = display;
     }
   };
 }

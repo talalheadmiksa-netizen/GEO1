@@ -7,7 +7,7 @@ using Najm.GeoLocator.BusinessApi.Hubs;
 using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Configuration.Options;
 using Najm.GeoLocator.Shared.Data;
-using Najm.GeoLocator.Shared.Data.Data;
+using Najm.GeoLocator.Shared.Data.DataSeeding;
 using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.Data.Models;
 using Najm.GeoLocator.Shared.Domain.Services;

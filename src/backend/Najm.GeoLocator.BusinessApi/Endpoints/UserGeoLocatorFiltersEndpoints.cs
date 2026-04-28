@@ -1,10 +1,10 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Najm.GeoLocator.BusinessApi.Dtos;
-using Najm.GeoLocator.Shared.Data.Data;
+using Najm.GeoLocator.Shared.Data; 
 using Najm.GeoLocator.Shared.Data.Models;
 using Najm.GeoLocator.Shared.Data.Security;
+using System.Security.Claims;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
@@ -24,7 +24,7 @@ public static class UserGeoLocatorFiltersEndpoints
 
     private static async Task<IResult> Get(
         ClaimsPrincipal principal,
-        [FromServices] AppDbContext db)
+        [FromServices] GeoLocatorDbContext db)
     {
         var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(userId))
@@ -55,7 +55,7 @@ public static class UserGeoLocatorFiltersEndpoints
     private static async Task<IResult> Save(
         [FromBody] GeoLocatorFilterRequest request,
         ClaimsPrincipal principal,
-        [FromServices] AppDbContext db)
+        [FromServices] GeoLocatorDbContext db)
     {
         var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(userId))

@@ -28,6 +28,9 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     : await surveyorMapService.GetSurveyorDetailsAsync(filter.EntityId);
             }
 
+            if (entityDetails == null) 
+                return new AuditTrailResponseDto();
+
             var currentStatus = entityDetails switch
             {
                 CaseMapDto caseDto => caseDto.Status,
@@ -40,7 +43,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 .ToListAsync();
 
             if (!auditTrailLogs.Any())
-                return null;
+                return new AuditTrailResponseDto();
 
             var firstLog = auditTrailLogs.First();
             var lastLog = auditTrailLogs.Last();

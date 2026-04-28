@@ -164,7 +164,7 @@
                   <div *ngIf="item.etaMinutes != null"
                        class="flex h-[50px] w-[46px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
                     <span class="text-[15px] font-black leading-none text-slate-700">{{ item.etaMinutes | number:'1.0-0' }}</span>
-                    <span class="mt-1 text-[8px] font-bold uppercase text-slate-400">{{ 'details.min' | translate }}</span>
+                    <span class="mt-1 text-[8px] font-bold text-slate-400">{{ 'details.min' | translate }}</span>
                   </div>
 
                   <!-- Active case → Google Maps live countdown (green, hidden when arrived/closed) -->
@@ -190,7 +190,7 @@
                   <div *ngIf="item.etaArrivalTime != null"
                        class="flex h-[50px] w-[52px] flex-col items-center justify-center rounded-xl border border-purple-200 bg-purple-50">
                     <span class="text-[15px] font-black leading-none text-purple-700">{{ item.etaArrivalTime | number:'1.0-0' }}</span>
-                    <span class="mt-1 text-[8px] font-bold uppercase text-purple-400">{{ 'map.arrivedLabel' | translate }}</span>
+                    <span class="mt-1 text-[7px] font-bold  text-purple-400">{{ 'map.arrivedLabel' | translate }}</span>
                   </div>
 
                 </div>

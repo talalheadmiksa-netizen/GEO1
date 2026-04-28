@@ -395,7 +395,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     const modalRef = this.modal.open({
       title: 'Create Case',
       component: CaseManagementPageComponent,
-      size: 'lg',
+      size: 'xl',
       data: {}
     });
 
@@ -411,7 +411,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     const modalRef = this.modal.open({
       title: 'Create Surveyor',
       component: SurveyorManagementPageComponent,
-      size: 'lg'
+      size: 'xl'
     });
 
     const result = await modalRef.result;

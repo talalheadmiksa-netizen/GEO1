@@ -284,7 +284,7 @@ export class SurveyorsTabComponent {
     const ref = this.modal.open({
       title: `${this.ls.instant('surveyors.edit')} — ${row.name ?? ''}`,
       component: SurveyorManagementPageComponent,
-      size: 'lg',
+      size: 'xl',
       data: { id: row.id },
     });
     ref.result.then(result => {
@@ -307,7 +307,7 @@ export class SurveyorsTabComponent {
     const ref = this.modal.open({
       title: this.ls.instant('surveyors.create'),
       component: SurveyorManagementPageComponent,
-      size: 'lg',
+      size: 'xl',
       data: null,
     });
     ref.result.then(result => {

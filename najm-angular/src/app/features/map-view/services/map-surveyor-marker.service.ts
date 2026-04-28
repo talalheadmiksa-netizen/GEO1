@@ -32,6 +32,7 @@ type SurveyorMarkerServiceOptions = {
     onMarkerClick: SurveyorMarkerClickHandler;
     onActiveSurveyorUpdate: ActiveSurveyorUpdateHandler;
     onActivePositionUpdate: ActivePositionUpdateHandler;
+    onTrackedPositionUpdate: ActivePositionUpdateHandler;
     onMarkerRemoved: MarkerRemovedHandler;
     getRouteBearing: RouteBearingProvider;
 };
@@ -67,6 +68,7 @@ export class MapSurveyorMarkerService {
     private idleListener?: google.maps.MapsEventListener;
     private renderTimer: number | null = null;
     private activeSurveyorId: string | null = null;
+    private trackedSurveyorId: string | null = null;
 
     private readonly surveyors = new Map<string, Surveyor>();
     private readonly surveyorRefs = new Map<string, Surveyor>();
@@ -139,6 +141,24 @@ export class MapSurveyorMarkerService {
         this.scheduleRender(true);
     }
 
+    setTrackedSurveyorId(id: string | null): void {
+        if (this.trackedSurveyorId === id) {
+            return;
+        }
+
+        this.trackedSurveyorId = id;
+        this.scheduleRender(true);
+
+        if (!id) {
+            return;
+        }
+
+        const position = this.getPosition(id);
+        if (position) {
+            this.emitTrackedPositionUpdate(id, position);
+        }
+    }
+
     getPosition(id: string): google.maps.LatLng | undefined {
         const state = this.markerStates.get(id);
         if (state?.marker.getMap()) {
@@ -184,6 +204,7 @@ export class MapSurveyorMarkerService {
         this.surveyors.clear();
         this.surveyorRefs.clear();
         this.markerRotations.clear();
+        this.trackedSurveyorId = null;
         this.map = undefined;
         this.options = undefined;
     }
@@ -226,6 +247,10 @@ export class MapSurveyorMarkerService {
 
         if (this.activeSurveyorId && this.surveyors.has(this.activeSurveyorId)) {
             renderIds.add(this.activeSurveyorId);
+        }
+
+        if (this.trackedSurveyorId && this.surveyors.has(this.trackedSurveyorId)) {
+            renderIds.add(this.trackedSurveyorId);
         }
 
         if (bounds) {
@@ -351,6 +376,7 @@ export class MapSurveyorMarkerService {
             };
             this.markerStates.set(id, state);
             this.emitActiveUpdateIfNeeded(id, surveyor, targetPosition);
+            this.emitTrackedPositionUpdateIfNeeded(id, targetPosition);
             return;
         }
 
@@ -387,16 +413,19 @@ export class MapSurveyorMarkerService {
                 state.lat = surveyor.latitude;
                 state.lng = surveyor.longitude;
                 this.emitActivePositionUpdate(id, targetPosition);
+                this.emitTrackedPositionUpdateIfNeeded(id, targetPosition);
             } else if (distance > this.surveyorMinMoveMeters) {
                 this.setSurveyorMoveTarget(id, state.marker, targetPosition);
                 state.lat = surveyor.latitude;
                 state.lng = surveyor.longitude;
             } else {
                 this.emitActivePositionUpdate(id, currentPosition);
+                this.emitTrackedPositionUpdateIfNeeded(id, currentPosition);
             }
         }
 
         this.emitActiveUpdateIfNeeded(id, surveyor, state.marker.getPosition());
+        this.emitTrackedPositionUpdateIfNeeded(id, state.marker.getPosition());
     }
 
     private detachMarkersOutside(renderIds: Set<string>): void {
@@ -503,6 +532,7 @@ export class MapSurveyorMarkerService {
             state.lastFrameTime = now;
             this.markerRotations.set(id, nextRotation);
             this.emitActivePositionUpdate(id, nextPosition);
+            this.emitTrackedPositionUpdateIfNeeded(id, nextPosition);
 
             if (progress >= 1) {
                 state.marker.setPosition(state.target);
@@ -510,6 +540,7 @@ export class MapSurveyorMarkerService {
                 this.markerRotations.set(id, state.targetRotation);
                 this.moveStates.delete(id);
                 this.emitActivePositionUpdate(id, state.target);
+                this.emitTrackedPositionUpdateIfNeeded(id, state.target);
             }
         }
 
@@ -660,6 +691,21 @@ export class MapSurveyorMarkerService {
         }
 
         this.options?.onActivePositionUpdate(id, position);
+    }
+
+    private emitTrackedPositionUpdateIfNeeded(
+        id: string,
+        position: google.maps.LatLng,
+    ): void {
+        if (id !== this.trackedSurveyorId) {
+            return;
+        }
+
+        this.emitTrackedPositionUpdate(id, position);
+    }
+
+    private emitTrackedPositionUpdate(id: string, position: google.maps.LatLng): void {
+        this.options?.onTrackedPositionUpdate(id, position);
     }
 
     private getClusterTitle(count: number): string {

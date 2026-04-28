@@ -8,6 +8,8 @@
     "required": "This field is required.",
     "invalidEmail": "Please enter a valid email address.",
     "mustBePositive": "Must be greater than 0.",
+    "selectSubzoneToPickLocation": "Select a subzone before choosing coordinates.",
+    "coordinatesOutsideArea": "Choose coordinates inside the selected subzone.",
     "noData": "No data available",
     "loading": "Loading...",
     "language": "Language",

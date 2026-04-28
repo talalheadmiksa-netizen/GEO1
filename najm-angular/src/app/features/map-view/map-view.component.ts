@@ -204,10 +204,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 this.popupTracker.update(position);
             },
             onActivePositionUpdate: (surveyorId, position) => {
+                this.updateHighlightedRoutePosition(surveyorId, position);
                 if (this.activeMarkerId === surveyorId) {
                     this.popupTracker.update(position);
                 }
             },
+            onTrackedPositionUpdate: (surveyorId, position) =>
+                this.updateHighlightedRoutePosition(surveyorId, position),
             onMarkerRemoved: (surveyorId) => {
                 this.routes.removeRoute(surveyorId);
                 if (this.activeMarkerId === surveyorId) {
@@ -386,6 +389,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         this.highlightedSurveyorId = selectedSurveyorId;
         this.routes.setHighlightedSurveyorId(this.highlightedSurveyorId);
+        this.surveyorMarkers.setTrackedSurveyorId(this.highlightedSurveyorId ?? null);
 
         if (selectedSurveyorId) {
             this.syncHighlightedRoute();
@@ -444,6 +448,22 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             () => this.surveyorMarkers.getPosition(surveyor.id),
             (bearing) => this.surveyorMarkers.setMarkerRotation(surveyor.id, bearing),
         );
+
+        const position = this.surveyorMarkers.getPosition(surveyor.id);
+        if (position) {
+            this.routes.updateSurveyorRoutePosition(surveyor.id, position);
+        }
+    }
+
+    private updateHighlightedRoutePosition(
+        surveyorId: string,
+        position: google.maps.LatLng,
+    ): void {
+        if (this.highlightedSurveyorId !== surveyorId) {
+            return;
+        }
+
+        this.routes.updateSurveyorRoutePosition(surveyorId, position);
     }
 
     private closePopup(cancelPending = true): void {

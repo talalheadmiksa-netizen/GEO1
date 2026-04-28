@@ -348,7 +348,7 @@ export class CasesTabComponent implements OnInit {
     const ref = this.modal.open({
       title: `${this.ls.instant('cases.edit')} — ${row.caseNumber ?? ''}`,
       component: CaseManagementPageComponent,
-      size: 'lg',
+      size: 'xl',
       data: { id: row.id },
     });
     ref.result.then(result => {
@@ -371,7 +371,7 @@ export class CasesTabComponent implements OnInit {
     const ref = this.modal.open({
       title: this.ls.instant('cases.create'),
       component: CaseManagementPageComponent,
-      size: 'lg',
+      size: 'xl',
       data: null,
     });
     ref.result.then(result => {

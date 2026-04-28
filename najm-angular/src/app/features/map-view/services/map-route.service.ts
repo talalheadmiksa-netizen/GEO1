@@ -12,14 +12,18 @@ type PositionProvider = () => google.maps.LatLng | undefined;
 @Injectable()
 export class MapRouteService {
     private readonly routeColor = "#60A5FA";
+    private readonly routeHeadUpdateMinMeters = 0.5;
     private map?: google.maps.Map;
     private directionsService?: google.maps.DirectionsService;
     private highlightedSurveyorId?: string;
     private readonly routePolylines = new Map<string, google.maps.Polyline>();
     private readonly routeCache = new Map<string, string>();
     private readonly routePaths = new Map<string, google.maps.LatLng[]>();
+    private readonly displayedRouteOrigin = new Map<string, google.maps.LatLng>();
     private readonly lastRouteOrigin = new Map<string, { lat: number; lng: number }>();
     private readonly lastDestination = new Map<string, string>();
+    private readonly activeRouteRequests = new Map<string, number>();
+    private routeRequestSeq = 0;
 
     init(map: google.maps.Map): void {
         this.map = map;
@@ -76,6 +80,31 @@ export class MapRouteService {
         );
     }
 
+    updateSurveyorRoutePosition(surveyorId: string, position: google.maps.LatLng): void {
+        if (this.highlightedSurveyorId !== surveyorId) {
+            return;
+        }
+
+        const polyline = this.routePolylines.get(surveyorId);
+        const routePath = this.routePaths.get(surveyorId);
+
+        if (!polyline || !routePath || routePath.length < 2) {
+            return;
+        }
+
+        const lastOrigin = this.displayedRouteOrigin.get(surveyorId);
+        if (
+            lastOrigin &&
+            google.maps.geometry.spherical.computeDistanceBetween(lastOrigin, position) <
+            this.routeHeadUpdateMinMeters
+        ) {
+            return;
+        }
+
+        polyline.setPath(this.buildDisplayedRoutePath(routePath, position));
+        this.displayedRouteOrigin.set(surveyorId, position);
+    }
+
     removeRoute(surveyorId: string): void {
         const route = this.routePolylines.get(surveyorId);
 
@@ -86,7 +115,9 @@ export class MapRouteService {
         }
 
         this.routePaths.delete(surveyorId);
+        this.displayedRouteOrigin.delete(surveyorId);
         this.lastRouteOrigin.delete(surveyorId);
+        this.activeRouteRequests.delete(surveyorId);
     }
 
     resetAllRouteColors(): void {
@@ -125,8 +156,10 @@ export class MapRouteService {
         this.routePolylines.clear();
         this.routeCache.clear();
         this.routePaths.clear();
+        this.displayedRouteOrigin.clear();
         this.lastRouteOrigin.clear();
         this.lastDestination.clear();
+        this.activeRouteRequests.clear();
         this.map = undefined;
         this.directionsService = undefined;
     }
@@ -149,6 +182,9 @@ export class MapRouteService {
         }
 
         this.routeCache.set(id, newKey);
+        const requestSeq = ++this.routeRequestSeq;
+        this.activeRouteRequests.set(id, requestSeq);
+
         this.directionsService.route(
             {
                 origin,
@@ -156,17 +192,27 @@ export class MapRouteService {
                 travelMode: google.maps.TravelMode.DRIVING,
             },
             (result, status) => {
+                if (this.activeRouteRequests.get(id) !== requestSeq) {
+                    return;
+                }
+
                 if (status !== "OK" || !result) {
+                    this.routeCache.delete(id);
                     return;
                 }
 
                 const path = this.extractPath(result);
+                const position = getPosition?.();
+                const displayPath = position
+                    ? this.buildDisplayedRoutePath(path, position)
+                    : path;
+
                 this.routePaths.set(id, path);
 
                 let polyline = this.routePolylines.get(id);
                 if (!polyline) {
                     polyline = new google.maps.Polyline({
-                        path,
+                        path: displayPath,
                         strokeColor: this.routeColor,
                         strokeOpacity: 0.75,
                         strokeWeight: 5,
@@ -175,12 +221,17 @@ export class MapRouteService {
                     });
                     this.routePolylines.set(id, polyline);
                 } else {
-                    polyline.setPath(path);
+                    polyline.setPath(displayPath);
+                }
+
+                if (position) {
+                    this.displayedRouteOrigin.set(id, position);
+                } else {
+                    this.displayedRouteOrigin.delete(id);
                 }
 
                 this.applyRouteStyle(id, polyline);
 
-                const position = getPosition?.();
                 if (position && updateBearing) {
                     const bearing = this.getSurveyorBearing(id, position);
                     if (bearing !== null) {
@@ -202,6 +253,34 @@ export class MapRouteService {
         }
 
         return path;
+    }
+
+    private buildDisplayedRoutePath(
+        routePath: google.maps.LatLng[],
+        origin: google.maps.LatLng,
+    ): google.maps.LatLng[] {
+        if (routePath.length < 2) {
+            return routePath;
+        }
+
+        const nearestIdx = findNearestPathIndex(routePath, origin);
+        const nextIdx = Math.min(nearestIdx + 1, routePath.length - 1);
+        const remainingPath = routePath.slice(nextIdx);
+
+        if (remainingPath.length === 0) {
+            return [origin, routePath[routePath.length - 1]];
+        }
+
+        const firstRemaining = remainingPath[0];
+        if (
+            google.maps.geometry.spherical.computeDistanceBetween(origin, firstRemaining) <
+            this.routeHeadUpdateMinMeters &&
+            remainingPath.length > 1
+        ) {
+            return remainingPath;
+        }
+
+        return [origin, ...remainingPath];
     }
 
     private applyRouteStyle(id: string, polyline: google.maps.Polyline): void {

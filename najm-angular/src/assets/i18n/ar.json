@@ -8,6 +8,8 @@
     "required": "هذا الحقل مطلوب.",
     "invalidEmail": "يرجى إدخال بريد إلكتروني صالح.",
     "mustBePositive": "يجب أن تكون القيمة أكبر من 0.",
+    "selectSubzoneToPickLocation": "اختر النطاق الفرعي قبل تحديد الإحداثيات.",
+    "coordinatesOutsideArea": "اختر إحداثيات داخل النطاق الفرعي المحدد.",
     "noData": "لا توجد بيانات",
     "loading": "جار التحميل...",
     "language": "اللغة",

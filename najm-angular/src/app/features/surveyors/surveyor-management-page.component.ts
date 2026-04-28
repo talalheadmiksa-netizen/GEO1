@@ -11,13 +11,18 @@ import { ToastService } from '../../ui-system/toast/toast.service';
 import { FormValidation } from '../../ui-system/form-validation';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LanguageService } from '../../core/language.service';
+import {
+  CoordinatePickerComponent,
+  CoordinateValue,
+  isCoordinateInsideArea,
+} from '../../shared/components/coordinate-picker/coordinate-picker.component';
 
 const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200';
 
 @Component({
   selector: 'app-surveyor-management-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, CoordinatePickerComponent, TranslatePipe],
   template: `
     <div *ngIf="!fetchLoading" class="flex flex-col gap-6">
 
@@ -123,41 +128,24 @@ const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800
         <!-- Divider -->
         <div class="col-span-2 border-t border-gray-100"></div>
 
-        <!-- Latitude -->
-        <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.latitude' | translate }}</span>
-          <div class="relative">
-            <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
-                 alt="" />
-            <input
-              [(ngModel)]="model.latitude"
-              type="number"
-              step="0.0001"
-              [placeholder]="ls.instant('surveyors.latPlaceholder')"
-              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
-              [ngClass]="v.coordBorder(model.latitude)">
-          </div>
-          <span *ngIf="v.showCoordError(model.latitude)" class="text-xs text-red-500">{{ 'common.mustBePositive' | translate }}</span>
-        </label>
-
-        <!-- Longitude -->
-        <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.longitude' | translate }}</span>
-          <div class="relative">
-            <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
-                 alt="" />
-            <input
-              [(ngModel)]="model.longitude"
-              type="number"
-              step="0.0001"
-              [placeholder]="ls.instant('surveyors.lngPlaceholder')"
-              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
-              [ngClass]="v.coordBorder(model.longitude)">
-          </div>
-          <span *ngIf="v.showCoordError(model.longitude)" class="text-xs text-red-500">{{ 'common.mustBePositive' | translate }}</span>
-        </label>
+        <app-coordinate-picker
+          class="col-span-2"
+          [latitude]="model.latitude"
+          [longitude]="model.longitude"
+          [area]="selectedSubzone"
+          [nearbyAreas]="subzones"
+          [submitted]="v.submitted"
+          [latitudeLabel]="ls.instant('surveyors.latitude')"
+          [longitudeLabel]="ls.instant('surveyors.longitude')"
+          [latitudePlaceholder]="ls.instant('surveyors.latPlaceholder')"
+          [longitudePlaceholder]="ls.instant('surveyors.lngPlaceholder')"
+          [requiredText]="ls.instant('common.mustBePositive')"
+          [selectAreaText]="ls.instant('common.selectSubzoneToPickLocation')"
+          [outsideAreaText]="ls.instant('common.coordinatesOutsideArea')"
+          theme="blue"
+          (coordinateChange)="onCoordinateChange($event)"
+          (coordinateValidityChange)="coordinatesInSelectedArea = $event">
+        </app-coordinate-picker>
 
       </div>
 
@@ -213,6 +201,7 @@ export class SurveyorManagementPageComponent implements OnInit {
   selectedCity: LocationOption | null = null;
   selectedZone: LocationOption | null = null;
   selectedSubzone: LocationOption | null = null;
+  coordinatesInSelectedArea = false;
 
   readonly statusOptions = [
     { id: 1, name: 'Active',    nameAr: 'نشط'         },
@@ -270,6 +259,7 @@ export class SurveyorManagementPageComponent implements OnInit {
 
     this.subzones = await firstValueFrom(this.geoService.getSubzones(zoneId));
     this.selectedSubzone = this.subzones.find(s => s.id === subzoneId) ?? null;
+    this.updateCoordinateValidity();
   }
 
   async onCityChange(city: LocationOption): Promise<void> {
@@ -278,6 +268,9 @@ export class SurveyorManagementPageComponent implements OnInit {
     this.selectedSubzone = null;
     this.model.zoneId = 0;
     this.model.subzoneId = 0;
+    this.model.latitude = 0;
+    this.model.longitude = 0;
+    this.coordinatesInSelectedArea = false;
     this.zones = city?.id ? await firstValueFrom(this.geoService.getZones(city.id)) : [];
     this.subzones = [];
   }
@@ -286,13 +279,23 @@ export class SurveyorManagementPageComponent implements OnInit {
     this.model.zoneId = zone?.id ?? 0;
     this.selectedSubzone = null;
     this.model.subzoneId = 0;
+    this.model.latitude = 0;
+    this.model.longitude = 0;
+    this.coordinatesInSelectedArea = false;
     this.subzones = zone?.id ? await firstValueFrom(this.geoService.getSubzones(zone.id)) : [];
   }
 
   onSubzoneChange(subzone: LocationOption): void {
     this.model.subzoneId = subzone?.id ?? 0;
-    if (subzone?.latitude) this.model.latitude = subzone.latitude;
-    if (subzone?.longitude) this.model.longitude = subzone.longitude;
+    this.model.latitude = subzone?.latitude ?? 0;
+    this.model.longitude = subzone?.longitude ?? 0;
+    this.updateCoordinateValidity();
+  }
+
+  onCoordinateChange(value: CoordinateValue): void {
+    this.model.latitude = value.latitude;
+    this.model.longitude = value.longitude;
+    this.updateCoordinateValidity();
   }
 
   private isFormValid(): boolean {
@@ -302,7 +305,17 @@ export class SurveyorManagementPageComponent implements OnInit {
       !this.v.isBlank(this.model.zoneId) &&
       !this.v.isBlank(this.model.subzoneId) &&
       !this.v.isCoordInvalid(this.model.latitude) &&
-      !this.v.isCoordInvalid(this.model.longitude)
+      !this.v.isCoordInvalid(this.model.longitude) &&
+      this.coordinatesInSelectedArea
+    );
+  }
+
+  private updateCoordinateValidity(): void {
+    this.coordinatesInSelectedArea = isCoordinateInsideArea(
+      this.model.latitude,
+      this.model.longitude,
+      this.selectedSubzone,
+      this.subzones,
     );
   }
 

@@ -569,10 +569,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
     private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
-        return this._cases.find(
+        const assigned = this._cases.filter(
             (item) =>
                 item.assignedSurveyorId === surveyorId &&
                 item.status === CaseStatusEnum.Assigned,
+        );
+        if (assigned.length === 0) return undefined;
+        return assigned.reduce((min, item) =>
+            (item.etaMinutes ?? Infinity) < (min.etaMinutes ?? Infinity) ? item : min,
         );
     }
 
@@ -636,7 +640,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 this.apiService.GetCasesBySurveyorId(surveyor.id),
             );
 
-            return result.map((item: any) => ({
+            const rows = result.map((item: any) => ({
                 caseNumber: item.caseNumber,
                 status: item.status,
                 caseType: item.caseType,
@@ -645,7 +649,19 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 zone: this.ls.isRtl ? item.zoneNameAr : item.zoneNameEn,
                 etaMinutes: item.etaMinutes,
                 createdAt: item.registrationTimeUtc,
+                isActive: false,
             }));
+
+            // Mark the single nearest Assigned case as active
+            const assignedRows = rows.filter((r: any) => r.status === CaseStatusEnum.Assigned);
+            if (assignedRows.length > 0) {
+                const nearest = assignedRows.reduce((min: any, r: any) =>
+                    (r.etaMinutes ?? Infinity) < (min.etaMinutes ?? Infinity) ? r : min,
+                );
+                nearest.isActive = true;
+            }
+
+            return rows;
         } catch (error) {
             console.error("Error fetching surveyor cases", error);
             return [];

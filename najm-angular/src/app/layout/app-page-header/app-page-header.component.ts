@@ -9,7 +9,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `
-    <header class="h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm relative z-20">
+    <header class="min-h-16 bg-white border-b border-gray-100 px-5 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-sm relative z-20">
       <div class="min-w-0">
         <h1 class="text-lg font-bold text-gray-900 truncate">{{ titleKey | translate }}</h1>
         <p *ngIf="subtitleKey" class="text-xs text-gray-400 mt-0.5 truncate">{{ subtitleKey | translate }}</p>

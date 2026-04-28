@@ -17,7 +17,7 @@ import { HighlightTextPipe } from '../../shared/pipes/highlight-text.pipe';
   template: `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
-      <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
         <div class="flex items-center gap-2">
           <h3 class="text-sm font-bold text-gray-800">{{ 'users.listTitle' | translate }}</h3>
           <span *ngIf="!loading" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -26,11 +26,11 @@ import { HighlightTextPipe } from '../../shared/pipes/highlight-text.pipe';
           <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="export-actions">
           <button
             type="button"
             (click)="create.emit()"
-            class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
+            class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
                    text-white bg-emerald-500 border border-emerald-500 rounded-xl
                    hover:bg-emerald-600 transition shadow-sm">
             <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
@@ -40,30 +40,24 @@ import { HighlightTextPipe } from '../../shared/pipes/highlight-text.pipe';
           <button
             type="button"
             (click)="exportCsv()"
-            class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
-                   text-emerald-600 bg-white border border-emerald-200 rounded-xl
-                   hover:bg-emerald-50 hover:border-emerald-300 transition shadow-sm">
-            <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
+            class="export-button export-button--csv">
+            <img src="assets/icons/file-csv.svg" class="export-button__icon" alt="" />
             {{ 'common.csv' | translate }}
           </button>
 
           <button
             type="button"
             (click)="exportExcel()"
-            class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
-                   text-emerald-600 bg-white border border-emerald-200 rounded-xl
-                   hover:bg-emerald-50 hover:border-emerald-300 transition shadow-sm">
-            <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
+            class="export-button export-button--excel">
+            <img src="assets/icons/file-excel.svg" class="export-button__icon" alt="" />
             {{ 'common.excel' | translate }}
           </button>
 
           <button
             type="button"
             (click)="exportPdf()"
-            class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
-                   text-emerald-600 bg-white border border-emerald-200 rounded-xl
-                   hover:bg-emerald-50 hover:border-emerald-300 transition shadow-sm">
-            <img src="assets/icons/download.svg" class="w-4 h-4" alt="" />
+            class="export-button export-button--pdf">
+            <img src="assets/icons/file-pdf.svg" class="export-button__icon" alt="" />
             {{ 'common.pdf' | translate }}
           </button>
 

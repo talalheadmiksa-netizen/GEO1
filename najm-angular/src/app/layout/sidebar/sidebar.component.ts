@@ -17,8 +17,8 @@ import { LanguageService } from '../../core/language.service';
               <img src="assets/landing/Logo.svg" alt="Najm" />
             </span>
             <span class="brand-copy" [class.is-visible]="expanded">
-              <span class="brand-title">GeoLocator</span>
-              <span class="brand-subtitle">Operations</span>
+              <span class="brand-title">{{ ls.instant('nav.geoLocator') }}</span>
+              <span class="brand-subtitle">{{ ls.instant('nav.operations') }}</span>
             </span>
           </a>
 

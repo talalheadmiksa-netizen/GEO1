@@ -11,6 +11,7 @@ namespace Najm.GeoLocator.Shared.Service.Interface
         Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter);
         Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter);
         Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId);
+        Task<List<LookupDto<string>>> GetCasesLookupAsync();
 
         //Commands
         Task<bool> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);

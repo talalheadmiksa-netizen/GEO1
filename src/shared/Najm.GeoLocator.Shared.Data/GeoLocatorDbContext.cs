@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.Data.Entities.Location;
 using Najm.GeoLocator.Shared.Data.Models;
@@ -17,7 +16,7 @@ public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options)
     public DbSet<AuditTrailEntity> AuditTrail => Set<AuditTrailEntity>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<Zone> Zones => Set<Zone>();
-    public DbSet<Subzone> Subzones => Set<Subzone>();
+    public DbSet<Subzone> Subzones => Set<Subzone>(); 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,20 +55,13 @@ public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options)
         modelBuilder.Entity<City>().HasKey(x => x.Id);
         modelBuilder.Entity<Zone>().HasKey(x => x.Id);
         modelBuilder.Entity<Subzone>().HasKey(x => x.Id);
-    }
-}
+         
 
-public class GeoLocatorDbContextFactory
-    : IDesignTimeDbContextFactory<GeoLocatorDbContext>
-{
-    public GeoLocatorDbContext CreateDbContext(string[] args)
-    {
-        var optionsBuilder = new DbContextOptionsBuilder<GeoLocatorDbContext>();
-
-        optionsBuilder.UseSqlServer(
-            "Server=tcp:najmpocdbserver.database.windows.net,1433;Initial Catalog=NajmPOC-DB;Persist Security Info=False;User ID=devadmin;Password=P@ssw0rd2026;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
-        );
-
-        return new GeoLocatorDbContext(optionsBuilder.Options);
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(x => x.FullName).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.IsActive).HasDefaultValue(true);
+        });
+          
     }
 }

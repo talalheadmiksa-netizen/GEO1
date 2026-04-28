@@ -105,8 +105,8 @@ public class CaseEventProcessorFunction(
                 AssignedSurveyorId = cachedCaseDto?.AssignedSurveyorId ?? string.Empty,
                 AssignedSurveyorName = cachedCaseDto?.AssignedSurveyorName ?? string.Empty,
                 ArrivalTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
-                AssignmentTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
-                ClosedTimeUtc = cachedCaseDto?.ArrivalTimeUtc,
+                AssignmentTimeUtc = cachedCaseDto?.AssignmentTimeUtc,
+                ClosedTimeUtc = cachedCaseDto?.ClosedTimeUtc,
                 DistanceFromSurveyorKm = cachedCaseDto?.DistanceFromSurveyorKm ?? 0,
                 EtaMinutes = cachedCaseDto?.EtaMinutes ?? 0,
                 Priority = cachedCaseDto?.Priority ?? 0

@@ -88,6 +88,9 @@ public class CaseMapDto
     public DateTime? ArrivalTimeUtc { get; set; }
     public DateTime? ClosedTimeUtc { get; set; }
     public int EtaMinutes { get; set; }
+    public int ETAArrivalTime => AssignmentTimeUtc.HasValue && ArrivalTimeUtc.HasValue
+        ? Math.Max(0, (int)(ArrivalTimeUtc.Value - AssignmentTimeUtc.Value).TotalMinutes)
+        : 0;
 
     //Front     
     public double DistanceFromSurveyorKm { get; set; }

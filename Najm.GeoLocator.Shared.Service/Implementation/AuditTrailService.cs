@@ -28,11 +28,14 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     : await surveyorMapService.GetSurveyorDetailsAsync(filter.EntityId);
             }
 
-            string? currentStatus = entityDetails switch
+            if (entityDetails == null) 
+                return new AuditTrailResponseDto();
+
+            var currentStatus = entityDetails switch
             {
-                CaseMapDto caseDto => ((CaseStatus)caseDto.Status).ToString(),
-                SurveyorMapDto surveyorDto => ((SurveyorStatus)surveyorDto.Status).ToString(),
-                _ => null
+                CaseMapDto caseDto => caseDto.Status,
+                SurveyorMapDto surveyorDto => surveyorDto.Status,
+                _ => 0
             };
 
             var auditTrailLogs = await query
@@ -40,7 +43,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 .ToListAsync();
 
             if (!auditTrailLogs.Any())
-                return null;
+                return new AuditTrailResponseDto();
 
             var firstLog = auditTrailLogs.First();
             var lastLog = auditTrailLogs.Last();
@@ -48,7 +51,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             var summary = new SummaryAuditTrailDto
             {
                 Entity = firstLog.EntityType,
-                CurrentStatus = currentStatus ?? string.Empty,
+                CurrentStatus = currentStatus,
                 TotalEvents = auditTrailLogs.Count,
                 FirstEvent = firstLog.EventType,
                 LastEvent = lastLog.EventType
@@ -60,7 +63,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 Summary = summary
             };
         }
-
+         
 
         #region Private Helper Methods
 

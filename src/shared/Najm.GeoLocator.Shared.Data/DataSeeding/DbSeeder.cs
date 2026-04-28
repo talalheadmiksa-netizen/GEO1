@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Najm.GeoLocator.Shared.Data.Models;
 using Najm.GeoLocator.Shared.Data.Security;
 
-namespace Najm.GeoLocator.Shared.Data.Data;
+namespace Najm.GeoLocator.Shared.Data.DataSeeding;
 
 public static class DbSeeder
 {

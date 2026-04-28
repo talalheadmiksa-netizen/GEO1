@@ -46,7 +46,7 @@ getTimeline<T extends EntityType>(
 
   public getEvents(){
     
-    return this.httpRequestServices.get('/auditTrail/api/GetAllEventTypesLookup')
+    return this.httpRequestServices.get('/auditTrail/GetAllEventTypesLookup')
 
   }
 }

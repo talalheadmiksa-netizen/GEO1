@@ -11,7 +11,7 @@ namespace Najm.GeoLocator.Shared.Service.Interface
         Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter);
         Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter);
         Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId);
-
+        Task<List<LookupDto<string>>> GetSurveyorsLookupAsync();
         //Commands
         Task<bool> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken);
         Task<bool> UpdateSurveyorAsync(UpdateSurveyorRequest request, CancellationToken cancellationToken);

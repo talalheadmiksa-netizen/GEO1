@@ -148,6 +148,7 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 ["ArrivalTimeUtc"] = caseDto.ArrivalTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
                 ["ClosedTimeUtc"] = caseDto.ClosedTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
                 ["EtaMinutes"] = caseDto.EtaMinutes.ToString(),
+                ["ETAArrivalTime"] = caseDto.ETAArrivalTime.ToString(),
                 ["DistanceFromSurveyorKm"] = caseDto.DistanceFromSurveyorKm.ToString(),
                 ["Priority"] = caseDto.Priority.ToString()
             };

@@ -33,7 +33,7 @@ namespace Najm.GeoLocator.Shared.Contracts.Dtos
     public class SummaryAuditTrailDto
     {
         public string Entity { get; set; } = string.Empty;
-        public string CurrentStatus { get; set; } = string.Empty;
+        public int CurrentStatus { get; set; }
         public int TotalEvents { get; set; }
         public string FirstEvent { get; set; } = string.Empty;
         public string LastEvent { get; set; } = string.Empty;

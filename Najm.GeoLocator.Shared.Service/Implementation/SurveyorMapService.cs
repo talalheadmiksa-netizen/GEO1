@@ -8,12 +8,10 @@ using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Core.Results;
 using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
-using Najm.GeoLocator.Shared.Data.Entities.Location;
 using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
-using System.Net.NetworkInformation;
 using System.Text.Json;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
@@ -169,6 +167,15 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 .ToListAsync();
         }
 
+        public async Task<List<LookupDto<string>>> GetSurveyorsLookupAsync()
+        {
+            return await dbContext.Surveyors.AsNoTracking().Select(s => new LookupDto<string>
+            {
+                Id = s.Id,
+                Name = !string.IsNullOrEmpty(s.Name) ? s.Name : s.Id
+            })
+            .ToListAsync();
+        }
 
         public async Task<bool> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
         { 

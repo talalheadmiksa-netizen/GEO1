@@ -1,123 +1,267 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs/operators';
-
-import { AuditTrailService } from '../../services/audit-trail.service';
-import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
-import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
-import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
-import { DatePickerComponent } from '../../../../ui-system/date-picker/date-picker.component';
+import {
+  ChangeDetectionStrategy, ChangeDetectorRef, Component, computed,
+  DestroyRef, inject, OnInit, signal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
+import { finalize, skip } from 'rxjs';
 import { LanguageService } from '../../../../core/language.service';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { LookupsService } from '../../../../core/services/lookups.service';
+import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
+import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
+import { CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum, SurveyorTypeEnum } from '../../../../models/domain.models';
+import { AuditFilterComponent } from '../../../audit-trail/components/audit-filter/audit-filter.component';
+import { AuditSummaryComponent } from '../../../audit-trail/components/audit-summary/audit-summary.component';
+import { AuditTimelineComponent } from '../../../audit-trail/components/audit-timeline/audit-timeline.component';
+import { AuditTrailService } from '../../services/audit-trail.service';
+import { EntityType, AuditTimelineResponseDto, DisplayEvent, AuditSummaryData, FilterValues, AuditTimelineEventDto } from '../../utils/audit.util';
 
-type AuditViewMode = 'timeline' | 'table';
 
-interface AuditTimelineEventDto {
-  auditTrailId: number;
-  eventType: string;
-  eventTime: string;
-  severity: string;
-  displayTitle: string;
-  displayDescription: string;
-  payload: any;
-}
-
-interface AuditTimelineResponseDto {
-  entityId: string;
-  entityType: string;
-  currentStatus: string;
-  totalEvents: number;
-  firstEventTime: string;
-  lastEventTime: string;
-  events: AuditTimelineEventDto[];
-}
 
 @Component({
   selector: 'app-audit-trail',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
-    FormsModule,
-    DatePipe,
     SidebarComponent,
     AppPageHeaderComponent,
-    CustomSelectComponent,
-    DatePickerComponent,
-    TranslatePipe,
+    AuditFilterComponent,
+    AuditSummaryComponent,
+    AuditTimelineComponent,
   ],
   templateUrl: './audit-trail.component.html',
 })
 export class AuditTrailComponent implements OnInit {
 
   private auditService = inject(AuditTrailService);
-  public ls = inject(LanguageService);
+  public  ls           = inject(LanguageService);
+  private lookupService = inject(LookupsService);
+  private destroyRef   = inject(DestroyRef);
+  private cdr          = inject(ChangeDetectorRef);
 
-  // ── Filters ───────────────────────────────────────────────
-  entityType: number | null = null;
-  entityId = '';
-  fromDate = '';
-  toDate = '';
-  selectedEventType = '';
-  selectedSeverity = '';
-
-  activeView: AuditViewMode = 'timeline';
-
-  entityTypes = [
+  // ── Static data ────────────────────────────────────────────
+  readonly entityTypes = [
     { name: 'Surveyor', nameAr: 'معاين', id: 1 },
     { name: 'Case',     nameAr: 'حادثة',  id: 2 },
   ];
 
-  eventTypes: any[] = [];
+  public entityTypeEnum = EntityType;
 
-  loading = false;
-  errorMessage = '';
+  // ── Signals ────────────────────────────────────────────────
+  loading            = signal(false);
+  loadingOptions     = signal(false);
+  errorMessage       = signal('');
+  eventTypes         = signal<any[]>([]);
+  entityTypesOptions = signal<{ id: string; name: string }[]>([]);
 
-  result = signal<AuditTimelineResponseDto | undefined>(undefined);
+  result        = signal<AuditTimelineResponseDto | undefined>(undefined);
+  selectedEventType = signal('');
+  visibleCount  = signal(10);
+  lang          = signal(this.ls.lang$.value);
+
+  private rawResponse: any = null;
+
+  // ── Computed ───────────────────────────────────────────────
+
+  readonly filteredEvents = computed(() => {
+    const events = this.result()?.events ?? [];
+    const type   = this.selectedEventType();
+    return events.filter(e => !type || e.eventType === type);
+  });
+
+  readonly displayEvents = computed((): DisplayEvent[] => {
+    this.lang();
+    const paginated = this.filteredEvents().slice(0, this.visibleCount());
+    return paginated.map((event, i) => ({
+      ...event,
+      showSeparator: i === 0 ||
+        new Date(event.eventTime).toDateString() !==
+        new Date(paginated[i - 1].eventTime).toDateString(),
+      formattedDate: new Date(event.eventTime).toLocaleDateString(
+        this.ls.isRtl ? 'ar-SA' : 'en-US',
+        { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }
+      ),
+    }));
+  });
+
+  readonly summary = computed((): AuditSummaryData | null => {
+    this.lang();
+    const r = this.result();
+    if (!r) return null;
+
+    const et = r.entityType;
+    const entityTypeLabel =
+      et === 'SurveyorEntity' ? this.ls.instant('surveyors.surveyor') :
+      et === 'CaseEntity'     ? this.ls.instant('cases.case') :
+      et ?? '';
+
+    const raw = r.currentStatus;
+    let statusLabel = this.ls.instant('common.noData');
+    if (raw) {
+      if (et === 'CaseEntity') {
+        const enumKey = isNaN(Number(raw)) ? raw : CaseStatusEnum[Number(raw)];
+        const map: Partial<Record<keyof typeof CaseStatusEnum, string>> = {
+          Registered: this.ls.instant('cases.statusRegistered'),
+          Assigned:   this.ls.instant('cases.statusAssigned'),
+          Arrived:    this.ls.instant('cases.statusArrived'),
+          Closed:     this.ls.instant('cases.statusClosed'),
+          Rejected:   this.ls.instant('cases.statusRejected'),
+          Duplicate:  this.ls.instant('cases.statusDuplicate'),
+        };
+        statusLabel = map[enumKey as keyof typeof CaseStatusEnum] ?? String(raw);
+      } else if (et === 'SurveyorEntity') {
+        const enumKey = isNaN(Number(raw)) ? raw : SurveyorStatusEnum[Number(raw)];
+        const map: Partial<Record<keyof typeof SurveyorStatusEnum, string>> = {
+          Active:   this.ls.instant('surveyors.statusActive'),
+          Inactive: this.ls.instant('surveyors.statusOffline'),
+          OnBreak:  this.ls.instant('surveyors.statusOnBreak'),
+        };
+        statusLabel = map[enumKey as keyof typeof SurveyorStatusEnum] ?? String(raw);
+      } else {
+        statusLabel = String(raw);
+      }
+    }
+
+    const events = r.events ?? [];
+    let lifecycleStatus: 'healthy' | 'warning' | 'error' | 'empty' = 'empty';
+    if (events.length > 0) {
+      if      (events.some(e => e.severity.toLowerCase() === 'error'))   lifecycleStatus = 'error';
+      else if (events.some(e => e.severity.toLowerCase() === 'warning')) lifecycleStatus = 'warning';
+      else                                                                lifecycleStatus = 'healthy';
+    }
+
+    const lifecycleBadgeClass = {
+      'bg-[#e9f8f1] text-success': lifecycleStatus === 'healthy',
+      'bg-[#fff6e6] text-warning': lifecycleStatus === 'warning',
+      'bg-[#fdecec] text-danger':  lifecycleStatus === 'error',
+      'bg-bg text-muted':          lifecycleStatus === 'empty',
+    };
+
+    const lifecycleLabels: Record<string, string> = {
+      healthy: this.ls.instant('audit.healthyLifecycle'),
+      warning: this.ls.instant('audit.warningObserved'),
+      error:   this.ls.instant('audit.needsReview'),
+      empty:   this.ls.instant('common.noData'),
+    };
+
+    let durationText = '-';
+    if (r.firstEventTime && r.lastEventTime) {
+      const start = new Date(r.firstEventTime).getTime();
+      const end   = new Date(r.lastEventTime).getTime();
+      if (!Number.isNaN(start) && !Number.isNaN(end) && end >= start) {
+        const diffMinutes = Math.floor((end - start) / 60000);
+        if      (diffMinutes < 1)  durationText = '< 1 min';
+        else if (diffMinutes < 60) durationText = `${diffMinutes} min`;
+        else {
+          const hours   = Math.floor(diffMinutes / 60);
+          const minutes = diffMinutes % 60;
+          if (hours < 24) durationText = `${hours}h ${minutes}m`;
+          else {
+            const days           = Math.floor(hours / 24);
+            const remainingHours = hours % 24;
+            durationText = `${days}d ${remainingHours}h ${minutes}m`;
+          }
+        }
+      }
+    }
+
+    return { entityTypeLabel, statusLabel, lifecycleBadgeClass, lifecycleQualityLabel: lifecycleLabels[lifecycleStatus], durationText };
+  });
 
   // ── Lifecycle ──────────────────────────────────────────────
   ngOnInit(): void {
     this.getEvents();
+    this.ls.translations$.pipe(
+      skip(1),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this.lang.set(this.ls.lang$.value);
+      this.cdr.markForCheck();
+      if (this.rawResponse) {
+        this.result.set(this.mapResponse(this.rawResponse));
+      }
+    });
   }
 
-  // ── Timeline load ──────────────────────────────────────────
-  loadTimeline(): void {
-    this.errorMessage = '';
+  // ── Filter events (from child) ─────────────────────────────
 
-    if (!this.entityType) {
-      this.errorMessage = this.ls.instant('audit.errorEntityType');
+  onFilterLoad(values: FilterValues): void {
+    this.errorMessage.set('');
+
+    if (!values.entityType) {
+      this.errorMessage.set(this.ls.instant('audit.errorEntityType'));
+      return;
+    }
+    if (!values.entityId.trim()) {
+      this.errorMessage.set(this.ls.instant('audit.errorEntityId'));
       return;
     }
 
-    if (!this.entityId.trim()) {
-      this.errorMessage = this.ls.instant('audit.errorEntityId');
-      return;
-    }
-
-    this.loading = true;
+    this.loading.set(true);
+    this.visibleCount.set(10);
     this.result.set(undefined);
 
-    const fromIso = this.fromDate
-      ? new Date(this.fromDate + 'T00:00:00').toISOString()
+    const fromIso = values.fromDate
+      ? new Date(values.fromDate + 'T00:00:00').toISOString()
       : '';
-    const toIso = this.toDate
-      ? new Date(this.toDate + 'T23:59:59.999').toISOString()
+    const toIso = values.toDate
+      ? new Date(values.toDate + 'T23:59:59.999').toISOString()
       : '';
 
     this.auditService.getTimeline(
-      this.entityType,
-      this.entityId,
+      values.entityType,
+      values.entityId,
       fromIso,
       toIso,
-      this.selectedEventType,
-      this.selectedSeverity
+      values.selectedEventType,
+      ''
     )
-    .pipe(finalize(() => (this.loading = false)))
+    .pipe(finalize(() => this.loading.set(false)))
     .subscribe({
-      next: (res: any) => this.result.set(this.mapResponse(res)),
-      error: () => { this.errorMessage = this.ls.instant('audit.errorLoadingTimeline'); }
+      next: (res: any) => {
+        if (!res || !res.auditTrailLogs) {
+          this.errorMessage.set(this.ls.instant('audit.errorLoadingTimeline'));
+          return;
+        }
+        this.rawResponse = res;
+        this.result.set(this.mapResponse(res));
+      },
+      error: () => { this.errorMessage.set(this.ls.instant('audit.errorLoadingTimeline')); }
     });
   }
+
+  onFilterReset(): void {
+    this.errorMessage.set('');
+    this.selectedEventType.set('');
+    this.entityTypesOptions.set([]);
+    this.visibleCount.set(10);
+    this.rawResponse = null;
+    this.result.set(undefined);
+  }
+
+  getEntityOptions(entityType: number): void {
+    this.entityTypesOptions.set([]);
+    if (entityType === this.entityTypeEnum.CaseEntity) {
+      this.getCasesList();
+    } else {
+      this.getSurveyors();
+    }
+  }
+
+  // ── Scroll pagination ──────────────────────────────────────
+
+  onScroll(event: Event): void {
+    const el = event.target as HTMLElement;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
+      const total = this.filteredEvents().length;
+      if (this.visibleCount() < total) {
+        this.visibleCount.update(n => Math.min(n + 10, total));
+      }
+    }
+  }
+
+  // ── Response mapping ───────────────────────────────────────
 
   private mapResponse(res: any): AuditTimelineResponseDto {
     const events = (res.auditTrailLogs || [])
@@ -138,15 +282,61 @@ export class AuditTrailComponent implements OnInit {
   }
 
   private mapEvent(e: any): AuditTimelineEventDto {
+    const payload  = e.dataJson ?? null;
+    const severity = this.resolveSeverity(e.eventType);
+
+    const formattedPayloadEntries = payload
+      ? Object.entries(payload)
+          .filter(([, v]) => v !== null && v !== undefined && v !== '')
+          .map(([key, value]) => ({
+            label:        this.formatKey(key),
+            displayValue: this.formatPayloadValue(value, key, e.eventType),
+          }))
+      : [];
+
     return {
-      auditTrailId:       e.id,
-      eventType:          e.eventType,
-      eventTime:          e.performedAtUtc,
-      severity:           this.resolveSeverity(e.eventType),
-      displayTitle:       this.getTitle(e),
-      displayDescription: e.description,
-      payload:            e.dataJson,
+      auditTrailId:               e.id,
+      eventType:                  e.eventType,
+      eventTime:                  e.performedAtUtc,
+      severity,
+      displaySeverity:            this.ls.instant(`audit.severity${severity}`),
+      displayTitle:               this.getTitle(e),
+      displayDescription:         this.getDescription(e),
+      payload,
+      dotClass:                   this.computeDotClass(severity),
+      severityClass:              this.computeSeverityClass(severity),
+      formattedPayloadEntries,
     };
+  }
+
+  // ── Private helpers ────────────────────────────────────────
+
+  private computeDotClass(severity: string): string {
+    const map: Record<string, string> = {
+      Info:    'bg-brand text-white',
+      Success: 'bg-success text-white',
+      Warning: 'bg-warning text-white',
+      Error:   'bg-danger text-white',
+    };
+    return map[severity] ?? 'bg-brand text-white';
+  }
+
+  private computeSeverityClass(severity: string): string {
+    const map: Record<string, string> = {
+      Info:    'bg-[var(--brand-soft)] text-brand',
+      Success: 'bg-emerald-100 text-emerald-700',
+      Warning: 'bg-amber-100 text-amber-700',
+      Error:   'bg-red-100 text-red-700',
+    };
+    return map[severity] ?? 'bg-[var(--brand-soft)] text-brand';
+  }
+
+  private getDescription(e: any): string {
+    const template = this.ls.instant(`eventDescriptions.${e.eventType}`);
+    const name = e.entityType === 'CaseEntity'
+      ? (e.dataJson?.caseNumber ?? e.entityId ?? '')
+      : (e.dataJson?.name      ?? e.entityId ?? '');
+    return template.replace('{name}', name);
   }
 
   private resolveSeverity(eventType: string): string {
@@ -160,129 +350,129 @@ export class AuditTrailComponent implements OnInit {
 
   private getTitle(e: any): string {
     if (!e.dataJson) return e.eventType;
-    if (e.entityType === 'CaseEntity')     return `Case ${e.dataJson.caseNumber}`;
-    if (e.entityType === 'SurveyorEntity') return `Surveyor ${e.dataJson.name}`;
+    if (e.entityType === 'CaseEntity')
+      return `${this.ls.instant('cases.case')} ${e.dataJson.caseNumber}`;
+    if (e.entityType === 'SurveyorEntity')
+      return `${this.ls.instant('surveyors.surveyor')} ${e.dataJson.name}`;
     return e.eventType;
   }
 
-  readonly filteredEvents = computed(() => {
-    const events = this.result()?.events ?? [];
-    return events.filter(event => {
-      const typeMatch     = !this.selectedEventType || event.eventType === this.selectedEventType;
-      const severityMatch = !this.selectedSeverity  || event.severity  === this.selectedSeverity;
-      return typeMatch && severityMatch;
-    });
-  });
-
-  // ── Severity classes ──────────────────────────────────────
-
-  getSeverityClass(severity: string) {
-    return {
-      'bg-[var(--brand-soft)] text-brand': severity === 'Info',
-      'bg-emerald-100 text-emerald-700':   severity === 'Success',
-      'bg-amber-100 text-amber-700':       severity === 'Warning',
-      'bg-red-100 text-red-700':           severity === 'Error',
-    };
+  private formatKey(key: string): string {
+    const translated = this.ls.instant(`dataKeys.${key}`);
+    if (translated !== `dataKeys.${key}`) return translated;
+    return key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()).trim();
   }
 
-  getDotClass(severity: string) {
-    return {
-      'bg-brand text-white':   severity === 'Info',
-      'bg-success text-white': severity === 'Success',
-      'bg-warning text-white': severity === 'Warning',
-      'bg-danger text-white':  severity === 'Error',
-    };
+  private isDateValue(value: any): boolean {
+    return typeof value === 'string'
+      && /^\d{4}-\d{2}-\d{2}T/.test(value)
+      && !isNaN(new Date(value).getTime());
   }
 
-  getCardClass(severity: string) {
-    return {
-      'bg-[var(--brand-soft)] border-[var(--line)]': severity === 'Info',
-      'bg-[#e9f8f1] border-emerald-100':             severity === 'Success',
-      'bg-[#fff6e6] border-amber-100':               severity === 'Warning',
-      'bg-[#fdecec] border-red-100':                 severity === 'Error',
-    };
+  private resolveEnumValue(key: string, value: number, eventType: string): string | null {
+    const k           = key.toLowerCase();
+    const isCaseEvent = eventType?.toLowerCase().includes('case');
+
+    if (k === 'status') {
+      if (isCaseEvent) {
+        const map: Record<number, string> = {
+          [CaseStatusEnum.Registered]: this.ls.instant('cases.statusRegistered'),
+          [CaseStatusEnum.Assigned]:   this.ls.instant('cases.statusAssigned'),
+          [CaseStatusEnum.Arrived]:    this.ls.instant('cases.statusArrived'),
+          [CaseStatusEnum.Closed]:     this.ls.instant('cases.statusClosed'),
+          [CaseStatusEnum.Rejected]:   this.ls.instant('cases.statusRejected'),
+          [CaseStatusEnum.Duplicate]:  this.ls.instant('cases.statusDuplicate'),
+        };
+        return map[value] ?? null;
+      } else {
+        const map: Record<number, string> = {
+          [SurveyorStatusEnum.Active]:   this.ls.instant('surveyors.statusActive'),
+          [SurveyorStatusEnum.Inactive]: this.ls.instant('surveyors.statusOffline'),
+          [SurveyorStatusEnum.OnBreak]:  this.ls.instant('surveyors.statusOnBreak'),
+        };
+        return map[value] ?? null;
+      }
+    }
+
+    if (k === 'casetype') {
+      const map: Record<number, string> = {
+        [CaseTypeEnum.Normal]: this.ls.instant('cases.typeNormal'),
+        [CaseTypeEnum.RMS]:    this.ls.instant('cases.typeRMS'),
+      };
+      return map[value] ?? null;
+    }
+
+    if (k === 'vehicletype') {
+      const map: Record<number, string> = {
+        [SurveyorTypeEnum.Car]:        this.ls.instant('surveyors.vehicleCar'),
+        [SurveyorTypeEnum.Motorcycle]: this.ls.instant('surveyors.vehicleMotorcycle'),
+      };
+      return map[value] ?? null;
+    }
+
+    return null;
   }
 
-  // ── Lifecycle quality ──────────────────────────────────────
-
-  private getLifecycleStatus(): 'healthy' | 'warning' | 'error' | 'empty' {
-    const events = this.result()?.events ?? [];
-    if (events.length === 0) return 'empty';
-    if (events.some(e => e.severity.toLowerCase() === 'error'))   return 'error';
-    if (events.some(e => e.severity.toLowerCase() === 'warning')) return 'warning';
-    return 'healthy';
+  private formatPayloadValue(value: any, key = '', eventType = ''): string {
+    if (value === null || value === undefined) return '-';
+    if (typeof value === 'boolean') return value ? '✓' : '✗';
+    if (typeof value === 'number') {
+      const resolved = this.resolveEnumValue(key, value, eventType);
+      if (resolved) return resolved;
+    }
+    if (this.isDateValue(value)) {
+      return new Date(value).toLocaleString(this.ls.isRtl ? 'ar-SA' : 'en-US', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+      });
+    }
+    if (typeof value === 'object') return JSON.stringify(value);
+    return String(value);
   }
 
-  getLifecycleQualityLabel(): string {
-    const map: Record<string, string> = {
-      healthy: this.ls.instant('audit.healthyLifecycle'),
-      warning: this.ls.instant('audit.warningObserved'),
-      error:   this.ls.instant('audit.needsReview'),
-      empty:   this.ls.instant('common.noData'),
-    };
-    return map[this.getLifecycleStatus()];
-  }
-
-  getLifecycleBadgeClass() {
-    const status = this.getLifecycleStatus();
-    return {
-      'bg-[#e9f8f1] text-success': status === 'healthy',
-      'bg-[#fff6e6] text-warning': status === 'warning',
-      'bg-[#fdecec] text-danger':  status === 'error',
-      'bg-bg text-muted':          status === 'empty',
-    };
-  }
-
-  // ── Timeline helpers ───────────────────────────────────────
-
-  getEventIcon(event: AuditTimelineEventDto): string {
-    const t = event.eventType.toLowerCase();
-    if (t.includes('created'))  return '🆕';
-    if (t.includes('assigned')) return '👤';
-    if (t.includes('closed'))   return '✅';
-    return '📌';
-  }
-
-  showDateSeparator(index: number): boolean {
-    const events = this.filteredEvents();
-    if (index === 0) return true;
-    const curr = new Date(events[index].eventTime).toDateString();
-    const prev = new Date(events[index - 1].eventTime).toDateString();
-    return curr !== prev;
-  }
-
-  getEventDate(event: AuditTimelineEventDto): string {
-    return new Date(event.eventTime).toLocaleDateString(
-      this.ls.isRtl ? 'ar-SA' : 'en-US',
-      { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }
-    );
-  }
-
-  getEvents() {
+  getEvents(): void {
     this.auditService.getEvents().subscribe((res: any) => {
-      this.eventTypes = res.map((v: any) => ({ name: v, value: v }));
+      this.eventTypes.set(res.map((v: any) => ({
+        name:   this.eventTypeLabels[v]?.en ?? v,
+        nameAr: this.eventTypeLabels[v]?.ar ?? v,
+        value:  v,
+      })));
     });
   }
 
-  getDurationText(): string {
-    const current = this.result();
-    if (!current?.firstEventTime || !current?.lastEventTime) return '-';
-
-    const start = new Date(current.firstEventTime).getTime();
-    const end   = new Date(current.lastEventTime).getTime();
-
-    if (Number.isNaN(start) || Number.isNaN(end) || end < start) return '-';
-
-    const diffMinutes = Math.floor((end - start) / 60000);
-    if (diffMinutes < 1)  return '< 1 min';
-    if (diffMinutes < 60) return `${diffMinutes} min`;
-
-    const hours   = Math.floor(diffMinutes / 60);
-    const minutes = diffMinutes % 60;
-    if (hours < 24) return `${hours}h ${minutes}m`;
-
-    const days           = Math.floor(hours / 24);
-    const remainingHours = hours % 24;
-    return `${days}d ${remainingHours}h ${minutes}m`;
+  private getCasesList(): void {
+    this.loadingOptions.set(true);
+    this.lookupService.getCasesLookUp()
+      .pipe(finalize(() => this.loadingOptions.set(false)))
+      .subscribe({
+        next: (result: { id: string; name: string }[]) => {
+          this.entityTypesOptions.set(result);
+        }
+      });
   }
+
+  private getSurveyors(): void {
+    this.loadingOptions.set(true);
+    this.lookupService.getSurveyorsLookUp()
+      .pipe(finalize(() => this.loadingOptions.set(false)))
+      .subscribe({
+        next: (result: { id: string; name: string }[]) => {
+          this.entityTypesOptions.set(result);
+        }
+      });
+  }
+
+  private readonly eventTypeLabels: Record<string, { en: string; ar: string }> = {
+    SurveyorLocationUpdated: { en: 'Surveyor Location Updated',    ar: 'تحديث موقع المعاين' },
+    SurveyorStatusChanged:   { en: 'Surveyor Status Changed',      ar: 'تغيير حالة المعاين' },
+    SurveyorCreated:         { en: 'Surveyor Created',             ar: 'إنشاء معاين' },
+    SurveyorUpdated:         { en: 'Surveyor Updated',             ar: 'تحديث بيانات المعاين' },
+    CaseCreated:             { en: 'Case Created',                 ar: 'إنشاء حادثة' },
+    CaseUpdated:             { en: 'Case Updated',                 ar: 'تحديث الحادثة' },
+    CaseAssigned:            { en: 'Case Assigned',                ar: 'تعيين الحادثة' },
+    CaseReassigned:          { en: 'Case Reassigned',              ar: 'إعادة تعيين الحادثة' },
+    CaseStatusChanged:       { en: 'Case Status Changed',          ar: 'تغيير حالة الحادثة' },
+    CaseClosed:              { en: 'Case Closed',                  ar: 'إغلاق الحادثة' },
+    SurveyorArrivedAtCase:   { en: 'Surveyor Arrived At Case',     ar: 'وصول المعاين إلى الحادثة' },
+  };
 }

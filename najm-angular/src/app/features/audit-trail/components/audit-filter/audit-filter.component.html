@@ -1,0 +1,133 @@
+<div class="bg-panel rounded-2xl shadow border border-[var(--line)] p-6">
+
+  <div class="flex items-center gap-2 mb-5">
+    <span class="block w-1 h-5 rounded-full bg-accent"></span>
+    <span class="text-xs font-bold text-muted uppercase tracking-widest">
+      {{ 'audit.filters' | translate }}
+    </span>
+  </div>
+
+  <div class="grid grid-cols-12 gap-4 items-end">
+
+    <!-- Entity Type -->
+    <div class="col-span-12 md:col-span-2">
+      <label class="block text-xs font-semibold text-muted mb-1.5">
+        {{ 'audit.entityType' | translate }}
+      </label>
+      <app-custom-select
+        [ngModel]="entityType"
+        (ngModelChange)="onEntityTypeChange($event)"
+        [options]="entityTypes()"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        valueKey="id"
+        [placeholder]="'filter.allTypes' | translate">
+      </app-custom-select>
+    </div>
+
+    <!-- Entity ID -->
+    <div class="col-span-12 md:col-span-2">
+      <label class="flex items-center gap-1.5 text-xs font-semibold text-muted mb-1.5">
+        {{ 'audit.entityId' | translate }}
+        <span *ngIf="loadingOptions()"
+          class="w-3 h-3 border-2 border-muted border-t-transparent rounded-full animate-spin shrink-0">
+        </span>
+        <span *ngIf="loadingOptions()" class="font-normal">
+          {{ 'common.loading' | translate }}
+        </span>
+      </label>
+      <app-custom-select
+        [(ngModel)]="entityId"
+        [options]="entityTypesOptions()"
+        labelKey="name"
+        valueKey="id"
+        [placeholder]="loadingOptions() ? ('common.loading' | translate) : ('filter.pleaseSelect' | translate)">
+      </app-custom-select>
+    </div>
+
+    <!-- Event Type -->
+    <div class="col-span-12 md:col-span-2">
+      <label class="block text-xs font-semibold text-muted mb-1.5">
+        {{ 'audit.eventType' | translate }}
+      </label>
+      <app-custom-select
+        [ngModel]="selectedEventType()"
+        (ngModelChange)="selectedEventType.set($event)"
+        [options]="eventTypes()"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        valueKey="value"
+        [placeholder]="'filter.allTypes' | translate">
+      </app-custom-select>
+    </div>
+
+    <!-- From Date -->
+    <div class="col-span-6 md:col-span-2">
+      <label class="block text-xs font-semibold text-muted mb-1.5">
+        {{ 'audit.from' | translate }}
+      </label>
+      <app-date-picker
+        [(ngModel)]="fromDate"
+        [placeholder]="'audit.from' | translate"
+        [maxDate]="toDate"
+        [rangeEnd]="toDate">
+      </app-date-picker>
+    </div>
+
+    <!-- To Date -->
+    <div class="col-span-6 md:col-span-2">
+      <label class="block text-xs font-semibold text-muted mb-1.5">
+        {{ 'audit.to' | translate }}
+      </label>
+      <app-date-picker
+        [(ngModel)]="toDate"
+        [placeholder]="'audit.to' | translate"
+        [minDate]="fromDate"
+        [rangeStart]="fromDate">
+      </app-date-picker>
+    </div>
+
+    <!-- Load + Reset -->
+    <div class="col-span-12 md:col-span-2 flex flex-row gap-2 items-end">
+
+      <button
+        (click)="onLoad()"
+        [disabled]="loading()"
+        class="flex-1 h-11 rounded-xl bg-accent text-white font-bold text-sm
+               hover:bg-[#16a34a] active:scale-[0.98] transition-all shadow
+               disabled:opacity-60 disabled:cursor-not-allowed
+               flex items-center justify-center gap-2 min-w-0">
+        <ng-container *ngIf="!loading()">
+          <img src="assets/icons/search-white.svg" class="w-4 h-4 shrink-0" alt="" />
+          <span class="truncate">{{ 'audit.load' | translate }}</span>
+        </ng-container>
+        <ng-container *ngIf="loading()">
+          <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+          <span class="truncate">{{ 'audit.loading' | translate }}</span>
+        </ng-container>
+      </button>
+
+      <button
+        (click)="onReset()"
+        [disabled]="loading()"
+        [title]="'filter.reset' | translate"
+        class="shrink-0 w-11 h-11 rounded-xl bg-gray-500 hover:bg-gray-600
+               active:scale-[0.98] transition-all
+               disabled:opacity-60 disabled:cursor-not-allowed
+               flex items-center justify-center">
+        <img src="assets/icons/x-close-gray.svg" class="w-4 h-4" alt="reset" />
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Error message -->
+  <div *ngIf="errorMessage()"
+    class="mt-4 flex items-center gap-2 text-sm text-danger
+           bg-[#fdecec] px-4 py-2.5 rounded-xl border border-red-200">
+    <img src="assets/icons/x-circle-red.svg" class="w-4 h-4 shrink-0" alt="" />
+    {{ errorMessage() }}
+  </div>
+
+</div>

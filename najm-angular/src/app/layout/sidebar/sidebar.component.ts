@@ -102,7 +102,7 @@ import { LanguageService } from '../../core/language.service';
     }
 
     .sidebar-shell--expanded {
-      width: 13.75rem;
+      width: 11.75rem;
       align-items: stretch;
       padding-left: 0.7rem;
       padding-right: 0.7rem;
@@ -225,7 +225,7 @@ import { LanguageService } from '../../core/language.service';
     }
 
     .brand-title {
-      font-size: 0.88rem;
+      font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 0;
     }

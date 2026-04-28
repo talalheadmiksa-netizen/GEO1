@@ -214,7 +214,9 @@
     "colZone": "المنطقة",
     "colEstTime": "الوقت التقديري",
     "assignTitle": "تعيين",
-    "reassignTitle": "إعادة تعيين"
+    "reassignTitle": "إعادة تعيين",
+    "activeCase": "في الطريق",
+    "arrivedLabel": "وصل"
   },
   "login": {
     "title": "مرحباً بعودتك",

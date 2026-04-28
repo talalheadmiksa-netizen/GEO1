@@ -70,6 +70,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     private readonly surveyorMarkers = inject(MapSurveyorMarkerService);
     private readonly routes = inject(MapRouteService);
     private readonly popupTracker = inject(MapPopupTrackerService);
+    activeEtaMinutes: number | null = null;
+    private etaCountdownInterval: ReturnType<typeof setInterval> | null = null;
 
     @ViewChild("mapHost", { static: true })
     private readonly mapHost!: ElementRef<HTMLDivElement>;
@@ -471,6 +473,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
             this.popupRequestSeq++;
         }
 
+        this.clearEtaCountdown();
         this.popupTracker.close();
         this.activeMarkerId = null;
         this.popupVisible = false;
@@ -532,7 +535,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         }
     }
 
-    private async loadSurveyorPopup(
+ private async loadSurveyorPopup(
         surveyor: Surveyor,
         id: string,
         requestId: number,
@@ -545,10 +548,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         this.popupLoadedSurveyorId = id;
         this.surveyorTableData = await this.buildSurveyorRows(surveyor);
-
-        if (requestId !== this.popupRequestSeq) {
-            return;
-        }
+        this.clearEtaCountdown();
+        this.fetchActiveEta(surveyor, requestId);
     }
 
     private buildSurveyorColumns(): void {
@@ -575,9 +576,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 item.status === CaseStatusEnum.Assigned,
         );
         if (assigned.length === 0) return undefined;
-        return assigned.reduce((min, item) =>
-            (item.etaMinutes ?? Infinity) < (min.etaMinutes ?? Infinity) ? item : min,
-        );
+        return assigned.reduce((earliest, item) => {
+            const itemTime = item.assignmentTimeUtc ? new Date(item.assignmentTimeUtc).getTime() : Infinity;
+            const minTime = earliest.assignmentTimeUtc ? new Date(earliest.assignmentTimeUtc).getTime() : Infinity;
+            return itemTime < minTime ? item : earliest;
+        });
     }
 
     private buildCaseFields(item: CaseItem): Array<{ label: string; value: string | number }> {
@@ -648,16 +651,24 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
                 city: this.ls.isRtl ? item.cityNameAr : item.cityNameEn,
                 zone: this.ls.isRtl ? item.zoneNameAr : item.zoneNameEn,
                 etaMinutes: item.etaMinutes,
+                etaArrivalTime: item.etaArrivalTime ?? null,
                 createdAt: item.registrationTimeUtc,
+                assignmentTimeUtc: item.assignmentTimeUtc,
                 isActive: false,
+                latitude: item.latitude,
+                longitude: item.longitude,
+                travelMinutes: null as number | null,
+                travelSeconds: null as number | null,
             }));
 
-            // Mark the single nearest Assigned case as active
+            // Mark the earliest-assigned Assigned case as active
             const assignedRows = rows.filter((r: any) => r.status === CaseStatusEnum.Assigned);
             if (assignedRows.length > 0) {
-                const nearest = assignedRows.reduce((min: any, r: any) =>
-                    (r.etaMinutes ?? Infinity) < (min.etaMinutes ?? Infinity) ? r : min,
-                );
+                const nearest = assignedRows.reduce((earliest: any, r: any) => {
+                    const itemTime = r.assignmentTimeUtc ? new Date(r.assignmentTimeUtc).getTime() : Infinity;
+                    const minTime = earliest.assignmentTimeUtc ? new Date(earliest.assignmentTimeUtc).getTime() : Infinity;
+                    return itemTime < minTime ? r : earliest;
+                });
                 nearest.isActive = true;
             }
 
@@ -697,6 +708,51 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
         if (position) {
             this.popupTracker.update(position);
+        }
+    }
+
+    private fetchActiveEta(surveyor: Surveyor, requestId: number): void {
+        const activeRow = this.surveyorTableData.find((r) => r.isActive);
+        if (!activeRow?.latitude || !activeRow?.longitude) return;
+        if (!surveyor.latitude || !surveyor.longitude) return;
+
+        const service = new google.maps.DistanceMatrixService();
+        service.getDistanceMatrix(
+            {
+                origins: [new google.maps.LatLng(surveyor.latitude, surveyor.longitude)],
+                destinations: [new google.maps.LatLng(activeRow.latitude, activeRow.longitude)],
+                travelMode: google.maps.TravelMode.DRIVING,
+            },
+            (response, status) => {
+                if (requestId !== this.popupRequestSeq) return;
+                if (status !== google.maps.DistanceMatrixStatus.OK) return;
+                const seconds = response?.rows?.[0]?.elements?.[0]?.duration?.value;
+                if (seconds != null) {
+                    const adjusted = Math.max(0, seconds - 10);
+                    activeRow.travelMinutes = Math.floor(adjusted / 60);
+                    activeRow.travelSeconds = adjusted % 60;
+                    this.startEtaCountdown(activeRow);
+                }
+            },
+        );
+    }
+
+    private startEtaCountdown(row: any): void {
+        this.clearEtaCountdown();
+        this.etaCountdownInterval = setInterval(() => {
+            if (row.travelSeconds !== null && row.travelSeconds > 0) {
+                row.travelSeconds--;
+            } else if (row.travelMinutes !== null && row.travelMinutes > 0) {
+                row.travelMinutes--;
+                row.travelSeconds = 59;
+            }
+        }, 1_000);
+    }
+
+    private clearEtaCountdown(): void {
+        if (this.etaCountdownInterval !== null) {
+            clearInterval(this.etaCountdownInterval);
+            this.etaCountdownInterval = null;
         }
     }
 }

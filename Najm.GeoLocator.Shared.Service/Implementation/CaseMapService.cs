@@ -15,6 +15,7 @@ using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
 using System.Net.NetworkInformation;
 using System.Text.Json;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
 {
@@ -156,6 +157,16 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 .Select(c => c.ToCaseMapDto())
                 .ToListAsync();
         }
+       
+        public async Task<List<LookupDto<string>>> GetCasesLookupAsync()
+        {
+            return await dbContext.Cases.AsNoTracking().Select(c => new LookupDto<string>
+            {
+                Id = c.Id,
+                Name = c.CaseNumber
+            })
+            .ToListAsync();
+        }
 
         public async Task<bool> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
         {
@@ -205,8 +216,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             var desc = $"Case '{caseDto.CaseNumber}' updated successfully";
             await PublishAuditEventAsync(EventTypes.CaseUpdated, caseDto, desc);
             return true; 
-        }
-
+        } 
 
         public async Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken)
         {

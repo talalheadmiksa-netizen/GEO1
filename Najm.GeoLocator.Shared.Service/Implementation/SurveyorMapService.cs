@@ -169,6 +169,15 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 .ToListAsync();
         }
 
+        public async Task<List<LookupDto<string>>> GetSurveyorsLookupAsync()
+        {
+            return await dbContext.Surveyors.AsNoTracking().Select(s => new LookupDto<string>
+            {
+                Id = s.Id,
+                Name = !string.IsNullOrEmpty(s.Name) ? s.Name : s.Id
+            })
+            .ToListAsync();
+        }
 
         public async Task<bool> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
         { 

@@ -17,4 +17,5 @@ public class SurveyorStatusChangedPayload
     public int SubzoneId { get; set; }
     public string? ReasonCode { get; set; }
     public string? ReasonText { get; set; }
+    public string? NewCaseNumber { get; set; }
 }

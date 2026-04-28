@@ -10,12 +10,9 @@ using Najm.GeoLocator.Shared.Data;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.Data.Extensions;
 using Najm.GeoLocator.Shared.EventHub;
-using Najm.GeoLocator.Shared.Redis.Repositories;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using Najm.GeoLocator.Shared.Service.Interface;
-using System.Net.NetworkInformation;
 using System.Text.Json;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Najm.GeoLocator.Shared.Service.Implementation
 {
@@ -230,15 +227,12 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             caseDto.Status = (int)CaseStatus.Assigned;
 
             await caseCacheRepository.UpsertAsync(caseDto);
-
-            var desc = $"Case '{caseDto.CaseNumber}' assign successfully";
-            await PublishAuditEventAsync(EventTypes.CaseAssigned, caseDto, desc);
-
+             
             _ = Task.Run(async () =>
             {
                 try
                 {
-                    await ProcessReassignEvents(request, caseDto, previousSurveyorId, cancellationToken);
+                    await ProcessReassignEvents(request, caseDto, previousSurveyorId);
                 }
                 catch (Exception ex)
                 {
@@ -248,11 +242,14 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
         }
 
-        private async Task ProcessReassignEvents(AssignCaseRequest request, CaseMapDto caseDto, string? previousSurveyorId, CancellationToken cancellationToken)
+        private async Task ProcessReassignEvents(AssignCaseRequest request, CaseMapDto caseDto, string? previousSurveyorId)
         {
+            bool isReassign = !string.IsNullOrEmpty(previousSurveyorId)
+                                && previousSurveyorId != request.SurveyorId;
+
             var reassignEvent = new EventEnvelope<CaseReassignedPayload>
             {
-                EventType = EventTypes.CaseReassigned,
+                EventType = isReassign ? EventTypes.CaseReassigned : EventTypes.CaseAssigned,
                 PartitionKey = $"case-{caseDto.Id}",
                 EntityType = "Case",
                 EntityId = caseDto.Id,
@@ -278,10 +275,11 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     Longitude = caseDto.Longitude,
                 }
             };
+            
             var surveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(caseDto.AssignedSurveyorId, true);
             var surveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
             {
-                EventType = EventTypes.SurveyorCreated,
+                EventType = EventTypes.SurveyorCaseAssigned,
                 PartitionKey = $"surveyor-{surveyor.Id}",
                 EntityType = "Surveyor",
                 EntityId = surveyor.Id,
@@ -293,20 +291,24 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     NewStatus = (SurveyorStatus)surveyor.Status,
                     VehicleType = (VehicleType)surveyor.VehicleType,
                     AssignedCaseCount = surveyor.AssignedCaseCount,
+                    Latitude = surveyor.Latitude,
+                    Longitude = surveyor.Longitude,
                     CityId = surveyor.CityId,
                     ZoneId = surveyor.ZoneId,
-                    SubzoneId = surveyor.SubzoneId
+                    SubzoneId = surveyor.SubzoneId,
+                    NewCaseNumber = caseDto.CaseNumber
                 }
             }; 
-            await eventPublisher.PublishAsync(hubNames.CaseEvent, reassignEvent, cancellationToken);
-            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt, cancellationToken);
+            
+            await eventPublisher.PublishAsync(hubNames.CaseEvent, reassignEvent);
+            await eventPublisher.PublishAsync(hubNames.SurveyorEvent, surveyorEvt);
 
             if (!string.IsNullOrEmpty(previousSurveyorId))
             {
                 var previousSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(previousSurveyorId, true);
                 var previousSurveyorEvt = new EventEnvelope<SurveyorStatusChangedPayload>
                 {
-                    EventType = EventTypes.SurveyorCreated,
+                    EventType = EventTypes.SurveyorCaseUnassigned,
                     PartitionKey = $"surveyor-{previousSurveyor.Id}",
                     EntityType = "Surveyor",
                     EntityId = previousSurveyor.Id,
@@ -318,12 +320,15 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                         NewStatus = (SurveyorStatus)previousSurveyor.Status,
                         VehicleType = (VehicleType)previousSurveyor.VehicleType,
                         AssignedCaseCount = previousSurveyor.AssignedCaseCount,
+                        Latitude = previousSurveyor.Latitude,
+                        Longitude = previousSurveyor.Longitude,
                         CityId = previousSurveyor.CityId,
                         ZoneId = previousSurveyor.ZoneId,
-                        SubzoneId = previousSurveyor.SubzoneId
+                        SubzoneId = previousSurveyor.SubzoneId,
+                        NewCaseNumber = caseDto.CaseNumber
                     }
                 };
-                await eventPublisher.PublishAsync(hubNames.SurveyorEvent, previousSurveyorEvt, cancellationToken);
+                await eventPublisher.PublishAsync(hubNames.SurveyorEvent, previousSurveyorEvt);
             } 
         }
 

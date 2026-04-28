@@ -9,7 +9,6 @@ using Najm.GeoLocator.Shared.EventHub;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Najm.GeoLocator.Shared.Data.Extensions;
 
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
@@ -28,10 +27,10 @@ public class SurveyorEventProcessorFunction(
         {
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
             foreach (var eventData in events)
-            {
+            { 
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
-
+                  
                 var payload = envelope.Payload;
                 var cacheSurveyorDto = await surveyorCacheRepository.GetSurveyorDetailsAsync(payload.SurveyorId, true);
 
@@ -42,16 +41,16 @@ public class SurveyorEventProcessorFunction(
                     Status = (int)payload.NewStatus,
                     VehicleType = (int)payload.VehicleType,
                     AssignedCaseCount = cacheSurveyorDto?.AssignedCaseCount ?? 0,
-                    Latitude = payload.Latitude,
-                    Longitude = payload.Longitude,
-                    CityId = payload.CityId,
-                    ZoneId = payload.ZoneId,
-                    SubzoneId = payload.SubzoneId
+                    Latitude = payload.Latitude > 0 ? payload.Latitude : (cacheSurveyorDto?.Latitude ?? 0),
+                    Longitude = payload.Longitude > 0 ? payload.Longitude : (cacheSurveyorDto?.Longitude ?? 0),
+                    CityId = payload.CityId > 0 ? payload.CityId : (cacheSurveyorDto?.CityId ?? 0),
+                    ZoneId = payload.ZoneId > 0 ? payload.ZoneId : (cacheSurveyorDto?.ZoneId ?? 0),
+                    SubzoneId = payload.SubzoneId > 0 ? payload.SubzoneId : (cacheSurveyorDto?.SubzoneId ?? 0)
                 };
                 await surveyorCacheRepository.UpsertAsync(surveyorDto);
 
-                var desc = $"Surveyor '{surveyorDto.Name}' created successfully";
-                await PublishAuditEventAsync(EventTypes.SurveyorCreated, surveyorDto, desc);
+                var desc = GetEventDescription(envelope.EventType, surveyorDto, payload);
+                await PublishAuditEventAsync(envelope.EventType, surveyorDto, desc);
 
                 logger.LogInformation("Processed surveyor event for {SurveyorId}.", payload.SurveyorId);
             }
@@ -64,7 +63,7 @@ public class SurveyorEventProcessorFunction(
 
 
     private async Task PublishAuditEventAsync(string eventType, SurveyorMapDto surveyorDto, string description = "")
-    {
+    {  
         var auditEvent = new EventEnvelope<AuditTrailPayload>
         {
             EventType = eventType,
@@ -86,4 +85,27 @@ public class SurveyorEventProcessorFunction(
         await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
     }
 
+    private static string GetEventDescription(  string eventType, SurveyorMapDto surveyorDto, SurveyorStatusChangedPayload payload)
+    {
+        var surveyorName = !string.IsNullOrEmpty(surveyorDto.Name) ? surveyorDto.Name : surveyorDto.Id; 
+        return eventType switch
+        {
+            EventTypes.SurveyorCreated =>
+                $"Surveyor '{surveyorName}' was created successfully",
+
+            EventTypes.SurveyorUpdated =>
+                $"Surveyor '{surveyorName}' was updated successfully",
+
+            EventTypes.SurveyorStatusChanged =>
+                $"Surveyor '{surveyorName}' status was changed",
+
+            EventTypes.SurveyorCaseAssigned =>
+                $"Case '{payload?.NewCaseNumber}' was assigned to surveyor '{surveyorName}'",
+
+            EventTypes.SurveyorCaseUnassigned =>
+                $"Case '{payload?.NewCaseNumber}' was unassigned from surveyor '{surveyorName}'",
+
+            _ => $"Unknown event '{eventType}' for surveyor '{surveyorName}'"
+        };
+    }
 }

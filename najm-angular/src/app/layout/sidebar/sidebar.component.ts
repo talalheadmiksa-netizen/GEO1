@@ -245,7 +245,7 @@ import { LanguageService } from '../../core/language.service';
       justify-content: center;
       position: absolute;
       top: 0.58rem;
-      right: -0.66rem;
+      right: -0.61rem;
       z-index: 3;
       border-radius: 999px;
       color: rgba(255, 255, 255, 0.72);
@@ -414,7 +414,7 @@ import { LanguageService } from '../../core/language.service';
 
     :host-context([dir="rtl"]) .sidebar-toggle {
       right: auto;
-      left: -0.66rem;
+      left: -0.61rem;
     }
 
     :host-context([dir="rtl"]) .sidebar-shell--expanded .sidebar-toggle {

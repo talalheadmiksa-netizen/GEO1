@@ -1,5 +1,9 @@
 import {
-  ChangeDetectionStrategy, Component, effect, input, signal
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  input,
+  signal,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 
@@ -14,22 +18,27 @@ import { AuditTimelineEventDto, DisplayEvent } from '../../audit.util';
   templateUrl: './audit-timeline.component.html',
 })
 export class AuditTimelineComponent {
-
-  events        = input<DisplayEvent[]>([]);
+  events = input<DisplayEvent[]>([]);
   filteredTotal = input(0);
-  loading       = input(false);
-  isRtl         = input(false);
+  loading = input(false);
+  isRtl = input(false);
 
   expandedCards = signal<Record<number, boolean>>({});
 
-  // Reset expanded state whenever the event list is replaced (new data load / reset)
-  private readonly _reset = effect(() => {
-    this.events();
-    this.expandedCards.set({});
-  });
+  // Reset expanded state whenever the event list is replaced
+  private readonly _reset = effect(
+    () => {
+      this.events();
+      this.expandedCards.set({});
+    },
+    { allowSignalWrites: true }
+  );
 
   toggleCard(id: number): void {
-    this.expandedCards.update(m => ({ ...m, [id]: !m[id] }));
+    this.expandedCards.update((m) => ({
+      ...m,
+      [id]: !m[id],
+    }));
   }
 
   trackByEventId(_: number, event: AuditTimelineEventDto): number {

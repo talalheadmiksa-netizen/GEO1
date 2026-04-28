@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { AuditTrailComponent } from '../../features/audit-trail/audit-trail.component';
+import { AuditTrailComponent } from './screens/audit-trail/audit-trail.component';
 
 const routes: Routes = [
   {

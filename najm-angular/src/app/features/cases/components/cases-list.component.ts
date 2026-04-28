@@ -1,12 +1,12 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CaseItem } from '../../models/domain.models';
-import { CasesService } from '../../features/cases/services/cases.service';
-import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
-import { CasesTabComponent } from '../../features/cases/cases-tab.component';
+import { CaseItem } from '../../../models/domain.models';
+import { CasesService } from '../services/cases.service';
+import { SidebarComponent } from '../../../layout/sidebar/sidebar.component';
+import { CasesTabComponent } from './cases-tab.component';
 import { CasesFilterComponent, CasesListFilter } from './cases-filter.component';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { AppPageHeaderComponent } from '../../../layout/app-page-header/app-page-header.component';
 
 @Component({
   selector: 'app-cases-list',

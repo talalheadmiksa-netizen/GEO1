@@ -1,10 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AuditTimelineResponseDto } from './audit-trail.models';
-import { HttpRequestService } from '../../core/services/http-request.service';
-import { EntityType, TimelineDataMap } from './audit.util';
-import { AuditTrailResponse } from './audit-trails.model';
+import { HttpRequestService } from '../../../core/services/http-request.service';
+import { AuditTrailResponse } from '../utils/audit-trails.model';
+import { EntityType, TimelineDataMap } from '../utils/audit.util';
 
 @Injectable({
   providedIn: 'root'

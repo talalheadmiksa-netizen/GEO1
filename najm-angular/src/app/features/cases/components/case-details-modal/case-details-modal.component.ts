@@ -1,12 +1,14 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MODAL_DATA, MODAL_REF } from '../../../ui-system/model/modal.tokens';
-import { CaseItem } from '../../../models/domain.models';
-import { ApiService } from '../../../core/api.service';
-import { getCaseStatusClass } from '../../../shared/constants/case-status.map';
+
 import { firstValueFrom } from 'rxjs';
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { LanguageService } from '../../../core/language.service';
+;
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { ApiService } from '../../../../core/api.service';
+import { LanguageService } from '../../../../core/language.service';
+import { CaseItem } from '../../../../models/domain.models';
+import { getCaseStatusClass } from '../../../../shared/constants/case-status.map';
+import { MODAL_DATA, MODAL_REF } from '../../../../ui-system/model/modal.tokens';
 
 @Component({
   selector: 'app-case-details-modal',

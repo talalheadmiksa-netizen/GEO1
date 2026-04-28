@@ -1,4 +1,4 @@
-import { TableColumn } from '../../ui-system/shared-table.component';
+import { TableColumn } from "../../../ui-system/shared-table.component";
 
 export const CASES_COLUMNS = (
   openCase: (row: any) => void,

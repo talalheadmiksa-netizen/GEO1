@@ -22,19 +22,19 @@ export const APP_ROUTES: Routes = [
       {
         path: 'dashboard',
         loadChildren: () =>
-          import('./modules/dashboard/dashboard.module')
+          import('./features/dashboard/dashboard.module')
             .then(m => m.DashboardModule)
       },
       {
         path: 'cases',
         loadChildren: () =>
-          import('./modules/cases/cases.module')
+          import('./features/cases/cases.module')
             .then(m => m.CasesModule)
       },
       {
         path: 'surveyors',
         loadChildren: () =>
-          import('./modules/surveyors/surveyors.module')
+          import('./features/surveyors/surveyors.module')
             .then(m => m.SurveyorModule)
       },
       {
@@ -42,13 +42,13 @@ export const APP_ROUTES: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['Admin'] },
         loadChildren: () =>
-          import('./modules/users/users.module')
+          import('./features/users/users.module')
             .then(m => m.UsersModule)
       },
       {
         path: 'audit',
         loadChildren: () =>
-          import('./modules/audit/audit.module')
+          import('./features/audit/audit.module')
             .then(m => m.AuditModule)
       }
     ]

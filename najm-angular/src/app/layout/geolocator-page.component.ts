@@ -3,7 +3,7 @@ import { AsyncPipe, CommonModule } from '@angular/common';
 import { DashboardCardsComponent } from '../features/dashboard/dashboard-cards.component';
 import { FilterPanelComponent } from '../features/filters/filter-panel.component';
 import { MapViewComponent } from '../features/map-view/map-view.component';
-import { CasesTabComponent } from '../features/cases/cases-tab.component';
+import { CasesTabComponent } from '../features/cases/components/cases-tab.component';
 import { SurveyorsTabComponent } from '../features/surveyors/surveyors-tab.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { StateFacade } from '../core/state.facade';

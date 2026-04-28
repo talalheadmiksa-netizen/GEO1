@@ -3,13 +3,13 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 
-import { AuditTrailService } from './audit-trail.service';
-import { SidebarComponent } from '../../layout/sidebar/sidebar.component';
-import { AppPageHeaderComponent } from '../../layout/app-page-header/app-page-header.component';
-import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
-import { DatePickerComponent } from '../../ui-system/date-picker/date-picker.component';
-import { LanguageService } from '../../core/language.service';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { AuditTrailService } from '../../services/audit-trail.service';
+import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
+import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
+import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
+import { DatePickerComponent } from '../../../../ui-system/date-picker/date-picker.component';
+import { LanguageService } from '../../../../core/language.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 type AuditViewMode = 'timeline' | 'table';
 

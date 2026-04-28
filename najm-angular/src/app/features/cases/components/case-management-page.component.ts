@@ -2,20 +2,16 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { ApiService } from '../../core/api.service';
-import { CaseTypeEnum, CaseStatusEnum, LocationOption } from '../../models/domain.models';
-import { MODAL_DATA, MODAL_REF } from '../../ui-system/model/modal.tokens';
-import { CustomSelectComponent } from '../../ui-system/custom-select/custom-select.component';
-import { GeoService } from '../../data-access/services/geo.service';
-import { ToastService } from '../../ui-system/toast/toast.service';
-import { FormValidation } from '../../ui-system/form-validation';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { LanguageService } from '../../core/language.service';
-import {
-  CoordinatePickerComponent,
-  CoordinateValue,
-  isCoordinateInsideArea,
-} from '../../shared/components/coordinate-picker/coordinate-picker.component';
+import { ApiService } from '../../../core/api.service';
+import { LanguageService } from '../../../core/language.service';
+import { GeoService } from '../../../data-access/services/geo.service';
+import { LocationOption, CaseTypeEnum, CaseStatusEnum } from '../../../models/domain.models';
+import { CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea } from '../../../shared/components/coordinate-picker/coordinate-picker.component';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { CustomSelectComponent } from '../../../ui-system/custom-select/custom-select.component';
+import { FormValidation } from '../../../ui-system/form-validation';
+import { MODAL_DATA, MODAL_REF } from '../../../ui-system/model/modal.tokens';
+import { ToastService } from '../../../ui-system/toast/toast.service';
 
 const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200';
 

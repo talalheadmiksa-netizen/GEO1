@@ -67,3 +67,7 @@ export interface SurveyorAuditData {
   subZoneNameEn: string;
   lastLocationUpdateUtc: string | null;
 }
+
+
+export type AuditEntityType = 'Surveyor' | 'Case';
+export type AuditSeverity = 'Info' | 'Success' | 'Warning' | 'Error';

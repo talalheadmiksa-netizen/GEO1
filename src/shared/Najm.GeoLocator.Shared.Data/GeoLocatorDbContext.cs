@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
 using Najm.GeoLocator.Shared.Data.Entities;
 using Najm.GeoLocator.Shared.Data.Entities.Location;
 using Najm.GeoLocator.Shared.Data.Models;
@@ -88,24 +87,5 @@ public class GeoLocatorDbContext(DbContextOptions<GeoLocatorDbContext> options)
 
 
 
-    }
-}
-
-public class GeoLocatorDbContextFactory
-    : IDesignTimeDbContextFactory<GeoLocatorDbContext>
-{
-    public GeoLocatorDbContext CreateDbContext(string[] args)
-    {
-        var optionsBuilder = new DbContextOptionsBuilder<GeoLocatorDbContext>();
-
-        optionsBuilder.UseSqlServer(
-            "Server=DESKTOP-U14E1KD;Database=Najm-POC;Trusted_Connection=True;TrustServerCertificate=True;"
-
-            //    //"Sql": "Server=DESKTOP-U14E1KD;Database=Najm-POC;Trusted_Connection=True;TrustServerCertificate=True;"
-
-
-            );
-
-        return new GeoLocatorDbContext(optionsBuilder.Options);
     }
 }

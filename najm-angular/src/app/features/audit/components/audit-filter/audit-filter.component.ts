@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
 import { DatePickerComponent } from '../../../../ui-system/date-picker/date-picker.component';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { FilterValues } from '../../audit.util';
+import { FilterValues } from '../../utils/audit.util';
 
 @Component({
   selector: 'app-audit-filter',

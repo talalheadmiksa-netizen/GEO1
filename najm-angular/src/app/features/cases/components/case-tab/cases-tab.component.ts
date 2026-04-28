@@ -1,22 +1,22 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { CaseItem, CaseStatusEnum } from '../../../models/domain.models';
-import { SharedTableComponent, TableColumn } from '../../../ui-system/shared-table.component';
-import { CASES_COLUMNS } from '../cases.column';
-import { StateFacade } from '../../../core/state.facade';
-import { SearchInputComponent } from '../../../ui-system/search-input/search-input/search-input.component';
-import { PagenationComponent } from '../../../ui-system/pagenation/pagenation.component';
-import { UIHelper } from '../../../shared/ui-helpers/uiHelpers';
-import { ModelService } from '../../../ui-system/model/model.service';
-import { CaseDetailsModalComponent } from './case-details-modal/case-details-modal.component';
-import { CaseManagementPageComponent } from './case-management-page.component';
-import { ExportService } from '../../../core/export.service';
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { LanguageService } from '../../../core/language.service';
-import { AssignStatus } from '../../../shared/constants/case-status.map';
-import { AvailableSurveyorsComponent } from '../../surveyors/available-surveyors/available-surveyors.component';
-import { AuthService } from '../../../core/auth.service';
-import { HighlightTextPipe } from '../../../shared/pipes/highlight-text.pipe';
+import { CaseItem, CaseStatusEnum } from '../../../../models/domain.models';
+import { SharedTableComponent, TableColumn } from '../../../../ui-system/shared-table.component';
+import { StateFacade } from '../../../../core/state.facade';
+import { SearchInputComponent } from '../../../../ui-system/search-input/search-input/search-input.component';
+import { PagenationComponent } from '../../../../ui-system/pagenation/pagenation.component';
+import { UIHelper } from '../../../../shared/ui-helpers/uiHelpers';
+import { ModelService } from '../../../../ui-system/model/model.service';
+import { CaseDetailsModalComponent } from '../case-details-modal/case-details-modal.component';
+import { ExportService } from '../../../../core/export.service';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../../core/language.service';
+import { AssignStatus } from '../../../../shared/constants/case-status.map';
+import { AuthService } from '../../../../core/auth.service';
+import { HighlightTextPipe } from '../../../../shared/pipes/highlight-text.pipe';
+import { AvailableSurveyorsComponent } from '../../../surveyors/components/available-surveyors/available-surveyors.component';
+import { CASES_COLUMNS } from '../../table-config/cases.column';
+import { CaseManagementPageComponent } from '../case-managment-page/case-management-page.component';
 
 @Component({
   selector: 'app-cases-tab',

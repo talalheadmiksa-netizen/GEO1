@@ -1,17 +1,16 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CaseItem } from '../../../models/domain.models';
-import { CasesService } from '../services/cases.service';
-import { SidebarComponent } from '../../../layout/sidebar/sidebar.component';
-import { CasesTabComponent } from './cases-tab.component';
-import { CasesFilterComponent, CasesListFilter } from './cases-filter.component';
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { AppPageHeaderComponent } from '../../../layout/app-page-header/app-page-header.component';
+import { CaseItem } from '../../../../models/domain.models';
+import { CasesService } from '../../services/cases.service';
+import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
+import { CasesTabComponent } from '../case-tab/cases-tab.component';
+import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
+import { CasesFilterComponent, CasesListFilter } from '../case-filter/cases-filter.component';
 
 @Component({
   selector: 'app-cases-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, TranslatePipe, AppPageHeaderComponent],
+  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, AppPageHeaderComponent],
   template: `
     <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
       <app-sidebar />

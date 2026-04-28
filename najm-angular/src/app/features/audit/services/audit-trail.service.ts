@@ -9,7 +9,6 @@ import { EntityType, TimelineDataMap } from '../utils/audit.util';
   providedIn: 'root'
 })
 export class AuditTrailService {
-  private readonly baseUrl = '/api/audit-trail';
   private httpRequestServices = inject(HttpRequestService)
 
   constructor(private readonly http: HttpClient) {}
@@ -32,7 +31,6 @@ getTimeline<T extends EntityType>(
     severity
   };
 
-  // clean payload
   Object.keys(body).forEach(key => {
     if (body[key] === undefined || body[key] === null || body[key] === '') {
       delete body[key];
@@ -45,8 +43,7 @@ getTimeline<T extends EntityType>(
 }
 
   public getEvents(){
-    
-    return this.httpRequestServices.get('/auditTrail/GetAllEventTypesLookup')
+  return this.httpRequestServices.get('/auditTrail/GetAllEventTypesLookup')
 
   }
 }

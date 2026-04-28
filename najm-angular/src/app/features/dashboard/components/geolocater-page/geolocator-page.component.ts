@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
 
 import { MapViewComponent } from '../../../map-view/map-view.component';
-import { CasesTabComponent } from '../../../cases/components/cases-tab.component';
+import { CasesTabComponent } from '../../../cases/components/case-tab/cases-tab.component';
 import { SurveyorsTabComponent } from '../../../surveyors/components/surveyors-tab.component';
 import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
 import { StateFacade } from '../../../../core/state.facade';

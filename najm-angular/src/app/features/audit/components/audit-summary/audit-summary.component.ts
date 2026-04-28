@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { AuditSummaryData, AuditTimelineResponseDto } from '../../audit.util';
+import { AuditSummaryData, AuditTimelineResponseDto } from '../../utils/audit.util';
 
 @Component({
   selector: 'app-audit-summary',

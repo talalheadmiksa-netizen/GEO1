@@ -8,7 +8,7 @@ import {
 import { CommonModule, DatePipe } from '@angular/common';
 
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { AuditTimelineEventDto, DisplayEvent } from '../../audit.util';
+import { AuditTimelineEventDto, DisplayEvent } from '../../utils/audit.util';
 
 @Component({
   selector: 'app-audit-timeline',

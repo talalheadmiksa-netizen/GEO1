@@ -49,6 +49,9 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 SubZoneNameAr = c.Subzone.ArabicName,
                 SubZoneNameEn = c.Subzone.EnglishName,
                 RegistrationTimeUtc = c.CreatedTimeUtc,
+                AssignmentTimeUtc = c.AssignmentTimeUtc,
+                ArrivalTimeUtc = c.ArrivalTimeUtc,
+                ClosedTimeUtc = c.ClosedTimeUtc,
                 AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                 EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
             })
@@ -93,6 +96,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                  SubZoneNameAr = c.Subzone.ArabicName,
                  SubZoneNameEn = c.Subzone.EnglishName,
                  AssignmentTimeUtc = c.AssignmentTimeUtc,
+                 ArrivalTimeUtc = c.ArrivalTimeUtc,
+                 ClosedTimeUtc = c.ClosedTimeUtc,
                  AssignedSurveyorName = c.AssignedSurveyorId ?? "",
                  RegistrationTimeUtc = c.CreatedTimeUtc,
                  AssignedSurveyorId = c.AssignedSurveyorId ?? "",

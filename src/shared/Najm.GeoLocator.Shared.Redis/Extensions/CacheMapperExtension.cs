@@ -58,10 +58,10 @@ public static class CacheMapperExtension
             new("SubzoneId", caseDto.SubzoneId),
             new("SubZoneNameAr", caseDto.SubZoneNameAr ?? string.Empty),
             new("SubZoneNameEn", caseDto.SubZoneNameEn ?? string.Empty),
-            new("RegistrationTimeUtc", caseDto.RegistrationTimeUtc.ToString("O")),
-            new("AssignmentTimeUtc", caseDto.AssignmentTimeUtc?.ToString("O") ?? string.Empty),
-            new("ArrivalTimeUtc", caseDto.ArrivalTimeUtc?.ToString("O") ?? string.Empty),
-            new("ClosedTimeUtc", caseDto.ClosedTimeUtc?.ToString("O") ?? string.Empty)
+            new("RegistrationTimeUtc", caseDto.RegistrationTimeUtc.ToUniversalTime().ToString("O")),
+            new("AssignmentTimeUtc", caseDto.AssignmentTimeUtc?.ToUniversalTime().ToString("O") ?? string.Empty),
+            new("ArrivalTimeUtc", caseDto.ArrivalTimeUtc?.ToUniversalTime().ToString("O") ?? string.Empty),
+            new("ClosedTimeUtc", caseDto.ClosedTimeUtc?.ToUniversalTime().ToString("O") ?? string.Empty)
         };
     }
 

@@ -134,7 +134,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             var caseEntity = await dbContext.Cases.FindAsync(caseId);
             return await dbContext.Surveyors
                 .AsNoTracking()
-                .Where(s => s.Status == SurveyorStatus.Active && s.CityId == caseEntity.CityId && s.ZoneId == caseEntity.ZoneId && s.SubzoneId == caseEntity.SubzoneId)
+                .Where(s => s.Status == SurveyorStatus.Active && s.CityId == caseEntity.CityId)
                 .Select(s => new ReassignmentCandidateDto
                 {
                     SurveyorId = s.Id,

@@ -14,7 +14,7 @@
 const defaultConfig = {
     apiBaseUrl: "https://localhost:53482",
     signalRUrl: "https://localhost:53482/hubs/surveyor-location",
-    googleMapsKey: "AIzaSyA62FohuctH5F3kSA7u4dn5oTZE8h9A4mE",
+    googleMapsKey: "AIzaSyDtOEwsDhugDd0Ovj_gaI1-ELnoQN3opQ0",
     signalRSendMethod: "PublishSurveyorLocation",
     locationFallbackPath: "/api/streaming/location-fallback",
     geoPreset: "JO",

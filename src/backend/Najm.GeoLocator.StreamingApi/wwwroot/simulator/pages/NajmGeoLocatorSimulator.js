@@ -45,6 +45,12 @@ const defaultConfig = {
     forceRestFallbackPct: 0,
     verboseLogging: true,
     autoLoopIdle: true,
+    simulatorSeed: 1,
+    deviceName: "Device-01",
+    idScope: "T01",
+    surveyorStartNumber: 1,
+    caseStartNumber: 1,
+    useSeededRandom: true,
 };
 const app = {
     map: null,
@@ -63,11 +69,30 @@ const app = {
     runId: null,
     idCounters: { surveyor: 1, case: 1, journey: 1 },
     config: {},
+    rngState: 1,
+    errorCount: 0,
+    logs: [],
+    monitorTimer: null,
+    lastMonitorTick: performance.now(),
 };
-const nowIso = () => new Date().toISOString(),
-    rand = (a, b) => Math.random() * (b - a) + a,
-    chance = (p) => Math.random() * 100 < p,
-    sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nowIso = () => new Date().toISOString();
+function normalizeSeed(seed){
+    const n = Number(seed);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+}
+function resetRng(){
+    app.rngState = normalizeSeed(app.config.simulatorSeed || 1) >>> 0;
+    if (app.rngState === 0) app.rngState = 1;
+}
+function seededRandom(){
+    // Deterministic LCG to let multiple devices generate predictable, non-overlapping test data.
+    app.rngState = (1664525 * app.rngState + 1013904223) >>> 0;
+    return app.rngState / 4294967296;
+}
+const random01 = () => app.config?.useSeededRandom ? seededRandom() : Math.random();
+const rand = (a, b) => random01() * (b - a) + a;
+const chance = (p) => random01() * 100 < p;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const loadConfig = () => {
     try {
         return {
@@ -119,6 +144,12 @@ function fillConfig(c) {
         "ForceRestFallbackPct",
         "VerboseLogging",
         "AutoLoopIdle",
+        "SimulatorSeed",
+        "DeviceName",
+        "IdScope",
+        "SurveyorStartNumber",
+        "CaseStartNumber",
+        "UseSeededRandom",
     ].forEach((k) =>
         setValue("cfg" + k, c[k.charAt(0).toLowerCase() + k.slice(1)]),
     );
@@ -158,7 +189,18 @@ function collectConfig() {
         forceRestFallbackPct: getNum("cfgForceRestFallbackPct"),
         verboseLogging: getBool("cfgVerboseLogging"),
         autoLoopIdle: getBool("cfgAutoLoopIdle"),
+        simulatorSeed: getNum("cfgSimulatorSeed"),
+        deviceName: getStr("cfgDeviceName") || "Device-01",
+        idScope: getStr("cfgIdScope") || "T01",
+        surveyorStartNumber: getNum("cfgSurveyorStartNumber") || 1,
+        caseStartNumber: getNum("cfgCaseStartNumber") || 1,
+        useSeededRandom: getBool("cfgUseSeededRandom"),
     };
+    resetRng();
+    if (app.surveyors.length === 0 && app.cases.length === 0) {
+        app.idCounters.surveyor = app.config.surveyorStartNumber;
+        app.idCounters.case = app.config.caseStartNumber;
+    }
     saveConfig();
     return app.config;
 }
@@ -187,11 +229,18 @@ function applyPreset(p) {
 }
 function log(message, level = "info", data = null) {
     const box = document.getElementById("logBox");
+    const safeLevel = ["info", "warn", "error", "success"].includes(level) ? level : "info";
+    if (safeLevel === "error") app.errorCount++;
+    const entry = { at: new Date().toISOString(), level: safeLevel, message, data };
+    app.logs.unshift(entry);
+    app.logs = app.logs.slice(0, 1000);
+    if (!box) return;
     const line = document.createElement("div");
-    line.className = "log-line";
-    line.innerHTML = `<div class="log-meta"><span class="log-level-${level}">[${level.toUpperCase()}]</span> ${new Date().toLocaleTimeString()}</div><div>${message}</div>${data ? `<pre class="mono" style="white-space:pre-wrap;color:#9fb0cf;margin:6px 0 0">${escapeHtml(JSON.stringify(data, null, 2))}</pre>` : ""}`;
+    line.className = `log-line ${safeLevel}`;
+    line.innerHTML = `<div class="log-meta"><span class="log-level-${safeLevel}">[${safeLevel.toUpperCase()}]</span> ${new Date().toLocaleTimeString()}</div><div>${escapeHtml(message)}</div>${data ? `<pre class="mono" style="white-space:pre-wrap;color:#9fb0cf;margin:6px 0 0">${escapeHtml(JSON.stringify(data, null, 2))}</pre>` : ""}`;
     box.prepend(line);
-    while (box.children.length > 150) box.removeChild(box.lastChild);
+    while (box.children.length > 250) box.removeChild(box.lastChild);
+    renderStats();
 }
 const escapeHtml = (s) =>
     String(s).replace(
@@ -203,8 +252,8 @@ const escapeHtml = (s) =>
     );
 function randomPointInRadius(lat, lng, radiusKm) {
     const r = radiusKm / 111.32,
-        u = Math.random(),
-        v = Math.random(),
+        u = random01(),
+        v = random01(),
         w = r * Math.sqrt(u),
         t = 2 * Math.PI * v,
         x = w * Math.cos(t),
@@ -214,7 +263,8 @@ function randomPointInRadius(lat, lng, radiusKm) {
 function generateId(prefix, counter) {
     const d = new Date();
     const ds = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
-    return `${prefix}-${ds}-${String(counter).padStart(6, "0")}`;
+    const scope = (app.config.idScope || `S${app.config.simulatorSeed || 1}`).replace(/[^A-Za-z0-9_-]/g, "");
+    return `${prefix}-${scope}-${ds}-${String(counter).padStart(6, "0")}`;
 }
 function buildEventEnvelope(eventType, entityType, entityId, payload) {
     return {
@@ -227,6 +277,8 @@ function buildEventEnvelope(eventType, entityType, entityId, payload) {
             system: "Najm.GeoLocator.Simulator",
             channel: "HTML",
             clientType: "SimulatorUI",
+            deviceName: app.config.deviceName || "Device-01",
+            simulatorSeed: app.config.simulatorSeed || 1,
         },
         correlationId: app.runId || crypto.randomUUID(),
         causationId: null,
@@ -934,6 +986,10 @@ function renderStats() {
     document.getElementById("statOpenCases").textContent = app.cases.filter((c) =>
         [1, 2, 3].includes(c.status),
     ).length;
+    const err = document.getElementById("statErrors");
+    if (err) err.textContent = app.errorCount;
+    const seed = document.getElementById("statSeed");
+    if (seed) seed.textContent = app.config?.simulatorSeed ?? "-";
 }
 async function initializeMap() {
     if (!app.config.googleMapsKey) {
@@ -976,6 +1032,12 @@ async function initializeMap() {
 }
 async function startSimulation() {
     collectConfig();
+    resetRng();
+    if (app.surveyors.length === 0 && app.cases.length === 0) {
+        app.idCounters.surveyor = app.config.surveyorStartNumber || 1;
+        app.idCounters.case = app.config.caseStartNumber || 1;
+        app.idCounters.journey = 1;
+    }
     app.stopped = false;
     app.paused = false;
     app.runId = crypto.randomUUID();
@@ -1028,6 +1090,7 @@ function avgResponseTimeSec() {
 }
 function scheduleDashboardPulse() {
     clearInterval(app.metricsTimer);
+    clearInterval(app.monitorTimer);
     app.metricsTimer = setInterval(() => {
         if (app.stopped || app.paused) return;
         log("Dashboard metrics pulse generated", "info", {
@@ -1061,6 +1124,7 @@ async function stopSimulation() {
     app.stopped = true;
     app.paused = false;
     clearInterval(app.metricsTimer);
+    clearInterval(app.monitorTimer);
     for (const [, t] of app.timers) clearTimeout(t);
     app.timers.clear();
     for (const s of app.surveyors) {
@@ -1079,7 +1143,10 @@ async function resetState() {
     app.cases = [];
     app.eventsSent = 0;
     app.runId = null;
-    app.idCounters = { surveyor: 1, case: 1, journey: 1 };
+    app.idCounters = { surveyor: app.config.surveyorStartNumber || 1, case: app.config.caseStartNumber || 1, journey: 1 };
+    app.errorCount = 0;
+    app.logs = [];
+    resetRng();
     for (const m of app.surveyorMarkers.values()) m.setMap(null);
     app.surveyorMarkers.clear();
     for (const m of app.caseMarkers.values()) m.setMap(null);
@@ -1093,6 +1160,49 @@ async function resetState() {
     renderStats();
     log("Simulator reset", "info");
 }
+function readManualPayloadOverride() {
+    const raw = document.getElementById("manualPayloadJson")?.value?.trim();
+    if (!raw) return {};
+    try { return JSON.parse(raw); }
+    catch (err) { log("Invalid manual payload JSON override", "error", { error: String(err), raw }); return {}; }
+}
+function mergePayloadOverrides(obj) {
+    const extra = readManualPayloadOverride();
+    Object.assign(obj, extra);
+    return obj;
+}
+function resolveSurveyorFromManualText() {
+    const text = document.getElementById("manualSurveyorText")?.value?.trim();
+    const selected = document.getElementById("manualSurveyorSelect")?.value;
+    if (!text) return app.surveyors.find((x) => x.id === selected) || null;
+    return app.surveyors.find((s) => s.id === text || s.name === text || s.id.includes(text) || s.name.toLowerCase().includes(text.toLowerCase())) || null;
+}
+function resolveCaseFromManualText() {
+    const text = document.getElementById("manualCaseText")?.value?.trim();
+    const selected = document.getElementById("manualCaseSelect")?.value;
+    if (!text) return app.cases.find((x) => x.id === selected) || null;
+    return app.cases.find((c) => c.id === text || c.caseNumber === text || c.id.includes(text) || c.caseNumber.includes(text)) || null;
+}
+function startRuntimeMonitor() {
+    clearInterval(app.monitorTimer);
+    app.lastMonitorTick = performance.now();
+    app.monitorTimer = setInterval(() => {
+        const now = performance.now();
+        const lag = Math.max(0, Math.round(now - app.lastMonitorTick - 2000));
+        app.lastMonitorTick = now;
+        const lagEl = document.getElementById("runtimeLag");
+        if (lagEl) lagEl.textContent = `Loop delay: ${lag} ms`;
+        const health = document.getElementById("runtimeHealth");
+        const pendingTimers = app.timers.size;
+        if (lag > 1500 || pendingTimers > Math.max(500, app.config.concurrentJourneyLimit * 3)) {
+            if (health) health.textContent = "Health: Browser under pressure";
+            log("Browser runtime pressure detected. Consider reducing surveyors, lowering route density, or increasing location interval.", "warn", { lagMs: lag, activeTimers: pendingTimers, surveyors: app.surveyors.length });
+        } else if (health) health.textContent = "Health: OK";
+    }, 2000);
+}
+window.addEventListener("error", (event) => log("Unhandled browser error", "error", { message: event.message, source: event.filename, line: event.lineno, column: event.colno }));
+window.addEventListener("unhandledrejection", (event) => log("Unhandled promise rejection", "error", { reason: String(event.reason?.stack || event.reason) }));
+
 function attachEvents() {
     document.getElementById("btnStart").onclick = startSimulation;
     document.getElementById("btnPause").onclick = pauseSimulation;
@@ -1220,6 +1330,57 @@ function attachEvents() {
         renderStats();
         upsertCaseMarker(c);
     };
+    const clearLogsBtn = document.getElementById("btnClearLogs");
+    if (clearLogsBtn) clearLogsBtn.onclick = () => { app.logs = []; app.errorCount = 0; document.getElementById("logBox").innerHTML = ""; renderStats(); };
+    const copyLogsBtn = document.getElementById("btnCopyLogs");
+    if (copyLogsBtn) copyLogsBtn.onclick = () => { navigator.clipboard.writeText(JSON.stringify(app.logs, null, 2)); log("Logs copied to clipboard", "success"); };
+    document.getElementById("btnManualFindTargets").onclick = () => {
+        const s = resolveSurveyorFromManualText();
+        const c = resolveCaseFromManualText();
+        log("Manual target lookup completed", s || c ? "success" : "warn", { surveyor: s?.id || null, case: c?.id || null });
+    };
+    document.getElementById("btnManualCreateCaseWithText").onclick = async () => {
+        const idText = getStr("manualCaseText").trim();
+        const c = createCase(1);
+        if (idText) { c.id = idText.startsWith("CASE") ? idText : `CASE-${idText}`; c.caseNumber = idText.startsWith("C-") ? idText : idText; }
+        mergePayloadOverrides(c);
+        renderCases(); renderManualSelectors(); upsertCaseMarker(c);
+        log("Manual case created with free-text identity", "success", { caseId: c.id, caseNumber: c.caseNumber });
+    };
+    document.getElementById("btnManualCreateSurveyorWithText").onclick = async () => {
+        const idText = getStr("manualSurveyorText").trim();
+        const s = createSurveyor(Number(document.getElementById("manualSurveyorStatus").value));
+        if (idText) { s.id = idText.startsWith("SVY") ? idText : `SVY-${idText}`; s.name = `Surveyor ${idText}`; }
+        mergePayloadOverrides(s);
+        renderSurveyors(); renderManualSelectors(); upsertSurveyorMarker(s);
+        log("Manual surveyor created with free-text identity", "success", { surveyorId: s.id, name: s.name });
+    };
+    document.getElementById("btnManualApplyCaseStatusText").onclick = async () => {
+        const c = resolveCaseFromManualText();
+        if (!c) return log("Manual case target was not found", "error", { text: getStr("manualCaseText") });
+        mergePayloadOverrides(c);
+        const prev = c.status, next = Number(document.getElementById("manualCaseStatus").value);
+        c.status = next; if (next === 3) c.arrivalTimeUtc = nowIso(); if (next === 4) c.closedTimeUtc = nowIso();
+        await emitCaseStatusChanged(c, prev, next); renderCases(); renderStats(); upsertCaseMarker(c);
+        log("Manual free-text case status applied", "success", { caseId: c.id, previousStatus: prev, newStatus: next });
+    };
+    document.getElementById("btnManualApplySurveyorStatusText").onclick = async () => {
+        const s = resolveSurveyorFromManualText();
+        if (!s) return log("Manual surveyor target was not found", "error", { text: getStr("manualSurveyorText") });
+        mergePayloadOverrides(s);
+        await emitSurveyorStatusEvent(s, s.status, Number(document.getElementById("manualSurveyorStatus").value), "MANUAL_FREE_TEXT", "Manual free-text simulator action");
+        log("Manual free-text surveyor status applied", "success", { surveyorId: s.id });
+    };
+    document.getElementById("btnManualSendLocationText").onclick = async () => {
+        const s = resolveSurveyorFromManualText();
+        if (!s) return log("Manual surveyor target was not found for location payload", "error", { text: getStr("manualSurveyorText") });
+        mergePayloadOverrides(s);
+        const payload = { surveyorId: s.id, latitude: s.lat, longitude: s.lng, heading: 0, speed: 0, accuracyMeters: app.config.accuracyMeters, locationTimestampUtc: nowIso(), status: s.status, vehicleType: s.vehicleType, assignedCaseCount: s.assignedCaseIds.length, currentCaseId: s.currentCaseId || null, cityId: s.cityId, zoneId: s.zoneId, subzoneId: s.subzoneId, deviceId: `DEV-${s.id}` };
+        Object.assign(payload, readManualPayloadOverride());
+        await sendLocationPayload(s, payload);
+        log("Manual one-shot location payload sent", "success", payload);
+    };
+
 }
 function init() {
     app.config = loadConfig();
@@ -1229,6 +1390,7 @@ function init() {
     renderCases();
     renderStats();
     renderManualSelectors();
+    startRuntimeMonitor();
     log("Simulator loaded. Apply configuration and start when ready.", "info");
 }
 document.addEventListener("DOMContentLoaded", init);

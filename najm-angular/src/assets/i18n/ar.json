@@ -35,7 +35,9 @@
     "users": "المستخدمون",
     "audit": "سجل التدقيق",
     "auditSubtitle": "جدول زمني لدورة الحياة وسجل الأحداث للمعاينين والحوادث",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "operations": "العمليات",
+    "geoLocator": "تحديد الموقع"
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -214,7 +216,9 @@
     "colZone": "المنطقة",
     "colEstTime": "الوقت التقديري",
     "assignTitle": "تعيين",
-    "reassignTitle": "إعادة تعيين"
+    "reassignTitle": "إعادة تعيين",
+    "activeCase": "في الطريق",
+    "arrivedLabel": "مدة الوصول"
   },
   "login": {
     "title": "مرحباً بعودتك",

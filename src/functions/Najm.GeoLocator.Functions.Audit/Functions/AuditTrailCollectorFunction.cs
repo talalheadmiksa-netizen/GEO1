@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Azure.Messaging.EventHubs;
+using EFCore.BulkExtensions;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Najm.GeoLocator.Shared.Contracts.Events;
@@ -15,34 +16,63 @@ public class AuditTrailCollectorFunction(
 {
     [Function(nameof(AuditTrailCollectorFunction))]
     public async Task Run(
-        [EventHubTrigger("%EventHub:AuditTrailHubName%", ConsumerGroup = "cg-audit-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
+        [EventHubTrigger(
+            "%EventHub:AuditTrailHubName%",
+            ConsumerGroup = "cg-audit-processing",
+            Connection = "EventHub:ConnectionString")]
+        EventData[] events,
         CancellationToken cancellationToken)
     {
         try
         {
+            var auditRecords = new List<AuditTrailEntity>();
+
             foreach (var eventData in events)
             {
-                var envelope = JsonSerializer.Deserialize<EventEnvelope<AuditTrailPayload>>(eventData.EventBody);
-                if (envelope is null) continue;
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<AuditTrailPayload>>(
+                    eventData.EventBody);
 
-                dbContext.AuditTrail.Add(new AuditTrailEntity
+                if (envelope?.Payload is null)
+                    continue;
+
+                var payload = envelope.Payload;
+
+                auditRecords.Add(new AuditTrailEntity
                 {
-                    AuditType = envelope.Payload.AuditType,
-                    EntityId = envelope.Payload.EntityId,
-                    EntityType = envelope.Payload.EntityType,
-                    PerformedBy = envelope.Payload.PerformedBy,
-                    PerformedAtUtc = envelope.Payload.PerformedAtUtc,
-                    Description = envelope.Payload.Description,
-                    DataJson = envelope.Payload.DataJson
+                    AuditType = payload.AuditType,
+                    EntityId = payload.EntityId,
+                    EntityType = payload.EntityType,
+                    PerformedBy = payload.PerformedBy,
+                    PerformedAtUtc = payload.PerformedAtUtc,
+                    Description = payload.Description,
+                    DataJson = payload.DataJson
                 });
             }
 
-            await dbContext.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Saved {Count} audit records.", events.Length);
+            if (auditRecords.Count == 0)
+                return;
+
+            var bulkConfig = new BulkConfig
+            {
+                UpdateByProperties =
+                [
+                    nameof(AuditTrailEntity.EntityId),
+                    nameof(AuditTrailEntity.EntityType),
+                    nameof(AuditTrailEntity.AuditType),
+                    nameof(AuditTrailEntity.PerformedAtUtc)
+                ]
+            };
+
+            await dbContext.BulkInsertOrUpdateAsync(
+                auditRecords,
+                bulkConfig,
+                cancellationToken: cancellationToken);
+
+            logger.LogInformation("Upserted {Count} audit records.", auditRecords.Count);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error during Audit Trail Hub  aggregation.");
+            logger.LogError(ex, "Error during Audit Trail Hub aggregation.");
         }
     }
 }

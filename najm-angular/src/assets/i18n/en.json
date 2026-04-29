@@ -35,7 +35,9 @@
     "users": "Users",
     "audit": "Audit Trail",
     "auditSubtitle": "Lifecycle timeline and event history for surveyors and cases",
-    "logout": "Logout"
+    "logout": "Logout",
+    "operations": "Operations",
+    "geoLocator": "GeoLocator"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -84,7 +86,7 @@
     "coordinates": "Coordinates",
     "subzone": "Sub-zone",
     "eta": "ETA",
-    "min": "min",
+    "min": "Minutes",
     "assignedCases": "Assigned Cases",
     "loadingCases": "Loading cases...",
     "noActiveCases": "No active cases",
@@ -214,7 +216,9 @@
     "colZone": "Zone",
     "colEstTime": "Est Time",
     "assignTitle": "Assign",
-    "reassignTitle": "Re-assign"
+    "reassignTitle": "Re-assign",
+    "activeCase": "En-Route",
+    "arrivedLabel": "Arrived In Min"
   },
   "login": {
     "title": "Welcome Back",

@@ -10,15 +10,15 @@ public class SurveyorFilterRequest : PaginationRequest
     public int? VehicleType { get; set; }
     public int? CityId { get; set; }
     public int? ZoneId { get; set; }
-    public int? SubzoneId { get; set; } 
-} 
+    public int? SubzoneId { get; set; }
+}
 
 public class SurveyorMapDto
 {
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int Status { get; set; }
-    public int VehicleType { get; set; } 
+    public int VehicleType { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int AssignedCaseCount { get; set; }
@@ -30,10 +30,10 @@ public class SurveyorMapDto
     public string ZoneNameEn { get; set; } = string.Empty;
     public int SubzoneId { get; set; }
     public string SubZoneNameAr { get; set; } = string.Empty;
-    public string SubZoneNameEn { get; set; } = string.Empty; 
-    public DateTime? LastLocationUpdateUtc { get; set; } 
+    public string SubZoneNameEn { get; set; } = string.Empty;
+    public DateTime? LastLocationUpdateUtc { get; set; }
 }
-  
+
 public class SurveyorCaseMapDto
 {
 
@@ -52,13 +52,13 @@ public class ReassignmentCandidateDto
 
 
 public class CaseFilterRequest : PaginationRequest
-{ 
+{
     public string? CaseNumber { get; set; }
     public int? CaseType { get; set; }
     public int? Status { get; set; }
-    public string? AssignedSurveyorId { get; set; } 
-    public int? CityId { get; set; } 
-    public int? ZoneId { get; set; } 
+    public string? AssignedSurveyorId { get; set; }
+    public int? CityId { get; set; }
+    public int? ZoneId { get; set; }
     public int? SubzoneId { get; set; }
     public DateTime? FromDateUtc { get; set; }
     public DateTime? ToDateUtc { get; set; }
@@ -83,13 +83,14 @@ public class CaseMapDto
     public int SubzoneId { get; set; }
     public string SubZoneNameAr { get; set; } = string.Empty;
     public string SubZoneNameEn { get; set; } = string.Empty;
-    public DateTime RegistrationTimeUtc { get; set; } 
+    public DateTime RegistrationTimeUtc { get; set; }
     public DateTime? AssignmentTimeUtc { get; set; }
     public DateTime? ArrivalTimeUtc { get; set; }
     public DateTime? ClosedTimeUtc { get; set; }
     public int EtaMinutes { get; set; }
+    public int ETAArrivalTime { get; set; }
 
     //Front     
     public double DistanceFromSurveyorKm { get; set; }
-    public int Priority { get; set; }   
+    public int Priority { get; set; }
 }

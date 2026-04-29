@@ -13,7 +13,8 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             string zoneNameAr = "", string zoneNameEn = "",
             string subZoneNameAr = "", string subZoneNameEn = "")
         {
-
+            var ETA = Math.Abs(entity.AssignmentTimeUtc != null ? (int)(entity.AssignmentTimeUtc.Value - entity.CreatedTimeUtc).TotalMinutes : 0);
+            var ArrivalETA = Math.Abs(entity.ArrivalTimeUtc != null && entity.AssignmentTimeUtc != null ? (int)(entity.ArrivalTimeUtc.Value - entity.AssignmentTimeUtc.Value).TotalMinutes : 0);
             return new CaseMapDto
             {
                 Id = entity.Id,
@@ -37,7 +38,8 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 SubzoneId = entity.SubzoneId,
                 SubZoneNameAr = subZoneNameAr,
                 SubZoneNameEn = subZoneNameEn,
-                EtaMinutes = entity.AssignmentTimeUtc != null ? (int)(entity.AssignmentTimeUtc.Value - entity.CreatedTimeUtc).TotalMinutes : 0,
+                EtaMinutes = ETA,
+                ETAArrivalTime = ArrivalETA
             };
 
         }
@@ -65,7 +67,7 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             };
 
         }
-         
+
         public static SurveyorEntity ToSurveyorEntity(this SurveyorMapDto surveyorDto)
         {
             return new SurveyorEntity
@@ -83,8 +85,8 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             };
         }
 
-        public static SurveyorMapDto ToSurveyorMapDto(this SurveyorEntity entity,int assignedCaseCount )
-        { 
+        public static SurveyorMapDto ToSurveyorMapDto(this SurveyorEntity entity, int assignedCaseCount)
+        {
             return new SurveyorMapDto
             {
                 Id = entity.Id,
@@ -109,7 +111,7 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
             {
                 if (json.TrimStart().StartsWith("\""))
                     json = JsonSerializer.Deserialize<string>(json);
-                
+
                 data = entity.EntityType == AuditEntityType.SurveyorEntity.ToString()
                     ? JsonSerializer.Deserialize<SurveyorMapDto>(json!)
                     : JsonSerializer.Deserialize<CaseMapDto>(json!);
@@ -148,6 +150,7 @@ namespace Najm.GeoLocator.Shared.Data.Extensions
                 ["ArrivalTimeUtc"] = caseDto.ArrivalTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
                 ["ClosedTimeUtc"] = caseDto.ClosedTimeUtc?.ToString("yyyy-MM-dd HH:mm:ss"),
                 ["EtaMinutes"] = caseDto.EtaMinutes.ToString(),
+                ["ETAArrivalTime"] = caseDto.ETAArrivalTime.ToString(),
                 ["DistanceFromSurveyorKm"] = caseDto.DistanceFromSurveyorKm.ToString(),
                 ["Priority"] = caseDto.Priority.ToString()
             };

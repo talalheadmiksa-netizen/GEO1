@@ -4,6 +4,7 @@ using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Redis.Repositories.Interfaces;
 
 namespace Najm.GeoLocator.Shared.Redis.Repositories;
+
 public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionFactory) : IDashboardMetricsCacheRepository
 {
     private readonly IDatabase _db = connectionFactory.GetDatabase();
@@ -29,7 +30,7 @@ public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionF
         var activeSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Active));
         var offlineSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.Offline));
         var breakSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsByStatus((int)SurveyorStatus.OnBreak));
-        var assignedSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsWithAssignedCases()); 
+        var assignedSurveyorsTask = batch.SortedSetLengthAsync(RedisKeyBuilder.SurveyorsWithAssignedCases());
         var totalCasesTask = batch.SortedSetLengthAsync(RedisKeyBuilder.AllCasesIds());
         var metricTask = batch.HashGetAllAsync(RedisKeyBuilder.DashboardMetrics());
         batch.Execute();
@@ -38,7 +39,7 @@ public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionF
         var activeSurveyors = await activeSurveyorsTask;
         var offlineSurveyors = await offlineSurveyorsTask;
         var breakSurveyors = await breakSurveyorsTask;
-        var assignedSurveyors= await assignedSurveyorsTask;
+        var assignedSurveyors = await assignedSurveyorsTask;
         var totalCases = await totalCasesTask;
         var metricValues = await metricTask;
 
@@ -53,7 +54,7 @@ public class DashboardMetricsCacheRepository(IRedisConnectionFactory connectionF
             OnBreakSurveyors = (int)breakSurveyors,
             AssignedSurveyors = (int)assignedSurveyors,
             TotalCases = (int)totalCases,
-            AverageResponseTimeSeconds = avgResponseTime.Value.HasValue ? (int)avgResponseTime.Value : 0,
+            AverageResponseTimeSeconds = Math.Abs(avgResponseTime.Value.HasValue ? (int)avgResponseTime.Value : 0),
             LastUpdatedUtc = DateTime.TryParse(lastUpdated.Value, out var dt) ? dt : DateTime.UtcNow
         };
     }

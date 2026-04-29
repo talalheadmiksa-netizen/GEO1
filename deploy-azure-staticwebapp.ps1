@@ -9,7 +9,7 @@
 
 param(
     [string]$PublishToken = $env:PUBLISH_TOKEN,
-    [string]$ResourceGroup = 'e-amanah-poc',
+    [string]$ResourceGroup = 'NajmPOC-RG',
     [string]$StaticAppName = 'NajmWeb',
     [string]$SourceFolder = 'najm-angular',
     [string]$AngularProject = 'najm-geolocator-ui',
@@ -69,3 +69,4 @@ if ($LASTEXITCODE -eq 0) { Write-Host 'Upload succeeded (swa CLI).'; exit 0 } el
 
 # .\deploy-azure-staticwebapp.ps1 -PublishToken "96ae2f02b860bdc549c00e5a640ed65204506f871d9aeb7696cfd39b67c5c52907-da27e6c6-8b38-4eff-a08a-165690159c0800315190640da303"
 
+# .\deploy-azure-staticwebapp.ps1 -PublishToken "781b389cea3bb044d976f523b5ac8834aa4bda13dfdc1a40c4ce73696d73a8bd07-17e1c470-c5ce-4674-b331-8f98bffac2d300318130074b4203"

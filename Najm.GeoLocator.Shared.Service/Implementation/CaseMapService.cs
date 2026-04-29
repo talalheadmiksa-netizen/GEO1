@@ -26,7 +26,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
     {
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
         {
-            var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
+            var query = ApplyCaseFilters(dbContext.Cases.Include(aa => aa.Surveyor).AsNoTracking(), filter);
 
             return await query.Select(c => new CaseMapDto
             {
@@ -50,6 +50,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 ArrivalTimeUtc = c.ArrivalTimeUtc,
                 ClosedTimeUtc = c.ClosedTimeUtc,
                 AssignedSurveyorId = c.AssignedSurveyorId ?? "",
+                AssignedSurveyorName = c.Surveyor != null ? c.Surveyor.Name ?? "" : c.AssignedSurveyorId ?? "",
                 EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
             })
             .OrderByDescending(c => c.CaseType)
@@ -61,7 +62,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
-            var query = ApplyCaseFilters(dbContext.Cases.AsNoTracking(), filter);
+            var query = ApplyCaseFilters(dbContext.Cases.Include(aa => aa.Surveyor).AsNoTracking(), filter);
 
             var totalCount = await query.CountAsync();
             // 🔹 Apply pagination
@@ -91,7 +92,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                  AssignmentTimeUtc = c.AssignmentTimeUtc,
                  ArrivalTimeUtc = c.ArrivalTimeUtc,
                  ClosedTimeUtc = c.ClosedTimeUtc,
-                 AssignedSurveyorName = c.AssignedSurveyorId ?? "",
+                 AssignedSurveyorName = c.Surveyor != null ? c.Surveyor.Name ?? "" : c.AssignedSurveyorId ?? "",
                  RegistrationTimeUtc = c.CreatedTimeUtc,
                  AssignedSurveyorId = c.AssignedSurveyorId ?? "",
                  EtaMinutes = c.AssignmentTimeUtc != null ? EF.Functions.DateDiffMinute(c.CreatedTimeUtc, c.AssignmentTimeUtc.Value) : 0,
@@ -158,7 +159,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             .ToListAsync();
         }
 
-        public async Task<bool> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
+        public async Task<CaseMapDto> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken)
         {
             var entity = new CaseEntity
             {
@@ -181,7 +182,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
             var desc = $"Case '{caseDto.CaseNumber}' created successfully";
             await PublishAuditEventAsync(EventTypes.CaseCreated, caseDto, desc);
-            return true;
+            return caseDto;
         }
 
         public async Task<bool> UpdateCaseAsync(UpdateCaseRequest request, CancellationToken cancellationToken)

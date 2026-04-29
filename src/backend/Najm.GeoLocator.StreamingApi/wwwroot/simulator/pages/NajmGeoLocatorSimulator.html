@@ -25,6 +25,8 @@
     .btn.success{background:linear-gradient(180deg,#1faf59,#15803d);border-color:#166534}
     .btn.warn{background:linear-gradient(180deg,#d89a21,#b45309);border-color:#92400e}
     .btn.danger{background:linear-gradient(180deg,#f15e5e,#b91c1c);border-color:#991b1b}
+    .btn.connected{background:linear-gradient(180deg,#1faf59,#15803d);border-color:#166534}
+    .btn.disconnected{background:linear-gradient(180deg,#475569,#334155);border-color:#64748b}
     .btn.flat{background:transparent;box-shadow:none}
     .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px}
     .card{background:linear-gradient(180deg,var(--panel),#0e182b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
@@ -93,6 +95,7 @@
         <button class="btn success" id="btnResume">Resume</button>
         <button class="btn danger" id="btnStop">Stop</button>
         <button class="btn" id="btnReset">Reset State</button>
+        <button class="btn connected" id="btnToggleSignalR">Disconnect SignalR</button>
       </div>
     </div>
 

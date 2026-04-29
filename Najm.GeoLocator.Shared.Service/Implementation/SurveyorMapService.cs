@@ -57,9 +57,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
-            //var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
-            //if (cachedSurveyors != null && cachedSurveyors.Count > 0) return cachedSurveyors;
-
             var query = ApplyFilters(dbContext.Surveyors.AsNoTracking(), filter);
 
             return await query.Select(s =>
@@ -134,27 +131,10 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
         {
-            //var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
-            //{
-            //    Status = (int)SurveyorStatus.Active
-            //}, true);
-            //if (cachedSurveyors != null && cachedSurveyors.Count > 0)
-            //{ 
-            //    return cachedSurveyors.Select(s => new ReassignmentCandidateDto
-            //    {
-            //        SurveyorId = s.Id,
-            //        SurveyorName = s.Name,
-            //        ActiveCasesCount = s.AssignedCaseCount,
-            //        DistanceToCaseKm = 0,
-            //        Status = s.Status
-            //    })
-            //    .OrderBy(x => x.ActiveCasesCount)
-            //    .ToList();
-            //} 
-
+            var caseEntity = await dbContext.Cases.FindAsync(caseId);
             return await dbContext.Surveyors
                 .AsNoTracking()
-                .Where(s => s.Status == SurveyorStatus.Active)
+                .Where(s => s.Status == SurveyorStatus.Active && s.CityId == caseEntity.CityId && s.ZoneId == caseEntity.ZoneId && s.SubzoneId == caseEntity.SubzoneId)
                 .Select(s => new ReassignmentCandidateDto
                 {
                     SurveyorId = s.Id,
@@ -177,8 +157,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             .ToListAsync();
         }
 
-        public async Task<bool> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
-        { 
+        public async Task<SurveyorMapDto> CreateSurveyorAsync(CreateSurveyorRequest request, CancellationToken cancellationToken)
+        {
             var entity = new SurveyorEntity
             {
                 Id = Guid.NewGuid().ToString(),
@@ -201,16 +181,16 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
             var desc = $"Surveyor '{surveyorDto.Name}' created successfully";
             await PublishAuditEventAsync(EventTypes.SurveyorCreated, surveyorDto, desc);
-            return true;
+            return surveyorDto;
         }
 
 
         public async Task<bool> UpdateSurveyorAsync(UpdateSurveyorRequest request, CancellationToken cancellationToken)
-        { 
+        {
             var surveyorDto = await surveyorCacheRepository.GetSurveyorDetailsAsync(request.Id, true);
-            if(surveyorDto == null) return false;
+            if (surveyorDto == null) return false;
 
-            var entity = surveyorDto.ToSurveyorEntity(); 
+            var entity = surveyorDto.ToSurveyorEntity();
             entity.Name = request.Name;
             entity.Status = (SurveyorStatus)request.Status;
             entity.VehicleType = (VehicleType)request.VehicleType;
@@ -219,7 +199,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             entity.CityId = request.CityId;
             entity.ZoneId = request.ZoneId;
             entity.SubzoneId = request.SubzoneId;
-            entity.LastLocationUpdateUtc = DateTime.UtcNow;  
+            entity.LastLocationUpdateUtc = DateTime.UtcNow;
             await dbContext.SaveChangesAsync(cancellationToken);
 
             surveyorDto = entity.ToSurveyorMapDto(surveyorDto.AssignedCaseCount);

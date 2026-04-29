@@ -98,6 +98,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddSingleton<ISimulatorControlClient, SimulatorControlClient>();
 builder.Services.AddScoped<DashboardQueryService>();
 builder.Services.AddScoped<MapQueryService>();
 builder.Services.AddScoped<ILookupLocationService, LookupLocationService>();

@@ -24,68 +24,59 @@ public class CaseEventProcessorFunction(
     [Function(nameof(CaseEventProcessorFunction))]
     public async Task Run([EventHubTrigger("%EventHub:CaseEventHubName%", ConsumerGroup = "cg-case-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events, CancellationToken cancellationToken)
     {
-        try
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
+
+        foreach (var eventData in events)
         {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
-
-            foreach (var eventData in events)
+            try
             {
-                try
-                {
-                    using var json = JsonDocument.Parse(eventData.EventBody);
-                    var eventType = json.RootElement.GetPropertyCI("eventType")?.GetString();
+                using var json = JsonDocument.Parse(eventData.EventBody);
+                var eventType = json.RootElement.GetPropertyCI("eventType")?.GetString();
 
-                    switch (eventType)
-                    {
-                        case EventTypes.CaseCreated:
-                            var created = JsonSerializer.Deserialize<EventEnvelope<CaseEventPayload>>(eventData.EventBody, options);
-                            if (created is not null)
-                            {
-                                await ProcessCreatedAsync(created.Payload, cancellationToken); 
-                            }
-                            break;
-                        case EventTypes.CaseAssigned:
-                            var assigned = JsonSerializer.Deserialize<EventEnvelope<CaseAssignedPayload>>(eventData.EventBody, options);
-                            if (assigned is not null)
-                            {
-                                await ProcessAssignedAsync(assigned.Payload, cancellationToken);
-                            }
-                            break;
-                        case EventTypes.CaseReassigned:
-                            var reassigned = JsonSerializer.Deserialize<EventEnvelope<CaseReassignedPayload>>(eventData.EventBody, options);
-                            if (reassigned is not null)
-                            {
-                                await ProcessReassignedAsync(reassigned.Payload, cancellationToken);
-                            }
-                            break;
-                        case EventTypes.CaseStatusChanged:
-                            var changed = JsonSerializer.Deserialize<EventEnvelope<CaseStatusChangedPayload>>(eventData.EventBody, options);
-                            if (changed is not null)
-                            {
-                                await ProcessStatusChangedAsync(changed.Payload, cancellationToken);
-                            }
-                            break;
-                        case EventTypes.SurveyorArrivedAtCase:
-                            var arrived = JsonSerializer.Deserialize<EventEnvelope<SurveyorArrivedAtCasePayload>>(eventData.EventBody, options);
-                            if (arrived is not null)
-                            {
-                                await ProcessArrivedAsync(arrived.Payload, cancellationToken);
-                            }
-                            break;
-                    }
-                }
-                catch (Exception ex)
+                switch (eventType)
                 {
-                    logger.LogError(ex, "Error processing case events.");
+                    case EventTypes.CaseCreated:
+                        var created = JsonSerializer.Deserialize<EventEnvelope<CaseEventPayload>>(eventData.EventBody, options);
+                        if (created is not null)
+                        {
+                            await ProcessCreatedAsync(created.Payload, cancellationToken);
+                        }
+                        break;
+                    case EventTypes.CaseAssigned:
+                        var assigned = JsonSerializer.Deserialize<EventEnvelope<CaseAssignedPayload>>(eventData.EventBody, options);
+                        if (assigned is not null)
+                        {
+                            await ProcessAssignedAsync(assigned.Payload, cancellationToken);
+                        }
+                        break;
+                    case EventTypes.CaseReassigned:
+                        var reassigned = JsonSerializer.Deserialize<EventEnvelope<CaseReassignedPayload>>(eventData.EventBody, options);
+                        if (reassigned is not null)
+                        {
+                            await ProcessReassignedAsync(reassigned.Payload, cancellationToken);
+                        }
+                        break;
+                    case EventTypes.CaseStatusChanged:
+                        var changed = JsonSerializer.Deserialize<EventEnvelope<CaseStatusChangedPayload>>(eventData.EventBody, options);
+                        if (changed is not null)
+                        {
+                            await ProcessStatusChangedAsync(changed.Payload, cancellationToken);
+                        }
+                        break;
+                    case EventTypes.SurveyorArrivedAtCase:
+                        var arrived = JsonSerializer.Deserialize<EventEnvelope<SurveyorArrivedAtCasePayload>>(eventData.EventBody, options);
+                        if (arrived is not null)
+                        {
+                            await ProcessArrivedAsync(arrived.Payload, cancellationToken);
+                        }
+                        break;
                 }
-
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error processing case events.");
             }
         }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing case events.");
-        }
-
 
         async Task ProcessCreatedAsync(CaseEventPayload payload, CancellationToken ct)
         {
@@ -110,9 +101,9 @@ public class CaseEventProcessorFunction(
                 DistanceFromSurveyorKm = cachedCaseDto?.DistanceFromSurveyorKm ?? 0,
                 EtaMinutes = cachedCaseDto?.EtaMinutes ?? 0,
                 Priority = cachedCaseDto?.Priority ?? 0
-            }; 
+            };
             await caseCacheRepository.UpsertAsync(caseDto);
-        
+
             var desc = $"Case '{caseDto.CaseNumber}' created successfully";
             await PublishAuditEventAsync(EventTypes.CaseCreated, caseDto, desc);
         }
@@ -172,10 +163,7 @@ public class CaseEventProcessorFunction(
         }
     }
 
-
-
-   
-    private async Task PublishAuditEventAsync(string eventType, CaseMapDto caseDto, string description = "" )
+    private async Task PublishAuditEventAsync(string eventType, CaseMapDto caseDto, string description = "")
     {
         var auditEvent = new EventEnvelope<AuditTrailPayload>
         {
@@ -194,7 +182,7 @@ public class CaseEventProcessorFunction(
                 Description = description,
                 DataJson = JsonSerializer.Serialize(caseDto)
             }
-        }; 
+        };
         await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
     }
 

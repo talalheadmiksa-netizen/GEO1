@@ -1,3 +1,4 @@
+using Najm.GeoLocator.BusinessApi.Services;
 using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Data.Security;
@@ -13,15 +14,38 @@ public static class SurveyorEndpoints
             .WithTags("Surveyors")
             .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
-        group.MapPost("/Create", async (CreateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
+        group.MapPost("/Create", async (
+            CreateSurveyorRequest request,
+            ISurveyorMapService service,
+            ISimulatorControlClient simulator,
+            CancellationToken ct) =>
         {
-            return Results.Ok(await service.CreateSurveyorAsync(request, ct));
+            var surveyorDto = await service.CreateSurveyorAsync(request, ct);
+            simulator.SendSurveyorCreated(surveyorDto);
+            return Results.Ok(true);
         })
         .RequireAuthorization(AuthPolicies.RequireAdmin);
 
-        group.MapPut("/Update", async (UpdateSurveyorRequest request, ISurveyorMapService service, CancellationToken ct) =>
+        group.MapPut("/Update", async (
+            UpdateSurveyorRequest request,
+            ISurveyorMapService service,
+            ISimulatorControlClient simulator,
+            CancellationToken ct) =>
         {
-            return Results.Ok(await service.UpdateSurveyorAsync(request, ct));
+            var updated = await service.UpdateSurveyorAsync(request, ct);
+            if (!updated)
+            {
+                return Results.Ok(false);
+            }
+
+            var surveyorDto = await service.GetSurveyorDetailsAsync(request.Id);
+            if (surveyorDto != null)
+            {
+                simulator.SendSurveyorUpdated(surveyorDto);
+                simulator.SendSurveyorStatusChanged(surveyorDto);
+            }
+
+            return Results.Ok(true);
         })
         .RequireAuthorization(AuthPolicies.RequireAdmin);
 

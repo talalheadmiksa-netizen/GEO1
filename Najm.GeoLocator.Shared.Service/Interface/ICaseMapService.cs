@@ -14,7 +14,7 @@ namespace Najm.GeoLocator.Shared.Service.Interface
         Task<List<LookupDto<string>>> GetCasesLookupAsync();
 
         //Commands
-        Task<bool> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
+        Task<CaseMapDto> CreateCaseAsync(CreateCaseRequest request, CancellationToken cancellationToken);
         Task<bool> UpdateCaseAsync(UpdateCaseRequest request, CancellationToken cancellationToken);
         Task<Result<object>> AssignCaseAsync(AssignCaseRequest request, CancellationToken cancellationToken);
     }

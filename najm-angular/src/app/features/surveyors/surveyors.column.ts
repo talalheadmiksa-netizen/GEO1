@@ -49,7 +49,7 @@ export const AVAILABLE_SURVEYORS_COLUMNS = (
   statusTpl: any,
   actionsTpl: any
 ): TableColumn[] => [
-  { key: 'surveyorId', label: 'surveyors.name' },
+  { key: 'surveyorName', label: 'surveyors.name' },
   { key: 'status', label: 'surveyors.status', type: 'custom', template: statusTpl },
   { key: 'activeCasesCount', label: 'surveyors.assignedCases' },
   { key: 'distanceToCaseKm', label: 'surveyors.distanceKm' },

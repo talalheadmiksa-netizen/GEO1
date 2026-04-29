@@ -15,25 +15,23 @@ public class SurveyorEventNotificationFunction(
     ILogger<SurveyorEventNotificationFunction> logger)
 {
     [Function(nameof(SurveyorEventNotificationFunction))]
-    public async Task Run(
-        [EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-notification", Connection = "EventHub:ConnectionString")] EventData[] events,
-        CancellationToken cancellationToken)
+    public async Task Run([EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-notification", Connection = "EventHub:ConnectionString")] EventData[] events, CancellationToken cancellationToken)
     {
-        try
-        {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: true) } };
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: true) } };
 
-            foreach (var eventData in events)
+        foreach (var eventData in events)
+        {
+            try
             {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
                 await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.SurveyorEvent, cancellationToken);
                 logger.LogInformation("Broadcast surveyor status change for {SurveyorId}.", envelope.Payload.SurveyorId);
             }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "An error occurred while processing surveyor events.");
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error processing surveyor location event.");
+            }
         }
     }
 }

@@ -20,22 +20,17 @@ public class CaseEventNotificationFunction(
         [EventHubTrigger("%EventHub:CaseEventHubName%", ConsumerGroup = "cg-case-event-notification", Connection = "EventHub:ConnectionString")] EventData[] events,
         CancellationToken cancellationToken)
     {
-        try
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: true) } };
+        foreach (var eventData in events)
         {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: true) } };
-
-            foreach (var eventData in events)
+            try
             {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<CaseEventPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
                 await notifier.BroadcastToMapAsync(envelope.Payload, SignalRMessageType.CaseEvent, cancellationToken);
                 logger.LogInformation("Broadcast case event notification.");
             }
+            catch (Exception ex) { logger.LogError(ex, "Error processing case event."); }
         }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error during case event notification.");
-        }
-
     }
 }

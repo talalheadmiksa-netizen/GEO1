@@ -1,22 +1,10 @@
-import { Injectable, NgZone, inject } from '@angular/core';
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import {
-  DashboardMetrics,
-  FiltersModel,
-  CaseItem,
-  Surveyor,
-  LatLongCoordinate,
-} from '../../shared/models/domain.models';
-import { LocalStorageService } from '../services/local-storage.service';
-import { SignalRService } from '../services/signalr.service';
-import {
-  CaseEventMessage,
-  RealtimeEnvelope,
-  SurveyorEventMessage,
-  SurveyorLocationMessage,
-} from '../../shared/models/realtime.models';
-import camelcaseKeys from 'camelcase-keys';
-import { ApiService } from '..';
+import { Injectable, inject, NgZone } from "@angular/core";
+import camelcaseKeys from "camelcase-keys";
+import { BehaviorSubject, firstValueFrom } from "rxjs";
+import { FiltersModel, DashboardMetrics, CaseItem, LatLongCoordinate, Surveyor, RealtimeEnvelope, SurveyorLocationMessage, SurveyorEventMessage, CaseEventMessage } from "../../shared";
+import { ApiService } from "../services/api.service";
+import { LocalStorageService } from "../services/local-storage.service";
+import { SignalRService } from "../services/signalr.service";
 
 @Injectable({ providedIn: 'root' })
 export class StateFacade {
@@ -25,31 +13,12 @@ export class StateFacade {
   private readonly signalr = inject(SignalRService);
   private readonly ngZone = inject(NgZone);
 
-  private readonly defaultFilters: FiltersModel = {
-    cityId: 3,
-    zoneId: 0,
-    subzoneId: 0,
-    caseType: 0,
-  };
+  private readonly defaultFilters: FiltersModel = { cityId: 3, zoneId: 0, subzoneId: 0, caseType: 0 };
 
-  readonly filters$ = new BehaviorSubject<FiltersModel>(
-    this.localStorage.get('najm.filters', this.defaultFilters),
-  );
-  readonly metrics$ = new BehaviorSubject<DashboardMetrics>({
-    totalSurveyors: 0,
-    activeSurveyors: 0,
-    onBreakSurveyors: 0,
-    totalCases: 0,
-    averageResponseTimeSeconds: 0,
-    lastUpdatedUtc: new Date().toISOString(),
-    assignedSurveyors: 0,
-    offlineSurveyors: 0,
-  });
+  readonly filters$ = new BehaviorSubject<FiltersModel>(this.localStorage.get('najm.filters', this.defaultFilters));
+  readonly metrics$ = new BehaviorSubject<DashboardMetrics>({ totalSurveyors: 0, activeSurveyors: 0, onBreakSurveyors: 0, totalCases: 0, averageResponseTimeSeconds: 0, lastUpdatedUtc: new Date().toISOString(), assignedSurveyors: 0, offlineSurveyors: 0 });
   readonly cases$ = new BehaviorSubject<CaseItem[]>([]);
-  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({
-    lat: 24.7136,
-    long: 46.6753,
-  });
+  readonly latLongCoordinate$ = new BehaviorSubject<LatLongCoordinate>({ lat: 24.7136, long: 46.6753 });
   readonly surveyors$ = new BehaviorSubject<Surveyor[]>([]);
 
   readonly casesLoading$ = new BehaviorSubject<boolean>(true);
@@ -65,15 +34,8 @@ export class StateFacade {
     this.metricsLoading$.next(true);
     const [metrics, casesResult, surveyorsResult] = await Promise.all([
       firstValueFrom(this.api.getDashboard()),
-      firstValueFrom(
-        this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), withSilentCall: true }),
-      ),
-      firstValueFrom(
-        this.api.getSurveyorsGet({
-          ...this.toGeoParams(this.filters$.value),
-          withSilentCall: true,
-        }),
-      ),
+      firstValueFrom(this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), withSilentCall: true })),
+      firstValueFrom(this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), withSilentCall: true })),
     ]);
     this.metrics$.next(metrics);
     this.metricsLoading$.next(false);
@@ -83,7 +45,7 @@ export class StateFacade {
     this.surveyorsLoading$.next(false);
     await this.signalr.connect();
     this.signalr.messages$.subscribe((message) =>
-      this.ngZone.run(() => this.applyRealtimeMessage(message)),
+      this.ngZone.run(() => this.applyRealtimeMessage(message))
     );
   }
 
@@ -91,15 +53,8 @@ export class StateFacade {
     this.casesSearch = '';
     this.surveyorsSearch = '';
     const [casesResult, surveyorsResult] = await Promise.all([
-      firstValueFrom(
-        this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), withSilentCall: true }),
-      ),
-      firstValueFrom(
-        this.api.getSurveyorsGet({
-          ...this.toGeoParams(this.filters$.value),
-          withSilentCall: true,
-        }),
-      ),
+      firstValueFrom(this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), withSilentCall: true })),
+      firstValueFrom(this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), withSilentCall: true })),
     ]);
     this.cases$.next(casesResult);
     this.surveyors$.next(surveyorsResult);
@@ -110,11 +65,7 @@ export class StateFacade {
   async applyCasesFilter(search?: string): Promise<void> {
     this.casesSearch = search || '';
     const result = await firstValueFrom(
-      this.api.getCasesGet({
-        ...this.toCasesParams(this.filters$.value),
-        caseNumber: this.casesSearch || undefined,
-        withSilentCall: true,
-      }),
+      this.api.getCasesGet({ ...this.toCasesParams(this.filters$.value), caseNumber: this.casesSearch || undefined, withSilentCall: true })
     );
     this.cases$.next(result);
   }
@@ -122,14 +73,12 @@ export class StateFacade {
   async applySurveyorsFilter(search?: string): Promise<void> {
     this.surveyorsSearch = search || '';
     const result = await firstValueFrom(
-      this.api.getSurveyorsGet({
-        ...this.toGeoParams(this.filters$.value),
-        search: this.surveyorsSearch || undefined,
-        withSilentCall: true,
-      }),
+      this.api.getSurveyorsGet({ ...this.toGeoParams(this.filters$.value), search: this.surveyorsSearch || undefined, withSilentCall: true })
     );
     this.surveyors$.next(result);
   }
+
+ 
 
   private toGeoParams(filters: FiltersModel) {
     return {
@@ -171,32 +120,20 @@ export class StateFacade {
       case 'SurveyorEvent':
         this.applySurveyorEvent(message.Payload as SurveyorEventMessage);
         break;
-      case 'CaseEvent': {
-        const msg = message.Payload as CaseEventMessage;
-        if (msg.CaseType > 0 && msg.Status > 0) this.applyCaseEvent(msg);
+      case 'CaseEvent':
+        let msg = message.Payload as CaseEventMessage
+        if (msg.CaseType > 0 && msg.Status > 0)
+          this.applyCaseEvent(msg);
         break;
-      }
-      case 'DashboardMetrics': {
-        const result = camelcaseKeys(message.Payload as Record<string, unknown>, { deep: true });
-        this.metrics$.next(result as unknown as DashboardMetrics);
+      case 'DashboardMetrics':
+        const result = camelcaseKeys(<any>message.Payload, { deep: true });
+        this.metrics$.next(result);
         break;
-      }
     }
   }
 
   private applySurveyorLocation(msg: SurveyorLocationMessage): void {
-    const updated = this.surveyors$.value.map((x) =>
-      x.id === msg.SurveyorId
-        ? {
-            ...x,
-            latitude: msg.Latitude,
-            longitude: msg.Longitude,
-            status: msg.Status,
-            assignedCaseCount: msg.AssignedCaseCount,
-            vehicleType: msg.VehicleType,
-          }
-        : x,
-    );
+    const updated = this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, latitude: msg.Latitude, longitude: msg.Longitude, status: msg.Status, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x);
     this.surveyors$.next(updated);
   }
 
@@ -205,18 +142,7 @@ export class StateFacade {
     const updateStatus = msg.Status | msg.NewStatus;
 
     if (existing) {
-      this.surveyors$.next(
-        this.surveyors$.value.map((x) =>
-          x.id === msg.SurveyorId
-            ? {
-                ...x,
-                status: updateStatus,
-                assignedCaseCount: msg.AssignedCaseCount,
-                vehicleType: msg.VehicleType,
-              }
-            : x,
-        ),
-      );
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x));
       return;
     }
 
@@ -244,7 +170,7 @@ export class StateFacade {
 
   private applyCaseEvent(msg: CaseEventMessage): void {
     const cases = this.cases$.value;
-    const index = cases.findIndex((x) => x.id === msg.CaseId);
+    const index = cases.findIndex(x => x.id === msg.CaseId);
 
     if (index !== -1) {
       const updated = {
@@ -280,7 +206,7 @@ export class StateFacade {
       caseType: msg.CaseType,
       createdTimeUtc: msg.CreatedTimeUtc,
       registrationTimeUtc: msg.CreatedTimeUtc,
-      assignedSurveyorName: msg.AssignedSurveyorId ?? '',
+      assignedSurveyorName: msg.AssignedSurveyorId ?? "",
       cityId: msg.CityId,
       zoneId: msg.ZoneId,
       subzoneId: msg.SubzoneId,

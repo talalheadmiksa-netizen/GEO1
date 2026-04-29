@@ -36,6 +36,7 @@ export enum CaseTypeEnum {
 }
 export interface LatLongCoordinate {
   selectedSurveyorId?: string;
+  selectedCaseId?: string;
   long: number;
   lat: number;
 }

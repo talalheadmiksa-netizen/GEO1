@@ -131,6 +131,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private mapClickListener?: google.maps.MapsEventListener;
   private langSub?: Subscription;
   private highlightedSurveyorId: string | undefined;
+  private highlightedCaseId: string | undefined;
+  private loadingCasePopupId: string | null = null;
   private popupLoadedSurveyorId: string | null = null;
   private popupRequestSeq = 0;
   private _surveyors: Surveyor[] = [];
@@ -334,6 +336,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
     this.highlightedSurveyorId = selectedSurveyorId;
+    this.highlightedCaseId = selectedSurveyorId ? value.selectedCaseId || undefined : undefined;
     this.routes.setHighlightedSurveyorId(this.highlightedSurveyorId);
     this.surveyorMarkers.setTrackedSurveyorId(this.highlightedSurveyorId ?? null);
 
@@ -363,8 +366,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         return;
       }
 
-      this.selectedCase = item;
-      this.caseFields = this.buildCaseFields(item);
+      if (this.loadingCasePopupId === item.id) {
+        this.popupTracker.update(position);
+        return;
+      }
+
+      if (!this.selectedCase || this.selectedCase.id === item.id) {
+        this.selectedCase = item;
+        this.caseFields = this.buildCaseFields(item);
+      }
+
       this.popupTracker.update(position);
     });
   }
@@ -386,7 +397,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     this.routes.syncSurveyorRoute(
       surveyor,
-      this.getCaseBySurveyor(surveyor.id),
+      this.getRouteCaseForSurveyor(surveyor.id),
       () => this.surveyorMarkers.getPosition(surveyor.id),
       (bearing) => this.surveyorMarkers.setMarkerRotation(surveyor.id, bearing),
     );
@@ -417,6 +428,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.popupType = null;
     this.selectedCase = null;
     this.selectedSurveyor = null;
+    this.caseFields = [];
+    this.loadingCasePopupId = null;
     this.surveyorMarkers.setActiveSurveyorId(null);
   }
 
@@ -446,6 +459,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
+    if (type === 'case' && !this.selectedCase) {
+      return;
+    }
+
     this.popupVisible = true;
     this.popupTracker.open(this.map, latLng, (x, y) => {
       this.popupX = x;
@@ -454,7 +471,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   }
 
   private async loadCasePopup(item: CaseItem, requestId: number): Promise<void> {
-    this.selectedCase = item;
+    this.loadingCasePopupId = item.id;
+    this.selectedCase = null;
+    this.caseFields = [];
 
     try {
       const freshCase = await firstValueFrom(this.apiService.getCaseById(item.id));
@@ -462,6 +481,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         return;
       }
 
+      this.loadingCasePopupId = null;
+      this.syncFreshCase(freshCase);
       this.selectedCase = freshCase;
       this.caseFields = this.buildCaseFields(freshCase);
     } catch (error) {
@@ -470,6 +491,22 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.closePopup();
       }
     }
+  }
+
+  private syncFreshCase(freshCase: CaseItem): void {
+    const mergeCase = (current: CaseItem): CaseItem =>
+      current.id === freshCase.id ? { ...current, ...freshCase } : current;
+
+    if (this._cases.some((current) => current.id === freshCase.id)) {
+      this._cases = this._cases.map(mergeCase);
+    }
+
+    const stateCases = this.state.cases$.value;
+    if (!stateCases.some((current) => current.id === freshCase.id)) {
+      return;
+    }
+
+    this.state.cases$.next(stateCases.map(mergeCase));
   }
 
   private async loadSurveyorPopup(
@@ -489,20 +526,39 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.fetchActiveEta(surveyor, requestId);
   }
 
-  private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
+  private getRouteCaseForSurveyor(surveyorId: string): CaseItem | undefined {
+    if (this.highlightedCaseId) {
+      const selectedCase = this._cases.find((item) => item.id === this.highlightedCaseId);
+      return selectedCase && this.isRoutableCaseForSurveyor(selectedCase, surveyorId)
+        ? selectedCase
+        : undefined;
+    }
+
     const assigned = this._cases.filter(
-      (item) => item.assignedSurveyorId === surveyorId && item.status === CaseStatusEnum.Assigned,
+      (item) => this.isRoutableCaseForSurveyor(item, surveyorId),
     );
     if (assigned.length === 0) return undefined;
     return assigned.reduce((earliest, item) => {
-      const itemTime = item.assignmentTimeUtc
-        ? new Date(item.assignmentTimeUtc).getTime()
-        : Infinity;
-      const minTime = earliest.assignmentTimeUtc
-        ? new Date(earliest.assignmentTimeUtc).getTime()
-        : Infinity;
+      const itemTime = this.getAssignmentTime(item);
+      const minTime = this.getAssignmentTime(earliest);
       return itemTime < minTime ? item : earliest;
     });
+  }
+
+  private isRoutableCaseForSurveyor(item: CaseItem, surveyorId: string): boolean {
+    return (
+      item.assignedSurveyorId?.toString() === surveyorId &&
+      item.status === CaseStatusEnum.Assigned
+    );
+  }
+
+  private getAssignmentTime(item: CaseItem): number {
+    if (!item.assignmentTimeUtc) {
+      return Infinity;
+    }
+
+    const timestamp = new Date(item.assignmentTimeUtc).getTime();
+    return Number.isNaN(timestamp) ? Infinity : timestamp;
   }
 
   private buildCaseFields(item: CaseItem): { label: string; value: string | number }[] {

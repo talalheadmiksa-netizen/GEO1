@@ -108,6 +108,7 @@ export class MapRouteService {
     this.routePaths.delete(surveyorId);
     this.displayedRouteOrigin.delete(surveyorId);
     this.lastRouteOrigin.delete(surveyorId);
+    this.lastDestination.delete(surveyorId);
     this.activeRouteRequests.delete(surveyorId);
   }
 
@@ -189,46 +190,64 @@ export class MapRouteService {
 
         if (status !== 'OK' || !result) {
           this.routeCache.delete(id);
+          this.renderRoutePath(
+            id,
+            this.buildExactEndpointPath(origin, destination),
+            getPosition?.(),
+            updateBearing,
+          );
           return;
         }
 
-        const path = this.extractPath(result);
-        const position = getPosition?.();
-        const displayPath = position ? this.buildDisplayedRoutePath(path, position) : path;
-
-        this.routePaths.set(id, path);
-
-        let polyline = this.routePolylines.get(id);
-        if (!polyline) {
-          polyline = new google.maps.Polyline({
-            path: displayPath,
-            strokeColor: this.routeColor,
-            strokeOpacity: 0.75,
-            strokeWeight: 5,
-            geodesic: true,
-            map: this.map!,
-          });
-          this.routePolylines.set(id, polyline);
-        } else {
-          polyline.setPath(displayPath);
-        }
-
-        if (position) {
-          this.displayedRouteOrigin.set(id, position);
-        } else {
-          this.displayedRouteOrigin.delete(id);
-        }
-
-        this.applyRouteStyle(id, polyline);
-
-        if (position && updateBearing) {
-          const bearing = this.getSurveyorBearing(id, position);
-          if (bearing !== null) {
-            updateBearing(bearing);
-          }
-        }
+        this.renderRoutePath(
+          id,
+          this.withExactEndpoints(this.extractPath(result), origin, destination),
+          getPosition?.(),
+          updateBearing,
+        );
       },
     );
+  }
+
+  private renderRoutePath(
+    id: string,
+    path: google.maps.LatLng[],
+    position?: google.maps.LatLng,
+    updateBearing?: RouteBearingUpdater,
+  ): void {
+    const displayPath = position ? this.buildDisplayedRoutePath(path, position) : path;
+
+    this.routePaths.set(id, path);
+
+    let polyline = this.routePolylines.get(id);
+    if (!polyline) {
+      polyline = new google.maps.Polyline({
+        path: displayPath,
+        strokeColor: this.routeColor,
+        strokeOpacity: 0.75,
+        strokeWeight: 5,
+        geodesic: true,
+        map: this.map!,
+      });
+      this.routePolylines.set(id, polyline);
+    } else {
+      polyline.setPath(displayPath);
+    }
+
+    if (position) {
+      this.displayedRouteOrigin.set(id, position);
+    } else {
+      this.displayedRouteOrigin.delete(id);
+    }
+
+    this.applyRouteStyle(id, polyline);
+
+    if (position && updateBearing) {
+      const bearing = this.getSurveyorBearing(id, position);
+      if (bearing !== null) {
+        updateBearing(bearing);
+      }
+    }
   }
 
   private extractPath(result: google.maps.DirectionsResult): google.maps.LatLng[] {
@@ -242,6 +261,41 @@ export class MapRouteService {
     }
 
     return path;
+  }
+
+  private withExactEndpoints(
+    path: google.maps.LatLng[],
+    origin: google.maps.LatLngLiteral,
+    destination: google.maps.LatLngLiteral,
+  ): google.maps.LatLng[] {
+    const exactOrigin = new google.maps.LatLng(origin.lat, origin.lng);
+    const exactDestination = new google.maps.LatLng(destination.lat, destination.lng);
+    const nextPath = path.length ? [...path] : [exactOrigin];
+
+    if (google.maps.geometry.spherical.computeDistanceBetween(nextPath[0], exactOrigin) > 1) {
+      nextPath.unshift(exactOrigin);
+    }
+
+    if (
+      google.maps.geometry.spherical.computeDistanceBetween(
+        nextPath[nextPath.length - 1],
+        exactDestination,
+      ) > 1
+    ) {
+      nextPath.push(exactDestination);
+    }
+
+    return nextPath;
+  }
+
+  private buildExactEndpointPath(
+    origin: google.maps.LatLngLiteral,
+    destination: google.maps.LatLngLiteral,
+  ): google.maps.LatLng[] {
+    return [
+      new google.maps.LatLng(origin.lat, origin.lng),
+      new google.maps.LatLng(destination.lat, destination.lng),
+    ];
   }
 
   private buildDisplayedRoutePath(

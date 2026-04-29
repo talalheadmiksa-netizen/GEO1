@@ -180,6 +180,12 @@ export class StateFacade {
         assignmentTimeUtc: msg.AssignmentTimeUtc,
         arrivalTimeUtc: msg.ArrivalTimeUtc,
         caseType: msg.CaseType,
+        latitude: msg.Latitude,
+        longitude: msg.Longitude,
+        cityId: msg.CityId,
+        zoneId: msg.ZoneId,
+        subzoneId: msg.SubzoneId,
+        etaMinutes: msg.EtaMinutes ?? cases[index].etaMinutes,
       };
       const newCases = [...cases];
       newCases[index] = updated;

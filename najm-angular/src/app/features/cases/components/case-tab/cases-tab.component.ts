@@ -244,6 +244,7 @@ const utcDate = new Date(date + 'Z');
   public openCase(row: CaseItem) {
     this.state.latLongCoordinate$.next({
       selectedSurveyorId: row.assignedSurveyorId?.toString(),
+      selectedCaseId: row.id,
       lat: row.latitude,
       long: row.longitude,
     });

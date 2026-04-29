@@ -101,15 +101,15 @@ export class SharedTableComponent {
     return String(value ?? '');
   }
 
-dateText(value: unknown): string {
-  if (!value) return '';
+  dateText(value: unknown): string {
+    if (!value) return '';
 
-  if (typeof value !== 'string') return '';
+    if (typeof value !== 'string') return '';
 
-const utcDate = new Date(value + 'Z');
+    const utcDate = new Date(value + (value.includes('Z') ? '' : 'Z'));
 
-  return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm') ?? '';
-}
+    return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm') ?? '';
+  }
 
 
   readonly cellSkeletonTheme = { height: '14px', borderRadius: '4px', marginBottom: '0' };

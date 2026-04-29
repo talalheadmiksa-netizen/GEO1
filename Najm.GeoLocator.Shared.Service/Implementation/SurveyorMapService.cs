@@ -27,9 +27,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            //var cachedSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
-            //if (cachedSurveyor != null) return cachedSurveyor;
-
             return await dbContext.Surveyors
                 .AsNoTracking()
                 .Where(s => s.Id == surveyorId)
@@ -84,10 +81,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<PagedResult<SurveyorMapDto>> GetSurveyorsPaginationAsync(SurveyorFilterRequest filter)
         {
-            //var pagedCachedSurveyors = await surveyorCacheRepository.GetSurveyorsPaginationAsync(filter, true);
-            //if (pagedCachedSurveyors != null && pagedCachedSurveyors.TotalCount > 0)
-            //    return pagedCachedSurveyors;
-
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 

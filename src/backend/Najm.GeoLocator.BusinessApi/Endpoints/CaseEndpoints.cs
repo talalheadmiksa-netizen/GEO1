@@ -3,6 +3,7 @@ using Najm.GeoLocator.Shared.Contracts.Enums;
 using Najm.GeoLocator.Shared.Contracts.Requests;
 using Najm.GeoLocator.Shared.Data.Security;
 using Najm.GeoLocator.Shared.Service.Interface;
+using Najm.GeoLocator.BusinessApi.Services;
 
 namespace Najm.GeoLocator.BusinessApi.Endpoints;
 
@@ -14,21 +15,54 @@ public static class CaseEndpoints
             .WithTags("Cases")
             .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
-        group.MapPost("/Create", async (CreateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        group.MapPost("/Create", async (
+            CreateCaseRequest request,
+            ICaseMapService service,
+            ISimulatorControlClient simulator,
+            CancellationToken ct) =>
         {
-            return Results.Ok(await service.CreateCaseAsync(request, ct));
+            var caseDto = await service.CreateCaseAsync(request, ct);
+            simulator.SendCaseCreated(caseDto);
+            return Results.Ok(true);
         })
         .RequireAuthorization(AuthPolicies.RequireAdmin);
 
-        group.MapPut("/Update", async (UpdateCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        group.MapPut("/Update", async (
+            UpdateCaseRequest request,
+            ICaseMapService service,
+            ISimulatorControlClient simulator,
+            CancellationToken ct) =>
         {
-            return Results.Ok(await service.UpdateCaseAsync(request, ct));
+            var updated = await service.UpdateCaseAsync(request, ct);
+            if (updated)
+            {
+                var caseDto = await service.GetCaseDetailsAsync(request.Id);
+                if (caseDto is not null)
+                {
+                    simulator.SendCaseUpdated(caseDto);
+                }
+            }
+
+            return Results.Ok(updated);
         })
         .RequireAuthorization(AuthPolicies.RequireAdmin);
 
-        group.MapPost("/Assign", async (AssignCaseRequest request, ICaseMapService service, CancellationToken ct) =>
+        group.MapPost("/Assign", async (
+            AssignCaseRequest request,
+            ICaseMapService service,
+            ISimulatorControlClient simulator,
+            CancellationToken ct) =>
         {
             var result = await service.AssignCaseAsync(request, ct);
+            if (result.IsSuccess)
+            {
+                var caseDto = await service.GetCaseDetailsAsync(request.CaseId);
+                if (caseDto is not null)
+                {
+                    simulator.SendCaseAssigned(caseDto, request.SurveyorId);
+                }
+            }
+
             return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result);
         })
         .RequireAuthorization(AuthPolicies.RequireAdmin);

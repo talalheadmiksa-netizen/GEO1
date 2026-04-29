@@ -34,7 +34,7 @@ export const CASES_COLUMNS = (
     sortType: 'number',
   },
   {
-    key: 'assignedSurveyorId',
+    key: 'assignedSurveyorName',
     label: 'cases.surveyor',
     sortable: true,
     sortType: 'string',

@@ -14,7 +14,7 @@
 const defaultConfig = {
     apiBaseUrl: "https://localhost:53482",
     signalRUrl: "https://localhost:53482/hubs/surveyor-location",
-    googleMapsKey: "AIzaSyA62FohuctH5F3kSA7u4dn5oTZE8h9A4mE",
+    googleMapsKey: "AIzaSyA-JDQJfmKAMXRVNotfWb4Nc2Iw1jhC98A",
     signalRSendMethod: "PublishSurveyorLocation",
     locationFallbackPath: "/api/streaming/location-fallback",
     geoPreset: "JO",
@@ -45,10 +45,17 @@ const defaultConfig = {
     forceRestFallbackPct: 0,
     verboseLogging: true,
     autoLoopIdle: true,
+    simulatorSeed: 1,
+    deviceName: "Device-01",
+    idScope: "T01",
+    surveyorStartNumber: 1,
+    caseStartNumber: 1,
+    useSeededRandom: true,
 };
 const app = {
     map: null,
     googleLoaded: false,
+    mapLoadingPromise: null,
     directionsService: null,
     surveyors: [],
     cases: [],
@@ -63,11 +70,35 @@ const app = {
     runId: null,
     idCounters: { surveyor: 1, case: 1, journey: 1 },
     config: {},
+    rngState: 1,
+    errorCount: 0,
+    logs: [],
+    monitorTimer: null,
+    lastMonitorTick: performance.now(),
+    controlConnection: null,
+    controlHubUrl: null,
+    controlCommandQueue: Promise.resolve(),
+    signalRStreamingEnabled: true,
+    signalRToggleBusy: false,
 };
-const nowIso = () => new Date().toISOString(),
-    rand = (a, b) => Math.random() * (b - a) + a,
-    chance = (p) => Math.random() * 100 < p,
-    sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nowIso = () => new Date().toISOString();
+function normalizeSeed(seed){
+    const n = Number(seed);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+}
+function resetRng(){
+    app.rngState = normalizeSeed(app.config.simulatorSeed || 1) >>> 0;
+    if (app.rngState === 0) app.rngState = 1;
+}
+function seededRandom(){
+    // Deterministic LCG to let multiple devices generate predictable, non-overlapping test data.
+    app.rngState = (1664525 * app.rngState + 1013904223) >>> 0;
+    return app.rngState / 4294967296;
+}
+const random01 = () => app.config?.useSeededRandom ? seededRandom() : Math.random();
+const rand = (a, b) => random01() * (b - a) + a;
+const chance = (p) => random01() * 100 < p;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const loadConfig = () => {
     try {
         return {
@@ -119,6 +150,12 @@ function fillConfig(c) {
         "ForceRestFallbackPct",
         "VerboseLogging",
         "AutoLoopIdle",
+        "SimulatorSeed",
+        "DeviceName",
+        "IdScope",
+        "SurveyorStartNumber",
+        "CaseStartNumber",
+        "UseSeededRandom",
     ].forEach((k) =>
         setValue("cfg" + k, c[k.charAt(0).toLowerCase() + k.slice(1)]),
     );
@@ -158,7 +195,18 @@ function collectConfig() {
         forceRestFallbackPct: getNum("cfgForceRestFallbackPct"),
         verboseLogging: getBool("cfgVerboseLogging"),
         autoLoopIdle: getBool("cfgAutoLoopIdle"),
+        simulatorSeed: getNum("cfgSimulatorSeed"),
+        deviceName: getStr("cfgDeviceName") || "Device-01",
+        idScope: getStr("cfgIdScope") || "T01",
+        surveyorStartNumber: getNum("cfgSurveyorStartNumber") || 1,
+        caseStartNumber: getNum("cfgCaseStartNumber") || 1,
+        useSeededRandom: getBool("cfgUseSeededRandom"),
     };
+    resetRng();
+    if (app.surveyors.length === 0 && app.cases.length === 0) {
+        app.idCounters.surveyor = app.config.surveyorStartNumber;
+        app.idCounters.case = app.config.caseStartNumber;
+    }
     saveConfig();
     return app.config;
 }
@@ -187,11 +235,18 @@ function applyPreset(p) {
 }
 function log(message, level = "info", data = null) {
     const box = document.getElementById("logBox");
+    const safeLevel = ["info", "warn", "error", "success"].includes(level) ? level : "info";
+    if (safeLevel === "error") app.errorCount++;
+    const entry = { at: new Date().toISOString(), level: safeLevel, message, data };
+    app.logs.unshift(entry);
+    app.logs = app.logs.slice(0, 1000);
+    if (!box) return;
     const line = document.createElement("div");
-    line.className = "log-line";
-    line.innerHTML = `<div class="log-meta"><span class="log-level-${level}">[${level.toUpperCase()}]</span> ${new Date().toLocaleTimeString()}</div><div>${message}</div>${data ? `<pre class="mono" style="white-space:pre-wrap;color:#9fb0cf;margin:6px 0 0">${escapeHtml(JSON.stringify(data, null, 2))}</pre>` : ""}`;
+    line.className = `log-line ${safeLevel}`;
+    line.innerHTML = `<div class="log-meta"><span class="log-level-${safeLevel}">[${safeLevel.toUpperCase()}]</span> ${new Date().toLocaleTimeString()}</div><div>${escapeHtml(message)}</div>${data ? `<pre class="mono" style="white-space:pre-wrap;color:#9fb0cf;margin:6px 0 0">${escapeHtml(JSON.stringify(data, null, 2))}</pre>` : ""}`;
     box.prepend(line);
-    while (box.children.length > 150) box.removeChild(box.lastChild);
+    while (box.children.length > 250) box.removeChild(box.lastChild);
+    renderStats();
 }
 const escapeHtml = (s) =>
     String(s).replace(
@@ -203,8 +258,8 @@ const escapeHtml = (s) =>
     );
 function randomPointInRadius(lat, lng, radiusKm) {
     const r = radiusKm / 111.32,
-        u = Math.random(),
-        v = Math.random(),
+        u = random01(),
+        v = random01(),
         w = r * Math.sqrt(u),
         t = 2 * Math.PI * v,
         x = w * Math.cos(t),
@@ -214,7 +269,8 @@ function randomPointInRadius(lat, lng, radiusKm) {
 function generateId(prefix, counter) {
     const d = new Date();
     const ds = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
-    return `${prefix}-${ds}-${String(counter).padStart(6, "0")}`;
+    const scope = (app.config.idScope || `S${app.config.simulatorSeed || 1}`).replace(/[^A-Za-z0-9_-]/g, "");
+    return `${prefix}-${scope}-${ds}-${String(counter).padStart(6, "0")}`;
 }
 function buildEventEnvelope(eventType, entityType, entityId, payload) {
     return {
@@ -227,6 +283,8 @@ function buildEventEnvelope(eventType, entityType, entityId, payload) {
             system: "Najm.GeoLocator.Simulator",
             channel: "HTML",
             clientType: "SimulatorUI",
+            deviceName: app.config.deviceName || "Device-01",
+            simulatorSeed: app.config.simulatorSeed || 1,
         },
         correlationId: app.runId || crypto.randomUUID(),
         causationId: null,
@@ -247,19 +305,96 @@ async function postJson(path, body) {
     renderStats();
     return res;
 }
+function renderSignalRToggle() {
+    const btn = document.getElementById("btnToggleSignalR");
+    if (!btn) return;
+    btn.disabled = app.signalRToggleBusy;
+    btn.textContent = app.signalRStreamingEnabled ? "Disconnect SignalR" : "Connect SignalR";
+    btn.classList.toggle("connected", app.signalRStreamingEnabled);
+    btn.classList.toggle("disconnected", !app.signalRStreamingEnabled);
+    btn.setAttribute("aria-pressed", String(app.signalRStreamingEnabled));
+}
+async function disconnectSurveyorSignalR(s) {
+    try {
+        await s.connection?.stop();
+    } catch { }
+    s.connection = null;
+    s.signalRState = "Disconnected";
+}
+async function connectSignalRStreaming() {
+    app.signalRStreamingEnabled = true;
+    renderSignalRToggle();
+    if (app.surveyors.length === 0) {
+        log("SignalR streaming enabled", "success");
+        return;
+    }
+    const results = await Promise.allSettled(
+        app.surveyors.map((s) => ensureSignalRConnection(s)),
+    );
+    const failed = results.filter((r) => r.status === "rejected").length;
+    log(
+        failed
+            ? `SignalR streaming enabled with ${failed} failed connection(s)`
+            : "SignalR streaming connected for surveyors",
+        failed ? "warn" : "success",
+    );
+    renderSurveyors();
+    renderStats();
+}
+async function disconnectSignalRStreaming() {
+    app.signalRStreamingEnabled = false;
+    renderSignalRToggle();
+    await Promise.all(app.surveyors.map((s) => disconnectSurveyorSignalR(s)));
+    log("SignalR streaming disconnected. Location ticks will use REST fallback.", "warn");
+    renderSurveyors();
+    renderStats();
+}
+async function toggleSignalRStreaming() {
+    if (app.signalRToggleBusy) return;
+    app.signalRToggleBusy = true;
+    renderSignalRToggle();
+    try {
+        if (app.signalRStreamingEnabled) await disconnectSignalRStreaming();
+        else await connectSignalRStreaming();
+    } finally {
+        app.signalRToggleBusy = false;
+        renderSignalRToggle();
+    }
+}
 async function ensureSignalRConnection(s) {
-    if (s.connection && s.signalRState === "Connected") return s.connection;
+    if (!app.signalRStreamingEnabled)
+        throw new Error("SignalR streaming is disconnected by simulator toggle");
     if (!window.signalR) throw new Error("SignalR lib missing");
+    if (
+        s.connection &&
+        s.signalRState === "Connected" &&
+        s.connection.state === signalR.HubConnectionState.Connected
+    )
+        return s.connection;
     let attempts = 0,
         lastErr = null;
     while (attempts <= app.config.reconnectAttempts) {
         try {
+            s.signalRState = "Connecting";
+            renderSurveyors();
+            renderStats();
             const conn = new signalR.HubConnectionBuilder()
                 .withUrl(app.config.signalRUrl)
                 .withAutomaticReconnect()
                 .build();
+            conn.onreconnecting(() => {
+                s.signalRState = "Connecting";
+                renderSurveyors();
+                renderStats();
+            });
+            conn.onreconnected(() => {
+                s.signalRState = "Connected";
+                renderSurveyors();
+                renderStats();
+            });
             conn.onclose(() => {
                 s.signalRState = "Disconnected";
+                s.connection = null;
                 renderSurveyors();
                 renderStats();
             });
@@ -275,6 +410,9 @@ async function ensureSignalRConnection(s) {
             await sleep(600 * attempts);
         }
     }
+    s.signalRState = "Disconnected";
+    renderSurveyors();
+    renderStats();
     throw lastErr || new Error("SignalR connection failed");
 }
 async function sendLocationPayload(s, payload) {
@@ -284,7 +422,7 @@ async function sendLocationPayload(s, payload) {
         s.id,
         payload,
     );
-    if (!chance(app.config.forceRestFallbackPct)) {
+    if (app.signalRStreamingEnabled && !chance(app.config.forceRestFallbackPct)) {
         try {
             const conn = await ensureSignalRConnection(s);
             await conn.invoke(app.config.signalRSendMethod, env);
@@ -299,11 +437,311 @@ async function sendLocationPayload(s, payload) {
         }
     }
     await postJson(app.config.locationFallbackPath, env);
-    s.signalRState = "FallbackREST";
+    s.signalRState = app.signalRStreamingEnabled ? "FallbackREST" : "Disconnected";
     renderSurveyors();
 }
-function createSurveyor(status = enums.SurveyorStatus.Active) {
-    const id = generateId("SVY", app.idCounters.surveyor++),
+function readField(obj, ...names) {
+    if (!obj || typeof obj !== "object") return undefined;
+    for (const name of names) {
+        if (Object.prototype.hasOwnProperty.call(obj, name)) return obj[name];
+    }
+    const wanted = names.map((x) => String(x).toLowerCase());
+    const key = Object.keys(obj).find((x) => wanted.includes(x.toLowerCase()));
+    return key ? obj[key] : undefined;
+}
+function commandPayload(command) {
+    const payload = readField(command, "payload", "Payload");
+    return payload && typeof payload === "object" ? payload : null;
+}
+function commandValue(command, ...names) {
+    const direct = readField(command, ...names);
+    if (direct !== undefined) return direct;
+    return readField(commandPayload(command), ...names);
+}
+function numberOr(value, fallback) {
+    if (value === undefined || value === null || value === "") return fallback;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+}
+function textOr(value, fallback = null) {
+    return value === undefined || value === null || value === ""
+        ? fallback
+        : String(value);
+}
+function commandAction(command) {
+    return String(commandValue(command, "action") || commandValue(command, "eventType") || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_-]/g, "");
+}
+function commandCount(command) {
+    return Math.max(1, Math.min(100, numberOr(commandValue(command, "count"), 1)));
+}
+function applySurveyorOverrides(s, input) {
+    const name = textOr(commandValue(input, "name", "surveyorName"), null),
+        vehicleType = numberOr(commandValue(input, "vehicleType"), s.vehicleType),
+        status = numberOr(
+            commandValue(input, "surveyorStatus", "status", "newStatus"),
+            s.status,
+        ),
+        lat = numberOr(commandValue(input, "latitude", "lat"), s.lat),
+        lng = numberOr(commandValue(input, "longitude", "lng"), s.lng),
+        cityId = numberOr(commandValue(input, "cityId"), s.cityId),
+        zoneId = numberOr(commandValue(input, "zoneId"), s.zoneId),
+        subzoneId = numberOr(commandValue(input, "subzoneId"), s.subzoneId);
+    if (name) s.name = name;
+    s.vehicleType = vehicleType;
+    s.status = status;
+    s.lat = lat;
+    s.lng = lng;
+    s.cityId = cityId;
+    s.zoneId = zoneId;
+    s.subzoneId = subzoneId;
+}
+function applyCaseOverrides(c, input) {
+    const caseNumber = textOr(commandValue(input, "caseNumber", "number"), null),
+        caseType = numberOr(commandValue(input, "caseType"), c.caseType),
+        status = numberOr(commandValue(input, "caseStatus", "status", "newStatus"), c.status),
+        lat = numberOr(commandValue(input, "latitude", "lat"), c.lat),
+        lng = numberOr(commandValue(input, "longitude", "lng"), c.lng),
+        cityId = numberOr(commandValue(input, "cityId"), c.cityId),
+        zoneId = numberOr(commandValue(input, "zoneId"), c.zoneId),
+        subzoneId = numberOr(commandValue(input, "subzoneId"), c.subzoneId),
+        priority = textOr(commandValue(input, "priority"), c.priority),
+        assignedSurveyorId = textOr(
+            commandValue(input, "assignedSurveyorId", "surveyorId", "newSurveyorId"),
+            c.assignedSurveyorId,
+        ),
+        createdTimeUtc = textOr(commandValue(input, "createdTimeUtc"), c.createdTimeUtc),
+        assignmentTimeUtc = textOr(commandValue(input, "assignmentTimeUtc"), c.assignmentTimeUtc),
+        arrivalTimeUtc = textOr(commandValue(input, "arrivalTimeUtc"), c.arrivalTimeUtc),
+        closedTimeUtc = textOr(commandValue(input, "closedTimeUtc"), c.closedTimeUtc);
+    if (caseNumber) c.caseNumber = caseNumber;
+    c.caseType = caseType;
+    c.status = status;
+    c.lat = lat;
+    c.lng = lng;
+    c.cityId = cityId;
+    c.zoneId = zoneId;
+    c.subzoneId = subzoneId;
+    c.priority = priority;
+    c.assignedSurveyorId = assignedSurveyorId;
+    c.createdTimeUtc = createdTimeUtc;
+    c.assignmentTimeUtc = assignmentTimeUtc;
+    c.arrivalTimeUtc = arrivalTimeUtc;
+    c.closedTimeUtc = closedTimeUtc;
+}
+function findCaseFromCommand(command) {
+    const id = textOr(commandValue(command, "caseId", "entityId", "id"), null),
+        caseNumber = textOr(commandValue(command, "caseNumber"), null);
+    return app.cases.find((x) => x.id === id || x.caseNumber === id || x.caseNumber === caseNumber) || null;
+}
+function findSurveyorFromCommand(command) {
+    const id = textOr(
+            commandValue(command, "surveyorId", "newSurveyorId", "assignedSurveyorId", "entityId", "id"),
+            null,
+        ),
+        name = textOr(commandValue(command, "surveyorName", "assignedSurveyorName", "name"), null);
+    return app.surveyors.find((x) => x.id === id || x.name === id || x.name === name) || null;
+}
+function simulatorControlUrl() {
+    return `${app.config.apiBaseUrl}/hubs/simulator-control`;
+}
+async function connectSimulatorControl(force = false) {
+    if (!window.signalR) {
+        log("Simulator control hub skipped because SignalR client is missing.", "warn");
+        return;
+    }
+    const url = simulatorControlUrl();
+    if (
+        !force &&
+        app.controlConnection &&
+        app.controlHubUrl === url &&
+        app.controlConnection.state === signalR.HubConnectionState.Connected
+    ) {
+        return;
+    }
+    if (app.controlConnection) {
+        try {
+            await app.controlConnection.stop();
+        } catch { }
+        app.controlConnection = null;
+    }
+    const conn = new signalR.HubConnectionBuilder()
+        .withUrl(url)
+        .withAutomaticReconnect()
+        .build();
+    conn.on("SimulatorCommand", (command) => {
+        app.controlCommandQueue = app.controlCommandQueue
+            .then(() => executeSimulatorCommand(command))
+            .catch((err) =>
+                log("Simulator command queue recovered", "error", { error: String(err) }),
+            );
+    });
+    conn.onreconnecting(() => log("Simulator control channel reconnecting", "warn"));
+    conn.onreconnected(() => log("Simulator control channel reconnected", "success"));
+    conn.onclose(() => log("Simulator control channel disconnected", "warn"));
+    try {
+        await conn.start();
+        app.controlConnection = conn;
+        app.controlHubUrl = url;
+        log("Simulator control channel connected", "success", { url });
+    } catch (err) {
+        log("Simulator control channel failed to connect", "warn", {
+            url,
+            error: String(err),
+        });
+    }
+}
+async function executeSimulatorCommand(command) {
+    const action = commandAction(command),
+        commandId = textOr(commandValue(command, "commandId"), "-");
+    try {
+        switch (action) {
+            case "start":
+            case "startsimulation":
+                await startSimulation();
+                break;
+            case "pause":
+            case "pausesimulation":
+                pauseSimulation();
+                break;
+            case "resume":
+            case "resumesimulation":
+                resumeSimulation();
+                break;
+            case "stop":
+            case "stopsimulation":
+                await stopSimulation();
+                break;
+            case "reset":
+            case "resetstate":
+                await resetState();
+                break;
+            case "createsurveyor":
+            case "surveyorcreated":
+            case "surveyorupdated":
+                for (let i = 0; i < commandCount(command); i++)
+                    createSurveyor(
+                        numberOr(
+                            commandValue(command, "surveyorStatus", "status", "newStatus"),
+                            enums.SurveyorStatus.Active,
+                        ),
+                        command,
+                    );
+                break;
+            case "createcase":
+            case "casecreated":
+            case "caseupdated":
+                for (let i = 0; i < commandCount(command); i++)
+                    createCase(
+                        numberOr(
+                            commandValue(command, "caseStatus", "status", "newStatus"),
+                            enums.CaseStatus.Registered,
+                        ),
+                        command,
+                    );
+                break;
+            case "createandassigncase": {
+                const c = createCase(
+                    numberOr(commandValue(command, "caseStatus", "status"), enums.CaseStatus.Registered),
+                    command,
+                );
+                const s = findSurveyorFromCommand(command) || findAssignableSurveyor();
+                if (!s) throw new Error("No matching or assignable surveyor found.");
+                await assignCaseToSurveyor(c, s);
+                break;
+            }
+            case "caseassigned":
+            case "casereassigned":
+            case "assigncase":
+            case "reassigncase": {
+                const c = findCaseFromCommand(command),
+                    s = findSurveyorFromCommand(command) || findAssignableSurveyor();
+                if (!c) throw new Error("Case was not found in simulator state.");
+                if (!s) throw new Error("Surveyor was not found in simulator state.");
+                await assignCaseToSurveyor(c, s);
+                break;
+            }
+            case "changecasestatus":
+            case "casechangestatus":
+            case "casestatuschanged":
+                await changeCaseStatusFromCommand(command);
+                break;
+            case "changesurveyorstatus":
+            case "surveyorchangestatus":
+            case "surveyorstatuschanged":
+                await changeSurveyorStatusFromCommand(command);
+                break;
+            case "changestatus":
+                if (findCaseFromCommand(command)) await changeCaseStatusFromCommand(command);
+                else await changeSurveyorStatusFromCommand(command);
+                break;
+            case "arrivecase":
+            case "triggerarrival":
+            case "surveyorarrivedatcase":
+                await markCaseArrivedFromCommand(command);
+                break;
+            case "closecase": {
+                const c = findCaseFromCommand(command);
+                if (!c) throw new Error("Case was not found in simulator state.");
+                await changeCaseStatus(c, enums.CaseStatus.Closed);
+                break;
+            }
+            default:
+                throw new Error(`Unsupported simulator action '${action || "empty"}'.`);
+        }
+        log(`Simulator command executed: ${action}`, "success", { commandId });
+    } catch (err) {
+        log(`Simulator command failed: ${action || "unknown"}`, "error", {
+            commandId,
+            error: String(err),
+        });
+    }
+}
+async function changeCaseStatusFromCommand(command) {
+    const c = findCaseFromCommand(command),
+        next = numberOr(commandValue(command, "caseStatus", "status", "newStatus"), null);
+    if (!c) throw new Error("Case was not found in simulator state.");
+    if (!next) throw new Error("Case status is required.");
+    await changeCaseStatus(c, next);
+}
+async function changeSurveyorStatusFromCommand(command) {
+    const s = findSurveyorFromCommand(command),
+        next = numberOr(commandValue(command, "surveyorStatus", "status", "newStatus"), null);
+    if (!s) throw new Error("Surveyor was not found in simulator state.");
+    if (!next) throw new Error("Surveyor status is required.");
+    await emitSurveyorStatusEvent(
+        s,
+        s.status,
+        next,
+        textOr(commandValue(command, "reasonCode"), "REMOTE_CONTROL"),
+        textOr(commandValue(command, "reasonText"), "GeoLocator simulator control command"),
+    );
+}
+async function markCaseArrivedFromCommand(command) {
+    const c = findCaseFromCommand(command),
+        s =
+            findSurveyorFromCommand(command) ||
+            app.surveyors.find((x) => x.id === c?.assignedSurveyorId);
+    if (!c) throw new Error("Case was not found in simulator state.");
+    if (!s) throw new Error("Surveyor was not found in simulator state.");
+    await markCaseArrived(c, s);
+}
+function createSurveyor(status = enums.SurveyorStatus.Active, overrides = null) {
+    const requestedId = textOr(commandValue(overrides, "surveyorId", "entityId", "id"), null);
+    if (requestedId) {
+        const existing = app.surveyors.find((x) => x.id === requestedId);
+        if (existing) {
+            applySurveyorOverrides(existing, overrides);
+            upsertSurveyorMarker(existing);
+            renderSurveyors();
+            renderManualSelectors();
+            renderStats();
+            return existing;
+        }
+    }
+    const id = requestedId || generateId("SVY", app.idCounters.surveyor++),
         loc = randomPointInRadius(
             app.config.centerLat,
             app.config.centerLng,
@@ -311,13 +749,13 @@ function createSurveyor(status = enums.SurveyorStatus.Active) {
         );
     const s = {
         id,
-        name: `Surveyor ${id.split("-").at(-1)}`,
-        status,
-        vehicleType: chance(app.config.motorcyclePct)
+        name: textOr(commandValue(overrides, "name", "surveyorName"), `Surveyor ${id.split("-").at(-1)}`),
+        status: numberOr(commandValue(overrides, "surveyorStatus", "status", "newStatus"), status),
+        vehicleType: numberOr(commandValue(overrides, "vehicleType"), chance(app.config.motorcyclePct)
             ? enums.VehicleType.Motorcycle
-            : enums.VehicleType.Car,
-        lat: loc.lat,
-        lng: loc.lng,
+            : enums.VehicleType.Car),
+        lat: numberOr(commandValue(overrides, "latitude", "lat"), loc.lat),
+        lng: numberOr(commandValue(overrides, "longitude", "lng"), loc.lng),
         assignedCaseIds: [],
         currentCaseId: null,
         signalRState: "Disconnected",
@@ -326,9 +764,9 @@ function createSurveyor(status = enums.SurveyorStatus.Active) {
         routeIndex: 0,
         journeyId: null,
         paused: false,
-        cityId: app.config.cityId,
-        zoneId: app.config.zoneId,
-        subzoneId: app.config.subzoneId,
+        cityId: numberOr(commandValue(overrides, "cityId"), app.config.cityId),
+        zoneId: numberOr(commandValue(overrides, "zoneId"), app.config.zoneId),
+        subzoneId: numberOr(commandValue(overrides, "subzoneId"), app.config.subzoneId),
     };
     app.surveyors.push(s);
     upsertSurveyorMarker(s);
@@ -346,8 +784,20 @@ function createSurveyor(status = enums.SurveyorStatus.Active) {
     );
     return s;
 }
-function createCase(status = enums.CaseStatus.Registered) {
-    const id = generateId("CASE", app.idCounters.case++),
+function createCase(status = enums.CaseStatus.Registered, overrides = null) {
+    const requestedId = textOr(commandValue(overrides, "caseId", "entityId", "id"), null);
+    if (requestedId) {
+        const existing = app.cases.find((x) => x.id === requestedId);
+        if (existing) {
+            applyCaseOverrides(existing, overrides);
+            upsertCaseMarker(existing);
+            renderCases();
+            renderManualSelectors();
+            renderStats();
+            return existing;
+        }
+    }
+    const id = requestedId || generateId("CASE", app.idCounters.case++),
         loc = randomPointInRadius(
             app.config.centerLat,
             app.config.centerLng,
@@ -355,23 +805,23 @@ function createCase(status = enums.CaseStatus.Registered) {
         );
     const c = {
         id,
-        caseNumber: `C-${id.split("-").at(-1)}`,
-        status,
-        caseType:
+        caseNumber: textOr(commandValue(overrides, "caseNumber", "number"), `C-${id.split("-").at(-1)}`),
+        status: numberOr(commandValue(overrides, "caseStatus", "status", "newStatus"), status),
+        caseType: numberOr(commandValue(overrides, "caseType"),
             app.config.caseTypeMix === "mixed" && chance(20)
                 ? enums.CaseType.RMS
-                : enums.CaseType.Normal,
-        lat: loc.lat,
-        lng: loc.lng,
-        createdTimeUtc: nowIso(),
-        assignedSurveyorId: null,
-        assignmentTimeUtc: null,
-        arrivalTimeUtc: null,
-        closedTimeUtc: null,
-        cityId: app.config.cityId,
-        zoneId: app.config.zoneId,
-        subzoneId: app.config.subzoneId,
-        priority: chance(35) ? "High" : "Medium",
+                : enums.CaseType.Normal),
+        lat: numberOr(commandValue(overrides, "latitude", "lat"), loc.lat),
+        lng: numberOr(commandValue(overrides, "longitude", "lng"), loc.lng),
+        createdTimeUtc: textOr(commandValue(overrides, "createdTimeUtc"), nowIso()),
+        assignedSurveyorId: textOr(commandValue(overrides, "assignedSurveyorId", "surveyorId"), null),
+        assignmentTimeUtc: textOr(commandValue(overrides, "assignmentTimeUtc"), null),
+        arrivalTimeUtc: textOr(commandValue(overrides, "arrivalTimeUtc"), null),
+        closedTimeUtc: textOr(commandValue(overrides, "closedTimeUtc"), null),
+        cityId: numberOr(commandValue(overrides, "cityId"), app.config.cityId),
+        zoneId: numberOr(commandValue(overrides, "zoneId"), app.config.zoneId),
+        subzoneId: numberOr(commandValue(overrides, "subzoneId"), app.config.subzoneId),
+        priority: textOr(commandValue(overrides, "priority"), chance(35) ? "High" : "Medium"),
     };
     app.cases.push(c);
     upsertCaseMarker(c);
@@ -392,8 +842,10 @@ async function emitSurveyorStatusEvent(
 ) {
     
     s.status = next;
+    debugger;
     const payload = {
         surveyorId: s.id,
+        name: s.name,
         previousStatus: prev ?? next,
         newStatus: next,
         status: next,
@@ -548,8 +1000,39 @@ function findAssignableSurveyor() {
         null
     );
 }
+async function prepareSurveyorForAssignedJourney(s) {
+    if (s.status !== enums.SurveyorStatus.Active) {
+        try {
+            await emitSurveyorStatusEvent(
+                s,
+                s.status,
+                enums.SurveyorStatus.Active,
+                "SIM_ASSIGN_CONNECT",
+                "Surveyor activated before assigned journey",
+            );
+        } catch (err) {
+            s.status = enums.SurveyorStatus.Active;
+            log(`Failed to publish activation for ${s.name}; continuing assigned journey`, "warn", {
+                error: String(err),
+            });
+        }
+    }
+    if (!app.signalRStreamingEnabled) {
+        app.signalRStreamingEnabled = true;
+        renderSignalRToggle();
+        log("SignalR streaming enabled for assigned journey", "warn");
+    }
+    try {
+        await ensureSignalRConnection(s);
+    } catch (err) {
+        log(`SignalR connection failed for ${s.name}; REST fallback remains active`, "warn", {
+            error: String(err),
+        });
+    }
+}
 async function assignCaseToSurveyor(c, s) {
     if (!s) return false;
+    await prepareSurveyorForAssignedJourney(s);
     const prev = app.surveyors.find((x) => x.id === c.assignedSurveyorId);
     if (prev) {
         prev.assignedCaseIds = prev.assignedCaseIds.filter((x) => x !== c.id);
@@ -568,8 +1051,30 @@ async function assignCaseToSurveyor(c, s) {
     else await emitCaseAssigned(c, s);
     if (prevStatus !== enums.CaseStatus.Assigned)
         await emitCaseStatusChanged(c, prevStatus, enums.CaseStatus.Assigned);
+    app.stopped = false;
+    app.paused = false;
     await startJourneyToCase(s, c);
     return true;
+}
+async function changeCaseStatus(c, next) {
+    const prev = c.status;
+    c.status = next;
+    if (next === enums.CaseStatus.Arrived) c.arrivalTimeUtc = nowIso();
+    if (next === enums.CaseStatus.Closed) c.closedTimeUtc = nowIso();
+    await emitCaseStatusChanged(c, prev, next);
+    renderCases();
+    renderStats();
+    upsertCaseMarker(c);
+}
+async function markCaseArrived(c, s) {
+    c.arrivalTimeUtc = nowIso();
+    const prev = c.status;
+    c.status = enums.CaseStatus.Arrived;
+    await emitSurveyorArrivedAtCase(c, s);
+    await emitCaseStatusChanged(c, prev, enums.CaseStatus.Arrived);
+    renderCases();
+    renderStats();
+    upsertCaseMarker(c);
 }
 async function buildRoute(origin, destination) {
     if (app.googleLoaded && app.directionsService) {
@@ -934,6 +1439,10 @@ function renderStats() {
     document.getElementById("statOpenCases").textContent = app.cases.filter((c) =>
         [1, 2, 3].includes(c.status),
     ).length;
+    const err = document.getElementById("statErrors");
+    if (err) err.textContent = app.errorCount;
+    const seed = document.getElementById("statSeed");
+    if (seed) seed.textContent = app.config?.simulatorSeed ?? "-";
 }
 async function initializeMap() {
     if (!app.config.googleMapsKey) {
@@ -944,38 +1453,50 @@ async function initializeMap() {
         return;
     }
     if (app.googleLoaded) return;
-    await new Promise((resolve, reject) => {
-        window.__initSimulatorMap = () => resolve();
-        const script = document.createElement("script");
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(app.config.googleMapsKey)}&callback=__initSimulatorMap`;
-        script.async = true;
-        script.defer = true;
-        script.onerror = reject;
-        document.head.appendChild(script);
+    if (app.mapLoadingPromise) return app.mapLoadingPromise;
+    app.mapLoadingPromise = (async () => {
+        await new Promise((resolve, reject) => {
+            window.__initSimulatorMap = () => resolve();
+            const script = document.createElement("script");
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(app.config.googleMapsKey)}&callback=__initSimulatorMap`;
+            script.async = true;
+            script.defer = true;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+        app.googleLoaded = true;
+        app.map = new google.maps.Map(document.getElementById("map"), {
+            center: { lat: app.config.centerLat, lng: app.config.centerLng },
+            zoom: 11,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true,
+        });
+        app.directionsService = new google.maps.DirectionsService();
+        new google.maps.Circle({
+            map: app.map,
+            center: { lat: app.config.centerLat, lng: app.config.centerLng },
+            radius: app.config.radiusKm * 1000,
+            strokeColor: "#57a6ff",
+            strokeOpacity: 0.6,
+            strokeWeight: 1.2,
+            fillColor: "#57a6ff",
+            fillOpacity: 0.08,
+        });
+        log("Google Maps initialized", "success");
+    })().finally(() => {
+        app.mapLoadingPromise = null;
     });
-    app.googleLoaded = true;
-    app.map = new google.maps.Map(document.getElementById("map"), {
-        center: { lat: app.config.centerLat, lng: app.config.centerLng },
-        zoom: 11,
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: true,
-    });
-    app.directionsService = new google.maps.DirectionsService();
-    new google.maps.Circle({
-        map: app.map,
-        center: { lat: app.config.centerLat, lng: app.config.centerLng },
-        radius: app.config.radiusKm * 1000,
-        strokeColor: "#57a6ff",
-        strokeOpacity: 0.6,
-        strokeWeight: 1.2,
-        fillColor: "#57a6ff",
-        fillOpacity: 0.08,
-    });
-    log("Google Maps initialized", "success");
+    return app.mapLoadingPromise;
 }
 async function startSimulation() {
     collectConfig();
+    resetRng();
+    if (app.surveyors.length === 0 && app.cases.length === 0) {
+        app.idCounters.surveyor = app.config.surveyorStartNumber || 1;
+        app.idCounters.case = app.config.caseStartNumber || 1;
+        app.idCounters.journey = 1;
+    }
     app.stopped = false;
     app.paused = false;
     app.runId = crypto.randomUUID();
@@ -1009,7 +1530,13 @@ async function dispatchLoop() {
             );
             if (unassigned) {
                 const s = findAssignableSurveyor();
-                if (s) await assignCaseToSurveyor(unassigned, s);
+                if (s) {
+                    try {
+                        await assignCaseToSurveyor(unassigned, s);
+                    } catch (err) {
+                        log("Auto assignment failed", "error", { error: String(err) });
+                    }
+                }
             }
         }
         await sleep(app.config.assignmentDelayMs);
@@ -1028,6 +1555,7 @@ function avgResponseTimeSec() {
 }
 function scheduleDashboardPulse() {
     clearInterval(app.metricsTimer);
+    clearInterval(app.monitorTimer);
     app.metricsTimer = setInterval(() => {
         if (app.stopped || app.paused) return;
         log("Dashboard metrics pulse generated", "info", {
@@ -1061,6 +1589,7 @@ async function stopSimulation() {
     app.stopped = true;
     app.paused = false;
     clearInterval(app.metricsTimer);
+    clearInterval(app.monitorTimer);
     for (const [, t] of app.timers) clearTimeout(t);
     app.timers.clear();
     for (const s of app.surveyors) {
@@ -1079,7 +1608,10 @@ async function resetState() {
     app.cases = [];
     app.eventsSent = 0;
     app.runId = null;
-    app.idCounters = { surveyor: 1, case: 1, journey: 1 };
+    app.idCounters = { surveyor: app.config.surveyorStartNumber || 1, case: app.config.caseStartNumber || 1, journey: 1 };
+    app.errorCount = 0;
+    app.logs = [];
+    resetRng();
     for (const m of app.surveyorMarkers.values()) m.setMap(null);
     app.surveyorMarkers.clear();
     for (const m of app.caseMarkers.values()) m.setMap(null);
@@ -1093,21 +1625,70 @@ async function resetState() {
     renderStats();
     log("Simulator reset", "info");
 }
+function readManualPayloadOverride() {
+    const raw = document.getElementById("manualPayloadJson")?.value?.trim();
+    if (!raw) return {};
+    try { return JSON.parse(raw); }
+    catch (err) { log("Invalid manual payload JSON override", "error", { error: String(err), raw }); return {}; }
+}
+function mergePayloadOverrides(obj) {
+    const extra = readManualPayloadOverride();
+    Object.assign(obj, extra);
+    return obj;
+}
+function resolveSurveyorFromManualText() {
+    const text = document.getElementById("manualSurveyorText")?.value?.trim();
+    const selected = document.getElementById("manualSurveyorSelect")?.value;
+    if (!text) return app.surveyors.find((x) => x.id === selected) || null;
+    return app.surveyors.find((s) => s.id === text || s.name === text || s.id.includes(text) || s.name.toLowerCase().includes(text.toLowerCase())) || null;
+}
+function resolveCaseFromManualText() {
+    const text = document.getElementById("manualCaseText")?.value?.trim();
+    const selected = document.getElementById("manualCaseSelect")?.value;
+    if (!text) return app.cases.find((x) => x.id === selected) || null;
+    return app.cases.find((c) => c.id === text || c.caseNumber === text || c.id.includes(text) || c.caseNumber.includes(text)) || null;
+}
+function startRuntimeMonitor() {
+    clearInterval(app.monitorTimer);
+    app.lastMonitorTick = performance.now();
+    app.monitorTimer = setInterval(() => {
+        const now = performance.now();
+        const lag = Math.max(0, Math.round(now - app.lastMonitorTick - 2000));
+        app.lastMonitorTick = now;
+        const lagEl = document.getElementById("runtimeLag");
+        if (lagEl) lagEl.textContent = `Loop delay: ${lag} ms`;
+        const health = document.getElementById("runtimeHealth");
+        const pendingTimers = app.timers.size;
+        if (lag > 1500 || pendingTimers > Math.max(500, app.config.concurrentJourneyLimit * 3)) {
+            if (health) health.textContent = "Health: Browser under pressure";
+            log("Browser runtime pressure detected. Consider reducing surveyors, lowering route density, or increasing location interval.", "warn", { lagMs: lag, activeTimers: pendingTimers, surveyors: app.surveyors.length });
+        } else if (health) health.textContent = "Health: OK";
+    }, 2000);
+}
+window.addEventListener("error", (event) => log("Unhandled browser error", "error", { message: event.message, source: event.filename, line: event.lineno, column: event.colno }));
+window.addEventListener("unhandledrejection", (event) => log("Unhandled promise rejection", "error", { reason: String(event.reason?.stack || event.reason) }));
+
 function attachEvents() {
     document.getElementById("btnStart").onclick = startSimulation;
     document.getElementById("btnPause").onclick = pauseSimulation;
     document.getElementById("btnResume").onclick = resumeSimulation;
     document.getElementById("btnStop").onclick = stopSimulation;
     document.getElementById("btnReset").onclick = resetState;
+    document.getElementById("btnToggleSignalR").onclick = toggleSignalRStreaming;
     document.getElementById("btnApplyConfig").onclick = () => {
         collectConfig();
         log("Configuration applied", "success", app.config);
+        connectSimulatorControl(true);
         if (app.map) {
             app.map.setCenter({
                 lat: app.config.centerLat,
                 lng: app.config.centerLng,
             });
             app.map.setZoom(11);
+        } else {
+            initializeMap().catch((err) =>
+                log("Failed to initialize map", "error", { error: String(err) }),
+            );
         }
     };
     document.getElementById("btnLoadDefaults").onclick = () => {
@@ -1158,15 +1739,7 @@ function attachEvents() {
             (x) => x.id === document.getElementById("manualCaseSelect").value,
         );
         if (!c) return;
-        const prev = c.status,
-            next = Number(document.getElementById("manualCaseStatus").value);
-        c.status = next;
-        if (next === 3) c.arrivalTimeUtc = nowIso();
-        if (next === 4) c.closedTimeUtc = nowIso();
-        await emitCaseStatusChanged(c, prev, next);
-        renderCases();
-        renderStats();
-        upsertCaseMarker(c);
+        await changeCaseStatus(c, Number(document.getElementById("manualCaseStatus").value));
     };
     document.getElementById("btnAssignCase").onclick = async () => {
         const c = app.cases.find(
@@ -1198,28 +1771,66 @@ function attachEvents() {
                     document.getElementById("manualSurveyorSelect").value),
         );
         if (!s) return;
-        c.arrivalTimeUtc = nowIso();
-        const prev = c.status;
-        c.status = 3;
-        await emitSurveyorArrivedAtCase(c, s);
-        await emitCaseStatusChanged(c, prev, 3);
-        renderCases();
-        renderStats();
-        upsertCaseMarker(c);
+        await markCaseArrived(c, s);
     };
     document.getElementById("btnCloseCase").onclick = async () => {
         const c = app.cases.find(
             (x) => x.id === document.getElementById("manualCaseSelect").value,
         );
         if (!c) return;
-        const prev = c.status;
-        c.status = 4;
-        c.closedTimeUtc = nowIso();
-        await emitCaseStatusChanged(c, prev, 4);
-        renderCases();
-        renderStats();
-        upsertCaseMarker(c);
+        await changeCaseStatus(c, enums.CaseStatus.Closed);
     };
+    const clearLogsBtn = document.getElementById("btnClearLogs");
+    if (clearLogsBtn) clearLogsBtn.onclick = () => { app.logs = []; app.errorCount = 0; document.getElementById("logBox").innerHTML = ""; renderStats(); };
+    const copyLogsBtn = document.getElementById("btnCopyLogs");
+    if (copyLogsBtn) copyLogsBtn.onclick = () => { navigator.clipboard.writeText(JSON.stringify(app.logs, null, 2)); log("Logs copied to clipboard", "success"); };
+    document.getElementById("btnManualFindTargets").onclick = () => {
+        const s = resolveSurveyorFromManualText();
+        const c = resolveCaseFromManualText();
+        log("Manual target lookup completed", s || c ? "success" : "warn", { surveyor: s?.id || null, case: c?.id || null });
+    };
+    document.getElementById("btnManualCreateCaseWithText").onclick = async () => {
+        const idText = getStr("manualCaseText").trim();
+        const c = createCase(1);
+        if (idText) { c.id = idText.startsWith("CASE") ? idText : `CASE-${idText}`; c.caseNumber = idText.startsWith("C-") ? idText : idText; }
+        mergePayloadOverrides(c);
+        renderCases(); renderManualSelectors(); upsertCaseMarker(c);
+        log("Manual case created with free-text identity", "success", { caseId: c.id, caseNumber: c.caseNumber });
+    };
+    document.getElementById("btnManualCreateSurveyorWithText").onclick = async () => {
+        const idText = getStr("manualSurveyorText").trim();
+        const s = createSurveyor(Number(document.getElementById("manualSurveyorStatus").value));
+        if (idText) { s.id = idText.startsWith("SVY") ? idText : `SVY-${idText}`; s.name = `Surveyor ${idText}`; }
+        mergePayloadOverrides(s);
+        renderSurveyors(); renderManualSelectors(); upsertSurveyorMarker(s);
+        log("Manual surveyor created with free-text identity", "success", { surveyorId: s.id, name: s.name });
+    };
+    document.getElementById("btnManualApplyCaseStatusText").onclick = async () => {
+        const c = resolveCaseFromManualText();
+        if (!c) return log("Manual case target was not found", "error", { text: getStr("manualCaseText") });
+        mergePayloadOverrides(c);
+        const prev = c.status, next = Number(document.getElementById("manualCaseStatus").value);
+        c.status = next; if (next === 3) c.arrivalTimeUtc = nowIso(); if (next === 4) c.closedTimeUtc = nowIso();
+        await emitCaseStatusChanged(c, prev, next); renderCases(); renderStats(); upsertCaseMarker(c);
+        log("Manual free-text case status applied", "success", { caseId: c.id, previousStatus: prev, newStatus: next });
+    };
+    document.getElementById("btnManualApplySurveyorStatusText").onclick = async () => {
+        const s = resolveSurveyorFromManualText();
+        if (!s) return log("Manual surveyor target was not found", "error", { text: getStr("manualSurveyorText") });
+        mergePayloadOverrides(s);
+        await emitSurveyorStatusEvent(s, s.status, Number(document.getElementById("manualSurveyorStatus").value), "MANUAL_FREE_TEXT", "Manual free-text simulator action");
+        log("Manual free-text surveyor status applied", "success", { surveyorId: s.id });
+    };
+    document.getElementById("btnManualSendLocationText").onclick = async () => {
+        const s = resolveSurveyorFromManualText();
+        if (!s) return log("Manual surveyor target was not found for location payload", "error", { text: getStr("manualSurveyorText") });
+        mergePayloadOverrides(s);
+        const payload = { surveyorId: s.id, latitude: s.lat, longitude: s.lng, heading: 0, speed: 0, accuracyMeters: app.config.accuracyMeters, locationTimestampUtc: nowIso(), status: s.status, vehicleType: s.vehicleType, assignedCaseCount: s.assignedCaseIds.length, currentCaseId: s.currentCaseId || null, cityId: s.cityId, zoneId: s.zoneId, subzoneId: s.subzoneId, deviceId: `DEV-${s.id}` };
+        Object.assign(payload, readManualPayloadOverride());
+        await sendLocationPayload(s, payload);
+        log("Manual one-shot location payload sent", "success", payload);
+    };
+
 }
 function init() {
     app.config = loadConfig();
@@ -1229,6 +1840,12 @@ function init() {
     renderCases();
     renderStats();
     renderManualSelectors();
+    startRuntimeMonitor();
+    renderSignalRToggle();
     log("Simulator loaded. Apply configuration and start when ready.", "info");
+    initializeMap().catch((err) =>
+        log("Failed to initialize map", "error", { error: String(err) }),
+    );
+    connectSimulatorControl();
 }
 document.addEventListener("DOMContentLoaded", init);

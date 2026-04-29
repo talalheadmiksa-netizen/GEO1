@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Najm GeoLocator Simulator Help</title>
+<style>
+:root{--bg:#07101f;--panel:#101a2d;--panel2:#15233d;--text:#e7eefb;--muted:#9fb0cf;--line:#2a3a5c;--accent:#57a6ff;--success:#22c55e;--warn:#f59e0b;--danger:#ef4444;--shadow:0 12px 28px rgba(0,0,0,.26)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07101f,#0f172a 45%,#07101f);color:var(--text);font:14px/1.55 Inter,Segoe UI,Roboto,Arial,sans-serif}.app{max-width:1500px;margin:0 auto;padding:22px}a{color:var(--accent)}h1{margin:0 0 8px;font-size:30px}h2{margin:24px 0 10px;font-size:21px}.lead{color:var(--muted);max-width:1050px}.card{background:linear-gradient(180deg,var(--panel),#0d1729);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{text-align:left;background:#111c31;color:#bfd1f4}td{background:#0e182b}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#22314f;border:1px solid var(--line);color:#cfe0ff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}table{font-size:12px}}
+</style>
+</head>
+<body><div class="app">
+<h1>Najm GeoLocator Simulator Help</h1>
+<p class="lead">This page explains how to configure and operate the simulator for single-device testing and multi-device load/stress testing. The simulator keeps the existing payload contracts and endpoint paths unchanged; the new features mainly improve UI layout, seeded identity generation, targeted manual actions, and runtime diagnostics.</p>
+<div class="card"><h2>Recommended Multi-Device Pattern</h2><ol><li>Give every tester a unique <span class="pill">Simulator Seed Number</span>, for example 101, 102, 103.</li><li>Give every tester a unique <span class="pill">ID Prefix Scope</span>, for example T01, T02, T03.</li><li>Use non-overlapping start numbers, for example surveyors 100001, 200001, 300001 and cases 500001, 600001, 700001.</li><li>Keep API base URL, SignalR hub URL, send method, and endpoint paths the same unless you intentionally switch environment.</li><li>Start with a small run, check logs, then increase surveyors, cases, and location frequency gradually.</li></ol></div>
+<h2>Environment & Connectivity</h2><table><thead><tr><th>Parameter</th><th>Meaning</th><th>Example</th><th>Notes</th></tr></thead><tbody>
+<tr><td class="mono">Streaming API Base URL</td><td>Base URL of the simulator backend streaming API used for REST event submission.</td><td class="mono">https://localhost:53482</td><td>Used with existing paths like <span class="mono">/api/streaming/case-events</span>.</td></tr>
+<tr><td class="mono">SignalR Ingestion Hub URL</td><td>SignalR hub URL used by simulated surveyors to push location envelopes.</td><td class="mono">https://localhost:53482/hubs/surveyor-location</td><td>Must match your streaming service hub.</td></tr>
+<tr><td class="mono">Google Maps API Key</td><td>Key used to load Google Maps and Directions API.</td><td class="mono">AIza...</td><td>If empty or invalid, the simulator uses line interpolation for movement.</td></tr>
+<tr><td class="mono">SignalR Client Send Method</td><td>Hub method invoked by the browser client.</td><td class="mono">PublishSurveyorLocation</td><td>Kept configurable to match your current server method.</td></tr>
+<tr><td class="mono">SignalR Location Fallback Endpoint</td><td>REST fallback path when SignalR fails or forced REST fallback is enabled.</td><td class="mono">/api/streaming/location-fallback</td><td>Payload envelope remains the same.</td></tr>
+<tr><td class="mono">Geography Preset</td><td>Quickly sets center point and radius for Jordan, Saudi Arabia, or custom values.</td><td>Jordan / Saudi Arabia / Custom</td><td>Custom keeps your entered latitude/longitude.</td></tr>
+</tbody></table>
+<h2>Multi-Device Seed & Identity</h2><table><thead><tr><th>Parameter</th><th>Meaning</th><th>Example</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td class="mono">Simulator Seed Number</td><td>Starting seed for deterministic random generation.</td><td class="mono">101</td><td>Different seeds produce different generated locations and vehicle/case mixes.</td></tr>
+<tr><td class="mono">Device / Team Member Name</td><td>Friendly name added to the event envelope source metadata.</td><td class="mono">Laptop-A</td><td>Helps trace which device generated traffic.</td></tr>
+<tr><td class="mono">ID Prefix Scope</td><td>Scope inserted into generated IDs.</td><td class="mono">T01</td><td>Generated IDs look like <span class="mono">SVY-T01-20260429-000001</span>.</td></tr>
+<tr><td class="mono">Surveyor Start Number</td><td>First numeric counter used for generated surveyors.</td><td class="mono">100001</td><td>Use a different range per device to avoid conflicts.</td></tr>
+<tr><td class="mono">Case Start Number</td><td>First numeric counter used for generated cases.</td><td class="mono">500001</td><td>Use a different range per device to avoid conflicts.</td></tr>
+<tr><td class="mono">Use Seeded Random Locations</td><td>Controls whether randomization is deterministic based on the seed.</td><td>Yes</td><td>Use Yes for repeatable tests; No for fully random browser behavior.</td></tr>
+</tbody></table>
+<h2>Simulation Geography</h2><table><thead><tr><th>Parameter</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td class="mono">Center Latitude / Longitude</td><td>Center point used to generate surveyors and cases.</td><td class="mono">31.953808, 35.831322</td></tr>
+<tr><td class="mono">Radius KM</td><td>Maximum distance around the center for random generated points.</td><td class="mono">3</td></tr>
+<tr><td class="mono">City ID / Zone ID / Subzone ID</td><td>Business geography identifiers included in payloads.</td><td class="mono">3 / 7 / 10</td></tr>
+</tbody></table>
+<h2>Surveyor Parameters</h2><table><thead><tr><th>Parameter</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td class="mono">Total Surveyors</td><td>Total number of surveyors to generate.</td><td class="mono">50</td></tr>
+<tr><td class="mono">Active / Offline / On Break Surveyors</td><td>Initial status distribution.</td><td class="mono">40 active, 5 offline, 5 break</td></tr>
+<tr><td class="mono">Motorcycle %</td><td>Percentage of generated surveyors using motorcycle vehicle type.</td><td class="mono">20</td></tr>
+<tr><td class="mono">Max Cases per Surveyor</td><td>Maximum workload assigned to one active surveyor.</td><td class="mono">3</td></tr>
+<tr><td class="mono">Location Update Interval</td><td>How often each moving surveyor sends location updates.</td><td class="mono">10 seconds</td></tr>
+<tr><td class="mono">Movement Speed Multiplier</td><td>Controls how quickly generated journeys progress.</td><td class="mono">1.5</td></tr>
+<tr><td class="mono">Location Accuracy Meters</td><td>Accuracy value included in the location payload.</td><td class="mono">10</td></tr>
+</tbody></table>
+<h2>Case Parameters</h2><table><thead><tr><th>Parameter</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td class="mono">Total Cases</td><td>Total number of cases generated at start.</td><td class="mono">100</td></tr>
+<tr><td class="mono">Initially Unassigned Cases</td><td>Reserved for unassigned case behavior planning; keep lower than total cases.</td><td class="mono">20</td></tr>
+<tr><td class="mono">Case Creation Delay</td><td>Delay between generated cases to avoid a browser spike.</td><td class="mono">300 ms</td></tr>
+<tr><td class="mono">Auto Assignment Delay</td><td>Delay between assignment loop iterations.</td><td class="mono">1200 ms</td></tr>
+<tr><td class="mono">Close Delay After Arrival</td><td>Time between arrival and auto close.</td><td class="mono">10000 ms</td></tr>
+<tr><td class="mono">Case Type Mix</td><td>Normal-only or mixed Normal/RMS case generation.</td><td class="mono">Mixed</td></tr>
+</tbody></table>
+<h2>Load / Performance Parameters</h2><table><thead><tr><th>Parameter</th><th>Meaning</th><th>Example</th><th>Advice</th></tr></thead><tbody>
+<tr><td class="mono">Concurrent Journey Limit</td><td>Target limit used by runtime monitoring to detect browser pressure.</td><td class="mono">200</td><td>Increase gradually during stress testing.</td></tr>
+<tr><td class="mono">Random Jitter %</td><td>Adds variation to location interval so all surveyors do not send at the same millisecond.</td><td class="mono">12</td><td>Recommended for more realistic traffic.</td></tr>
+<tr><td class="mono">SignalR Reconnect Attempts</td><td>Number of connection retries before fallback/error.</td><td class="mono">3</td><td>Increase only when network is unstable.</td></tr>
+<tr><td class="mono">Force REST Fallback %</td><td>Percentage of location messages intentionally sent through REST fallback.</td><td class="mono">25</td><td>Useful to test fallback path capacity.</td></tr>
+<tr><td class="mono">Emit Verbose Logs</td><td>Controls detailed logging behavior.</td><td>Yes</td><td>Turn off for very heavy browser load.</td></tr>
+<tr><td class="mono">Auto Loop Idle Surveyors</td><td>Allows active surveyors without cases to keep moving.</td><td>Yes</td><td>Useful for location streaming load even before assignment.</td></tr>
+</tbody></table>
+<h2>Manual Actions</h2><div class="grid"><div class="card"><h3>Dropdown Mode</h3><p>Select an existing surveyor and case from the dropdown lists, then use action buttons such as Assign Case, Trigger Arrival, Close Case, or status changes.</p></div><div class="card"><h3>Free-Text Mode</h3><p>Enter a specific surveyor ID/name or case ID/number. This is useful when you know an ID generated by another device or need to create/update an exact business key. Optional JSON override can add fields such as <span class="mono">{"reasonCode":"LOAD_TEST"}</span>.</p></div></div>
+<h2>Runtime Logs and Diagnostics</h2><div class="card"><p>The log panel is beside the map to help you watch real-time behavior. Errors are shown with red styling. Browser runtime pressure warnings appear when the UI event loop is delayed or when too many timers are active. When this happens, reduce generated surveyors/cases, increase location interval, or distribute the load across more devices.</p></div>
+<p><a href="NajmGeoLocatorSimulator.html">Back to Simulator</a></p>
+</div></body></html>

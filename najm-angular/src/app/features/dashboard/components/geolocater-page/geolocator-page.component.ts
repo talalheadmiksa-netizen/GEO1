@@ -1,32 +1,18 @@
-import { CommonModule, AsyncPipe } from '@angular/common';
-import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
-import { Subscription, firstValueFrom } from 'rxjs';
-import {
-  StateFacade,
-  LanguageService,
-  ConnectionStateService,
-  ApiService,
-  SignalRService,
-  Lang,
-} from '../../../../core';
-import { GeoService } from '../../../../data-access/services/geo.service';
-import { SidebarComponent, AppPageHeaderComponent } from '../../../../layout';
-import {
-  TranslatePipe,
-  FiltersModel,
-  GeoFilterLookup,
-  CaseTypeEnum,
-  City,
-  Zone,
-  Subzone,
-} from '../../../../shared';
-import { ModelService } from '../../../../ui-system';
-import { CasesTabComponent, CaseManagementPageComponent } from '../../../cases';
-import { SurveyorsTabComponent, SurveyorManagementPageComponent } from '../../../surveyors';
-import { ConnectionStatusHelper } from '../../helpers/connection-status.helper';
-import { DashboardCardsComponent } from '../dashboard-cards/dashboard-cards.component';
-import { FilterPanelComponent } from '../filters/filter-panel.component';
-import { MapViewComponent } from '../map-view/map-view.component';
+import { CommonModule, AsyncPipe } from "@angular/common";
+import { Component, OnInit, OnDestroy, ViewChild, inject } from "@angular/core";
+import { Subscription, firstValueFrom } from "rxjs";
+import { StateFacade, LanguageService, ConnectionStateService, ApiService, SignalRService, Lang } from "../../../../core";
+import { GeoService } from "../../../../data-access/services/geo.service";
+import { SidebarComponent, AppPageHeaderComponent } from "../../../../layout";
+import { TranslatePipe, FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone } from "../../../../shared";
+import { ModelService } from "../../../../ui-system";
+import { CasesTabComponent, CaseManagementPageComponent } from "../../../cases";
+import { SurveyorsTabComponent, SurveyorManagementPageComponent } from "../../../surveyors";
+import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
+import { DashboardCardsComponent } from "../dashboard-cards/dashboard-cards.component";
+import { FilterPanelComponent } from "../filters/filter-panel.component";
+import { MapViewComponent } from "../map-view/map-view.component";
+
 
 @Component({
   selector: 'app-geolocator-page',
@@ -47,11 +33,10 @@ import { MapViewComponent } from '../map-view/map-view.component';
 })
 export class GeoLocatorPageComponent implements OnInit, OnDestroy {
   @ViewChild('map') mapComponent!: MapViewComponent;
-
-  readonly state = inject(StateFacade);
   readonly ls = inject(LanguageService);
+  readonly state = inject(StateFacade);
+
   public connection: ConnectionStateService = inject(ConnectionStateService);
-  private readonly api = inject(ApiService);
   private geoService: GeoService = inject(GeoService);
   private modal: ModelService = inject(ModelService);
   private signalR: SignalRService = inject(SignalRService);

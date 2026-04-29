@@ -60,13 +60,13 @@
       </svg>
 
       <span class="text-[11px] font-semibold text-slate-600">
-        {{ ls.isRtl ? selectedSurveyor.cityNameAr : selectedSurveyor.cityNameEn }}
+        {{ cityName }}
       </span>
 
       @if (selectedSurveyor.zoneNameEn || selectedSurveyor.zoneNameAr) {
         <span class="text-[10px] text-slate-300">›</span>
         <span class="text-[11px] text-slate-500">
-          {{ ls.isRtl ? selectedSurveyor.zoneNameAr : selectedSurveyor.zoneNameEn }}
+          {{ zoneName }}
         </span>
       }
     </div>
@@ -148,7 +148,7 @@
                 <span class="text-[15px] font-black text-slate-700">
                   {{ item.etaMinutes | number: '1.0-0' }}
                 </span>
-                <span class="mt-1 text-[8px] font-bold uppercase text-slate-400">
+                <span class="mt-1 text-[8px] font-bold text-slate-400">
                   {{ 'details.min' | translate }}
                 </span>
               </div>
@@ -191,7 +191,7 @@
                 <span class="text-[15px] font-black text-purple-700">
                   {{ item.etaArrivalTime | number: '1.0-0' }}
                 </span>
-                <span class="mt-1 text-[8px] font-bold uppercase text-purple-400">
+                <span class="mt-1 text-[7px] font-bold  text-purple-400">
                   {{ 'map.arrivedLabel' | translate }}
                 </span>
               </div>

@@ -1,8 +1,8 @@
 import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Surveyor, CaseStatusEnum, UIHelper, TranslatePipe } from '../../../../../shared';
-import { LanguageService } from '../../../../../core';
 import { SurveyorTableRow } from '../map-view.component';
+import { LanguageService } from '../../../../../core';
 
 @Component({
   selector: 'app-surveyor-map-popup',
@@ -17,6 +17,14 @@ export class SurveyorMapPopupComponent {
   readonly ls = inject(LanguageService);
   readonly CaseStatusEnum = CaseStatusEnum;
   readonly UIHelper = UIHelper;
+
+  get cityName(): string {
+    return (this.ls.isRtl ? this.selectedSurveyor.cityNameAr : this.selectedSurveyor.cityNameEn) ?? '';
+  }
+
+  get zoneName(): string {
+    return (this.ls.isRtl ? this.selectedSurveyor.zoneNameAr : this.selectedSurveyor.zoneNameEn) ?? '';
+  }
 
   headerColor(): string {
     const colors: Record<number, string> = { 1: '#16a34a', 2: '#dc2626', 3: '#d97706' };

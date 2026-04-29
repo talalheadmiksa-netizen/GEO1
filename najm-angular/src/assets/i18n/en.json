@@ -86,7 +86,7 @@
     "coordinates": "Coordinates",
     "subzone": "Sub-zone",
     "eta": "ETA",
-    "min": "min",
+    "min": "Minutes",
     "assignedCases": "Assigned Cases",
     "loadingCases": "Loading cases...",
     "noActiveCases": "No active cases",
@@ -218,7 +218,7 @@
     "assignTitle": "Assign",
     "reassignTitle": "Re-assign",
     "activeCase": "En-Route",
-    "arrivedLabel": "ARV"
+    "arrivedLabel": "Arrived In Min"
   },
   "login": {
     "title": "Welcome Back",

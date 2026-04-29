@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Najm GeoLocator Simulator</title>
+  <style>
+    :root{
+      --bg:#0b1220;--panel:#121b2e;--panel2:#16233d;--text:#e6eefb;--muted:#9fb0cf;--line:#283756;
+      --accent:#57a6ff;--success:#22c55e;--warn:#f59e0b;--danger:#ef4444;--info:#06b6d4;
+      --chip:#22314f;--shadow:0 12px 28px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#08101d,#0f172a 35%,#0b1220);color:var(--text);font:14px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--accent)}
+    button,input,select,textarea{font:inherit}
+    .app{max-width:1800px;margin:0 auto;padding:20px}
+    .hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+    .hero .title h1{margin:0 0 6px;font-size:28px}
+    .hero .title p{margin:0;color:var(--muted);max-width:900px}
+    .hero .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;transition:.18s ease;box-shadow:var(--shadow)}
+    .btn:hover{transform:translateY(-1px);border-color:#4a6291}
+    .btn.primary{background:linear-gradient(180deg,#3792ff,#2563eb);border-color:#1d4ed8}
+    .btn.success{background:linear-gradient(180deg,#1faf59,#15803d);border-color:#166534}
+    .btn.warn{background:linear-gradient(180deg,#d89a21,#b45309);border-color:#92400e}
+    .btn.danger{background:linear-gradient(180deg,#f15e5e,#b91c1c);border-color:#991b1b}
+    .btn.flat{background:transparent;box-shadow:none}
+    .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px}
+    .card{background:linear-gradient(180deg,var(--panel),#0e182b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .stat .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+    .stat .value{font-size:28px;font-weight:700;margin-top:6px}
+    .stat .hint{color:var(--muted);margin-top:6px}
+    .grid{display:grid;grid-template-columns:420px 1fr;gap:18px}
+    .left{display:flex;flex-direction:column;gap:18px}
+    .right{display:grid;grid-template-rows:460px auto auto;gap:18px}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .panel-title h2{margin:0;font-size:18px}
+    .panel-title .sub{color:var(--muted)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-grid.three{grid-template-columns:1fr 1fr 1fr}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{color:var(--muted);font-size:12px}
+    .field input,.field select,.field textarea{width:100%;background:#0d1728;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;outline:none}
+    .field textarea{min-height:80px;resize:vertical}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+    .chip .dot{width:8px;height:8px;border-radius:50%}
+    .dot.online{background:var(--success)} .dot.offline{background:var(--danger)} .dot.break{background:var(--warn)}
+    #map{width:100%;height:100%;border-radius:14px;overflow:hidden;background:#09111e}
+    .table-wrap{overflow:auto;border-radius:14px;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;min-width:1050px}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{text-align:left;color:#bfd1f4;background:#111c31;position:sticky;top:0;z-index:1}
+    td{background:#0e182b}
+    tr:hover td{background:#11203a}
+    .badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600}
+    .badge.active{background:rgba(34,197,94,.16);color:#a7f3d0}
+    .badge.offline{background:rgba(239,68,68,.16);color:#fecaca}
+    .badge.break{background:rgba(245,158,11,.16);color:#fde68a}
+    .badge.case-registered{background:rgba(59,130,246,.16);color:#bfdbfe}
+    .badge.case-assigned{background:rgba(245,158,11,.16);color:#fde68a}
+    .badge.case-arrived{background:rgba(34,197,94,.16);color:#a7f3d0}
+    .badge.case-closed{background:rgba(168,85,247,.16);color:#e9d5ff}
+    .badge.case-rejected{background:rgba(239,68,68,.16);color:#fecaca}
+    .badge.case-duplicate{background:rgba(148,163,184,.2);color:#cbd5e1}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .small-btn{padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:#16233d;color:var(--text);cursor:pointer}
+    .small-btn:hover{border-color:#5472a6}
+    .log-box{height:270px;overflow:auto;background:#09111e;border:1px solid var(--line);border-radius:14px;padding:10px}
+    .log-line{padding:6px 8px;border-bottom:1px dashed rgba(255,255,255,.06)}
+    .log-line:last-child{border-bottom:0}
+    .log-meta{color:var(--muted);font-size:12px}
+    .log-level-info{color:#93c5fd}.log-level-warn{color:#fde68a}.log-level-error{color:#fecaca}.log-level-success{color:#bbf7d0}
+    details summary{cursor:pointer;color:var(--muted)}
+    .section-stack{display:flex;flex-direction:column;gap:12px}
+    .footer-note{color:var(--muted);margin-top:10px;font-size:12px}
+    @media (max-width:1400px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.right{grid-template-rows:420px auto auto}}
+    @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.form-grid,.form-grid.three{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hero">
+      <div class="title">
+        <h1>Najm GeoLocator Simulator</h1>
+        <p>Deep real-time simulator for surveyor mobility, case lifecycle, Google Maps routing, SignalR location streaming, REST event submission, Event Hub ingestion validation, and Angular map/dashboard real-time reflection.</p>
+      </div>
+      <div class="actions">
+          <button class="btn primary" id="btnStart">Start Simulation</button>
+          <button class="btn connected" id="btnToggleSignalR">Disconnect SignalR</button>
+          <button class="btn warn" id="btnPause">Pause</button>
+          <button class="btn success" id="btnResume">Resume</button>
+          <button class="btn danger" id="btnStop">Stop</button>
+          <button class="btn" id="btnReset">Reset State</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><div class="label">Surveyors</div><div class="value" id="statSurveyors">0</div><div class="hint">Total generated</div></div>
+      <div class="card stat"><div class="label">Cases</div><div class="value" id="statCases">0</div><div class="hint">Total generated</div></div>
+      <div class="card stat"><div class="label">Active Journeys</div><div class="value" id="statJourneys">0</div><div class="hint">Concurrent mobility loops</div></div>
+      <div class="card stat"><div class="label">SignalR Connected</div><div class="value" id="statSignalR">0</div><div class="hint">Surveyors streaming live</div></div>
+      <div class="card stat"><div class="label">Events Sent</div><div class="value" id="statEvents">0</div><div class="hint">SignalR + REST</div></div>
+      <div class="card stat"><div class="label">Open Cases</div><div class="value" id="statOpenCases">0</div><div class="hint">Registered / Assigned / Arrived</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="left">
+        <section class="card">
+          <div class="panel-title">
+            <h2>Runtime Configuration</h2>
+            <span class="sub">Saved automatically in browser local storage</span>
+          </div>
+          <div class="section-stack">
+            <details open>
+              <summary>Environment & Connectivity</summary>
+              <div class="form-grid" style="margin-top:12px">
+                <div class="field"><label>Streaming API Base URL</label><input id="cfgApiBaseUrl" placeholder="https://localhost:53482" /></div>
+                <div class="field"><label>SignalR Ingestion Hub URL</label><input id="cfgSignalRUrl" placeholder="https://localhost:53482/hubs/surveyor-location" /></div>
+                <div class="field"><label>Google Maps API Key</label><input id="cfgGoogleMapsKey" placeholder="AIza..." /></div>
+                <div class="field"><label>SignalR Client Send Method</label><input id="cfgSignalRSendMethod" placeholder="PublishSurveyorLocation" /></div>
+                <div class="field"><label>SignalR Location Fallback Endpoint</label><input id="cfgLocationFallbackPath" value="/api/streaming/location-fallback" /></div>
+                <div class="field"><label>Geography Preset</label><select id="cfgGeoPreset"><option value="JO">Jordan (simulation default)</option><option value="SA">Saudi Arabia</option><option value="CUSTOM">Custom</option></select></div>
+              </div>
+            </details>
+
+            <details open>
+              <summary>Simulation Geography</summary>
+              <div class="form-grid three" style="margin-top:12px">
+                <div class="field"><label>Center Latitude</label><input id="cfgCenterLat" type="number" step="0.000001" /></div>
+                <div class="field"><label>Center Longitude</label><input id="cfgCenterLng" type="number" step="0.000001" /></div>
+                <div class="field"><label>Radius KM</label><input id="cfgRadiusKm" type="number" step="0.1" /></div>
+                <div class="field"><label>City ID</label><input id="cfgCityId" type="number" /></div>
+                <div class="field"><label>Zone ID</label><input id="cfgZoneId" type="number" /></div>
+                <div class="field"><label>Subzone ID</label><input id="cfgSubzoneId" type="number" /></div>
+              </div>
+            </details>
+
+            <details open>
+              <summary>Surveyors</summary>
+              <div class="form-grid three" style="margin-top:12px">
+                <div class="field"><label>Total Surveyors</label><input id="cfgSurveyorCount" type="number" min="1" /></div>
+                <div class="field"><label>Active Surveyors</label><input id="cfgSurveyorActive" type="number" min="0" /></div>
+                <div class="field"><label>Offline Surveyors</label><input id="cfgSurveyorOffline" type="number" min="0" /></div>
+                <div class="field"><label>On Break Surveyors</label><input id="cfgSurveyorBreak" type="number" min="0" /></div>
+                <div class="field"><label>Motorcycle %</label><input id="cfgMotorcyclePct" type="number" min="0" max="100" /></div>
+                <div class="field"><label>Max Cases per Surveyor</label><input id="cfgMaxCasesPerSurveyor" type="number" min="1" /></div>
+                <div class="field"><label>Location Update Interval (sec)</label><input id="cfgLocationIntervalSec" type="number" min="1" /></div>
+                <div class="field"><label>Movement Speed Multiplier</label><input id="cfgMovementSpeedMultiplier" type="number" step="0.1" min="0.1" /></div>
+                <div class="field"><label>Location Accuracy Meters</label><input id="cfgAccuracyMeters" type="number" min="1" /></div>
+              </div>
+            </details>
+
+            <details open>
+              <summary>Cases</summary>
+              <div class="form-grid three" style="margin-top:12px">
+                <div class="field"><label>Total Cases</label><input id="cfgCaseCount" type="number" min="0" /></div>
+                <div class="field"><label>Initially Unassigned Cases</label><input id="cfgCaseUnassigned" type="number" min="0" /></div>
+                <div class="field"><label>Case Creation Delay (ms)</label><input id="cfgCaseCreationDelayMs" type="number" min="0" /></div>
+                <div class="field"><label>Auto Assignment Delay (ms)</label><input id="cfgAssignmentDelayMs" type="number" min="0" /></div>
+                <div class="field"><label>Case Close Delay After Arrival (ms)</label><input id="cfgCloseDelayMs" type="number" min="0" /></div>
+                <div class="field"><label>Case Type Mix</label><select id="cfgCaseTypeMix"><option value="normalOnly">Normal Only</option><option value="mixed">Mixed Normal + RMS</option></select></div>
+              </div>
+            </details>
+
+            <details open>
+              <summary>Load / Performance Factors</summary>
+              <div class="form-grid three" style="margin-top:12px">
+                <div class="field"><label>Concurrent Journey Limit</label><input id="cfgConcurrentJourneyLimit" type="number" min="1" /></div>
+                <div class="field"><label>Random Jitter %</label><input id="cfgRandomJitterPct" type="number" min="0" max="100" /></div>
+                <div class="field"><label>SignalR Reconnect Attempts</label><input id="cfgReconnectAttempts" type="number" min="0" /></div>
+                <div class="field"><label>Force REST Fallback %</label><input id="cfgForceRestFallbackPct" type="number" min="0" max="100" /></div>
+                <div class="field"><label>Emit Verbose Logs</label><select id="cfgVerboseLogging"><option value="true">Yes</option><option value="false">No</option></select></div>
+                <div class="field"><label>Auto Loop Idle Surveyors</label><select id="cfgAutoLoopIdle"><option value="true">Yes</option><option value="false">No</option></select></div>
+              </div>
+            </details>
+
+            <div class="toolbar">
+              <button class="btn" id="btnApplyConfig">Apply Configuration</button>
+              <button class="btn flat" id="btnLoadDefaults">Load Defaults</button>
+              <button class="btn flat" id="btnExportConfig">Export Config</button>
+              <button class="btn flat" id="btnImportConfig">Import Config</button>
+            </div>
+            <div class="footer-note">Tip: keep API base URL, SignalR URL, and Google Maps key here so you can switch environments without editing code.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="panel-title"><h2>Manual Actions</h2><span class="sub">Targeted test scenarios</span></div>
+          <div class="form-grid">
+            <div class="field"><label>Selected Surveyor</label><select id="manualSurveyorSelect"></select></div>
+            <div class="field"><label>Selected Case</label><select id="manualCaseSelect"></select></div>
+            <div class="field"><label>Surveyor Status</label>
+              <select id="manualSurveyorStatus"><option value="1">Active</option><option value="2">Offline</option><option value="3">OnBreak</option></select>
+            </div>
+            <div class="field"><label>Case Status</label>
+              <select id="manualCaseStatus"><option value="1">Registered</option><option value="2">Assigned</option><option value="3">Arrived</option><option value="4">Closed</option><option value="5">Rejected</option><option value="6">Duplicate</option></select>
+            </div>
+          </div>
+          <div class="toolbar" style="margin-top:12px">
+            <button class="btn" id="btnCreateSurveyor">Create Surveyor</button>
+            <button class="btn" id="btnCreateCase">Create Case</button>
+            <button class="btn" id="btnChangeSurveyorStatus">Change Surveyor Status</button>
+            <button class="btn" id="btnChangeCaseStatus">Change Case Status</button>
+            <button class="btn" id="btnAssignCase">Assign Case</button>
+            <button class="btn" id="btnReassignCase">Reassign Case</button>
+            <button class="btn" id="btnArriveCase">Trigger Arrival</button>
+            <button class="btn" id="btnCloseCase">Close Case</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="right">
+        <section class="card">
+          <div class="panel-title"><h2>Simulation Map</h2><div class="toolbar"><span class="chip"><span class="dot online"></span> Active</span><span class="chip"><span class="dot break"></span> On Break</span><span class="chip"><span class="dot offline"></span> Offline</span></div></div>
+          <div id="map"></div>
+        </section>
+
+        <section class="card">
+          <div class="panel-title"><h2>Surveyors</h2><span class="sub">Connection, status, workload, mobility</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Surveyor</th><th>Status</th><th>SignalR</th><th>Vehicle</th><th>Cases</th><th>Current Case</th><th>Location</th><th>Journey</th><th>Actions</th></tr></thead>
+              <tbody id="surveyorTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="panel-title"><h2>Cases & Logs</h2><span class="sub">Case lifecycle + simulator telemetry</span></div>
+          <div class="table-wrap" style="margin-bottom:14px">
+            <table>
+              <thead><tr><th>Case</th><th>Status</th><th>Type</th><th>Assigned Surveyor</th><th>Location</th><th>Timeline</th></tr></thead>
+              <tbody id="caseTableBody"></tbody>
+            </table>
+          </div>
+          <div class="log-box" id="logBox"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+  <script src="NajmGeoLocatorSimulator.js"></script>
+</body>
+</html>

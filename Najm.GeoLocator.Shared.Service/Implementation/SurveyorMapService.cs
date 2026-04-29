@@ -132,7 +132,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         public async Task<List<ReassignmentCandidateDto>> GetAvailableSurveyorsForReassignmentAsync(string caseId)
         {
             var caseEntity = await dbContext.Cases.FindAsync(caseId);
-            return await dbContext.Surveyors
+            return await dbContext.Surveyors.Include(aa => aa.Cases)
                 .AsNoTracking()
                 .Where(s => s.Status == SurveyorStatus.Active && s.CityId == caseEntity.CityId)
                 .Select(s => new ReassignmentCandidateDto

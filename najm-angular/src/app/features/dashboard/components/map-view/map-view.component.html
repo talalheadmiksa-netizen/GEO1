@@ -10,213 +10,41 @@
       <div class="title">{{ 'map.title' | translate }}</div>
       <div class="muted">{{ 'map.subtitle' | translate }}</div>
     </div>
-  <div *ngIf="connection.status$ | async as status"
-     class="badge"
-     [ngClass]="statusClassMap[status]">
-
-  {{ statusLabelMap[status] }}
-
-</div>
+    <div *ngIf="connection.status$ | async as status"
+         class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+         [ngClass]="ConnectionStatusHelper.getBadgeClass(status)">
+      <span class="w-1.5 h-1.5 rounded-full inline-block" [ngClass]="ConnectionStatusHelper.getDotClass(status)"></span>
+      {{ ConnectionStatusHelper.getMapLabelKey(status) | translate }}
+    </div>
   </div>
 
   <div class="map-wrapper" #mapWrapper>
     <div #mapHost class="map-host"></div>
 
-    <!-- Legend toggle — sits on top of the map tiles -->
     <div class="legend-anchor">
       <app-legend-tab />
     </div>
 
-    <!-- popup-host is moved into mapHost on fullscreen so it stays on top -->
     <div #popupHost class="popup-host">
-      <!-- ── Floating popup ────────────────────────────────────────── -->
       <div *ngIf="popupVisible" class="map-popup" [style.left.px]="popupX" [style.top.px]="popupY">
-        <!-- Case popup -->
+
         <ng-container *ngIf="popupType === 'case' && selectedCase">
-          <div class="popup-card">
-            <div class="popup-header" [ngStyle]="{ background: caseColor(selectedCase.caseType,selectedCase.status) }">
-              <span class="popup-badge">{{ 'map.caseLabel' | translate }}</span>
-              <span class="popup-title">{{ selectedCase.caseNumber }}</span>
-            </div>
-            <div class="popup-body">
-              <div *ngFor="let f of caseFields" class="popup-row">
-                <span class="popup-label">{{ f.label }}</span>
-                <span class="popup-value">{{ f.value }}</span>
-              </div>
-              @if (selectedCase.status === caseStatusEnum.Registered) {
-              <button *ngIf="isAdmin()" class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.Assign)">
-                {{ 'map.assign' | translate }}
-              </button>
-              }
-              @if (selectedCase.status === caseStatusEnum.Assigned) {
-              <button *ngIf="isAdmin()" class="popup-btn" (click)="assignToCase(selectedCase, AssignStatus.ReAssign)">
-                {{ 'map.reassign' | translate }}
-              </button>
-              }
-            </div>
-          </div>
+          <app-case-map-popup
+            [selectedCase]="selectedCase"
+            [caseFields]="caseFields"
+            [isAdmin]="isAdmin()"
+            (assign)="onPopupAssign($event)">
+          </app-case-map-popup>
         </ng-container>
 
-        <!-- Surveyor popup -->
         <ng-container *ngIf="popupType === 'surveyor' && selectedSurveyor">
-          <div class="w-[352px] max-w-[352px] overflow-hidden rounded-2xl border border-slate-200 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08)]">
-
-            <!-- ── Header ── -->
-            <div class="relative px-4 py-3 text-white" [ngStyle]="{ background: surveyorColor(selectedSurveyor.status) }">
-              <div class="flex items-start justify-between gap-3">
-                <!-- Name + vehicle / status -->
-                <div class="min-w-0 flex-1">
-                  <p class="text-[15px] font-black leading-tight tracking-tight">{{ selectedSurveyor.name }}</p>
-                  <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/90">
-                    <span class="inline-flex items-center gap-1 font-semibold">
-                      <span *ngIf="selectedSurveyor.vehicleType === 2">🏍</span>
-                      <span *ngIf="selectedSurveyor.vehicleType === 1">🚓</span>
-                      {{ (selectedSurveyor.vehicleType === 1 ? 'surveyors.vehicleCar' : 'surveyors.vehicleMotorcycle') | translate }}
-                    </span>
-                    <span class="h-1 w-1 rounded-full bg-white/50"></span>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 font-bold">
-                      <span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>
-                      {{ getSurveyorStatus(selectedSurveyor.status) }}
-                    </span>
-                  </div>
-                </div>
-                <!-- Case count badge -->
-                <div class="shrink-0 flex flex-col items-center justify-center h-11 w-11 rounded-xl border border-white/25 bg-white/20">
-                  <span class="text-[17px] font-black leading-none">{{ selectedSurveyor.assignedCaseCount }}</span>
-                  <span class="text-[8px] font-bold uppercase leading-none text-white/70 mt-0.5">{{ 'surveyors.casesCount' | translate }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- ── Location strip ── -->
-            <div *ngIf="selectedSurveyor.cityNameEn || selectedSurveyor.cityNameAr"
-                 class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2">
-              <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M8 1a5 5 0 0 1 5 5c0 3.5-5 9-5 9S3 9.5 3 6a5 5 0 0 1 5-5zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
-              </svg>
-              <span class="text-[11px] font-semibold text-slate-600">
-                {{ ls.isRtl ? selectedSurveyor.cityNameAr : selectedSurveyor.cityNameEn }}
-              </span>
-              <ng-container *ngIf="selectedSurveyor.zoneNameEn || selectedSurveyor.zoneNameAr">
-                <span class="text-slate-300 text-[10px]">›</span>
-                <span class="text-[11px] text-slate-500">
-                  {{ ls.isRtl ? selectedSurveyor.zoneNameAr : selectedSurveyor.zoneNameEn }}
-                </span>
-              </ng-container>
-            </div>
-
-            <!-- ── Case list ── -->
-            <div *ngIf="surveyorTableData && surveyorTableData.length > 0; else emptyState"
-                 class="max-h-[280px] overflow-y-auto divide-y divide-slate-100">
-
-              <div *ngFor="let item of surveyorTableData; trackBy: trackByCaseNumber"
-                   class="group relative flex items-center gap-3 px-4 py-3 transition-colors duration-150"
-                   [ngClass]="item.isActive ? 'bg-emerald-50/50' : 'bg-white hover:bg-slate-50/70'">
-
-                <!-- Left status accent bar -->
-                <div class="absolute left-0 top-0 h-full w-[3px] rounded-r-sm"
-                     [ngClass]="{
-                       'bg-emerald-400': item.isActive,
-                       'bg-amber-400':   !item.isActive && item.status === 1,
-                       'bg-blue-400':    !item.isActive && item.status === 2,
-                       'bg-teal-400':    !item.isActive && item.status === 3,
-                       'bg-slate-300':   !item.isActive && item.status === 4,
-                       'bg-red-400':     !item.isActive && item.status === 5,
-                       'bg-purple-400':  !item.isActive && item.status === 6
-                     }">
-                </div>
-
-                <!-- Case info -->
-                <div class="min-w-0 flex-1 pl-1">
-                  <!-- Title row -->
-                  <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <span class="text-[13px] font-extrabold leading-none text-slate-900">{{ item.caseNumber }}</span>
-                    <span *ngIf="item.isActive"
-                          class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-700">
-                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      {{ 'map.activeCase' | translate }}
-                    </span>
-                    <span class="inline-flex h-[18px] shrink-0 items-center rounded-full px-1.5 text-[10px] font-bold"
-                          [ngClass]="getCaseStatusFn(item.status)">
-                      {{ getCaseStatusText(item.status) }}
-                    </span>
-                  </div>
-                  <!-- Meta row -->
-                  <div class="mt-1.5 flex flex-wrap items-center gap-[5px] text-[10.5px] leading-none text-slate-400">
-                    <span class="font-semibold text-slate-500">
-                      {{ item.caseType === 2 ? ('cases.typeRMS' | translate) : ('cases.typeNormal' | translate) }}
-                    </span>
-                    <span class="text-slate-300">•</span>
-                    <span>{{ item.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
-                    <ng-container *ngIf="item.city || item.zone">
-                      <span class="text-slate-300">•</span>
-                      <span class="max-w-[100px] truncate">
-                        {{ item.city }}<ng-container *ngIf="item.city && item.zone">, </ng-container>{{ item.zone }}
-                      </span>
-                    </ng-container>
-                  </div>
-                </div>
-
-                <!-- Right: ETA badges -->
-                <div class="flex shrink-0 items-center gap-1.5">
-
-                  <!-- etaMinutes — shown for ALL rows when available (API-provided ETA) -->
-                  <div *ngIf="item.etaMinutes != null"
-                       class="flex h-[50px] w-[46px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
-                    <span class="text-[15px] font-black leading-none text-slate-700">{{ item.etaMinutes | number:'1.0-0' }}</span>
-                    <span class="mt-1 text-[8px] font-bold uppercase text-slate-400">{{ 'details.min' | translate }}</span>
-                  </div>
-
-                  <!-- Active case → Google Maps live countdown (green, hidden when arrived/closed) -->
-                  <div *ngIf="item.isActive && item.status !== caseStatusEnum.Arrived && item.status !== caseStatusEnum.Closed"
-                       class="flex h-[50px] w-[60px] flex-col items-center justify-center rounded-xl border transition-colors"
-                       [ngClass]="item.travelMinutes !== null && item.travelMinutes <= 5
-                         ? 'border-emerald-300 bg-emerald-50'
-                         : 'border-slate-200 bg-slate-50'">
-                    <ng-container *ngIf="item.travelMinutes === null">
-                      <div class="h-1.5 w-6 animate-pulse rounded-full bg-slate-200"></div>
-                      <div class="mt-1 h-1 w-4 animate-pulse rounded-full bg-slate-200"></div>
-                    </ng-container>
-                    <ng-container *ngIf="item.travelMinutes !== null">
-                      <span class="text-[11px] font-black leading-none"
-                            [ngClass]="item.travelMinutes <= 5 ? 'text-emerald-600' : 'text-slate-800'">
-                        {{ item.travelMinutes }}m {{ item.travelSeconds | number:'2.0-0' }}s
-                      </span>
-                      <span class="mt-1 text-[8px] font-bold uppercase text-slate-400">{{ 'details.eta' | translate }}</span>
-                    </ng-container>
-                  </div>
-
-                  <!-- Arrived / Closed → API ETAArrivalTime (purple) -->
-                  <div *ngIf="item.etaArrivalTime != null"
-                       class="flex h-[50px] w-[52px] flex-col items-center justify-center rounded-xl border border-purple-200 bg-purple-50">
-                    <span class="text-[15px] font-black leading-none text-purple-700">{{ item.etaArrivalTime | number:'1.0-0' }}</span>
-                    <span class="mt-1 text-[8px] font-bold uppercase text-purple-400">{{ 'map.arrivedLabel' | translate }}</span>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
-            <!-- ── Empty state ── -->
-            <ng-template #emptyState>
-              <div class="flex flex-col items-center justify-center px-4 py-8 text-center">
-                <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-2xl">📭</div>
-                <p class="text-[12px] font-semibold text-slate-500">{{ 'map.noActiveCases' | translate }}</p>
-              </div>
-            </ng-template>
-
-          </div>
+          <app-surveyor-map-popup
+            [selectedSurveyor]="selectedSurveyor"
+            [surveyorTableData]="surveyorTableData">
+          </app-surveyor-map-popup>
         </ng-container>
 
-        <!-- <div class="popup-arrow"></div> -->
       </div>
     </div>
-    <!-- /popup-host -->
   </div>
 </section>
-
-<ng-template #caseStatusTpl let-row>
-  <span class="px-2 py-1 text-xs rounded-full font-medium" [ngClass]="getCaseStatusFn(row.status)">
-    {{ getCaseStatusLabel[row.status] }}
-  </span>
-</ng-template>

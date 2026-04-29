@@ -1,5 +1,5 @@
 import { TemplateRef } from '@angular/core';
-import { TableColumn } from '../../../ui-system/shared-table.component';
+import { TableColumn } from '../../../ui-system';
 import { UserItem } from '../models/user.models';
 
 export const USERS_NAVIGATION_COLUMNS = (

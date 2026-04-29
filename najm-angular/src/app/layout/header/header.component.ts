@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject } from '@angular/core';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
-import { LanguageService, Lang } from '../../core/language.service';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService, Lang } from '../../core';
+import { TranslatePipe } from '../../shared';
 
 @Component({
   selector: 'app-header',

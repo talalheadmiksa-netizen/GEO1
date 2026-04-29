@@ -1,7 +1,7 @@
 import { Component, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LanguageService } from '../../../../core/language.service';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../../core';
+import { TranslatePipe } from '../../../../shared';
 
 
 @Component({

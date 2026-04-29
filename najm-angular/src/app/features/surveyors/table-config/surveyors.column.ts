@@ -1,4 +1,4 @@
-import { TableColumn } from '../../../ui-system/shared-table.component';
+import { TableColumn } from '../../../ui-system';
 
 export const SURVEYORS_COLUMNS = (
   viewInMap: (row: any) => void,

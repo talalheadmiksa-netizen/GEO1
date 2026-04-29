@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CaseItem } from '../../../../shared/models/domain.models';
+import { CaseItem } from '../../../../shared';
 import { CasesService } from '../../services/cases.service';
 import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
 import { CasesTabComponent } from '../case-tab/cases-tab.component';

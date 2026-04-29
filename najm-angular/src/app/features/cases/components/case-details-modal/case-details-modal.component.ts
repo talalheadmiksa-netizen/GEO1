@@ -1,11 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { ApiService } from '../../../../core/api.service';
-import { CaseItem } from '../../../../shared/models/domain.models';
-import { UIHelper } from '../../../../shared/ui-helpers/uiHelpers';
-import { MODAL_DATA, MODAL_REF } from '../../../../ui-system/model/modal.tokens';
+import { ApiService } from '../../../../core';
+import { CaseItem, UIHelper, TranslatePipe } from '../../../../shared';
+import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 
 @Component({
   selector: 'app-case-details-modal',

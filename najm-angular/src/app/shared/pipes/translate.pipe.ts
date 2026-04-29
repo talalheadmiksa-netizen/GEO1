@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, inject, Pipe, PipeTransform } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { skip } from 'rxjs';
-import { LanguageService } from '../../core/language.service';
+import { LanguageService } from '../../core/services/language.service';
 
 @Pipe({ name: 'translate', standalone: true, pure: false })
 export class TranslatePipe implements PipeTransform {

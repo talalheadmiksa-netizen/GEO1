@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { AppConfig } from '../shared/models/app-config.model';
+import { AppConfig } from '../../shared';
 
 @Injectable({ providedIn: 'root' })
 export class AppConfigService {

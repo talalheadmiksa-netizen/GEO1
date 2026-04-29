@@ -6,8 +6,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { AppComponent } from './app/app.component';
 import { APP_ROUTES } from './app/app.routes';
-import { loaderInterceptor } from './app/core/interceptor';
-import { LanguageService } from './app/core/language.service';
+import { LanguageService } from './app/core/services/language.service';
+import { loaderInterceptor } from './app/core';
 
 bootstrapApplication(AppComponent, {
   providers: [

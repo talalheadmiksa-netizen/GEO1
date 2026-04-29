@@ -14,43 +14,7 @@ import { ModalConfig } from "./modal.config";
   selector: "app-model",
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <!-- BACKDROP -->
-<div
-  class="fixed inset-0 bg-black/50 flex items-start justify-center p-4 z-[999999] backdrop-blur-sm"
-  [ngClass]="isOpen ? 'opacity-100' : 'opacity-0'"
->
-      <!-- MODAL -->
-      <div
-    class="bg-white rounded-2xl shadow-xl w-full max-h-[90vh]
-         flex flex-col overflow-hidden"
-  [ngClass]="[
-    sizeClass,
-    isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0',
-  ]"
-        (click)="$event.stopPropagation()"
-      >
-        <!-- HEADER -->
-        <div class="p-4 border-b flex justify-between items-center">
-          <h2 class="text-lg font-semibold">
-            {{ config.title }}
-          </h2>
-
-          <button
-            (click)="close()"
-            class="text-gray-500 hover:text-black text-xl"
-          >
-            ✕
-          </button>
-        </div>
-
-        <!-- BODY -->
-        <div class="p-4 overflow-y-auto flex-1 ">
-  <ng-container #container></ng-container>
-</div>
-      </div>
-    </div>
-  `,
+  templateUrl: './model.component.html',
 })
 export class ModelComponent implements AfterViewInit {
   @ViewChild("container", { read: ViewContainerRef, static: true })

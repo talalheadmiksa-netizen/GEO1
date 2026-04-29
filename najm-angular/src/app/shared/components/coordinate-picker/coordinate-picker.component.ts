@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { GoogleMapsService } from '../../../core/google-maps.service';
+import { GoogleMapsService } from '../../../core/services/google-maps.service';
 import { LocationOption } from '../../models/domain.models';
 
 export interface CoordinateValue {

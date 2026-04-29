@@ -2,11 +2,10 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription, firstValueFrom } from 'rxjs';
-import { LanguageService } from '../../../../core/language.service';
+import { LanguageService } from '../../../../core';
 import { GeoService } from '../../../../data-access/services/geo.service';
-import { LocationOption } from '../../../../shared/models/domain.models';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
+import { LocationOption, TranslatePipe } from '../../../../shared';
+import { CustomSelectComponent } from '../../../../ui-system';
 
 export interface SurveyorsListFilter {
   cityId?: number;

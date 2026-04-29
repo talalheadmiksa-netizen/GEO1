@@ -1,22 +1,10 @@
 import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
-import { Surveyor } from "../../../../shared/models/domain.models";
-import {
-  SharedTableComponent,
-  TableColumn,
-} from "../../../../ui-system/shared-table.component";
+import { StateFacade, ExportService, LanguageService, AuthService } from '../../../../core';
+import { Surveyor, UIHelper, TranslatePipe, HighlightTextPipe } from '../../../../shared';
+import { SharedTableComponent, TableColumn, SearchInputComponent, PagenationComponent, ModelService } from '../../../../ui-system';
 import { SURVEYORS_COLUMNS } from "../../table-config/surveyors.column";
-import { UIHelper } from '../../../../shared/ui-helpers/uiHelpers';
-import { StateFacade } from "../../../../core/state.facade";
-import { SearchInputComponent } from "../../../../ui-system/search-input/search-input/search-input.component";
-import { PagenationComponent } from "../../../../ui-system/pagenation/pagenation.component";
-import { ModelService } from "../../../../ui-system/model/model.service";
 import { SurveyorDetailsModalComponent } from "../surveyor-details-modal/surveyor-details-modal.component";
-import { ExportService } from "../../../../core/export.service";
-import { TranslatePipe } from "../../../../shared/pipes/translate.pipe";
-import { LanguageService } from "../../../../core/language.service";
-import { AuthService } from "../../../../core/auth.service";
-import { HighlightTextPipe } from "../../../../shared/pipes/highlight-text.pipe";
 import { SurveyorManagementPageComponent } from "../surveyor-management-page/surveyor-management-page.component";
 
 @Component({

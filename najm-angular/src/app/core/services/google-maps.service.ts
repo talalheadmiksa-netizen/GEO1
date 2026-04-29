@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { AppConfigService } from './app-config.service';
 import { Loader, Library } from '@googlemaps/js-api-loader';
 import { HttpClient } from '@angular/common/http';
 import { from, switchMap } from 'rxjs';
+import { AppConfigService } from './app-config.service';
 @Injectable({ providedIn: 'root' })
 export class GoogleMapsService {
   private readonly configService = inject(AppConfigService);

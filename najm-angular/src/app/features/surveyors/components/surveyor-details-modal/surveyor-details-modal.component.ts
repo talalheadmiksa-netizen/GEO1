@@ -1,12 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { ApiService } from '../../../../core/api.service';
-import { LanguageService } from '../../../../core/language.service';
-import { Surveyor } from '../../../../shared/models/domain.models';
-import { UIHelper } from '../../../../shared/ui-helpers/uiHelpers';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { MODAL_DATA, MODAL_REF } from '../../../../ui-system/model/modal.tokens';
+import { ApiService, LanguageService } from '../../../../core';
+import { Surveyor, UIHelper, TranslatePipe } from '../../../../shared';
+import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 
 
 @Component({

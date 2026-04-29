@@ -9,10 +9,9 @@ import { DeleteUserConfirmationModalComponent } from '../delete-user-confirmatio
 import { DeactivateUserConfirmationModalComponent } from '../deactivate-user-confirmation-modal/deactivate-user-confirmation-modal.component';
 import { AppRole, UserItem, UsersListFilter } from '../../models/user.models';
 import { UsersFilterComponent } from '../users-filter/users-filter.component';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { ToastService } from '../../../../ui-system/toast/toast.service';
-import { LanguageService } from '../../../../core/language.service';
-import { AuthService } from '../../../../core/auth.service';
+import { LanguageService, AuthService } from '../../../../core';
+import { TranslatePipe } from '../../../../shared';
+import { ToastService } from '../../../../ui-system';
 import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
 
 @Component({

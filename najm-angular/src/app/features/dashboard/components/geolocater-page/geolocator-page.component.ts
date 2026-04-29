@@ -1,24 +1,17 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { AsyncPipe, CommonModule } from '@angular/common';
-
-import { CasesTabComponent, CaseManagementPageComponent } from '../../../cases';
-import { SurveyorsTabComponent } from '../../../surveyors/components/surveyors-tab/surveyors-tab.component';
-import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
-import { StateFacade } from '../../../../core/state.facade';
-import { ApiService } from '../../../../core/api.service';
-import { CaseTypeEnum, City, FiltersModel, GeoFilterLookup, Subzone, Zone } from '../../../../shared/models/domain.models';
-import { Subscription, firstValueFrom } from 'rxjs';
-import { GeoService } from '../../../../data-access/services/geo.service';
-import { ModelService } from '../../../../ui-system/model/model.service';
-import { ConnectionStateService } from '../../../../core/services/connection-state.service';
-import { SignalRService } from '../../../../core/signalr.service';
-import { LanguageService, Lang } from '../../../../core/language.service';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
-import { DashboardCardsComponent } from '../dashboard-cards/dashboard-cards.component';
-import { FilterPanelComponent } from '../filters/filter-panel.component';
-import { MapViewComponent } from '../map-view/map-view.component';
-import { SurveyorManagementPageComponent } from '../../../surveyors/components/surveyor-management-page/surveyor-management-page.component';
+import { CommonModule, AsyncPipe } from "@angular/common";
+import { Component, OnInit, OnDestroy, ViewChild, inject } from "@angular/core";
+import { Subscription, firstValueFrom } from "rxjs";
+import { StateFacade, LanguageService, ConnectionStateService, ApiService, SignalRService, Lang } from "../../../../core";
+import { GeoService } from "../../../../data-access/services/geo.service";
+import { SidebarComponent, AppPageHeaderComponent } from "../../../../layout";
+import { TranslatePipe, FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone } from "../../../../shared";
+import { ModelService } from "../../../../ui-system";
+import { CasesTabComponent, CaseManagementPageComponent } from "../../../cases";
+import { SurveyorsTabComponent, SurveyorManagementPageComponent } from "../../../surveyors";
+import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
+import { DashboardCardsComponent } from "../dashboard-cards/dashboard-cards.component";
+import { FilterPanelComponent } from "../filters/filter-panel.component";
+import { MapViewComponent } from "../map-view/map-view.component";
 
 @Component({
   selector: 'app-geolocator-page',
@@ -41,6 +34,8 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
   private geoService: GeoService = inject(GeoService);
   private modal: ModelService = inject(ModelService);
   private signalR: SignalRService = inject(SignalRService);
+
+  readonly ConnectionStatusHelper = ConnectionStatusHelper;
 
   openLang = false;
   private langSub?: Subscription;
@@ -239,43 +234,4 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  get statusLabelMap(): Record<string, string> {
-    return {
-      connected: this.ls.instant('dashboard.disconnect'),
-      connecting: this.ls.instant('dashboard.connectingDots'),
-      disconnected: this.ls.instant('dashboard.connect')
-    };
-  }
-
-  statusIconMap: Record<string, string> = {
-    connected: 'wifi',
-    disconnected: 'wifi-off',
-    connecting: 'loader'
-  };
-
-  get statusBadgeTextMap(): Record<string, string> {
-    return {
-      connected: this.ls.instant('dashboard.online'),
-      connecting: this.ls.instant('dashboard.reconnecting'),
-      disconnected: this.ls.instant('dashboard.offline')
-    };
-  }
-
-  statusButtonClassMap: Record<string, string> = {
-    connected: 'border-red-500 text-red-500 hover:bg-red-50',
-    connecting: 'border-gray-300 text-gray-400 cursor-not-allowed opacity-70',
-    disconnected: 'border-emerald-500 text-emerald-600 hover:bg-emerald-50'
-  };
-
-  statusBadgeClassMap: Record<string, string> = {
-    connected: 'text-emerald-600 bg-emerald-50',
-    connecting: 'text-yellow-600 bg-yellow-50',
-    disconnected: 'text-red-600 bg-red-50'
-  };
-
-  statusDotClassMap: Record<string, string> = {
-    connected: 'bg-emerald-500 animate-pulse',
-    connecting: 'bg-yellow-500 animate-pulse',
-    disconnected: 'bg-red-500'
-  };
 }

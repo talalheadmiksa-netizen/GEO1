@@ -2,7 +2,7 @@ import { ApplicationRef, createComponent, EnvironmentInjector, inject, Injectabl
 import { BehaviorSubject } from 'rxjs';
 import { Toast, ToastType } from './toast.model';
 import { ToastContainerComponent } from './toast-container.component';
-import { LanguageService } from '../../core/language.service';
+import { LanguageService } from '../../core/services/language.service';
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {

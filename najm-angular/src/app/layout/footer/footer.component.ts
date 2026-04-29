@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { TranslatePipe } from '../../shared';
 
 @Component({
   selector: 'app-footer',

@@ -5,7 +5,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { finalize, skip } from 'rxjs';
-import { LanguageService } from '../../../../core/language.service';
+import { LanguageService } from '../../../../core/services/language.service';
 import { LookupsService } from '../../../../core/services/lookups.service';
 import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
 import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';

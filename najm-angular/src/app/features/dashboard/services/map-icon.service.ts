@@ -5,7 +5,7 @@ import {
     SURVEYOR_ICON_PATH,
     SurveyorIconKey,
 } from "../../../shared/constants/surveyor-status.map";
-import { LanguageService } from "../../../core/language.service";
+import { LanguageService } from "../../../core/services/language.service";
 
 type ClusterTheme = {
     accent: string;

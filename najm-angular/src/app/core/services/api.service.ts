@@ -1,18 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { AvailableSurveyor } from '../../features/surveyors';
+import { DashboardMetrics, GeoFilterLookup, CaseItem, Surveyor, PagedResult, AssignCase } from '../../shared';
+import { SILENT_REQUEST } from '../state/contextToken';
 import { AppConfigService } from './app-config.service';
 
-import {
-  AssignCase,
-  CaseItem,
-  DashboardMetrics,
-  GeoFilterLookup,
-  PagedResult,
-  Surveyor
-} from '../shared/models/domain.models';
-import { SILENT_REQUEST } from './contextToken';
-import { AvailableSurveyor } from '../features/surveyors/models/available-surveyor.mode';
+;
 
 export interface GeoFilterPayload {
   cityId?: number;
@@ -35,7 +29,7 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly configService = inject(AppConfigService);
 
-  // 🔥 base url helper (config already loaded at app start)
+  //  base url helper (config already loaded at app start)
   private get baseUrl(): string {
     return this.configService.apiBaseUrl;
   }

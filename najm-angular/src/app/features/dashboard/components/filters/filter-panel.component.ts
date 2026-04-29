@@ -1,10 +1,9 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LanguageService } from '../../../../core/language.service';
-import { FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone, LocationOption } from '../../../../shared/models/domain.models';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
+import { LanguageService } from '../../../../core';
+import { FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone, LocationOption, TranslatePipe } from '../../../../shared';
+import { CustomSelectComponent } from '../../../../ui-system';
 
 
 @Component({

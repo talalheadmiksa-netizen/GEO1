@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService, AppRole } from './auth.service';
+import { AppRole, AuthService } from '..';
 
 export const roleGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);

@@ -9,7 +9,7 @@ import {
 } from '@angular/router';
 
 import { LoaderComponent } from './layout/loader/loader.component';
-import { LoaderService } from './core/loader.service';
+import { LoaderService } from './core/services/loader.service';
 
 @Component({
   selector: 'app-root',

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { LanguageService } from '../../../../core/language.service';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../../core';
+import { TranslatePipe } from '../../../../shared';
 import { UserItem } from '../../models/user.models';
 
 @Component({

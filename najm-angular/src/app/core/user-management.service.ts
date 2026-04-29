@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AppConfigService } from './app-config.service';
-import { AppRole, AuthUser } from './auth.service';
+import { AppRole, AuthUser } from './services/auth.service';
+import { AppConfigService } from './services/app-config.service';
 
 export interface SaveUserRequest {
   fullName: string;

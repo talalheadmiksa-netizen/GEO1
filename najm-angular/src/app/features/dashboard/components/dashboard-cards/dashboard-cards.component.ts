@@ -1,9 +1,8 @@
 import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { LanguageService } from '../../../../core/language.service';
-import { DashboardMetrics } from '../../../../shared/models/domain.models';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { LanguageService } from '../../../../core';
+import { DashboardMetrics, TranslatePipe } from '../../../../shared';
 
 
 @Component({

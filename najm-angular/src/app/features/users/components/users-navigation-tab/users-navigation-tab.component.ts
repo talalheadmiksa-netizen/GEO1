@@ -1,14 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserItem } from '../../models/user.models';
-import { SharedTableComponent, TableColumn } from '../../../../ui-system/shared-table.component';
-import { SearchInputComponent } from '../../../../ui-system/search-input/search-input/search-input.component';
-import { PagenationComponent } from '../../../../ui-system/pagenation/pagenation.component';
-import { ExportService } from '../../../../core/export.service';
+import { ExportService, LanguageService } from '../../../../core';
+import { TranslatePipe, HighlightTextPipe } from '../../../../shared';
+import { SharedTableComponent, TableColumn, SearchInputComponent, PagenationComponent } from '../../../../ui-system';
 import { USERS_NAVIGATION_COLUMNS } from '../../table-config/users-navigation.columns';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { LanguageService } from '../../../../core/language.service';
-import { HighlightTextPipe } from '../../../../shared/pipes/highlight-text.pipe';
 
 @Component({
   selector: 'app-users-navigation-tab',

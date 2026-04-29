@@ -1,9 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { LoaderService } from './loader.service';
 import { finalize } from 'rxjs/operators';
-import { SILENT_REQUEST } from './contextToken';
-import { AuthService } from './auth.service';
+import { AuthService, LoaderService, SILENT_REQUEST } from '..';
 
 export const loaderInterceptor: HttpInterceptorFn = (req, next) => {
   const loader = inject(LoaderService);

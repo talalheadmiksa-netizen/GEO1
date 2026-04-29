@@ -3,7 +3,7 @@ import { Surveyor } from "../../../shared/models/domain.models";
 import { SurveyorMarkerRef } from "../helpers/interfaces";
 import { createRotatingMarkerClass } from "../helpers/extensions";
 import { MapIconService } from "./map-icon.service";
-import { LanguageService } from "../../../core/language.service";
+import { LanguageService } from "../../../core/services/language.service";
 import {
     averageLatLng,
     bearingFromLatLng,

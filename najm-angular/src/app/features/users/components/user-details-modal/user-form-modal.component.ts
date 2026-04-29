@@ -2,9 +2,9 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, injec
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AppRole, UserItem } from '../../models/user.models';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { LanguageService } from '../../../../core/language.service';
-import { FormValidation } from '../../../../ui-system/form-validation';
+import { LanguageService } from '../../../../core';
+import { TranslatePipe } from '../../../../shared';
+import { FormValidation } from '../../../../ui-system';
 
 @Component({
   selector: 'app-user-form-modal',

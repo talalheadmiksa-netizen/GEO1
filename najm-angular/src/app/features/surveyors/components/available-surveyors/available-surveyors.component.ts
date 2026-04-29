@@ -8,15 +8,10 @@ import {
 
 import { NgClass, NgIf } from "@angular/common";
 
-import { AssignStatus } from "../../../../shared/constants/case-status.map";
+import { ApiService, LanguageService } from '../../../../core';
+import { AssignStatus, TranslatePipe, UIHelper } from '../../../../shared';
+import { MODAL_DATA, MODAL_REF, ToastService, SharedTableComponent, TableColumn } from '../../../../ui-system';
 import { CasesService } from "../../../cases/services/cases.service";
-import { ApiService } from "../../../../core/api.service";
-import { LanguageService } from "../../../../core/language.service";
-import { TranslatePipe } from "../../../../shared/pipes/translate.pipe";
-import { UIHelper } from "../../../../shared/ui-helpers/uiHelpers";
-import { MODAL_DATA, MODAL_REF } from "../../../../ui-system/model/modal.tokens";
-import { SharedTableComponent, TableColumn } from "../../../../ui-system/shared-table.component";
-import { ToastService } from "../../../../ui-system/toast/toast.service";
 import { AvailableSurveyor } from "../../models/available-surveyor.mode";
 import { SurveyorsService } from "../../services/surveyors.service";
 import { AVAILABLE_SURVEYORS_COLUMNS } from "../../table-config/surveyors.column";

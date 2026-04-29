@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
 import { Subject, Subscription, debounceTime } from 'rxjs';
-import { LanguageService, Lang } from '../../core/language.service';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { LanguageService, Lang } from '../../core';
+import { TranslatePipe } from '../../shared';
 
 @Component({
   selector: 'app-page-header',

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { from, Observable, switchMap } from 'rxjs';
-import { AppConfigService } from '../app-config.service';
+import { AppConfigService } from '..';
 
 @Injectable({
   providedIn: 'root'

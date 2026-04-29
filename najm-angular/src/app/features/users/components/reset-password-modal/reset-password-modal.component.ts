@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LanguageService } from '../../../../core/language.service';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { FormValidation } from '../../../../ui-system/form-validation';
+import { LanguageService } from '../../../../core';
+import { TranslatePipe } from '../../../../shared';
+import { FormValidation } from '../../../../ui-system';
 import { UserItem } from '../../models/user.models';
 
 @Component({

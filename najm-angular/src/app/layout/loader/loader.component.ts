@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LoaderService } from '../../core/loader.service';
+import { LoaderService } from '../../core';
 
 @Component({
   selector: 'app-loader',

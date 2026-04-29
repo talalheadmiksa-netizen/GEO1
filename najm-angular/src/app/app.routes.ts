@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { PublicLayoutComponent } from './layout/public-layout/public-layout.component';
-import { authGuard, noAuthGuard } from './core/auth.guard';
-import { roleGuard } from './core/role.guard';
+import { authGuard, noAuthGuard, roleGuard } from './core';
 
 export const APP_ROUTES: Routes = [
   { path: '', redirectTo: 'landing', pathMatch: 'full' },

@@ -2,9 +2,9 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@ang
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { LanguageService } from '../../../../core/language.service';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
+import { LanguageService } from '../../../../core';
+import { TranslatePipe } from '../../../../shared';
+import { CustomSelectComponent } from '../../../../ui-system';
 import { UsersListFilter, AppRole } from '../../models/user.models';
 
 

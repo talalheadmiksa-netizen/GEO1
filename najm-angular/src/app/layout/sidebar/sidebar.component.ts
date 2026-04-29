@@ -1,8 +1,7 @@
 import { NgIf } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../core/auth.service';
-import { LanguageService } from '../../core/language.service';
+import { AuthService, LanguageService } from '../../core';
 
 @Component({
   selector: 'app-sidebar',

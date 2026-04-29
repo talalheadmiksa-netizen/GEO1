@@ -2,16 +2,10 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
-import { ApiService } from "../../../../core/api.service";
-import { LanguageService } from "../../../../core/language.service";
+import { ApiService, LanguageService } from '../../../../core';
 import { GeoService } from "../../../../data-access/services/geo.service";
-import { LocationOption, SurveyorTypeEnum, SurveyorStatusEnum } from "../../../../shared/models/domain.models";
-import { CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea } from "../../../../shared/components/coordinate-picker/coordinate-picker.component";
-import { TranslatePipe } from "../../../../shared/pipes/translate.pipe";
-import { CustomSelectComponent } from "../../../../ui-system/custom-select/custom-select.component";
-import { FormValidation } from "../../../../ui-system/form-validation";
-import { MODAL_DATA, MODAL_REF } from "../../../../ui-system/model/modal.tokens";
-import { ToastService } from "../../../../ui-system/toast/toast.service";
+import { LocationOption, SurveyorTypeEnum, SurveyorStatusEnum, CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea, TranslatePipe } from '../../../../shared';
+import { CustomSelectComponent, FormValidation, MODAL_DATA, MODAL_REF, ToastService } from '../../../../ui-system';
 
 
 

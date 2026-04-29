@@ -7,7 +7,7 @@ import {
 } from "@googlemaps/markerclusterer";
 import { CaseItem } from "../../../shared/models/domain.models";
 import { MapIconService } from "./map-icon.service";
-import { LanguageService } from "../../../core/language.service";
+import { LanguageService } from "../../../core/services/language.service";
 
 type CaseMarkerClickHandler = (item: CaseItem, position: google.maps.LatLng) => void;
 type ActiveCaseUpdateHandler = (item: CaseItem, position: google.maps.LatLng) => void;

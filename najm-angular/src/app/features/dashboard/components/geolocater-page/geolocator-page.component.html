@@ -94,7 +94,7 @@
               <button
                 (click)="onToggleConnection()"
                 class="text-xs font-semibold px-5 py-2 rounded-full border transition-all duration-200 flex items-center gap-2"
-                [ngClass]="statusButtonClassMap[status]"
+                [ngClass]="ConnectionStatusHelper.getButtonClass(status)"
                 [disabled]="status === 'connecting'">
                 <span class="w-4 h-4 flex items-center justify-center">
                   <ng-container [ngSwitch]="status">
@@ -103,14 +103,14 @@
                     <img *ngSwitchCase="'connecting'"   src="assets/dashboard/wifi-sync.svg">
                   </ng-container>
                 </span>
-                {{ statusLabelMap[status] }}
+                {{ ConnectionStatusHelper.getActionLabelKey(status) | translate }}
               </button>
 
               <span
                 class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                [ngClass]="statusBadgeClassMap[status]">
-                <span class="w-1.5 h-1.5 rounded-full inline-block" [ngClass]="statusDotClassMap[status]"></span>
-                {{ statusBadgeTextMap[status] }}
+                [ngClass]="ConnectionStatusHelper.getBadgeClass(status)">
+                <span class="w-1.5 h-1.5 rounded-full inline-block" [ngClass]="ConnectionStatusHelper.getDotClass(status)"></span>
+                {{ ConnectionStatusHelper.getBadgeLabelKey(status) | translate }}
               </span>
 
             </div>

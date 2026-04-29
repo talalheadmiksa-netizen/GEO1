@@ -1,0 +1,45 @@
+<div class="fixed top-4 right-4 z-[9999999] flex flex-col gap-3 pointer-events-none w-80">
+
+  <div
+    *ngFor="let toast of toastService.toasts$ | async; trackBy: trackById"
+    class="pointer-events-auto relative flex items-start gap-3 bg-white
+           rounded-2xl shadow-lg overflow-hidden
+           border border-gray-100 px-4 py-3.5 toast-enter"
+    [ngClass]="accentBorder(toast.type)">
+
+    <!-- Left accent bar -->
+    <span class="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
+          [ngClass]="accentBar(toast.type)">
+    </span>
+
+    <!-- Icon -->
+    <div class="shrink-0 mt-0.5 ml-1">
+      <img [src]="toastIconSrc(toast.type)" class="w-5 h-5" alt="" />
+    </div>
+
+    <!-- Text -->
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-semibold leading-snug" [ngClass]="titleColor(toast.type)">
+        {{ toast.title }}
+      </p>
+      <p class="text-xs text-gray-500 mt-0.5 leading-relaxed break-words">
+        {{ toast.message }}
+      </p>
+    </div>
+
+    <!-- Close button -->
+    <button
+      (click)="toastService.dismiss(toast.id)"
+      class="shrink-0 hover:opacity-60 transition-opacity mt-0.5">
+      <img src="assets/icons/x-close-gray.svg" class="w-4 h-4" alt="dismiss" />
+    </button>
+
+    <!-- Progress bar -->
+    <span class="absolute bottom-0 left-0 right-0 h-0.5 toast-progress"
+          [ngClass]="accentBar(toast.type)"
+          [style.animation-duration]="toast.duration + 'ms'">
+    </span>
+
+  </div>
+
+</div>

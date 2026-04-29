@@ -19,18 +19,16 @@ public class SurveyorEventProcessorFunction(
     ILogger<SurveyorEventProcessorFunction> logger)
 {
     [Function(nameof(SurveyorEventProcessorFunction))]
-    public async Task Run(
-        [EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
-        CancellationToken cancellationToken)
+    public async Task Run([EventHubTrigger("%EventHub:SurveyorEventHubName%", ConsumerGroup = "cg-surveyor-event-processing", Connection = "EventHub:ConnectionString")] EventData[] events, CancellationToken cancellationToken)
     {
-        try
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
+        foreach (var eventData in events)
         {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
-            foreach (var eventData in events)
-            { 
+            try
+            {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorStatusChangedPayload>>(eventData.EventBody, options);
                 if (envelope is null) continue;
-                  
+
                 var payload = envelope.Payload;
                 var cacheSurveyorDto = await surveyorCacheRepository.GetSurveyorDetailsAsync(payload.SurveyorId, true);
 
@@ -54,16 +52,14 @@ public class SurveyorEventProcessorFunction(
 
                 logger.LogInformation("Processed surveyor event for {SurveyorId}.", payload.SurveyorId);
             }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error processing surveyor events.");
+            }
         }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing surveyor events.");
-        } 
     }
-
-
     private async Task PublishAuditEventAsync(string eventType, SurveyorMapDto surveyorDto, string description = "")
-    {  
+    {
         var auditEvent = new EventEnvelope<AuditTrailPayload>
         {
             EventType = eventType,
@@ -84,10 +80,9 @@ public class SurveyorEventProcessorFunction(
         };
         await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
     }
-
-    private static string GetEventDescription(  string eventType, SurveyorMapDto surveyorDto, SurveyorStatusChangedPayload payload)
+    private static string GetEventDescription(string eventType, SurveyorMapDto surveyorDto, SurveyorStatusChangedPayload payload)
     {
-        var surveyorName = !string.IsNullOrEmpty(surveyorDto.Name) ? surveyorDto.Name : surveyorDto.Id; 
+        var surveyorName = !string.IsNullOrEmpty(surveyorDto.Name) ? surveyorDto.Name : surveyorDto.Id;
         return eventType switch
         {
             EventTypes.SurveyorCreated =>

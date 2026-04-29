@@ -11,12 +11,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 namespace Najm.GeoLocator.Functions.Processing.Functions;
 
-/// <summary>
-/// Core processing function for location events:
-/// 1. Persist latest location in Redis
-/// 2. Update surveyor projection in Redis
-/// 3. Detect arrival and raise derived event when needed
-/// </summary>
 public class SurveyorLocationProcessorFunction(
     ISurveyorCacheRepository surveyorCacheRepository,
     ICaseCacheRepository caseCacheRepository,
@@ -26,14 +20,12 @@ public class SurveyorLocationProcessorFunction(
     ILogger<SurveyorLocationProcessorFunction> logger)
 {
     [Function(nameof(SurveyorLocationProcessorFunction))]
-    public async Task Run(
-        [EventHubTrigger("%EventHub:SurveyorLocationHubName%", ConsumerGroup = "cg-surveyor-location-processing", Connection = "EventHub:ConnectionString")] EventData[] events,
-        CancellationToken cancellationToken)
+    public async Task Run([EventHubTrigger("%EventHub:SurveyorLocationHubName%", ConsumerGroup = "cg-surveyor-location-processing", Connection = "EventHub:ConnectionString")] EventData[] events, CancellationToken cancellationToken)
     {
-        try
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
+        foreach (var eventData in events)
         {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
-            foreach (var eventData in events)
+            try
             {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<SurveyorLocationUpdatedPayload>>(eventData.EventBody, options);
                 if (envelope is null)
@@ -87,14 +79,12 @@ public class SurveyorLocationProcessorFunction(
                         await eventPublisher.PublishAsync(hubNames.CaseEvent, derivedEvent, cancellationToken);
                     }
                 }
-
                 logger.LogInformation("Processed location event for surveyor {SurveyorId}.", payload.SurveyorId);
             }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error processing surveyor location event.");
+            }
         }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing surveyor location events.");
-        }
-
     }
 }

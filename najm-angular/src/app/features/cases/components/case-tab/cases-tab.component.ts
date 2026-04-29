@@ -1,12 +1,13 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { StateFacade, ExportService, LanguageService, AuthService } from '../../../../core';
+import { StateFacade, ExportService, LanguageService } from '../../../../core';
 import { CaseItem, CaseStatusEnum, UIHelper, TranslatePipe, AssignStatus, HighlightTextPipe } from '../../../../shared';
 import { SearchInputComponent, PagenationComponent, ModelService, SharedTableComponent, TableColumn } from '../../../../ui-system';
 import { CaseDetailsModalComponent } from '../case-details-modal/case-details-modal.component';
 import { AvailableSurveyorsComponent } from '../../../surveyors/components/available-surveyors/available-surveyors.component';
 import { CASES_COLUMNS } from '../../table-config/cases.column';
 import { CaseManagementPageComponent } from '../case-managment-page/case-management-page.component';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-cases-tab',

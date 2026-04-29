@@ -53,4 +53,21 @@ export class SurveyorsService {
     );
     return this.http.post<PagedResult<Surveyor>>('/surveyors/GetPagination', cleaned);
   }
+
+    GetSurveyorDetails(id: string): Observable<Surveyor> {
+    return this.http.get<Surveyor>(
+     `/surveyors/details/${id}`
+    );
+  }
+
+    createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
+    return this.http.post(
+     '/surveyors/create',
+      payload
+    );
+  }
+
+  updateSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
+    return this.http.put(`/surveyors/update`, payload);
+  }
 }

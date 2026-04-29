@@ -1,4 +1,4 @@
-import { CaseStatusEnum } from "../models/domain.models";
+﻿import { CaseStatusEnum } from "../models/domain.models";
 
 type CaseIconKey =
     | 'registered'
@@ -15,19 +15,19 @@ export type CaseMapIconKey =
     | 'rms_closed'       | 'rms_rejected'     | 'rms_duplicate';
 
 export const CASE_ICON_PATH: Record<CaseMapIconKey, string> = {
-    normal_registered: 'assets/map-icons/case/normal/Registered.svg',
-    normal_assigned:   'assets/map-icons/case/normal/assigned.svg',
-    normal_arrived:    'assets/map-icons/case/normal/arraived.svg',
-    normal_closed:     'assets/map-icons/case/normal/closed.svg',
-    normal_rejected:   'assets/map-icons/case/normal/rejected.svg',
-    normal_duplicate:  'assets/map-icons/case/normal/duplicated.svg',
+    normal_registered: 'assets/images/map-icons/case/normal/Registered.svg',
+    normal_assigned:   'assets/images/map-icons/case/normal/assigned.svg',
+    normal_arrived:    'assets/images/map-icons/case/normal/arraived.svg',
+    normal_closed:     'assets/images/map-icons/case/normal/closed.svg',
+    normal_rejected:   'assets/images/map-icons/case/normal/rejected.svg',
+    normal_duplicate:  'assets/images/map-icons/case/normal/duplicated.svg',
 
-    rms_registered:    'assets/map-icons/case/rms/registered.svg',
-    rms_assigned:      'assets/map-icons/case/rms/assigned.svg',
-    rms_arrived:       'assets/map-icons/case/rms/arraived.svg',
-    rms_closed:        'assets/map-icons/case/rms/closed.svg',
-    rms_rejected:      'assets/map-icons/case/rms/rejected.svg',
-    rms_duplicate:     'assets/map-icons/case/rms/duplicated.svg',
+    rms_registered:    'assets/images/map-icons/case/rms/registered.svg',
+    rms_assigned:      'assets/images/map-icons/case/rms/assigned.svg',
+    rms_arrived:       'assets/images/map-icons/case/rms/arraived.svg',
+    rms_closed:        'assets/images/map-icons/case/rms/closed.svg',
+    rms_rejected:      'assets/images/map-icons/case/rms/rejected.svg',
+    rms_duplicate:     'assets/images/map-icons/case/rms/duplicated.svg',
 };
 
 const STATUS_KEY_MAP: Record<number, string> = {

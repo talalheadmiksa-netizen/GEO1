@@ -1,4 +1,4 @@
-<section class="grid grid-cols-3 gap-4">
+﻿<section class="grid grid-cols-3 gap-4">
 
   <!-- Skeleton state -->
   <ng-container *ngIf="loading">
@@ -31,7 +31,7 @@
       <div class="flex items-start justify-between mb-4">
         <p class="text-base font-semibold text-gray-500">{{ 'dashboard.totalSurveyors' | translate }}</p>
         <div class="w-10 h-10 rounded-xl bg-[#4365D4] flex items-center justify-center shrink-0">
-          <img src="assets/dashboard/FiUsers.svg" class="w-5 h-5">
+          <img src="assets/images/dashboard/FiUsers.svg" class="w-5 h-5">
         </div>
       </div>
       <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalSurveyors }}</p>
@@ -48,7 +48,7 @@
       <div class="flex items-start justify-between mb-4">
         <p class="text-base font-semibold text-gray-500">{{ 'dashboard.totalCases' | translate }}</p>
         <div class="w-10 h-10 rounded-xl bg-[#E36028] flex items-center justify-center shrink-0">
-          <img src="assets/dashboard/CgNotes.svg" class="w-5 h-5">
+          <img src="assets/images/dashboard/CgNotes.svg" class="w-5 h-5">
         </div>
       </div>
       <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalCases }}</p>
@@ -60,7 +60,7 @@
       <div class="flex items-start justify-between mb-4">
         <p class="text-base font-semibold text-gray-500">{{ 'dashboard.avgResponseTime' | translate }}</p>
         <div class="w-10 h-10 rounded-xl bg-[#287E1D] flex items-center justify-center shrink-0">
-          <img src="assets/dashboard/BiTime.svg" class="w-5 h-5">
+          <img src="assets/images/dashboard/BiTime.svg" class="w-5 h-5">
         </div>
       </div>
       <p class="text-3xl font-bold text-gray-900 mb-auto">{{ formatSeconds(metrics.averageResponseTimeSeconds) }}</p>

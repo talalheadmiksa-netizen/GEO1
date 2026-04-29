@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { from, map, Observable, switchMap, tap } from 'rxjs';
-import { AppConfigService } from './app-config.service';
+import { AppConfigService } from '../../../core/services/app-config.service';
 
 export type AppRole = 'Admin' | 'ViewUser';
 

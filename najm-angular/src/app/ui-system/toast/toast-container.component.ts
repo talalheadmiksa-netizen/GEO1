@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Toast } from './toast.model';
 import { ToastService } from './toast.service';
@@ -37,10 +37,10 @@ export class ToastContainerComponent {
 
   toastIconSrc(type: string): string {
     switch (type) {
-      case 'success': return 'assets/icons/check-circle-green.svg';
-      case 'error':   return 'assets/icons/x-circle-red.svg';
-      case 'warning': return 'assets/icons/alert-amber.svg';
-      default:        return 'assets/icons/info-blue.svg';
+      case 'success': return 'assets/images/icons/check-circle-green.svg';
+      case 'error':   return 'assets/images/icons/x-circle-red.svg';
+      case 'warning': return 'assets/images/icons/alert-amber.svg';
+      default:        return 'assets/images/icons/info-blue.svg';
     }
   }
 

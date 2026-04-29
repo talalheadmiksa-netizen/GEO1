@@ -1,9 +1,9 @@
-<div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+﻿<div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
   <div class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
     <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="h-10 w-10 rounded-xl bg-red-50 flex items-center justify-center">
-          <img src="assets/icons/x-circle-red.svg" class="w-5 h-5" alt="" />
+          <img src="assets/images/icons/x-circle-red.svg" class="w-5 h-5" alt="" />
         </div>
         <div>
           <h2 class="text-base font-bold text-gray-900">{{ 'users.confirmDeleteTitle' | translate }}</h2>
@@ -17,7 +17,7 @@
         [title]="ls.instant('common.cancel')"
         [disabled]="saving"
         (click)="close.emit()">
-        <img src="assets/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
+        <img src="assets/images/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
       </button>
     </div>
 

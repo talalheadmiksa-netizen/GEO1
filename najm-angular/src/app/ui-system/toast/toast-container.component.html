@@ -1,4 +1,4 @@
-<div class="fixed top-4 right-4 z-[9999999] flex flex-col gap-3 pointer-events-none w-80">
+﻿<div class="fixed top-4 right-4 z-[9999999] flex flex-col gap-3 pointer-events-none w-80">
 
   <div
     *ngFor="let toast of toastService.toasts$ | async; trackBy: trackById"
@@ -31,7 +31,7 @@
     <button
       (click)="toastService.dismiss(toast.id)"
       class="shrink-0 hover:opacity-60 transition-opacity mt-0.5">
-      <img src="assets/icons/x-close-gray.svg" class="w-4 h-4" alt="dismiss" />
+      <img src="assets/images/icons/x-close-gray.svg" class="w-4 h-4" alt="dismiss" />
     </button>
 
     <!-- Progress bar -->

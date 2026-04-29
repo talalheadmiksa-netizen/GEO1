@@ -12,7 +12,7 @@ import { UsersFilterComponent } from './users-filter.component';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { ToastService } from '../../../ui-system/toast/toast.service';
 import { LanguageService } from '../../../core/services/language.service';
-import { AuthService } from '../../../core/services/auth.service';
+import { AuthService } from '../../auth/services/auth.service';
 import { AppPageHeaderComponent } from '../../../layout/app-page-header/app-page-header.component';
 
 @Component({

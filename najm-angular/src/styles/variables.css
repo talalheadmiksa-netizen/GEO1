@@ -1,0 +1,15 @@
+:root {
+  --bg:          #f5f7fb;
+  --panel:       #ffffff;
+  --panel-soft:  #f9fbff;
+  --text:        #1b2b45;
+  --muted:       #6b7a90;
+  --line:        #dce4f0;
+  --brand:       #0b5fff;
+  --brand-soft:  #eaf1ff;
+  --success:     #11a36a;
+  --warning:     #d89000;
+  --danger:      #d53b3b;
+  --shadow:      0 10px 30px rgba(19, 41, 75, 0.08);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}

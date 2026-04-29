@@ -1,9 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, LanguageService } from '../../../../core';
+import {  LanguageService } from '../../../../core';
 import { Surveyor, UIHelper, TranslatePipe } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
+import { CasesService } from '../../../cases';
 
 
 @Component({
@@ -15,7 +16,7 @@ import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 export class SurveyorDetailsModalComponent implements OnInit {
   readonly surveyor: Surveyor = inject(MODAL_DATA);
   readonly modalRef = inject(MODAL_REF);
-  private readonly apiService = inject(ApiService);
+  private readonly caseService = inject(CasesService);
   readonly ls = inject(LanguageService);
   readonly UIHelper = UIHelper;
 
@@ -34,7 +35,7 @@ export class SurveyorDetailsModalComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const res: any[] = await firstValueFrom(
-        this.apiService.GetCasesBySurveyorId(this.surveyor.id)
+        this.caseService.GetCasesBySurveyorId(this.surveyor.id)
       ) as any[];
       this.cases = res.map((item: any) => ({
         caseNumber: item?.caseNumber ?? item.caseNumber,

@@ -1,4 +1,4 @@
-<div *ngIf="!fetchLoading" class="flex flex-col gap-6">
+﻿<div *ngIf="!fetchLoading" class="flex flex-col gap-6">
 
   <p class="text-sm text-gray-400 -mt-1">{{ 'cases.fillDetails' | translate }}</p>
 
@@ -116,8 +116,8 @@
       <span *ngIf="loading"
             class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0">
       </span>
-      <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
-      <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
+      <img *ngIf="!loading && isEditMode" src="assets/images/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
+      <img *ngIf="!loading && !isEditMode" src="assets/images/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
       {{ loading
           ? ls.instant(isEditMode ? 'cases.updating' : 'cases.creating')
           : ls.instant(isEditMode ? 'cases.updateBtn' : 'cases.createBtn') }}

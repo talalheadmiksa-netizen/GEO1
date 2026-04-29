@@ -1,4 +1,4 @@
-<div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
+﻿<div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
 
   <!-- Left Sidebar -->
   <app-sidebar />
@@ -98,9 +98,9 @@
                 [disabled]="status === 'connecting'">
                 <span class="w-4 h-4 flex items-center justify-center">
                   <ng-container [ngSwitch]="status">
-                    <img *ngSwitchCase="'connected'"    src="assets/dashboard/wifi.svg">
-                    <img *ngSwitchCase="'disconnected'" src="assets/dashboard/wifi-off.svg">
-                    <img *ngSwitchCase="'connecting'"   src="assets/dashboard/wifi-sync.svg">
+                    <img *ngSwitchCase="'connected'"    src="assets/images/dashboard/wifi.svg">
+                    <img *ngSwitchCase="'disconnected'" src="assets/images/dashboard/wifi-off.svg">
+                    <img *ngSwitchCase="'connecting'"   src="assets/images/dashboard/wifi-sync.svg">
                   </ng-container>
                 </span>
                 {{ ConnectionStatusHelper.getActionLabelKey(status) | translate }}

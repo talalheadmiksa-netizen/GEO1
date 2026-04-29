@@ -1,4 +1,4 @@
-<div class="relative w-full">
+﻿<div class="relative w-full">
   <!-- Trigger -->
   <button
     type="button"
@@ -11,7 +11,7 @@
           [class.text-gray-700]="!!selectedLabel">
       {{ selectedLabel || placeholder }}
     </span>
-    <img src="assets/icons/chevron-down.svg"
+    <img src="assets/images/icons/chevron-down.svg"
          class="absolute end-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0
                 transition-transform duration-200 pointer-events-none"
          [class.rotate-180]="isOpen"
@@ -27,7 +27,7 @@
       <div class="flex items-center gap-2 px-2.5 py-1.5 bg-gray-50 rounded-lg
                   ring-1 ring-transparent focus-within:ring-emerald-400 focus-within:bg-white
                   transition-all duration-150">
-        <img src="assets/icons/search.svg" class="w-3.5 h-3.5 shrink-0" alt="" />
+        <img src="assets/images/icons/search.svg" class="w-3.5 h-3.5 shrink-0" alt="" />
         <input
           #searchInput
           type="text"
@@ -81,7 +81,7 @@
         </span>
         <span class="flex-1" [innerHTML]="highlight(getLabel(opt))"></span>
         <img *ngIf="isSelected(opt)"
-             src="assets/icons/check.svg"
+             src="assets/images/icons/check.svg"
              class="w-3.5 h-3.5 ms-auto shrink-0"
              alt="" />
       </button>

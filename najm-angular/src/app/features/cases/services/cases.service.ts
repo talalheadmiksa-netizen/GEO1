@@ -40,15 +40,23 @@ export class CasesService {
     );
   }
 
-  // assignCase(payload:{caseId:string , surveyorId:any}){
-  //   return this.http.post<any>('/cases/Assign', payload);
-  // }
+  
+  createCase(payload: Partial<CaseItem>): Observable<unknown> {
+    return this.http.post(
+     '/cases/create',
+      payload
+    );
+  }
+
+    updateCase(payload: Partial<CaseItem>): Observable<unknown> {
+    return this.http.put(`/cases/update`, payload);
+  }
+
 
   assignCase(payload:{caseId:string , surveyorId:number}){
     return this.http.post<any>('/cases/assign', payload);
   }
 
- 
 
   getCasesType(): Observable<LocationOption[]> {
     return this.http.get<LocationOption[]>('/cases/GetCaseTypesLookups')
@@ -59,5 +67,12 @@ export class CasesService {
       Object.entries(params).filter(([_, v]) => v != null && v !== '')
     );
     return this.http.post<PagedResult<CaseItem>>('/cases/GetPagination', cleaned);
+  }
+
+
+    GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
+    return this.http.get<CaseItem[]>(
+    (`/cases/GetCasesBySurveyorId/${id}`)
+    );
   }
 }

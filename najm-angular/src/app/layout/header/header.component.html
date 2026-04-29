@@ -1,4 +1,4 @@
-<header
+﻿<header
   class="fixed top-0 left-0 w-full z-50 transition-all duration-300"
   [ngClass]="
     isScrolled
@@ -17,7 +17,7 @@
                hover:-translate-y-0.5 hover:bg-[#0f3d2e] hover:ring-[#14F487]/30"
         aria-label="Najm homepage">
         <img
-          src="assets/landing/Logo.svg"
+          src="assets/images/landing/Logo.svg"
           class="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
           alt="Najm" />
       </a>
@@ -101,7 +101,7 @@
     (click)="router.navigate(['/login'])"
     class="flex items-center gap-2 bg-[#2F7D57] hover:bg-[#2a6e4d] px-4 py-2 rounded-lg text-sm font-medium transition text-white shadow-md"
   >
-    <img src="../../../assets/landing/FaRegUserCircle.svg" class="w-4 h-4" />
+    <img src="../../../assets/images/landing/FaRegUserCircle.svg" class="w-4 h-4" />
     {{ 'landing.nav.login' | translate }}
   </button>
 

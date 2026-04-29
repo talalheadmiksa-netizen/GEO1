@@ -1,4 +1,4 @@
-<div *ngIf="!fetchLoading" class="flex flex-col gap-6">
+﻿<div *ngIf="!fetchLoading" class="flex flex-col gap-6">
 
   <p class="text-sm text-gray-400 -mt-1">{{ 'surveyors.fillDetails' | translate }}</p>
 
@@ -8,7 +8,7 @@
     <label class="flex flex-col gap-1.5 col-span-2">
       <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.fullName' | translate }}</span>
       <div class="relative">
-        <img src="assets/icons/user.svg"
+        <img src="assets/images/icons/user.svg"
              class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
              alt="" />
         <input
@@ -136,8 +136,8 @@
       <span *ngIf="loading"
             class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0">
       </span>
-      <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
-      <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
+      <img *ngIf="!loading && isEditMode" src="assets/images/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
+      <img *ngIf="!loading && !isEditMode" src="assets/images/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
       {{ loading ? ls.instant(isEditMode ? 'surveyors.updating' : 'surveyors.creating') : ls.instant(isEditMode ? 'surveyors.updateBtn' : 'surveyors.createBtn') }}
     </button>
   </div>

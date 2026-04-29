@@ -1,4 +1,4 @@
-import {
+﻿import {
   AfterViewInit,
   Component,
   ElementRef,
@@ -13,7 +13,6 @@ import { CommonModule } from "@angular/common";
 import { Subscription, firstValueFrom } from "rxjs";
 import {
   ApiService,
-  AuthService,
   GoogleMapsService,
   LanguageService,
   ConnectionStateService,
@@ -39,6 +38,8 @@ import { LegendTabComponent } from "../legend/legend-tab.component";
 import { CaseMapPopupComponent } from "./case-map-popup/case-map-popup.component";
 import { SurveyorMapPopupComponent } from "./surveyor-map-popup/surveyor-map-popup.component";
 import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
+import { AuthService } from "../../../auth/services/auth.service";
+import { CasesService } from "../../../cases";
 
 @Component({
   selector: "app-map-view",
@@ -64,6 +65,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly apiService = inject(ApiService);
+  private readonly caseServices = inject(CasesService);
   public connection: ConnectionStateService = inject(ConnectionStateService);
   readonly ls = inject(LanguageService);
 
@@ -575,7 +577,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private async buildSurveyorRows(surveyor: Surveyor): Promise<any[]> {
     try {
       const result = await firstValueFrom(
-        this.apiService.GetCasesBySurveyorId(surveyor.id),
+        this.caseServices.GetCasesBySurveyorId(surveyor.id),
       );
 
       const rows = result.map((item: any) => ({

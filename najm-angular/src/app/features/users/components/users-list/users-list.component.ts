@@ -9,10 +9,11 @@ import { DeleteUserConfirmationModalComponent } from '../delete-user-confirmatio
 import { DeactivateUserConfirmationModalComponent } from '../deactivate-user-confirmation-modal/deactivate-user-confirmation-modal.component';
 import { AppRole, UserItem, UsersListFilter } from '../../models/user.models';
 import { UsersFilterComponent } from '../users-filter/users-filter.component';
-import { LanguageService, AuthService } from '../../../../core';
+import { LanguageService } from '../../../../core';
 import { TranslatePipe } from '../../../../shared';
 import { ToastService } from '../../../../ui-system';
 import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-users-list',

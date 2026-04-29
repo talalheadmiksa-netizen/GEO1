@@ -1,4 +1,4 @@
-<div class="relative w-full">
+﻿<div class="relative w-full">
   <!-- Trigger -->
   <button type="button" (click)="toggle()"
     class="w-full h-11 rounded-xl border bg-white flex items-center gap-2
@@ -7,7 +7,7 @@
     [ngClass]="isOpen
       ? 'border-[#22c55e] ring-2 ring-[#22c55e]/20'
       : 'border-[var(--line)] hover:border-gray-300'">
-    <img src="assets/icons/calendar.svg" class="w-4 h-4 shrink-0" alt="" />
+    <img src="assets/images/icons/calendar.svg" class="w-4 h-4 shrink-0" alt="" />
     <span class="flex-1 truncate ltr:text-left rtl:text-right text-sm"
           [class.text-muted]="!value"
           [class.text-[var(--text)]]="!!value">
@@ -31,13 +31,13 @@
     <div class="flex items-center justify-between mb-3">
       <button type="button" (click)="prevMonth()"
         class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-bg transition">
-        <img src="assets/icons/chevron-down.svg"
+        <img src="assets/images/icons/chevron-down.svg"
              class="w-4 h-4 ltr:rotate-90 rtl:-rotate-90" alt="" />
       </button>
       <span class="text-sm font-bold text-[var(--text)]">{{ monthLabel() }}</span>
       <button type="button" (click)="nextMonth()"
         class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-bg transition">
-        <img src="assets/icons/chevron-down.svg"
+        <img src="assets/images/icons/chevron-down.svg"
              class="w-4 h-4 ltr:-rotate-90 rtl:rotate-90" alt="" />
       </button>
     </div>

@@ -1,4 +1,4 @@
-<div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
+﻿<div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
 
   <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
     <div class="flex items-center gap-2">
@@ -17,22 +17,22 @@
                border border-blue-500 rounded-xl
                hover:bg-blue-600
                transition shadow-sm">
-        <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
+        <img src="assets/images/icons/plus-white.svg" class="w-4 h-4" alt="" />
         {{ 'surveyors.create' | translate }}
       </button>
 
       <button (click)="exportCsv()" class="export-button export-button--csv">
-        <img src="assets/icons/file-csv.svg" class="export-button__icon" alt="" />
+        <img src="assets/images/icons/file-csv.svg" class="export-button__icon" alt="" />
         {{ 'common.csv' | translate }}
       </button>
 
       <button (click)="exportExcel()" class="export-button export-button--excel">
-        <img src="assets/icons/file-excel.svg" class="export-button__icon" alt="" />
+        <img src="assets/images/icons/file-excel.svg" class="export-button__icon" alt="" />
         {{ 'common.excel' | translate }}
       </button>
 
       <button (click)="exportPdf()" class="export-button export-button--pdf">
-        <img src="assets/icons/file-pdf.svg" class="export-button__icon" alt="" />
+        <img src="assets/images/icons/file-pdf.svg" class="export-button__icon" alt="" />
         {{ 'common.pdf' | translate }}
       </button>
 
@@ -78,20 +78,20 @@
       class="hover:opacity-75 transition-opacity"
       (click)="openSurveyorsDetails(row)"
       title="View">
-      <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
+      <img src="assets/images/icons/eye.svg" class="w-5 h-5" alt="View" />
     </button>
     <button *ngIf="isAdmin()"
       class="hover:opacity-75 transition-opacity"
       (click)="openEditSurveyor(row)"
       title="Edit">
-      <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
+      <img src="assets/images/icons/edit.svg" class="w-5 h-5" alt="Edit" />
     </button>
     <button
       *ngIf="showMapAction"
       class="hover:opacity-75 transition-opacity"
       (click)="viewInMap(row)"
       title="Show on map">
-      <img src="assets/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
+      <img src="assets/images/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
     </button>
   </div>
 </ng-template>

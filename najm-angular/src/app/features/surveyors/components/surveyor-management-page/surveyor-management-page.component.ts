@@ -2,10 +2,11 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
-import { ApiService, LanguageService } from '../../../../core';
+import {  LanguageService } from '../../../../core';
 import { GeoService } from "../../../../data-access/services/geo.service";
 import { LocationOption, SurveyorTypeEnum, SurveyorStatusEnum, CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea, TranslatePipe } from '../../../../shared';
 import { CustomSelectComponent, FormValidation, MODAL_DATA, MODAL_REF, ToastService } from '../../../../ui-system';
+import { SurveyorsService } from "../../services/surveyors.service";
 
 
 
@@ -19,7 +20,7 @@ export class SurveyorManagementPageComponent implements OnInit {
   data = inject<{ id?: string } | null>(MODAL_DATA);
   modalRef = inject(MODAL_REF);
 
-  private readonly api = inject(ApiService);
+  private readonly surveyorService = inject(SurveyorsService);
   private readonly geoService = inject(GeoService);
   private readonly toast = inject(ToastService);
   readonly ls = inject(LanguageService);
@@ -69,7 +70,7 @@ export class SurveyorManagementPageComponent implements OnInit {
     if (this.isEditMode) {
       this.fetchLoading = true;
       try {
-        const details = await firstValueFrom(this.api.GetSurveyorDetails(this.data!.id!));
+        const details = await firstValueFrom(this.surveyorService.GetSurveyorDetails(this.data!.id!));
         this.model = {
           name: details.name ?? '',
           status: details.status ?? SurveyorStatusEnum.Active,
@@ -180,8 +181,8 @@ export class SurveyorManagementPageComponent implements OnInit {
       subZoneNameAr: this.selectedSubzone?.nameAr ?? '',
     };
     const request$ = this.isEditMode
-      ? this.api.updateSurveyor(payload)
-      : this.api.createSurveyor(payload);
+      ? this.surveyorService.updateSurveyor(payload)
+      : this.surveyorService.createSurveyor(payload);
 
     request$.subscribe({
       next: () => {

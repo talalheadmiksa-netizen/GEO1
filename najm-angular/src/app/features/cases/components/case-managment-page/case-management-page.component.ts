@@ -6,6 +6,7 @@ import { ApiService, LanguageService } from '../../../../core';
 import { GeoService } from '../../../../data-access/services/geo.service';
 import { LocationOption, CaseTypeEnum, CaseStatusEnum, CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea, TranslatePipe } from '../../../../shared';
 import { CustomSelectComponent, FormValidation, MODAL_DATA, MODAL_REF, ToastService } from '../../../../ui-system';
+import { CasesService } from '../../services/cases.service';
 
 @Component({
   selector: 'app-case-management-page',
@@ -15,6 +16,7 @@ import { CustomSelectComponent, FormValidation, MODAL_DATA, MODAL_REF, ToastServ
 })
 export class CaseManagementPageComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly caseService = inject(CasesService);
   private readonly geoService = inject(GeoService);
   private readonly toast = inject(ToastService);
   readonly ls = inject(LanguageService);
@@ -171,8 +173,8 @@ export class CaseManagementPageComponent implements OnInit {
 
 
     const request$ = this.isEditMode
-      ? this.api.updateCase(payload)
-      : this.api.createCase(payload);
+      ? this.caseService.updateCase(payload)
+      : this.caseService.createCase(payload);
 
     request$.subscribe({
       next: () => {

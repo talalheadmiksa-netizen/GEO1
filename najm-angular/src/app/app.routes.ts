@@ -10,7 +10,7 @@ export const APP_ROUTES: Routes = [
     path: 'login',
     canActivate: [noAuthGuard],
     loadComponent: () =>
-      import('./features/auth/login/login.component')
+      import('./features/auth/components/login/login.component')
         .then(m => m.LoginComponent)
   },
 

@@ -1,4 +1,4 @@
-<div class="bg-panel rounded-2xl shadow border border-[var(--line)] p-6">
+﻿<div class="bg-panel rounded-2xl shadow border border-[var(--line)] p-6">
 
   <div class="flex items-center gap-2 mb-5">
     <span class="block w-1 h-5 rounded-full bg-accent"></span>
@@ -98,7 +98,7 @@
                disabled:opacity-60 disabled:cursor-not-allowed
                flex items-center justify-center gap-2 min-w-0">
         <ng-container *ngIf="!loading()">
-          <img src="assets/icons/search-white.svg" class="w-4 h-4 shrink-0" alt="" />
+          <img src="assets/images/icons/search-white.svg" class="w-4 h-4 shrink-0" alt="" />
           <span class="truncate">{{ 'audit.load' | translate }}</span>
         </ng-container>
         <ng-container *ngIf="loading()">
@@ -115,7 +115,7 @@
                active:scale-[0.98] transition-all
                disabled:opacity-60 disabled:cursor-not-allowed
                flex items-center justify-center">
-        <img src="assets/icons/x-close-gray.svg" class="w-4 h-4" alt="reset" />
+        <img src="assets/images/icons/x-close-gray.svg" class="w-4 h-4" alt="reset" />
       </button>
 
     </div>
@@ -126,7 +126,7 @@
   <div *ngIf="errorMessage()"
     class="mt-4 flex items-center gap-2 text-sm text-danger
            bg-[#fdecec] px-4 py-2.5 rounded-xl border border-red-200">
-    <img src="assets/icons/x-circle-red.svg" class="w-4 h-4 shrink-0" alt="" />
+    <img src="assets/images/icons/x-circle-red.svg" class="w-4 h-4 shrink-0" alt="" />
     {{ errorMessage() }}
   </div>
 

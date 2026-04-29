@@ -1,4 +1,4 @@
-import { SurveyorStatusEnum, SurveyorTypeEnum } from "../models/domain.models";
+﻿import { SurveyorStatusEnum, SurveyorTypeEnum } from "../models/domain.models";
 
 
 export const SURVEYOR_STATUS_MAP = {
@@ -55,11 +55,11 @@ export type SurveyorIconKey =
 
 
 export const SURVEYOR_ICON_PATH: Record<SurveyorIconKey, string> = {
-  car_active: 'assets/map-icons/car/active.svg',
-  car_inactive: 'assets/map-icons/car/inactive.svg',
-  car_break: 'assets/map-icons/car/break.svg',
+  car_active: 'assets/images/map-icons/car/active.svg',
+  car_inactive: 'assets/images/map-icons/car/inactive.svg',
+  car_break: 'assets/images/map-icons/car/break.svg',
 
-  motor_active: 'assets/map-icons/motor/active.svg',
-  motor_inactive: 'assets/map-icons/motor/inactive.svg',
-  motor_break: 'assets/map-icons/motor/break.svg',
+  motor_active: 'assets/images/map-icons/motor/active.svg',
+  motor_inactive: 'assets/images/map-icons/motor/inactive.svg',
+  motor_break: 'assets/images/map-icons/motor/break.svg',
 };

@@ -1,11 +1,12 @@
 import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
-import { StateFacade, ExportService, LanguageService, AuthService } from '../../../../core';
+import { StateFacade, ExportService, LanguageService } from '../../../../core';
 import { Surveyor, UIHelper, TranslatePipe, HighlightTextPipe } from '../../../../shared';
 import { SharedTableComponent, TableColumn, SearchInputComponent, PagenationComponent, ModelService } from '../../../../ui-system';
 import { SURVEYORS_COLUMNS } from "../../table-config/surveyors.column";
 import { SurveyorDetailsModalComponent } from "../surveyor-details-modal/surveyor-details-modal.component";
 import { SurveyorManagementPageComponent } from "../surveyor-management-page/surveyor-management-page.component";
+import { AuthService } from "../../../auth/services/auth.service";
 
 @Component({
   selector: "app-surveyors-tab",

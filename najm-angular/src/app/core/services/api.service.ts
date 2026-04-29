@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AvailableSurveyor } from '../../features/surveyors';
 import { DashboardMetrics, GeoFilterLookup, CaseItem, Surveyor, PagedResult, AssignCase } from '../../shared';
 import { SILENT_REQUEST } from '../state/contextToken';
 import { AppConfigService } from './app-config.service';
@@ -50,7 +49,7 @@ export class ApiService {
   }
 
   // -------------------------
-  // GET APIs
+  //  APIs
   // -------------------------
   getDashboard(): Observable<DashboardMetrics> {
     return this.http.get<DashboardMetrics>(
@@ -64,27 +63,6 @@ export class ApiService {
     );
   }
 
-  getAvailableSurveyors(caseId: string): Observable<AvailableSurveyor[]> {
-    return this.http.get<AvailableSurveyor[]>(
-      this.url(`/surveyors/GetAvailableSurveyors/${caseId}`)
-    );
-  }
-
-  GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
-    return this.http.get<CaseItem[]>(
-      this.url(`/cases/GetCasesBySurveyorId/${id}`)
-    );
-  }
-
-  GetSurveyorDetails(id: string): Observable<Surveyor> {
-    return this.http.get<Surveyor>(
-      this.url(`/surveyors/details/${id}`)
-    );
-  }
-
-  // -------------------------
-  // POST APIs
-  // -------------------------
   getCases(filters: CaseFilterPayload = {}): Observable<PagedResult<CaseItem>> {
     if (filters.withSilentCall) {
       return this.http.post<PagedResult<CaseItem>>(this.url('/cases/GetPagination'), this.cleanPayload(filters), { context: new HttpContext().set(SILENT_REQUEST, true) });
@@ -129,32 +107,5 @@ export class ApiService {
     return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload);
   }
 
-  createCase(payload: Partial<CaseItem>): Observable<unknown> {
-    return this.http.post(
-      this.url('/cases/create'),
-      payload
-    );
-  }
 
-  assignCase(payload: Partial<AssignCase>): Observable<unknown> {
-    return this.http.post(
-      this.url('/cases/reassign'),
-      payload
-    );
-  }
-
-  createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
-    return this.http.post(
-      this.url('/surveyors/create'),
-      payload
-    );
-  }
-
-  updateCase(payload: Partial<CaseItem>): Observable<unknown> {
-    return this.http.put(this.url(`/cases/update`), payload);
-  }
-
-  updateSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
-    return this.http.put(this.url(`/surveyors/update`), payload);
-  }
 }

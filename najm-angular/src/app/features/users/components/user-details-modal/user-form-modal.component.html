@@ -1,4 +1,4 @@
-<div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+﻿<div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
   <div class="w-full max-w-xl bg-white rounded-2xl shadow-xl overflow-hidden">
     <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
       <div>
@@ -16,7 +16,7 @@
         [title]="ls.instant('common.cancel')"
         [disabled]="saving"
         (click)="close.emit()">
-        <img src="assets/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
+        <img src="assets/images/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
       </button>
     </div>
 
@@ -110,8 +110,8 @@
           class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700"
           [disabled]="saving">
           <span *ngIf="saving" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
-          <img *ngIf="!saving && user" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
-          <img *ngIf="!saving && !user" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
+          <img *ngIf="!saving && user" src="assets/images/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
+          <img *ngIf="!saving && !user" src="assets/images/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
           {{ saving ? ls.instant(user ? 'users.updating' : 'users.creating') : ls.instant(user ? 'users.updateBtn' : 'users.createBtn') }}
         </button>
       </div>

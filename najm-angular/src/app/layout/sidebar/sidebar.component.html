@@ -1,9 +1,9 @@
-<aside class="sidebar-shell" [class.sidebar-shell--expanded]="expanded">
+﻿<aside class="sidebar-shell" [class.sidebar-shell--expanded]="expanded">
   <nav class="sidebar-nav" aria-label="Main navigation">
     <div class="sidebar-brand">
       <a routerLink="/dashboard" class="brand-link" [class.brand-link--expanded]="expanded" aria-label="Najm GeoLocator">
         <span class="brand-mark">
-          <img src="assets/landing/Logo.svg" alt="Najm" />
+          <img src="assets/images/landing/Logo.svg" alt="Najm" />
         </span>
         <span class="brand-copy" [class.is-visible]="expanded">
           <span class="brand-title">{{ ls.instant('nav.geoLocator') }}</span>
@@ -18,42 +18,42 @@
         [attr.aria-expanded]="expanded"
         [title]="expanded ? 'Collapse sidebar' : 'Expand sidebar'"
         (click)="toggleExpanded()">
-        <img src="assets/icons/nav-chevron.svg" class="toggle-icon" alt="" />
+        <img src="assets/images/icons/nav-chevron.svg" class="toggle-icon" alt="" />
       </button>
     </div>
 
     <div class="sidebar-nav-items">
       <a routerLink="/dashboard" routerLinkActive="nav-active" class="nav-item" [title]="ls.instant('nav.dashboard')">
         <span class="nav-icon">
-          <img src="assets/icons/nav-dashboard.svg" class="w-5 h-5" alt="" />
+          <img src="assets/images/icons/nav-dashboard.svg" class="w-5 h-5" alt="" />
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.dashboard') }}</span>
       </a>
 
       <a routerLink="/cases" routerLinkActive="nav-active" class="nav-item" [title]="ls.instant('nav.cases')">
         <span class="nav-icon">
-          <img src="assets/icons/nav-cases.svg" class="w-5 h-5" alt="" />
+          <img src="assets/images/icons/nav-cases.svg" class="w-5 h-5" alt="" />
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.cases') }}</span>
       </a>
 
       <a routerLink="/surveyors" routerLinkActive="nav-active" class="nav-item" [title]="ls.instant('nav.surveyors')">
         <span class="nav-icon">
-          <img src="assets/icons/nav-surveyors.svg" class="w-5 h-5" alt="" />
+          <img src="assets/images/icons/nav-surveyors.svg" class="w-5 h-5" alt="" />
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.surveyors') }}</span>
       </a>
 
       <a *ngIf="isAdmin()" routerLink="/users" routerLinkActive="nav-active" class="nav-item" [title]="ls.instant('nav.users')">
         <span class="nav-icon">
-          <img src="assets/icons/nav-users.svg" class="w-5 h-5" alt="" />
+          <img src="assets/images/icons/nav-users.svg" class="w-5 h-5" alt="" />
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.users') }}</span>
       </a>
 
       <a routerLink="/audit" routerLinkActive="nav-active audit-active" class="nav-item" [title]="ls.instant('nav.audit')">
         <span class="nav-icon">
-          <img src="assets/icons/audit.svg" class="w-5 h-5" alt="" />
+          <img src="assets/images/icons/audit.svg" class="w-5 h-5" alt="" />
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.audit') }}</span>
       </a>
@@ -62,7 +62,7 @@
 
   <button type="button" (click)="logout()" class="nav-item logout-item" [title]="ls.instant('nav.logout')">
     <span class="nav-icon">
-      <img src="assets/icons/nav-logout.svg" class="w-5 h-5" alt="" />
+      <img src="assets/images/icons/nav-logout.svg" class="w-5 h-5" alt="" />
     </span>
     <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.logout') }}</span>
   </button>

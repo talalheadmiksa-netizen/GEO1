@@ -8,7 +8,7 @@ import {
 
 import { NgClass, NgIf } from "@angular/common";
 
-import { ApiService, LanguageService } from '../../../../core';
+import { LanguageService } from '../../../../core';
 import { AssignStatus, TranslatePipe, UIHelper } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF, ToastService, SharedTableComponent, TableColumn } from '../../../../ui-system';
 import { CasesService } from "../../../cases/services/cases.service";
@@ -41,7 +41,7 @@ export class AvailableSurveyorsComponent implements OnInit {
   public disabled: boolean = false;
   public loading = true;
   AssignStatus = AssignStatus;
-  private readonly apiService = inject(ApiService);
+  private readonly surveyorServices = inject(SurveyorsService);
   surveyors: AvailableSurveyor[] = [];
   public columns: TableColumn[] = [];
 
@@ -52,7 +52,7 @@ export class AvailableSurveyorsComponent implements OnInit {
   }
 
   private getAvailableSurveyors() {
-    this.apiService.getAvailableSurveyors(this.caseId).subscribe({
+    this.surveyorServices.getAvailableSurveyors(this.caseId).subscribe({
       next: (res) => {
         const currentSurveyorId = this.data.selectedCase.assignedSurveyorId;
         this.surveyors = currentSurveyorId

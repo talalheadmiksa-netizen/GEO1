@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpRequestService } from './http-request.service';
+import { HttpRequestService } from '../../core/services/http-request.service';
 
 @Injectable({
   providedIn: 'root'

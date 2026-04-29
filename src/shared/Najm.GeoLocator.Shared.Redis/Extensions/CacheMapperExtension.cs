@@ -27,12 +27,13 @@ public static class CacheMapperExtension
             SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value,
             SubZoneNameAr = values.FirstOrDefault(x => x.Name == "SubZoneNameAr").Value!,
             SubZoneNameEn = values.FirstOrDefault(x => x.Name == "SubZoneNameEn").Value!,
-            RegistrationTimeUtc = DateTime.Parse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value!),
-            AssignmentTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var res) ? res : null,
-            ArrivalTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ArrivalTimeUtc").Value, out var arrivalTime) ? arrivalTime : null,
-            ClosedTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ClosedTimeUtc").Value, out var closedTime) ? closedTime : null,
-            EtaMinutes = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var a)
-                         && DateTime.TryParse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value, out var r)
+            
+            RegistrationTimeUtc = DateTime.Parse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value!,null, System.Globalization.DateTimeStyles.RoundtripKind),
+            AssignmentTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value,null, System.Globalization.DateTimeStyles.RoundtripKind, out var res) ? res : null,
+            ArrivalTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ArrivalTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var arrivalTime) ? arrivalTime : null,
+            ClosedTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ClosedTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var closedTime) ? closedTime : null,
+            EtaMinutes = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var a)
+                         && DateTime.TryParse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value,null, System.Globalization.DateTimeStyles.RoundtripKind, out var r)
                          ? Math.Max(0, (int)(a - r).TotalMinutes) : 0
         };
     }
@@ -87,7 +88,7 @@ public static class CacheMapperExtension
             SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value,
             SubZoneNameAr = values.FirstOrDefault(x => x.Name == "SubZoneNameAr").Value!,
             SubZoneNameEn = values.FirstOrDefault(x => x.Name == "SubZoneNameEn").Value!,
-            LastLocationUpdateUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, out var res) ? res : null, 
+            LastLocationUpdateUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var res) ? res : null, 
             AssignedCaseCount = (int)(casesCountPerSurveyorIds?.GetValueOrDefault(surveyorId!) ?? 0),
         };
     }
@@ -113,7 +114,7 @@ public static class CacheMapperExtension
             new("SubZoneNameAr", surveyorDto.SubZoneNameAr ?? string.Empty),
             new("SubZoneNameEn", surveyorDto.SubZoneNameEn ?? string.Empty),
             new("LastLocationUpdateUtc", surveyorDto?.LastLocationUpdateUtc != null ?
-                        surveyorDto?.LastLocationUpdateUtc?.ToString("O"): DateTime.UtcNow.ToString("O"))
+                        surveyorDto?.LastLocationUpdateUtc?.ToUniversalTime().ToString("O"): DateTime.UtcNow.ToUniversalTime().ToString("O"))
         };
     }
 }

@@ -12,9 +12,9 @@ import { AuditSummaryData, AuditTimelineResponseDto } from '../../utils/audit.ut
   templateUrl: './audit-summary.component.html',
 })
 export class AuditSummaryComponent {
-  summary       = input<AuditSummaryData | null>(null);
-  result        = input<AuditTimelineResponseDto | undefined>(undefined);
+  summary = input<AuditSummaryData | null>(null);
+  result = input<AuditTimelineResponseDto | undefined>(undefined);
   filteredCount = input(0);
-  loading       = input(false);
-  isRtl         = input(false);
+  loading = input(false);
+  isRtl = input(false);
 }

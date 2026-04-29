@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ConnectionStateService {
-
-  private statusSubject = new BehaviorSubject<'disconnected' | 'connecting' | 'connected'>('disconnected');
+  private statusSubject = new BehaviorSubject<'disconnected' | 'connecting' | 'connected'>(
+    'disconnected',
+  );
 
   status$ = this.statusSubject.asObservable();
 

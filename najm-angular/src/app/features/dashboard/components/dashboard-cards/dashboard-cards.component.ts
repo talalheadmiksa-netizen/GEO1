@@ -4,12 +4,11 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { LanguageService } from '../../../../core';
 import { DashboardMetrics, TranslatePipe } from '../../../../shared';
 
-
 @Component({
   selector: 'app-dashboard-cards',
   standalone: true,
   imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe],
-  templateUrl: './dashboard-cards.component.html'
+  templateUrl: './dashboard-cards.component.html',
 })
 export class DashboardCardsComponent {
   @Input({ required: true }) metrics!: DashboardMetrics;

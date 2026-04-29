@@ -5,12 +5,12 @@ import { UsersListComponent } from './components/users-list/users-list.component
 const routes: Routes = [
   {
     path: '',
-    component: UsersListComponent
-  }
+    component: UsersListComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class UsersRoutingModule { }
+export class UsersRoutingModule {}

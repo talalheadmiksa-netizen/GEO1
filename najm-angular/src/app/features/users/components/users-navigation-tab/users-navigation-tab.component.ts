@@ -1,20 +1,41 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserItem } from '../../models/user.models';
 import { ExportService, LanguageService } from '../../../../core';
 import { TranslatePipe, HighlightTextPipe } from '../../../../shared';
-import { SharedTableComponent, TableColumn, SearchInputComponent, PagenationComponent } from '../../../../ui-system';
+import {
+  SharedTableComponent,
+  TableColumn,
+  SearchInputComponent,
+  PagenationComponent,
+} from '../../../../ui-system';
 import { USERS_NAVIGATION_COLUMNS } from '../../table-config/users-navigation.columns';
 
 @Component({
   selector: 'app-users-navigation-tab',
   standalone: true,
-  imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
-  templateUrl: './users-navigation-tab.component.html'
+  imports: [
+    CommonModule,
+    SharedTableComponent,
+    SearchInputComponent,
+    PagenationComponent,
+    TranslatePipe,
+    HighlightTextPipe,
+  ],
+  templateUrl: './users-navigation-tab.component.html',
 })
 export class UsersNavigationTabComponent implements OnInit {
-   private readonly exportService: ExportService = inject(ExportService)
-    readonly ls: LanguageService  = inject(LanguageService)
+  private readonly exportService: ExportService = inject(ExportService);
+  readonly ls: LanguageService = inject(LanguageService);
 
   @Input() users: UserItem[] = [];
   @Input() loading = false;
@@ -72,12 +93,14 @@ export class UsersNavigationTabComponent implements OnInit {
     const role = this.ls.instant('users.role');
     const status = this.ls.instant('users.status');
 
-    return this.users.map(user => ({
+    return this.users.map((user) => ({
       [fullName]: user.fullName || '-',
       [email]: user.email || '-',
       [userName]: user.userName || '-',
       [role]: this.getRoleText(user),
-      [status]: user.isActive ? this.ls.instant('users.statusActive') : this.ls.instant('users.statusInactive')
+      [status]: user.isActive
+        ? this.ls.instant('users.statusActive')
+        : this.ls.instant('users.statusInactive'),
     }));
   }
 

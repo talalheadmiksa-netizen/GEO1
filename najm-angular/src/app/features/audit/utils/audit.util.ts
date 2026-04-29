@@ -1,4 +1,4 @@
-import { CaseAuditData, SurveyorAuditData } from "./audit-trails.model";
+import { CaseAuditData, SurveyorAuditData } from './audit-trails.model';
 
 export enum EntityType {
   SurveyorEntity = 1,

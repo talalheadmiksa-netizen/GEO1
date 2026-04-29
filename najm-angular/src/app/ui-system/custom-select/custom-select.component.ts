@@ -1,6 +1,11 @@
 import {
-  Component, Input, forwardRef, HostListener, ElementRef, inject,
-  ViewChild
+  Component,
+  Input,
+  forwardRef,
+  HostListener,
+  ElementRef,
+  inject,
+  ViewChild,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -18,11 +23,13 @@ const dropdownOpened$ = new Subject<CustomSelectComponent>();
   selector: 'app-custom-select',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
-  providers: [{
-    provide: NG_VALUE_ACCESSOR,
-    useExisting: forwardRef(() => CustomSelectComponent),
-    multi: true
-  }],
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => CustomSelectComponent),
+      multi: true,
+    },
+  ],
   templateUrl: './custom-select.component.html',
 })
 export class CustomSelectComponent implements ControlValueAccessor {
@@ -36,10 +43,12 @@ export class CustomSelectComponent implements ControlValueAccessor {
   private readonly ls = inject(LanguageService);
 
   constructor() {
-    dropdownOpened$.pipe(
-      filter(comp => comp !== this),
-      takeUntilDestroyed(),
-    ).subscribe(() => this.close());
+    dropdownOpened$
+      .pipe(
+        filter((comp) => comp !== this),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.close());
   }
 
   get triggerBorderClass(): string {
@@ -71,7 +80,11 @@ export class CustomSelectComponent implements ControlValueAccessor {
   }
 
   toggle(): void {
-    if (this.isOpen) { this.close(); } else { this.open(); }
+    if (this.isOpen) {
+      this.close();
+    } else {
+      this.open();
+    }
   }
 
   open(): void {
@@ -89,9 +102,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
   get filteredOptions(): object[] {
     const q = this.searchQuery.trim().toLowerCase();
     if (!q) return this.options;
-    return this.options.filter(o =>
-      this.getLabel(o).toLowerCase().includes(q)
-    );
+    return this.options.filter((o) => this.getLabel(o).toLowerCase().includes(q));
   }
 
   highlight(label: string): string {
@@ -100,7 +111,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
     const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return label.replace(
       new RegExp(`(${escaped})`, 'gi'),
-      '<mark class="bg-emerald-100 text-emerald-800 rounded px-0.5 not-italic">$1</mark>'
+      '<mark class="bg-emerald-100 text-emerald-800 rounded px-0.5 not-italic">$1</mark>',
     );
   }
 
@@ -133,7 +144,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
     if (this.value === null || this.value === undefined) return '';
     if (this.valueKey) {
       const key = this.valueKey;
-      const opt = this.options.find(o => (o as SelectOption)[key] === this.value);
+      const opt = this.options.find((o) => (o as SelectOption)[key] === this.value);
       return opt ? this.resolveLabel(opt) : '';
     }
     return this.resolveLabel(this.value as object);
@@ -146,7 +157,13 @@ export class CustomSelectComponent implements ControlValueAccessor {
     return opt === this.value;
   }
 
-  writeValue(value: unknown): void { this.value = value; }
-  registerOnChange(fn: (value: unknown) => void): void { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
+  writeValue(value: unknown): void {
+    this.value = value;
+  }
+  registerOnChange(fn: (value: unknown) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
 }

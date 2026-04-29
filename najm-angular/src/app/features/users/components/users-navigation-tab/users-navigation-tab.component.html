@@ -1,8 +1,6 @@
 ﻿<div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
-
   <!-- Header -->
   <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
-
     <div class="flex items-center gap-2">
       <h3 class="text-sm font-bold text-gray-800">
         {{ 'users.listTitle' | translate }}
@@ -19,13 +17,11 @@
 
     <!-- Actions -->
     <div class="export-actions">
-
       <button
         type="button"
         (click)="create.emit()"
-        class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
-               text-white bg-emerald-500 border border-emerald-500 rounded-xl
-               hover:bg-emerald-600 transition shadow-sm">
+        class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-500 border border-emerald-500 rounded-xl hover:bg-emerald-600 transition shadow-sm"
+      >
         <img src="assets/images/icons/plus-white.svg" class="w-4 h-4" alt="" />
         {{ 'users.create' | translate }}
       </button>
@@ -48,18 +44,19 @@
       <div class="w-52">
         <app-search-input (searchChange)="emitSearch.emit($event)"></app-search-input>
       </div>
-
     </div>
   </div>
 
   <!-- Table -->
-  <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent">
+  <div
+    class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
+  >
     <app-shared-table
       [data]="users"
       [columns]="columns"
       [loading]="loading"
-      [highlightQuery]="highlightQuery">
-    </app-shared-table>
+      [highlightQuery]="highlightQuery"
+    ></app-shared-table>
   </div>
 
   <!-- Pagination -->
@@ -70,10 +67,9 @@
       [totalCount]="totalCount"
       [pageSize]="pageSize"
       (pageChange)="pageChange.emit($event)"
-      (pageSizeChange)="pageSizeChange.emit($event)">
-    </app-pagenation>
+      (pageSizeChange)="pageSizeChange.emit($event)"
+    ></app-pagenation>
   </div>
-
 </div>
 
 <!-- ======================= -->
@@ -81,28 +77,32 @@
 <!-- ======================= -->
 
 <ng-template #roleTpl let-row let-highlightQuery="highlightQuery">
-  <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"
-        [innerHTML]="getRoleText(row) | highlightText: highlightQuery">
-  </span>
+  <span
+    class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"
+    [innerHTML]="getRoleText(row) | highlightText: highlightQuery"
+  ></span>
 </ng-template>
 
 <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
   <span
     class="px-2 py-1 rounded-full text-xs font-semibold"
     [ngClass]="row.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'"
-    [innerHTML]="(row.isActive ? 'users.statusActive' : 'users.statusInactive')
-      | translate | highlightText: highlightQuery">
-  </span>
+    [innerHTML]="
+      (row.isActive ? 'users.statusActive' : 'users.statusInactive')
+        | translate
+        | highlightText: highlightQuery
+    "
+  ></span>
 </ng-template>
 
 <ng-template #actionsTpl let-row>
   <div class="flex items-center gap-2">
-
     <button
       type="button"
       class="hover:opacity-75 transition-opacity"
       (click)="edit.emit(row)"
-      [title]="ls.instant('users.edit')">
+      [title]="ls.instant('users.edit')"
+    >
       <img src="assets/images/icons/edit.svg" class="w-5 h-5" alt="" />
     </button>
 
@@ -111,13 +111,17 @@
         type="button"
         class="hover:opacity-75 transition-opacity"
         (click)="toggleActive.emit(row)"
-        [title]="row.isActive ? ls.instant('users.deactivate') : ls.instant('users.activate')">
-
+        [title]="row.isActive ? ls.instant('users.deactivate') : ls.instant('users.activate')"
+      >
         <img
-          [src]="row.isActive
-            ? 'assets/images/icons/user-deactivate.svg'
-            : 'assets/images/icons/check-circle-green.svg'"
-          class="w-5 h-5" alt="" />
+          [src]="
+            row.isActive
+              ? 'assets/images/icons/user-deactivate.svg'
+              : 'assets/images/icons/check-circle-green.svg'
+          "
+          class="w-5 h-5"
+          alt=""
+        />
       </button>
     }
 
@@ -125,7 +129,8 @@
       type="button"
       class="hover:opacity-75 transition-opacity"
       (click)="resetPassword.emit(row)"
-      [title]="ls.instant('users.resetPassword')">
+      [title]="ls.instant('users.resetPassword')"
+    >
       <img src="assets/images/icons/password-reset.svg" class="w-5 h-5" alt="" />
     </button>
 
@@ -134,10 +139,10 @@
         type="button"
         class="hover:opacity-75 transition-opacity"
         (click)="deleteUser.emit(row)"
-        [title]="ls.instant('users.delete')">
+        [title]="ls.instant('users.delete')"
+      >
         <img src="assets/images/icons/x-circle-red.svg" class="w-5 h-5" alt="" />
       </button>
     }
-
   </div>
 </ng-template>

@@ -20,22 +20,22 @@ export function createRotatingMarkerClass() {
       super();
       this.position = position;
 
-      this.container = document.createElement("div");
-      this.container.style.position = "absolute";
+      this.container = document.createElement('div');
+      this.container.style.position = 'absolute';
       this.container.style.width = `${size}px`;
       this.container.style.height = `${size}px`;
-      this.container.style.cursor = "pointer";
+      this.container.style.cursor = 'pointer';
 
-      this.img = document.createElement("img");
+      this.img = document.createElement('img');
       this.img.src = iconUrl;
-      this.img.style.position = "absolute";
-      this.img.style.left = "0";
-      this.img.style.top = "0";
+      this.img.style.position = 'absolute';
+      this.img.style.left = '0';
+      this.img.style.top = '0';
       this.img.style.width = `${size}px`;
       this.img.style.height = `${size}px`;
-      this.img.style.transformOrigin = "center center";
-      this.img.style.transition = "transform 120ms linear";
-      this.img.style.willChange = "transform";
+      this.img.style.transformOrigin = 'center center';
+      this.img.style.transition = 'transform 120ms linear';
+      this.img.style.willChange = 'transform';
       this.img.draggable = false;
 
       this.container.appendChild(this.img);
@@ -128,18 +128,18 @@ export function createRotatingMarkerClass() {
         return;
       }
 
-      const nextClass = label.className ?? "";
+      const nextClass = label.className ?? '';
       if (this.labelText === label.text && this.labelClass === nextClass) {
         return;
       }
 
       if (!this.labelEl) {
-        this.labelEl = document.createElement("div");
-        this.labelEl.style.position = "absolute";
-        this.labelEl.style.pointerEvents = "none";
-        this.labelEl.style.top = "-4px";
-        this.labelEl.style.right = "-6px";
-        this.labelEl.style.zIndex = "2";
+        this.labelEl = document.createElement('div');
+        this.labelEl.style.position = 'absolute';
+        this.labelEl.style.pointerEvents = 'none';
+        this.labelEl.style.top = '-4px';
+        this.labelEl.style.right = '-6px';
+        this.labelEl.style.zIndex = '2';
         this.container.appendChild(this.labelEl);
       }
 
@@ -147,8 +147,8 @@ export function createRotatingMarkerClass() {
       this.labelClass = nextClass;
       this.labelEl.textContent = label.text;
       this.labelEl.className = nextClass;
-      this.labelEl.style.position = "absolute";
-      this.labelEl.style.pointerEvents = "none";
+      this.labelEl.style.position = 'absolute';
+      this.labelEl.style.pointerEvents = 'none';
 
       if (this.visible) {
         this.draw();
@@ -169,15 +169,15 @@ export function createRotatingMarkerClass() {
     }
 
     addClickListener(handler: () => void): void {
-      this.container.addEventListener("mousedown", (event) => event.stopPropagation());
-      this.container.addEventListener("click", (event) => {
+      this.container.addEventListener('mousedown', (event) => event.stopPropagation());
+      this.container.addEventListener('click', (event) => {
         event.stopPropagation();
         handler();
       });
     }
 
     private applyVisibility(): void {
-      const display = this.visible ? "" : "none";
+      const display = this.visible ? '' : 'none';
       this.container.style.display = display;
     }
   };

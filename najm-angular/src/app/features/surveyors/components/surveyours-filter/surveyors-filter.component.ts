@@ -52,12 +52,12 @@ export class SurveyorsFilterComponent implements OnInit, OnDestroy {
 
   private buildStaticOptions(): void {
     this.surveyorStatuses = [
-      { id: 1, name: this.ls.instant('surveyors.statusActive'),  latitude: 0, longitude: 0 },
+      { id: 1, name: this.ls.instant('surveyors.statusActive'), latitude: 0, longitude: 0 },
       { id: 2, name: this.ls.instant('surveyors.statusOffline'), latitude: 0, longitude: 0 },
       { id: 3, name: this.ls.instant('surveyors.statusOnBreak'), latitude: 0, longitude: 0 },
     ];
     this.vehicleTypes = [
-      { id: 1, name: this.ls.instant('surveyors.vehicleCar'),        latitude: 0, longitude: 0 },
+      { id: 1, name: this.ls.instant('surveyors.vehicleCar'), latitude: 0, longitude: 0 },
       { id: 2, name: this.ls.instant('surveyors.vehicleMotorcycle'), latitude: 0, longitude: 0 },
     ];
   }

@@ -7,7 +7,6 @@ export * from './components/geolocater-page/geolocator-page.component';
 export * from './components/map-view/case-map-popup/case-map-popup.component';
 export * from './components/map-view/surveyor-map-popup/surveyor-map-popup.component';
 
-
 // Helpers
 export * from './helpers/connection-status.helper';
 export * from './helpers/extensions';

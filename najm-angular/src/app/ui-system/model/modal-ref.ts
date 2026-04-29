@@ -16,12 +16,11 @@ export class ModalRef<R = any> {
     this.onClose = fn;
   }
 
- close(result?: R) {
+  close(result?: R) {
+    this.resolveFn(result ?? null);
 
-  this.resolveFn(result ?? null);
-
-  if (this.onClose) {
-    this.onClose();
+    if (this.onClose) {
+      this.onClose();
+    }
   }
-}
 }

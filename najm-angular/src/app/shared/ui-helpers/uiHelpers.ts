@@ -1,5 +1,4 @@
 export class UIHelper {
-
   // ── Case Status ──────────────────────────────────────────────────────────
 
   static getCaseStatusClass(status: number): string {
@@ -40,8 +39,12 @@ export class UIHelper {
 
   static getCaseStatusText(status: number): string {
     const map: Record<number, string> = {
-      1: 'Registered', 2: 'Assigned', 3: 'Arrived',
-      4: 'Closed',     5: 'Rejected', 6: 'Duplicate',
+      1: 'Registered',
+      2: 'Assigned',
+      3: 'Arrived',
+      4: 'Closed',
+      5: 'Rejected',
+      6: 'Duplicate',
     };
     return map[status] ?? 'Unknown';
   }

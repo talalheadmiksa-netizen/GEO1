@@ -8,7 +8,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   templateUrl: './pagenation.component.html',
-  styleUrl: './pagenation.component.css'
+  styleUrl: './pagenation.component.css',
 })
 export class PagenationComponent {
   readonly ls = inject(LanguageService);

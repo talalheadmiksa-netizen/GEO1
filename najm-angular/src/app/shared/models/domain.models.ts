@@ -1,19 +1,23 @@
 export type SurveyorStatus = 'Active' | 'Inactive' | 'OnBreak';
 export type SurveyorType = 'Car' | 'Motorcycle';
-export type CaseStatus = 'Registered' | 'Assigned' | 'Arrived' | 'Closed' | 'Rejected' | 'Duplicate';
+export type CaseStatus =
+  | 'Registered'
+  | 'Assigned'
+  | 'Arrived'
+  | 'Closed'
+  | 'Rejected'
+  | 'Duplicate';
 export type CaseTypes = 'Normal' | 'RMS';
-
-
 
 export enum SurveyorStatusEnum {
   Active = 1,
   Inactive = 2,
-  OnBreak = 3
+  OnBreak = 3,
 }
 
 export enum SurveyorTypeEnum {
   Car = 1,
-  Motorcycle = 2
+  Motorcycle = 2,
 }
 
 export enum CaseStatusEnum {
@@ -22,16 +26,16 @@ export enum CaseStatusEnum {
   Arrived = 3,
   Closed = 4,
   Rejected = 5,
-  Duplicate = 6
+  Duplicate = 6,
 }
 
 export enum CaseTypeEnum {
   All = 0,
   Normal = 1,
-  RMS = 2
+  RMS = 2,
 }
 export interface LatLongCoordinate {
-  selectedSurveyorId?: string
+  selectedSurveyorId?: string;
   long: number;
   lat: number;
 }
@@ -128,7 +132,7 @@ export interface LocationOption {
 export interface AssignCase {
   caseId: string;
   newSurveyorId: string;
-  reasonCode?: string
+  reasonCode?: string;
 }
 
 export interface PagedResult<T> {
@@ -140,7 +144,7 @@ export interface GeoFilterLookup {
   cities: LocationOption[];
   zones: LocationOption[];
   subzones: LocationOption[];
-  casesType?: LocationOption[]
+  casesType?: LocationOption[];
 }
 
 export interface City {

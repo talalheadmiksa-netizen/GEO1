@@ -20,5 +20,5 @@ bootstrapApplication(AppComponent, {
       deps: [LanguageService],
       multi: true,
     },
-  ]
+  ],
 }).catch(console.error);

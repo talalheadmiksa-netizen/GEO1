@@ -1,16 +1,12 @@
 ﻿@if (!fetchLoading) {
-
   <div class="flex flex-col gap-6">
-
     <p class="text-sm text-gray-400 -mt-1">
       {{ 'cases.fillDetails' | translate }}
     </p>
 
     <div class="grid grid-cols-2 gap-x-4 gap-y-5">
-
       <!-- Case Number -->
       <label class="flex flex-col gap-1.5 col-span-2">
-
         <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
           {{ 'cases.caseNumber' | translate }}
         </span>
@@ -20,19 +16,18 @@
           type="text"
           [placeholder]="ls.instant('cases.caseNumberPlaceholder')"
           class="h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200 px-3.5"
-          [ngClass]="v.inputBorder(model.caseNumber)">
+          [ngClass]="v.inputBorder(model.caseNumber)"
+        />
 
         @if (v.showError(model.caseNumber)) {
           <span class="text-xs text-red-500">
             {{ 'common.required' | translate }}
           </span>
         }
-
       </label>
 
       <!-- Case Type -->
       <div class="flex flex-col gap-1.5 col-span-2">
-
         <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
           {{ 'cases.caseType' | translate }}
         </span>
@@ -44,15 +39,14 @@
           arabicLabelKey="nameAr"
           valueKey="id"
           [invalid]="v.selectInvalid(model.caseType)"
-          [placeholder]="ls.instant('common.selectType')">
-        </app-custom-select>
+          [placeholder]="ls.instant('common.selectType')"
+        ></app-custom-select>
 
         @if (v.showError(model.caseType)) {
           <span class="text-xs text-red-500">
             {{ 'common.required' | translate }}
           </span>
         }
-
       </div>
 
       <!-- Divider -->
@@ -60,7 +54,6 @@
 
       <!-- City -->
       <div class="flex flex-col gap-1.5">
-
         <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
           {{ 'cases.city' | translate }}
         </span>
@@ -72,20 +65,18 @@
           labelKey="name"
           arabicLabelKey="nameAr"
           [invalid]="v.selectInvalid(model.cityId)"
-          [placeholder]="ls.instant('common.selectCity')">
-        </app-custom-select>
+          [placeholder]="ls.instant('common.selectCity')"
+        ></app-custom-select>
 
         @if (v.showError(model.cityId)) {
           <span class="text-xs text-red-500">
             {{ 'common.required' | translate }}
           </span>
         }
-
       </div>
 
       <!-- Zone -->
       <div class="flex flex-col gap-1.5">
-
         <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
           {{ 'cases.zone' | translate }}
         </span>
@@ -97,22 +88,20 @@
           labelKey="name"
           arabicLabelKey="nameAr"
           [invalid]="v.selectInvalid(model.zoneId)"
-          [placeholder]="selectedCity
-            ? ls.instant('common.selectZone')
-            : ls.instant('common.selectCityFirst')">
-        </app-custom-select>
+          [placeholder]="
+            selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')
+          "
+        ></app-custom-select>
 
         @if (v.showError(model.zoneId)) {
           <span class="text-xs text-red-500">
             {{ 'common.required' | translate }}
           </span>
         }
-
       </div>
 
       <!-- Subzone -->
       <div class="flex flex-col gap-1.5 col-span-2">
-
         <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
           {{ 'cases.subzone' | translate }}
         </span>
@@ -124,17 +113,16 @@
           labelKey="name"
           arabicLabelKey="nameAr"
           [invalid]="v.selectInvalid(model.subzoneId)"
-          [placeholder]="selectedZone
-            ? ls.instant('common.selectSubzone')
-            : ls.instant('common.selectZoneFirst')">
-        </app-custom-select>
+          [placeholder]="
+            selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')
+          "
+        ></app-custom-select>
 
         @if (v.showError(model.subzoneId)) {
           <span class="text-xs text-red-500">
             {{ 'common.required' | translate }}
           </span>
         }
-
       </div>
 
       <!-- Divider -->
@@ -156,25 +144,21 @@
         [outsideAreaText]="ls.instant('common.coordinatesOutsideArea')"
         theme="emerald"
         (coordinateChange)="onCoordinateChange($event)"
-        (coordinateValidityChange)="coordinatesInSelectedArea = $event">
-      </app-coordinate-picker>
-
+        (coordinateValidityChange)="coordinatesInSelectedArea = $event"
+      ></app-coordinate-picker>
     </div>
 
     <!-- Footer -->
     <div class="flex justify-end pt-1">
-
       <button
         (click)="submit()"
         [disabled]="loading"
-        class="flex items-center gap-2 px-5 py-2.5
-               bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-               text-white text-sm font-semibold rounded-xl shadow-sm
-               disabled:opacity-60 disabled:cursor-not-allowed
-               transition-colors duration-200">
-
+        class="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-200"
+      >
         @if (loading) {
-          <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+          <span
+            class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"
+          ></span>
         }
 
         @if (!loading && isEditMode) {
@@ -185,24 +169,22 @@
           <img src="assets/images/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
         }
 
-        {{ loading
-          ? ls.instant(isEditMode ? 'cases.updating' : 'cases.creating')
-          : ls.instant(isEditMode ? 'cases.updateBtn' : 'cases.createBtn') }}
-
+        {{
+          loading
+            ? ls.instant(isEditMode ? 'cases.updating' : 'cases.creating')
+            : ls.instant(isEditMode ? 'cases.updateBtn' : 'cases.createBtn')
+        }}
       </button>
-
     </div>
-
   </div>
-
 } @else {
-
   <!-- Fetch loading -->
   <div class="flex flex-col items-center justify-center py-16 gap-3">
-    <span class="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
+    <span
+      class="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"
+    ></span>
     <span class="text-sm text-gray-400">
       {{ 'cases.loadingDetails' | translate }}
     </span>
   </div>
-
 }

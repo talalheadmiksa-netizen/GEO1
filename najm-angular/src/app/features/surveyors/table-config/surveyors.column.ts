@@ -7,7 +7,7 @@ export const SURVEYORS_COLUMNS = (
   statusTpl: TemplateRef<unknown>,
   actionsTpl: TemplateRef<unknown>,
   vehicleTpl: TemplateRef<unknown>,
-  clickableName = true
+  clickableName = true,
 ): TableColumn[] => [
   {
     key: 'name',
@@ -15,7 +15,7 @@ export const SURVEYORS_COLUMNS = (
     clickable: clickableName,
     onClick: clickableName ? viewInMap : undefined,
     sortable: true,
-    sortType: 'string'
+    sortType: 'string',
   },
   {
     key: 'status',
@@ -23,14 +23,14 @@ export const SURVEYORS_COLUMNS = (
     type: 'custom',
     template: statusTpl,
     sortable: true,
-    sortType: 'number'
+    sortType: 'number',
   },
   {
     key: 'assignedCaseCount',
     label: 'surveyors.assignedCases',
     type: 'text',
     sortable: true,
-    sortType: 'number'
+    sortType: 'number',
   },
   {
     key: 'vehicleType',
@@ -38,20 +38,19 @@ export const SURVEYORS_COLUMNS = (
     type: 'custom',
     template: vehicleTpl,
     sortable: true,
-    sortType: 'number'
+    sortType: 'number',
   },
   {
     key: 'actions',
     label: 'common.actions',
     type: 'custom',
-    template: actionsTpl
-  }
+    template: actionsTpl,
+  },
 ];
-
 
 export const AVAILABLE_SURVEYORS_COLUMNS = (
   statusTpl: TemplateRef<unknown>,
-  actionsTpl: TemplateRef<unknown>
+  actionsTpl: TemplateRef<unknown>,
 ): TableColumn[] => [
   { key: 'surveyorId', label: 'surveyors.name' },
   { key: 'status', label: 'surveyors.status', type: 'custom', template: statusTpl },

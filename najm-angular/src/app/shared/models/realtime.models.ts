@@ -49,7 +49,7 @@ export interface CaseEventMessage {
   CityId: number;
   ZoneId: number;
   SubzoneId: number;
-  EtaMinutes?:number | null;
+  EtaMinutes?: number | null;
 }
 
 export type DashboardMetricsMessage = DashboardMetrics;

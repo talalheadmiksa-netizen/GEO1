@@ -1,10 +1,7 @@
 ﻿<div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-
   <div class="w-full max-w-xl bg-white rounded-2xl shadow-xl overflow-hidden">
-
     <!-- Header -->
     <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-
       <div>
         <h2 class="text-base font-bold text-gray-900">
           {{ (user ? 'users.edit' : 'users.create') | translate }}
@@ -20,21 +17,16 @@
         class="h-8 w-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center"
         [title]="ls.instant('common.cancel')"
         [disabled]="saving"
-        (click)="closeModal.emit()">
-
+        (click)="closeModal.emit()"
+      >
         <img src="assets/images/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
-
       </button>
-
     </div>
 
     <form class="p-5 space-y-4" (ngSubmit)="submit()" novalidate>
-
       <!-- Name + Username -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
         <div>
-
           <label for="fullName" class="block text-xs font-semibold text-gray-500 mb-1">
             {{ 'users.fullName' | translate }}
           </label>
@@ -45,18 +37,17 @@
             name="fullName"
             [placeholder]="ls.instant('users.fullNamePlaceholder')"
             class="w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200"
-            [ngClass]="v.inputBorder(form.fullName)" />
+            [ngClass]="v.inputBorder(form.fullName)"
+          />
 
           @if (v.showError(form.fullName)) {
             <span class="text-xs text-red-500 mt-1 block">
               {{ 'common.required' | translate }}
             </span>
           }
-
         </div>
 
         <div>
-
           <label for="userName" class="block text-xs font-semibold text-gray-500 mb-1">
             {{ 'users.userName' | translate }}
           </label>
@@ -66,15 +57,13 @@
             [(ngModel)]="form.userName"
             name="userName"
             [placeholder]="ls.instant('users.userNamePlaceholder')"
-            class="w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200 border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50" />
-
+            class="w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200 border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50"
+          />
         </div>
-
       </div>
 
       <!-- Email -->
       <div>
-
         <label for="email" class="block text-xs font-semibold text-gray-500 mb-1">
           {{ 'users.email' | translate }}
         </label>
@@ -86,7 +75,8 @@
           type="email"
           [placeholder]="ls.instant('users.emailPlaceholder')"
           class="w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200"
-          [ngClass]="emailBorder()" />
+          [ngClass]="emailBorder()"
+        />
 
         @if (v.showError(form.email)) {
           <span class="text-xs text-red-500 mt-1 block">
@@ -99,14 +89,11 @@
             {{ 'common.invalidEmail' | translate }}
           </span>
         }
-
       </div>
 
       <!-- Password (create only) -->
       @if (!user) {
-
         <div>
-
           <label for="password" class="block text-xs font-semibold text-gray-500 mb-1">
             {{ 'users.password' | translate }}
           </label>
@@ -118,7 +105,8 @@
             type="password"
             [placeholder]="ls.instant('users.passwordPlaceholder')"
             class="w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200"
-            [ngClass]="v.inputBorder(form.password)" />
+            [ngClass]="v.inputBorder(form.password)"
+          />
 
           @if (v.showError(form.password)) {
             <span class="text-xs text-red-500 mt-1 block">
@@ -129,16 +117,12 @@
               {{ 'users.passwordHint' | translate }}
             </p>
           }
-
         </div>
-
       }
 
       <!-- Role + Active -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
         <div>
-
           <label for="role" class="block text-xs font-semibold text-gray-500 mb-1">
             {{ 'users.role' | translate }}
           </label>
@@ -149,11 +133,10 @@
             name="role"
             required
             class="w-full h-11 rounded-xl border px-3 text-sm outline-none transition-all duration-200"
-            [ngClass]="v.inputBorder(form.role)">
-
+            [ngClass]="v.inputBorder(form.role)"
+          >
             <option value="Admin">{{ 'users.roleAdmin' | translate }}</option>
             <option value="ViewUser">{{ 'users.roleViewUser' | translate }}</option>
-
           </select>
 
           @if (v.showError(form.role)) {
@@ -161,51 +144,44 @@
               {{ 'common.required' | translate }}
             </span>
           }
-
         </div>
 
         @if (user && !isCurrentUser) {
-
           <div class="flex items-end">
-
             <label class="h-11 flex items-center gap-2 text-sm text-gray-700">
-
               <input
                 [(ngModel)]="form.isActive"
                 name="isActive"
                 type="checkbox"
-                class="rounded border-gray-300" />
+                class="rounded border-gray-300"
+              />
 
               {{ 'users.activeUser' | translate }}
-
             </label>
-
           </div>
-
         }
-
       </div>
 
       <!-- Footer -->
       <div class="pt-3 flex justify-end gap-2">
-
         <button
           type="button"
           class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200 disabled:opacity-60 disabled:cursor-not-allowed"
           [disabled]="saving"
-          (click)="closeModal.emit()">
-
+          (click)="closeModal.emit()"
+        >
           {{ 'common.cancel' | translate }}
-
         </button>
 
         <button
           type="submit"
           class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700"
-          [disabled]="saving">
-
+          [disabled]="saving"
+        >
           @if (saving) {
-            <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+            <span
+              class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"
+            ></span>
           }
 
           @if (!saving && user) {
@@ -216,16 +192,13 @@
             <img src="assets/images/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
           }
 
-          {{ saving
-            ? ls.instant(user ? 'users.updating' : 'users.creating')
-            : ls.instant(user ? 'users.updateBtn' : 'users.createBtn') }}
-
+          {{
+            saving
+              ? ls.instant(user ? 'users.updating' : 'users.creating')
+              : ls.instant(user ? 'users.updateBtn' : 'users.createBtn')
+          }}
         </button>
-
       </div>
-
     </form>
-
   </div>
-
 </div>

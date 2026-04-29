@@ -3,7 +3,7 @@
 }
 
 .nav-link::after {
-  content: "";
+  content: '';
   @apply absolute left-0 -bottom-1 w-0 h-[2px] bg-green-400 transition-all duration-300;
 }
 

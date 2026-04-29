@@ -6,13 +6,12 @@ import { TranslatePipe } from '../../../../shared';
 import { LanguageService } from '../../../../core';
 import { AuthService } from '../../services/auth.service';
 
-
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: './login.component.css',
 })
 export class LoginComponent {
   email = '';
@@ -21,10 +20,8 @@ export class LoginComponent {
   loading = false;
 
   private readonly ls = inject(LanguageService);
-  private readonly  auth: AuthService = inject(AuthService);
+  private readonly auth: AuthService = inject(AuthService);
   private readonly router: Router = inject(Router);
-
- 
 
   goHome() {
     this.router.navigate(['/landing']);
@@ -47,7 +44,7 @@ export class LoginComponent {
       error: () => {
         this.loading = false;
         this.error = this.ls.instant('login.errorInvalid');
-      }
+      },
     });
   }
 }

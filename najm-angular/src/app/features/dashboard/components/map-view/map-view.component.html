@@ -1,31 +1,28 @@
 <section
-[ngClass]="{
-  'border-live-connected': (connection.status$ | async) === 'connected',
-  'border-live-connecting': (connection.status$ | async) === 'connecting',
-  'border-live-disconnected': (connection.status$ | async) === 'disconnected'
-}"
+  [ngClass]="{
+    'border-live-connected': (connection.status$ | async) === 'connected',
+    'border-live-connecting': (connection.status$ | async) === 'connecting',
+    'border-live-disconnected': (connection.status$ | async) === 'disconnected',
+  }"
 >
   <div class="map-toolbar">
     <div>
       <div class="title">{{ 'map.title' | translate }}</div>
       <div class="muted">{{ 'map.subtitle' | translate }}</div>
     </div>
-  @if (connection.status$ | async; as status) {
+    @if (connection.status$ | async; as status) {
+      <div
+        class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+        [ngClass]="ConnectionStatusHelper.getBadgeClass(status)"
+      >
+        <span
+          class="w-1.5 h-1.5 rounded-full inline-block"
+          [ngClass]="ConnectionStatusHelper.getDotClass(status)"
+        ></span>
 
-  <div
-    class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-    [ngClass]="ConnectionStatusHelper.getBadgeClass(status)">
-
-    <span
-      class="w-1.5 h-1.5 rounded-full inline-block"
-      [ngClass]="ConnectionStatusHelper.getDotClass(status)">
-    </span>
-
-    {{ ConnectionStatusHelper.getMapLabelKey(status) | translate }}
-
-  </div>
-
-}
+        {{ ConnectionStatusHelper.getMapLabelKey(status) | translate }}
+      </div>
+    }
   </div>
 
   <div class="map-wrapper" #mapWrapper>
@@ -36,29 +33,25 @@
     </div>
 
     <div #popupHost class="popup-host">
-      @if(popupVisible){
-      <div  class="map-popup" [style.left.px]="popupX" [style.top.px]="popupY">
-@if(popupType === 'case' && selectedCase) {
+      @if (popupVisible) {
+        <div class="map-popup" [style.left.px]="popupX" [style.top.px]="popupY">
+          @if (popupType === 'case' && selectedCase) {
+            <app-case-map-popup
+              [selectedCase]="selectedCase"
+              [caseFields]="caseFields"
+              [isAdmin]="isAdmin()"
+              (assign)="onPopupAssign($event)"
+            ></app-case-map-popup>
+          }
 
-          <app-case-map-popup
-            [selectedCase]="selectedCase"
-            [caseFields]="caseFields"
-            [isAdmin]="isAdmin()"
-            (assign)="onPopupAssign($event)">
-          </app-case-map-popup>
-        
-}
-      
-@if(popupType === 'surveyor' && selectedSurveyor) {
-       
-          <app-surveyor-map-popup
-            [selectedSurveyor]="selectedSurveyor"
-            [surveyorTableData]="surveyorTableData">
-          </app-surveyor-map-popup>
-       
+          @if (popupType === 'surveyor' && selectedSurveyor) {
+            <app-surveyor-map-popup
+              [selectedSurveyor]="selectedSurveyor"
+              [surveyorTableData]="surveyorTableData"
+            ></app-surveyor-map-popup>
+          }
+        </div>
       }
-      </div>
-    }
     </div>
   </div>
 </section>

@@ -4,10 +4,6 @@ import { DashboardRoutingModule } from './dashboard-routing.module';
 import { GeoLocatorPageComponent } from '.';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    DashboardRoutingModule,
-    GeoLocatorPageComponent
-  ]
+  imports: [CommonModule, DashboardRoutingModule, GeoLocatorPageComponent],
 })
 export class DashboardModule {}

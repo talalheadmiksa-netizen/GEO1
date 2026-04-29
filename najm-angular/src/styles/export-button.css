@@ -7,11 +7,11 @@
 }
 
 .export-button {
-  --export-color:        #2563eb;
-  --export-soft:         #eff6ff;
-  --export-border:       #bfdbfe;
+  --export-color: #2563eb;
+  --export-soft: #eff6ff;
+  --export-border: #bfdbfe;
   --export-border-hover: #93c5fd;
-  --export-shadow:       rgba(37, 99, 235, 0.14);
+  --export-shadow: rgba(37, 99, 235, 0.14);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -26,10 +26,11 @@
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 1px 2px rgba(19, 41, 75, 0.05);
-  transition: background-color 160ms ease,
-              border-color     160ms ease,
-              box-shadow       160ms ease,
-              transform        160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .export-button:hover {
@@ -52,25 +53,25 @@
 }
 
 .export-button--csv {
-  --export-color:        #2563eb;
-  --export-soft:         #eff6ff;
-  --export-border:       #bfdbfe;
+  --export-color: #2563eb;
+  --export-soft: #eff6ff;
+  --export-border: #bfdbfe;
   --export-border-hover: #93c5fd;
-  --export-shadow:       rgba(37, 99, 235, 0.16);
+  --export-shadow: rgba(37, 99, 235, 0.16);
 }
 
 .export-button--excel {
-  --export-color:        #059669;
-  --export-soft:         #ecfdf5;
-  --export-border:       #a7f3d0;
+  --export-color: #059669;
+  --export-soft: #ecfdf5;
+  --export-border: #a7f3d0;
   --export-border-hover: #6ee7b7;
-  --export-shadow:       rgba(5, 150, 105, 0.16);
+  --export-shadow: rgba(5, 150, 105, 0.16);
 }
 
 .export-button--pdf {
-  --export-color:        #dc2626;
-  --export-soft:         #fef2f2;
-  --export-border:       #fecaca;
+  --export-color: #dc2626;
+  --export-soft: #fef2f2;
+  --export-border: #fecaca;
   --export-border-hover: #fca5a5;
-  --export-shadow:       rgba(220, 38, 38, 0.14);
+  --export-shadow: rgba(220, 38, 38, 0.14);
 }

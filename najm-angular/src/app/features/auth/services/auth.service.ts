@@ -31,26 +31,22 @@ export class AuthService {
   private readonly router = inject(Router);
 
   private getBaseUrl(): Observable<string> {
-    return from(this.config.load()).pipe(
-      map(() => this.config.apiBaseUrl)
-    );
+    return from(this.config.load()).pipe(map(() => this.config.apiBaseUrl));
   }
 
   login(email: string, password: string): Observable<LoginResponse> {
     return this.getBaseUrl().pipe(
-      switchMap(baseUrl =>
-        this.http.post<LoginResponse>(`${baseUrl}/auth/login`, { email, password })
+      switchMap((baseUrl) =>
+        this.http.post<LoginResponse>(`${baseUrl}/auth/login`, { email, password }),
       ),
-      tap(response => this.setSession(response))
+      tap((response) => this.setSession(response)),
     );
   }
 
   loadCurrentUser(): Observable<AuthUser> {
     return this.getBaseUrl().pipe(
-      switchMap(baseUrl =>
-        this.http.get<AuthUser>(`${baseUrl}/auth/me`)
-      ),
-      tap(user => localStorage.setItem(this.USER_KEY, JSON.stringify(user)))
+      switchMap((baseUrl) => this.http.get<AuthUser>(`${baseUrl}/auth/me`)),
+      tap((user) => localStorage.setItem(this.USER_KEY, JSON.stringify(user))),
     );
   }
 

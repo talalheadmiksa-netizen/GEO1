@@ -11,12 +11,7 @@
 .bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(
-    90deg,
-    #0b6b3a,
-    #1faa59,
-    #2ecc71
-  );
+  background: linear-gradient(90deg, #0b6b3a, #1faa59, #2ecc71);
 
   transition: width 0.25s ease;
 }

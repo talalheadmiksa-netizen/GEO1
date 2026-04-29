@@ -1,19 +1,37 @@
-import { CommonModule } from "@angular/common";
-import { Component, OnInit, inject } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { firstValueFrom } from "rxjs";
-import {  LanguageService } from '../../../../core';
-import { GeoService } from "../../../../data-access/services/geo.service";
-import { LocationOption, SurveyorTypeEnum, SurveyorStatusEnum, CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea, TranslatePipe } from '../../../../shared';
-import { CustomSelectComponent, FormValidation, MODAL_DATA, MODAL_REF, ToastService } from '../../../../ui-system';
-import { SurveyorsService } from "../../services/surveyors.service";
-
-
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { LanguageService } from '../../../../core';
+import { GeoService } from '../../../../data-access/services/geo.service';
+import {
+  LocationOption,
+  SurveyorTypeEnum,
+  SurveyorStatusEnum,
+  CoordinatePickerComponent,
+  CoordinateValue,
+  isCoordinateInsideArea,
+  TranslatePipe,
+} from '../../../../shared';
+import {
+  CustomSelectComponent,
+  FormValidation,
+  MODAL_DATA,
+  MODAL_REF,
+  ToastService,
+} from '../../../../ui-system';
+import { SurveyorsService } from '../../services/surveyors.service';
 
 @Component({
   selector: 'app-surveyor-management-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent, CoordinatePickerComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    CustomSelectComponent,
+    CoordinatePickerComponent,
+    TranslatePipe,
+  ],
   templateUrl: './surveyor-management-page.component.html',
 })
 export class SurveyorManagementPageComponent implements OnInit {
@@ -30,7 +48,7 @@ export class SurveyorManagementPageComponent implements OnInit {
   fetchLoading = false;
 
   readonly v = new FormValidation(
-    'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50'
+    'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50',
   );
 
   cities: LocationOption[] = [];
@@ -43,13 +61,13 @@ export class SurveyorManagementPageComponent implements OnInit {
   coordinatesInSelectedArea = false;
 
   readonly statusOptions = [
-    { id: 1, name: 'Active',    nameAr: 'نشط'         },
-    { id: 2, name: 'Offline',   nameAr: 'غير متصل'    },
-    { id: 3, name: 'On Break',  nameAr: 'في استراحة'  },
+    { id: 1, name: 'Active', nameAr: 'نشط' },
+    { id: 2, name: 'Offline', nameAr: 'غير متصل' },
+    { id: 3, name: 'On Break', nameAr: 'في استراحة' },
   ];
 
   readonly vehicleTypeOptions = [
-    { id: SurveyorTypeEnum.Car,        name: 'Car',        nameAr: 'سيارة'       },
+    { id: SurveyorTypeEnum.Car, name: 'Car', nameAr: 'سيارة' },
     { id: SurveyorTypeEnum.Motorcycle, name: 'Motorcycle', nameAr: 'دراجة نارية' },
   ];
 
@@ -70,7 +88,9 @@ export class SurveyorManagementPageComponent implements OnInit {
     if (this.isEditMode) {
       this.fetchLoading = true;
       try {
-        const details = await firstValueFrom(this.surveyorService.GetSurveyorDetails(this.data!.id!));
+        const details = await firstValueFrom(
+          this.surveyorService.GetSurveyorDetails(this.data!.id!),
+        );
         this.model = {
           name: details.name ?? '',
           status: details.status ?? SurveyorStatusEnum.Active,
@@ -89,15 +109,15 @@ export class SurveyorManagementPageComponent implements OnInit {
   }
 
   private async prefillCascades(cityId: number, zoneId: number, subzoneId: number): Promise<void> {
-    this.selectedCity = this.cities.find(c => c.id === cityId) ?? null;
+    this.selectedCity = this.cities.find((c) => c.id === cityId) ?? null;
     if (!this.selectedCity) return;
 
     this.zones = await firstValueFrom(this.geoService.getZones(cityId));
-    this.selectedZone = this.zones.find(z => z.id === zoneId) ?? null;
+    this.selectedZone = this.zones.find((z) => z.id === zoneId) ?? null;
     if (!this.selectedZone) return;
 
     this.subzones = await firstValueFrom(this.geoService.getSubzones(zoneId));
-    this.selectedSubzone = this.subzones.find(s => s.id === subzoneId) ?? null;
+    this.selectedSubzone = this.subzones.find((s) => s.id === subzoneId) ?? null;
     this.updateCoordinateValidity();
   }
 
@@ -164,7 +184,7 @@ export class SurveyorManagementPageComponent implements OnInit {
 
     this.loading = true;
     const payload = {
-      id: this.isEditMode ? this.data!.id! : "",
+      id: this.isEditMode ? this.data!.id! : '',
       name: this.model.name,
       status: this.model.status,
       vehicleType: this.model.vehicleType,
@@ -187,13 +207,18 @@ export class SurveyorManagementPageComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.loading = false;
-        this.toast.success(this.ls.instant(this.isEditMode ? 'surveyors.updateSuccess' : 'surveyors.createSuccess'));
+        this.toast.success(
+          this.ls.instant(this.isEditMode ? 'surveyors.updateSuccess' : 'surveyors.createSuccess'),
+        );
         this.modalRef.close(payload);
       },
       error: (err) => {
         this.loading = false;
-        this.toast.error(err?.error?.message ?? this.ls.instant(this.isEditMode ? 'surveyors.updateFail' : 'surveyors.createFail'));
-      }
+        this.toast.error(
+          err?.error?.message ??
+            this.ls.instant(this.isEditMode ? 'surveyors.updateFail' : 'surveyors.createFail'),
+        );
+      },
     });
   }
 }

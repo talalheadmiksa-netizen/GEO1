@@ -7,20 +7,18 @@
   "
 >
   <div class="flex items-center justify-between px-6 md:px-20 py-4">
-
     <!-- LOGO -->
-      <a
-        routerLink="/"
-        class="group flex h-12 w-[68px] items-center justify-center rounded-2xl
-               bg-[#0f3d2e]/82 ring-1 ring-white/12 shadow-[0_14px_36px_rgba(0,0,0,0.18)]
-               backdrop-blur-md transition-all duration-200
-               hover:-translate-y-0.5 hover:bg-[#0f3d2e] hover:ring-[#14F487]/30"
-        aria-label="Najm homepage">
-        <img
-          src="assets/images/landing/Logo.svg"
-          class="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-          alt="Najm" />
-      </a>
+    <a
+      routerLink="/"
+      class="group flex h-12 w-[68px] items-center justify-center rounded-2xl bg-[#0f3d2e]/82 ring-1 ring-white/12 shadow-[0_14px_36px_rgba(0,0,0,0.18)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0f3d2e] hover:ring-[#14F487]/30"
+      aria-label="Najm homepage"
+    >
+      <img
+        src="assets/images/landing/Logo.svg"
+        class="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+        alt="Najm"
+      />
+    </a>
 
     <!-- NAV -->
     <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
@@ -31,85 +29,72 @@
     </nav>
 
     <!-- RIGHT -->
-   <div class="flex items-center gap-4">
+    <div class="flex items-center gap-4">
+      <!-- Search -->
+      <button class="icon-btn">🔍</button>
 
-  <!-- Search -->
-  <button class="icon-btn">🔍</button>
-
-  <!-- Theme Switch -->
-  <button
-    (click)="toggleTheme()"
-    class="w-12 h-6 flex items-center rounded-full p-1 transition relative"
-    [ngClass]="isDark ? 'bg-green-600' : 'bg-white/20'"
-  >
-    <span
-      class="w-4 h-4 bg-white rounded-full shadow-md transform transition"
-      [ngClass]="isDark ? 'translate-x-6' : 'translate-x-0'"
-    ></span>
-  </button>
-
-  <!-- Language Dropdown -->
- <div class="relative flex items-center gap-4">
-
-  <!-- Language Dropdown -->
-  <div
-    class="relative"
-    (mouseenter)="openLang = true"
-    (mouseleave)="openLang = false"
-  >
-
-    <!-- Button -->
-    <button
-      class="flex items-center gap-2 text-sm text-white/90 hover:text-white"
-    >
-      🌐 {{ selectedLang }}
-      <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-width="2" d="M19 9l-7 7-7-7"/>
-      </svg>
-    </button>
-
-    <div class="absolute top-full left-0 w-full h-3"></div>
-
-    <!-- Dropdown -->
-     @if(openLang) {
-    <div
-     
-      class="absolute top-full left-0 mt-1 bg-[#14F487] rounded-md shadow-lg py-2 w-32 z-50"
-    >
+      <!-- Theme Switch -->
       <button
-        (click)="setLang('en')"
-        class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
+        (click)="toggleTheme()"
+        class="w-12 h-6 flex items-center rounded-full p-1 transition relative"
+        [ngClass]="isDark ? 'bg-green-600' : 'bg-white/20'"
       >
-        English
+        <span
+          class="w-4 h-4 bg-white rounded-full shadow-md transform transition"
+          [ngClass]="isDark ? 'translate-x-6' : 'translate-x-0'"
+        ></span>
       </button>
 
+      <!-- Language Dropdown -->
+      <div class="relative flex items-center gap-4">
+        <!-- Language Dropdown -->
+        <div class="relative" (mouseenter)="openLang = true" (mouseleave)="openLang = false">
+          <!-- Button -->
+          <button class="flex items-center gap-2 text-sm text-white/90 hover:text-white">
+            🌐 {{ selectedLang }}
+            <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div class="absolute top-full left-0 w-full h-3"></div>
+
+          <!-- Dropdown -->
+          @if (openLang) {
+            <div
+              class="absolute top-full left-0 mt-1 bg-[#14F487] rounded-md shadow-lg py-2 w-32 z-50"
+            >
+              <button
+                (click)="setLang('en')"
+                class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
+              >
+                English
+              </button>
+
+              <button
+                (click)="setLang('ar')"
+                class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
+              >
+                العربية
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Login -->
       <button
-        (click)="setLang('ar')"
-        class="block w-full text-left px-3 py-2 text-sm hover:bg-white/10"
+        type="button"
+        (click)="router.navigate(['/login'])"
+        class="flex items-center gap-2 bg-[#2F7D57] hover:bg-[#2a6e4d] px-4 py-2 rounded-lg text-sm font-medium transition text-white shadow-md"
       >
-        العربية
+        <img src="../../../assets/images/landing/FaRegUserCircle.svg" class="w-4 h-4" alt="" />
+        {{ 'landing.nav.login' | translate }}
       </button>
+
+      <!-- Mobile -->
+      <button class="md:hidden icon-btn">☰</button>
     </div>
-  }
-  </div>
-
-</div>
-
-  <!-- Login -->
-  <button
-    type="button"
-    (click)="router.navigate(['/login'])"
-    class="flex items-center gap-2 bg-[#2F7D57] hover:bg-[#2a6e4d] px-4 py-2 rounded-lg text-sm font-medium transition text-white shadow-md"
-  >
-    <img src="../../../assets/images/landing/FaRegUserCircle.svg" class="w-4 h-4" alt="" />
-    {{ 'landing.nav.login' | translate }}
-  </button>
-
-  <!-- Mobile -->
-  <button class="md:hidden icon-btn">☰</button>
-
-</div>
-
   </div>
 
   <!-- 🔥 Mobile Menu -->
@@ -119,9 +104,15 @@
   >
     <div class="px-6 pb-4 flex flex-col gap-4 text-sm bg-[#0f3d2e]/95">
       <a routerLink="/" (click)="toggleMenu()">{{ 'landing.nav.home' | translate }}</a>
-      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">{{ 'landing.nav.services' | translate }}</a>
-      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">{{ 'landing.nav.about' | translate }}</a>
-      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">{{ 'landing.nav.contact' | translate }}</a>
+      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">
+        {{ 'landing.nav.services' | translate }}
+      </a>
+      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">
+        {{ 'landing.nav.about' | translate }}
+      </a>
+      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">
+        {{ 'landing.nav.contact' | translate }}
+      </a>
     </div>
   </div>
 </header>

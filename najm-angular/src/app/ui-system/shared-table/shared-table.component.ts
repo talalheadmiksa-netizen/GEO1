@@ -1,14 +1,12 @@
-import { CommonModule, DatePipe } from "@angular/common";
-import { Component, Input, TemplateRef, inject } from "@angular/core";
-import { NgxSkeletonLoaderModule } from "ngx-skeleton-loader";
-import { TranslatePipe, HighlightTextPipe } from "../../shared";
-;
-
+import { CommonModule, DatePipe } from '@angular/common';
+import { Component, Input, TemplateRef, inject } from '@angular/core';
+import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
+import { TranslatePipe, HighlightTextPipe } from '../../shared';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface TableColumn<T = any> {
   key: string;
   label: string;
-  type?: "text" | "date" | "custom";
+  type?: 'text' | 'date' | 'custom';
   width?: string;
   render?: (row: T) => string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,7 +18,7 @@ export interface TableColumn<T = any> {
 }
 
 @Component({
-  selector: "app-shared-table",
+  selector: 'app-shared-table',
   standalone: true,
   imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
@@ -33,9 +31,13 @@ export class SharedTableComponent {
 
   @Input()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  set data(value: any[]) { this._data = value ?? []; }
+  set data(value: any[]) {
+    this._data = value ?? [];
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  get data(): any[] { return this._data; }
+  get data(): any[] {
+    return this._data;
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   @Input() columns: TableColumn<any>[] = [];
@@ -70,7 +72,7 @@ export class SharedTableComponent {
   private sortData(data: any[]): any[] {
     if (!this.sortKey) return data;
 
-    const column = this.columns.find(c => c.key === this.sortKey);
+    const column = this.columns.find((c) => c.key === this.sortKey);
     if (!column) return data;
 
     return [...data].sort((a, b) => {
@@ -105,6 +107,11 @@ export class SharedTableComponent {
     return this.datePipe.transform(value as any, 'dd MMM yyyy HH:mm') ?? '';
   }
 
-  readonly cellSkeletonTheme   = { height: '14px', borderRadius: '4px', marginBottom: '0' };
-  readonly actionSkeletonTheme = { height: '14px', width: '56px', borderRadius: '4px', marginBottom: '0' };
+  readonly cellSkeletonTheme = { height: '14px', borderRadius: '4px', marginBottom: '0' };
+  readonly actionSkeletonTheme = {
+    height: '14px',
+    width: '56px',
+    borderRadius: '4px',
+    marginBottom: '0',
+  };
 }

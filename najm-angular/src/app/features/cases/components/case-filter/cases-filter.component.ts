@@ -8,8 +8,6 @@ import { LocationOption, TranslatePipe } from '../../../../shared';
 import { CustomSelectComponent } from '../../../../ui-system';
 import { CasesService } from '../../services/cases.service';
 
-
-
 export interface CasesListFilter {
   cityId?: number;
   zoneId?: number;
@@ -58,11 +56,11 @@ export class CasesFilterComponent implements OnInit, OnDestroy {
   private buildStaticOptions(): void {
     this.caseStatuses = [
       { id: 1, name: this.ls.instant('cases.statusRegistered'), latitude: 0, longitude: 0 },
-      { id: 2, name: this.ls.instant('cases.statusAssigned'),   latitude: 0, longitude: 0 },
-      { id: 3, name: this.ls.instant('cases.statusArrived'),    latitude: 0, longitude: 0 },
-      { id: 4, name: this.ls.instant('cases.statusClosed'),     latitude: 0, longitude: 0 },
-      { id: 5, name: this.ls.instant('cases.statusRejected'),   latitude: 0, longitude: 0 },
-      { id: 6, name: this.ls.instant('cases.statusDuplicate'),  latitude: 0, longitude: 0 },
+      { id: 2, name: this.ls.instant('cases.statusAssigned'), latitude: 0, longitude: 0 },
+      { id: 3, name: this.ls.instant('cases.statusArrived'), latitude: 0, longitude: 0 },
+      { id: 4, name: this.ls.instant('cases.statusClosed'), latitude: 0, longitude: 0 },
+      { id: 5, name: this.ls.instant('cases.statusRejected'), latitude: 0, longitude: 0 },
+      { id: 6, name: this.ls.instant('cases.statusDuplicate'), latitude: 0, longitude: 0 },
     ];
   }
 

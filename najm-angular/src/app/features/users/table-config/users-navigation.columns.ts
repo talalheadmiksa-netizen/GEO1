@@ -5,7 +5,7 @@ import { UserItem } from '../models/user.models';
 export const USERS_NAVIGATION_COLUMNS = (
   roleTpl: TemplateRef<unknown>,
   statusTpl: TemplateRef<unknown>,
-  actionsTpl: TemplateRef<unknown>
+  actionsTpl: TemplateRef<unknown>,
 ): TableColumn<UserItem>[] => [
   {
     key: 'fullName',
@@ -13,7 +13,7 @@ export const USERS_NAVIGATION_COLUMNS = (
     type: 'text',
     sortable: true,
     sortType: 'string',
-    render: row => row.fullName || '-'
+    render: (row) => row.fullName || '-',
   },
   {
     key: 'email',
@@ -21,7 +21,7 @@ export const USERS_NAVIGATION_COLUMNS = (
     type: 'text',
     sortable: true,
     sortType: 'string',
-    render: row => row.email || '-'
+    render: (row) => row.email || '-',
   },
   {
     key: 'userName',
@@ -29,7 +29,7 @@ export const USERS_NAVIGATION_COLUMNS = (
     type: 'text',
     sortable: true,
     sortType: 'string',
-    render: row => row.userName || '-'
+    render: (row) => row.userName || '-',
   },
   {
     key: 'roles',
@@ -37,7 +37,7 @@ export const USERS_NAVIGATION_COLUMNS = (
     type: 'custom',
     template: roleTpl,
     sortable: true,
-    sortType: 'string'
+    sortType: 'string',
   },
   {
     key: 'isActive',
@@ -45,12 +45,12 @@ export const USERS_NAVIGATION_COLUMNS = (
     type: 'custom',
     template: statusTpl,
     sortable: true,
-    sortType: 'string'
+    sortType: 'string',
   },
   {
     key: 'actions',
     label: 'common.actions',
     type: 'custom',
-    template: actionsTpl
-  }
+    template: actionsTpl,
+  },
 ];

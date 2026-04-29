@@ -5,8 +5,6 @@ import { DashboardMetrics, GeoFilterLookup, CaseItem, Surveyor, PagedResult } fr
 import { SILENT_REQUEST } from '../state/contextToken';
 import { AppConfigService } from './app-config.service';
 
-;
-
 export interface GeoFilterPayload {
   cityId?: number;
   zoneId?: number;
@@ -24,7 +22,6 @@ export interface CaseFilterPayload extends GeoFilterPayload {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-
   private readonly http = inject(HttpClient);
   private readonly configService = inject(AppConfigService);
 
@@ -38,9 +35,7 @@ export class ApiService {
   // -------------------------
   private cleanPayload(payload: object): Record<string, unknown> {
     return Object.fromEntries(
-      Object.entries(payload).filter(
-        ([, v]) => v != null && v !== '' && v !== 0
-      )
+      Object.entries(payload).filter(([, v]) => v != null && v !== '' && v !== 0),
     );
   }
 
@@ -52,40 +47,43 @@ export class ApiService {
   //  APIs
   // -------------------------
   getDashboard(): Observable<DashboardMetrics> {
-    return this.http.get<DashboardMetrics>(
-      this.url('/dashboard/metrics')
-    );
+    return this.http.get<DashboardMetrics>(this.url('/dashboard/metrics'));
   }
 
   getLookups(): Observable<GeoFilterLookup> {
-    return this.http.get<GeoFilterLookup>(
-      this.url('/lookups/geography')
-    );
+    return this.http.get<GeoFilterLookup>(this.url('/lookups/geography'));
   }
 
   getCases(filters: CaseFilterPayload = {}): Observable<PagedResult<CaseItem>> {
     if (filters.withSilentCall) {
-      return this.http.post<PagedResult<CaseItem>>(this.url('/cases/GetPagination'), this.cleanPayload(filters), { context: new HttpContext().set(SILENT_REQUEST, true) });
+      return this.http.post<PagedResult<CaseItem>>(
+        this.url('/cases/GetPagination'),
+        this.cleanPayload(filters),
+        { context: new HttpContext().set(SILENT_REQUEST, true) },
+      );
+    } else {
+      return this.http.post<PagedResult<CaseItem>>(
+        this.url('/cases/GetPagination'),
+        this.cleanPayload(filters),
+      );
     }
-    else {
-      return this.http.post<PagedResult<CaseItem>>(this.url('/cases/GetPagination'), this.cleanPayload(filters));
-    }
-
   }
   getCaseById(caseId: string): Observable<CaseItem> {
-    return this.http.get<CaseItem>(
-      this.url(`/cases/Details/${caseId}`)
-    );
+    return this.http.get<CaseItem>(this.url(`/cases/Details/${caseId}`));
   }
 
-
   getSurveyors(filters: GeoFilterPayload = {}): Observable<PagedResult<Surveyor>> {
-
     if (filters.withSilentCall) {
-      return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters), { context: new HttpContext().set(SILENT_REQUEST, true) });
-    }
-    else {
-      return this.http.post<PagedResult<Surveyor>>(this.url('/surveyors/GetPagination'), this.cleanPayload(filters));
+      return this.http.post<PagedResult<Surveyor>>(
+        this.url('/surveyors/GetPagination'),
+        this.cleanPayload(filters),
+        { context: new HttpContext().set(SILENT_REQUEST, true) },
+      );
+    } else {
+      return this.http.post<PagedResult<Surveyor>>(
+        this.url('/surveyors/GetPagination'),
+        this.cleanPayload(filters),
+      );
     }
   }
 
@@ -93,7 +91,9 @@ export class ApiService {
     const { withSilentCall, pageNumber: _pn, pageSize: _ps, ...rest } = filters;
     const payload = this.cleanPayload(rest);
     if (withSilentCall) {
-      return this.http.post<CaseItem[]>(this.url('/cases/Get'), payload, { context: new HttpContext().set(SILENT_REQUEST, true) });
+      return this.http.post<CaseItem[]>(this.url('/cases/Get'), payload, {
+        context: new HttpContext().set(SILENT_REQUEST, true),
+      });
     }
     return this.http.post<CaseItem[]>(this.url('/cases/Get'), payload);
   }
@@ -102,10 +102,10 @@ export class ApiService {
     const { withSilentCall, pageNumber: _pn2, pageSize: _ps2, ...rest } = filters;
     const payload = this.cleanPayload(rest);
     if (withSilentCall) {
-      return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload, { context: new HttpContext().set(SILENT_REQUEST, true) });
+      return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload, {
+        context: new HttpContext().set(SILENT_REQUEST, true),
+      });
     }
     return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload);
   }
-
-
 }

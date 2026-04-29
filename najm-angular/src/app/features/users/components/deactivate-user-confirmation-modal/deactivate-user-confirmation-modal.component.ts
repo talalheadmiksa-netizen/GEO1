@@ -8,7 +8,7 @@ import { UserItem } from '../../models/user.models';
   selector: 'app-deactivate-user-confirmation-modal',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
-  templateUrl: './deactivate-user-confirmation-modal.component.html'
+  templateUrl: './deactivate-user-confirmation-modal.component.html',
 })
 export class DeactivateUserConfirmationModalComponent {
   readonly ls = inject(LanguageService);

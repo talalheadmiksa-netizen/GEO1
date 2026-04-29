@@ -8,21 +8,20 @@ export type Lang = 'en' | 'ar';
 export class LanguageService {
   private readonly http = inject(HttpClient);
 
-  readonly lang$ = new BehaviorSubject<Lang>(
-    (localStorage.getItem('lang') as Lang) ?? 'en'
-  );
+  readonly lang$ = new BehaviorSubject<Lang>((localStorage.getItem('lang') as Lang) ?? 'en');
 
   readonly translations$ = new BehaviorSubject<Record<string, unknown>>({});
 
   init(): Promise<void> {
-    return new Promise<void>(resolve => {
+    return new Promise<void>((resolve) => {
       this.applyDir(this.lang$.value);
-      this.http
-        .get<Record<string, unknown>>(`assets/i18n/${this.lang$.value}.json`)
-        .subscribe({
-          next: t => { this.translations$.next(t); resolve(); },
-          error: () => resolve(),
-        });
+      this.http.get<Record<string, unknown>>(`assets/i18n/${this.lang$.value}.json`).subscribe({
+        next: (t) => {
+          this.translations$.next(t);
+          resolve();
+        },
+        error: () => resolve(),
+      });
     });
   }
 
@@ -32,7 +31,7 @@ export class LanguageService {
     this.applyDir(lang);
     this.http
       .get<Record<string, unknown>>(`assets/i18n/${lang}.json`)
-      .subscribe(t => this.translations$.next(t));
+      .subscribe((t) => this.translations$.next(t));
   }
 
   private applyDir(lang: Lang): void {

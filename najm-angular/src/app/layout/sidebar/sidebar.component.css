@@ -14,7 +14,9 @@
     linear-gradient(180deg, #0c1a12 0%, #07130d 100%);
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 10px 0 30px rgba(7, 19, 13, 0.12);
-  transition: width 280ms cubic-bezier(0.2, 0.8, 0.2, 1), padding 280ms ease;
+  transition:
+    width 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 280ms ease;
 }
 
 .sidebar-shell--expanded {
@@ -90,14 +92,16 @@
 }
 
 .brand-mark::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0.32rem;
   border-radius: 999px;
   background: rgba(20, 244, 135, 0.18);
   filter: blur(11px);
   opacity: 0.72;
-  transition: opacity 220ms ease, transform 220ms ease;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
 }
 
 .brand-link:hover .brand-mark::before {
@@ -204,12 +208,15 @@
   height: 0.88rem;
   /* black SVG → white @ 72% opacity (normal state) */
   filter: brightness(0) invert(1) opacity(0.72);
-  transition: filter 180ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    filter 180ms ease,
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .sidebar-toggle:hover .toggle-icon {
   /* black SVG → #14f487 green (hover state) */
-  filter: brightness(0) saturate(100%) invert(78%) sepia(41%) saturate(1067%) hue-rotate(104deg) brightness(101%) contrast(97%);
+  filter: brightness(0) saturate(100%) invert(78%) sepia(41%) saturate(1067%) hue-rotate(104deg)
+    brightness(101%) contrast(97%);
 }
 
 .sidebar-toggle--expanded .toggle-icon {
@@ -277,7 +284,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
 }
 
 .nav-label {
@@ -298,13 +308,15 @@
 }
 
 .nav-icon img {
-  filter: brightness(0) saturate(100%) invert(47%) sepia(5%) saturate(432%) hue-rotate(183deg) brightness(93%) contrast(88%);
+  filter: brightness(0) saturate(100%) invert(47%) sepia(5%) saturate(432%) hue-rotate(183deg)
+    brightness(93%) contrast(88%);
   transition: filter 0.2s;
 }
 
 .nav-item:hover .nav-icon img,
 .nav-active .nav-icon img {
-  filter: brightness(0) saturate(100%) invert(69%) sepia(65%) saturate(600%) hue-rotate(103deg) brightness(102%) contrast(97%);
+  filter: brightness(0) saturate(100%) invert(69%) sepia(65%) saturate(600%) hue-rotate(103deg)
+    brightness(102%) contrast(97%);
 }
 
 /* ── Logout ─────────────────────────────────────────────────────────── */
@@ -323,39 +335,40 @@
 /* ── Audit icon active state ────────────────────────────────────────── */
 
 .audit-active img {
-  filter: brightness(0) saturate(100%) invert(69%) sepia(65%) saturate(600%) hue-rotate(103deg) brightness(102%) contrast(97%);
+  filter: brightness(0) saturate(100%) invert(69%) sepia(65%) saturate(600%) hue-rotate(103deg)
+    brightness(102%) contrast(97%);
 }
 
 /* ── RTL support ────────────────────────────────────────────────────── */
 
-:host-context([dir="rtl"]) .brand-copy,
-:host-context([dir="rtl"]) .nav-label {
+:host-context([dir='rtl']) .brand-copy,
+:host-context([dir='rtl']) .nav-label {
   transform: translateX(6px);
 }
 
-:host-context([dir="rtl"]) .brand-copy.is-visible,
-:host-context([dir="rtl"]) .nav-label.is-visible {
+:host-context([dir='rtl']) .brand-copy.is-visible,
+:host-context([dir='rtl']) .nav-label.is-visible {
   transform: translateX(0);
 }
 
-:host-context([dir="rtl"]) .sidebar-toggle--expanded .toggle-icon {
+:host-context([dir='rtl']) .sidebar-toggle--expanded .toggle-icon {
   transform: rotate(0deg);
 }
 
-:host-context([dir="rtl"]) .toggle-icon {
+:host-context([dir='rtl']) .toggle-icon {
   transform: rotate(180deg);
 }
 
-:host-context([dir="rtl"]) .brand-link--expanded {
+:host-context([dir='rtl']) .brand-link--expanded {
   padding: 0 0.5rem 0 2.35rem;
 }
 
-:host-context([dir="rtl"]) .sidebar-toggle {
+:host-context([dir='rtl']) .sidebar-toggle {
   right: auto;
   left: -0.61rem;
 }
 
-:host-context([dir="rtl"]) .sidebar-shell--expanded .sidebar-toggle {
+:host-context([dir='rtl']) .sidebar-shell--expanded .sidebar-toggle {
   right: auto;
   left: 0.42rem;
 }

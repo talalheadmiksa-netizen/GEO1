@@ -10,7 +10,13 @@ import { CasesFilterComponent, CasesListFilter } from '../case-filter/cases-filt
 @Component({
   selector: 'app-cases-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, AppPageHeaderComponent],
+  imports: [
+    CommonModule,
+    SidebarComponent,
+    CasesTabComponent,
+    CasesFilterComponent,
+    AppPageHeaderComponent,
+  ],
   templateUrl: './cases-list.component.html',
 })
 export class CasesListComponent implements OnInit {
@@ -32,20 +38,24 @@ export class CasesListComponent implements OnInit {
 
   loadCases(): void {
     this.loading = true;
-    this.casesService.getCasesPaginated({
-      ...this.activeFilter,
-      search: this.searchQuery || undefined,
-      pageNumber: this.currentPage,
-      pageSize: this.pageSize,
-    }).subscribe({
-      next: result => {
-        this.cases = result.items ?? [];
-        this.totalCount = result.totalCount;
-        this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
-        this.loading = false;
-      },
-      error: () => { this.loading = false; }
-    });
+    this.casesService
+      .getCasesPaginated({
+        ...this.activeFilter,
+        search: this.searchQuery || undefined,
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize,
+      })
+      .subscribe({
+        next: (result) => {
+          this.cases = result.items ?? [];
+          this.totalCount = result.totalCount;
+          this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+        },
+      });
   }
 
   onFilterChange(filter: CasesListFilter): void {

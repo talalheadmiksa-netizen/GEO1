@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AppRole, UserItem } from '../../models/user.models';
@@ -19,17 +27,17 @@ export interface UserFormData {
   selector: 'app-user-form-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
-  templateUrl: './user-form-modal.component.html'
+  templateUrl: './user-form-modal.component.html',
 })
 export class UserFormModalComponent implements OnChanges {
   readonly ls = inject(LanguageService);
-  private readonly validBorder = 'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50';
-  private readonly invalidBorder = 'border-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-50';
+  private readonly validBorder =
+    'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50';
+  private readonly invalidBorder =
+    'border-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-50';
   private readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  readonly v = new FormValidation(
-    this.validBorder
-  );
+  readonly v = new FormValidation(this.validBorder);
 
   @Input() user: UserItem | null = null;
   @Input() saving = false;
@@ -44,7 +52,7 @@ export class UserFormModalComponent implements OnChanges {
     userName: '',
     password: '',
     role: 'ViewUser' as AppRole,
-    isActive: true
+    isActive: true,
   };
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -59,7 +67,7 @@ export class UserFormModalComponent implements OnChanges {
         userName: this.user.userName ?? '',
         password: '',
         role: (this.user.roles?.[0] ?? 'ViewUser') as AppRole,
-        isActive: this.user.isActive
+        isActive: this.user.isActive,
       };
       return;
     }
@@ -70,7 +78,7 @@ export class UserFormModalComponent implements OnChanges {
       userName: '',
       password: '',
       role: 'ViewUser',
-      isActive: true
+      isActive: true,
     };
   }
 

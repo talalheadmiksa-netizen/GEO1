@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { LanguageService, Lang } from '../../core';
 import { TranslatePipe } from '../../shared';
@@ -29,7 +38,7 @@ export class AppPageHeaderComponent implements OnChanges, OnDestroy {
   constructor() {
     this.searchSub = this.searchSubject
       .pipe(debounceTime(300))
-      .subscribe(value => this.searchChange.emit(value));
+      .subscribe((value) => this.searchChange.emit(value));
   }
 
   ngOnChanges(changes: SimpleChanges): void {

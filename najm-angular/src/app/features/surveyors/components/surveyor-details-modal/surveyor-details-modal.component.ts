@@ -1,11 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import {  LanguageService } from '../../../../core';
+import { LanguageService } from '../../../../core';
 import { Surveyor, UIHelper, TranslatePipe, CaseItem } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 import { CasesService } from '../../../cases';
-
 
 @Component({
   selector: 'app-surveyor-details-modal',
@@ -20,23 +19,29 @@ export class SurveyorDetailsModalComponent implements OnInit {
   readonly ls = inject(LanguageService);
   readonly UIHelper = UIHelper;
 
-  cases: { caseNumber: string; status: number; caseType: number; city: string; zone: string; etaMinutes: number; createdAt: string }[] = [];
+  cases: {
+    caseNumber: string;
+    status: number;
+    caseType: number;
+    city: string;
+    zone: string;
+    etaMinutes: number;
+    createdAt: string;
+  }[] = [];
   loading = true;
 
   get initials(): string {
     return (this.surveyor.name ?? '?')
       .split(' ')
       .slice(0, 2)
-      .map(w => w[0] ?? '')
+      .map((w) => w[0] ?? '')
       .join('')
       .toUpperCase();
   }
 
   async ngOnInit(): Promise<void> {
     try {
-      const res = await firstValueFrom(
-        this.caseService.GetCasesBySurveyorId(this.surveyor.id)
-      );
+      const res = await firstValueFrom(this.caseService.GetCasesBySurveyorId(this.surveyor.id));
       this.cases = res.map((item: CaseItem) => ({
         caseNumber: item.caseNumber,
         status: item.status,

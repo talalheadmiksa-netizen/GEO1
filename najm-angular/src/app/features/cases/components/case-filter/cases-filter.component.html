@@ -1,6 +1,5 @@
 <section class="bg-[#F3F3F3] rounded-2xl border border-gray-100 shadow-sm p-5">
-  <div class="grid gap-3 items-end" style="grid-template-columns: repeat(5, minmax(0,1fr)) auto">
-
+  <div class="grid gap-3 items-end" style="grid-template-columns: repeat(5, minmax(0, 1fr)) auto">
     <div class="flex flex-col gap-1.5">
       <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.city' | translate }}</span>
       <app-custom-select
@@ -9,8 +8,8 @@
         [options]="cities"
         labelKey="name"
         arabicLabelKey="nameAr"
-        [placeholder]="ls.instant('filter.pleaseSelect')">
-      </app-custom-select>
+        [placeholder]="ls.instant('filter.pleaseSelect')"
+      ></app-custom-select>
     </div>
 
     <div class="flex flex-col gap-1.5">
@@ -21,20 +20,22 @@
         [options]="zones"
         labelKey="name"
         arabicLabelKey="nameAr"
-        [placeholder]="ls.instant('filter.allZones')">
-      </app-custom-select>
+        [placeholder]="ls.instant('filter.allZones')"
+      ></app-custom-select>
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.subzone' | translate }}</span>
+      <span class="text-base font-semibold text-[#000000CC]">
+        {{ 'cases.subzone' | translate }}
+      </span>
       <app-custom-select
         [(ngModel)]="selectedSubzone"
         (ngModelChange)="onSubzoneChange($event)"
         [options]="subzones"
         labelKey="name"
         arabicLabelKey="nameAr"
-        [placeholder]="ls.instant('filter.allSubzones')">
-      </app-custom-select>
+        [placeholder]="ls.instant('filter.allSubzones')"
+      ></app-custom-select>
     </div>
 
     <div class="flex flex-col gap-1.5">
@@ -46,8 +47,8 @@
         labelKey="name"
         arabicLabelKey="nameAr"
         valueKey="id"
-        [placeholder]="ls.instant('filter.allTypes')">
-      </app-custom-select>
+        [placeholder]="ls.instant('filter.allTypes')"
+      ></app-custom-select>
     </div>
 
     <div class="flex flex-col gap-1.5">
@@ -58,15 +59,16 @@
         [options]="caseStatuses"
         labelKey="name"
         valueKey="id"
-        [placeholder]="ls.instant('filter.allStatuses')">
-      </app-custom-select>
+        [placeholder]="ls.instant('filter.allStatuses')"
+      ></app-custom-select>
     </div>
 
-    <button type="button" (click)="reset()"
-      class="h-10 px-5 bg-gray-900 hover:bg-black text-white text-sm font-semibold
-             rounded-xl transition-colors duration-200 whitespace-nowrap">
+    <button
+      type="button"
+      (click)="reset()"
+      class="h-10 px-5 bg-gray-900 hover:bg-black text-white text-sm font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
+    >
       {{ 'filter.reset' | translate }}
     </button>
-
   </div>
 </section>

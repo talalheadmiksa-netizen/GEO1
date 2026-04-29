@@ -4,14 +4,34 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, LanguageService } from '../../../../core';
 import { GeoService } from '../../../../data-access/services/geo.service';
-import { LocationOption, CaseTypeEnum, CaseStatusEnum, CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea, TranslatePipe } from '../../../../shared';
-import { CustomSelectComponent, FormValidation, MODAL_DATA, MODAL_REF, ToastService } from '../../../../ui-system';
+import {
+  LocationOption,
+  CaseTypeEnum,
+  CaseStatusEnum,
+  CoordinatePickerComponent,
+  CoordinateValue,
+  isCoordinateInsideArea,
+  TranslatePipe,
+} from '../../../../shared';
+import {
+  CustomSelectComponent,
+  FormValidation,
+  MODAL_DATA,
+  MODAL_REF,
+  ToastService,
+} from '../../../../ui-system';
 import { CasesService } from '../../services/cases.service';
 
 @Component({
   selector: 'app-case-management-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent, CoordinatePickerComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    CustomSelectComponent,
+    CoordinatePickerComponent,
+    TranslatePipe,
+  ],
   templateUrl: './case-management-page.component.html',
 })
 export class CaseManagementPageComponent implements OnInit {
@@ -29,7 +49,7 @@ export class CaseManagementPageComponent implements OnInit {
   fetchLoading = false;
 
   readonly v = new FormValidation(
-    'border-gray-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-50'
+    'border-gray-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-50',
   );
 
   cities: LocationOption[] = [];
@@ -43,7 +63,7 @@ export class CaseManagementPageComponent implements OnInit {
 
   readonly caseTypeOptions = [
     { id: CaseTypeEnum.Normal, name: 'Normal', nameAr: 'عادي' },
-    { id: CaseTypeEnum.RMS,    name: 'RMS',    nameAr: 'RMS'  },
+    { id: CaseTypeEnum.RMS, name: 'RMS', nameAr: 'RMS' },
   ];
 
   model = {
@@ -82,15 +102,15 @@ export class CaseManagementPageComponent implements OnInit {
   }
 
   private async prefillCascades(cityId: number, zoneId: number, subzoneId: number): Promise<void> {
-    this.selectedCity = this.cities.find(c => c.id === cityId) ?? null;
+    this.selectedCity = this.cities.find((c) => c.id === cityId) ?? null;
     if (!this.selectedCity) return;
 
     this.zones = await firstValueFrom(this.geoService.getZones(cityId));
-    this.selectedZone = this.zones.find(z => z.id === zoneId) ?? null;
+    this.selectedZone = this.zones.find((z) => z.id === zoneId) ?? null;
     if (!this.selectedZone) return;
 
     this.subzones = await firstValueFrom(this.geoService.getSubzones(zoneId));
-    this.selectedSubzone = this.subzones.find(s => s.id === subzoneId) ?? null;
+    this.selectedSubzone = this.subzones.find((s) => s.id === subzoneId) ?? null;
     this.updateCoordinateValidity();
   }
 
@@ -157,7 +177,7 @@ export class CaseManagementPageComponent implements OnInit {
 
     this.loading = true;
     const payload = {
-      id: this.isEditMode ? this.data!.id! : "",
+      id: this.isEditMode ? this.data!.id! : '',
       status: this.isEditMode ? this.model.status : CaseStatusEnum.Registered,
       caseNumber: this.model.caseNumber,
       caseType: this.model.caseType,
@@ -171,7 +191,6 @@ export class CaseManagementPageComponent implements OnInit {
       subZoneNameEn: this.selectedSubzone?.name ?? '',
     };
 
-
     const request$ = this.isEditMode
       ? this.caseService.updateCase(payload)
       : this.caseService.createCase(payload);
@@ -179,13 +198,18 @@ export class CaseManagementPageComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.loading = false;
-        this.toast.success(this.ls.instant(this.isEditMode ? 'cases.updateSuccess' : 'cases.createSuccess'));
+        this.toast.success(
+          this.ls.instant(this.isEditMode ? 'cases.updateSuccess' : 'cases.createSuccess'),
+        );
         this.modalRef.close(payload);
       },
       error: (err) => {
         this.loading = false;
-        this.toast.error(err?.error?.message ?? this.ls.instant(this.isEditMode ? 'cases.updateFail' : 'cases.createFail'));
-      }
+        this.toast.error(
+          err?.error?.message ??
+            this.ls.instant(this.isEditMode ? 'cases.updateFail' : 'cases.createFail'),
+        );
+      },
     });
   }
 }

@@ -5,13 +5,22 @@ import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
 import { Surveyor, TranslatePipe } from '../../../../shared';
 import { SurveyorsService } from '../../services/surveyors.service';
 import { SurveyorsTabComponent } from '../surveyors-tab/surveyors-tab.component';
-import { SurveyorsFilterComponent, SurveyorsListFilter } from '../surveyours-filter/surveyors-filter.component';
-
+import {
+  SurveyorsFilterComponent,
+  SurveyorsListFilter,
+} from '../surveyours-filter/surveyors-filter.component';
 
 @Component({
   selector: 'app-surveyors-list',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, SurveyorsTabComponent, SurveyorsFilterComponent, TranslatePipe, AppPageHeaderComponent],
+  imports: [
+    CommonModule,
+    SidebarComponent,
+    SurveyorsTabComponent,
+    SurveyorsFilterComponent,
+    TranslatePipe,
+    AppPageHeaderComponent,
+  ],
   templateUrl: './surveyors-list.component.html',
 })
 export class SurveyorsListComponent implements OnInit {
@@ -33,20 +42,24 @@ export class SurveyorsListComponent implements OnInit {
 
   loadSurveyors(): void {
     this.loading = true;
-    this.surveyorsService.getSurveyorsPaginated({
-      ...this.activeFilter,
-      search: this.searchQuery || undefined,
-      pageNumber: this.currentPage,
-      pageSize: this.pageSize,
-    }).subscribe({
-      next: result => {
-        this.surveyors = result.items ?? [];
-        this.totalCount = result.totalCount
-        this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
-        this.loading = false;
-      },
-      error: () => { this.loading = false; }
-    });
+    this.surveyorsService
+      .getSurveyorsPaginated({
+        ...this.activeFilter,
+        search: this.searchQuery || undefined,
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize,
+      })
+      .subscribe({
+        next: (result) => {
+          this.surveyors = result.items ?? [];
+          this.totalCount = result.totalCount;
+          this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+        },
+      });
   }
 
   onFilterChange(filter: SurveyorsListFilter): void {

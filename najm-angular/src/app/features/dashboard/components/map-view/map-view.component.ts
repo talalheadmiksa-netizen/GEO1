@@ -8,16 +8,16 @@
   Output,
   ViewChild,
   inject,
-} from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { Subscription, firstValueFrom } from "rxjs";
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Subscription, firstValueFrom } from 'rxjs';
 import {
   ApiService,
   GoogleMapsService,
   LanguageService,
   ConnectionStateService,
   StateFacade,
-} from "../../../../core";
+} from '../../../../core';
 import {
   LatLongCoordinate,
   Surveyor,
@@ -26,20 +26,20 @@ import {
   CaseTypeEnum,
   AssignStatus,
   TranslatePipe,
-} from "../../../../shared";
-import { ModelService } from "../../../../ui-system";
-import { AvailableSurveyorsComponent } from "../../../surveyors";
-import { MapCaseMarkerService } from "../../services/map-case-marker.service";
-import { MapIconService } from "../../services/map-icon.service";
-import { MapPopupTrackerService } from "../../services/map-popup-tracker.service";
-import { MapRouteService } from "../../services/map-route.service";
-import { MapSurveyorMarkerService } from "../../services/map-surveyor-marker.service";
-import { LegendTabComponent } from "../legend/legend-tab.component";
-import { CaseMapPopupComponent } from "./case-map-popup/case-map-popup.component";
-import { SurveyorMapPopupComponent } from "./surveyor-map-popup/surveyor-map-popup.component";
-import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
-import { AuthService } from "../../../auth/services/auth.service";
-import { CasesService } from "../../../cases";
+} from '../../../../shared';
+import { ModelService } from '../../../../ui-system';
+import { AvailableSurveyorsComponent } from '../../../surveyors';
+import { MapCaseMarkerService } from '../../services/map-case-marker.service';
+import { MapIconService } from '../../services/map-icon.service';
+import { MapPopupTrackerService } from '../../services/map-popup-tracker.service';
+import { MapRouteService } from '../../services/map-route.service';
+import { MapSurveyorMarkerService } from '../../services/map-surveyor-marker.service';
+import { LegendTabComponent } from '../legend/legend-tab.component';
+import { CaseMapPopupComponent } from './case-map-popup/case-map-popup.component';
+import { SurveyorMapPopupComponent } from './surveyor-map-popup/surveyor-map-popup.component';
+import { ConnectionStatusHelper } from '../../helpers/connection-status.helper';
+import { AuthService } from '../../../auth/services/auth.service';
+import { CasesService } from '../../../cases';
 
 export interface SurveyorTableRow {
   caseNumber: string;
@@ -60,7 +60,7 @@ export interface SurveyorTableRow {
 }
 
 @Component({
-  selector: "app-map-view",
+  selector: 'app-map-view',
   standalone: true,
   imports: [
     CommonModule,
@@ -76,8 +76,8 @@ export interface SurveyorTableRow {
     MapSurveyorMarkerService,
     MapPopupTrackerService,
   ],
-  templateUrl: "./map-view.component.html",
-  styleUrl: "./map-view.component.css",
+  templateUrl: './map-view.component.html',
+  styleUrl: './map-view.component.css',
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
@@ -96,13 +96,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   activeEtaMinutes: number | null = null;
   private etaCountdownInterval: ReturnType<typeof setInterval> | null = null;
 
-  @ViewChild("mapHost", { static: true })
+  @ViewChild('mapHost', { static: true })
   private readonly mapHost!: ElementRef<HTMLDivElement>;
 
-  @ViewChild("mapWrapper", { static: true })
+  @ViewChild('mapWrapper', { static: true })
   private readonly mapWrapper!: ElementRef<HTMLDivElement>;
 
-  @ViewChild("popupHost", { static: true })
+  @ViewChild('popupHost', { static: true })
   private readonly popupHost!: ElementRef<HTMLDivElement>;
 
   @Input() set latLongCoordinate(value: LatLongCoordinate) {
@@ -142,7 +142,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   popupVisible = false;
   popupX = 0;
   popupY = 0;
-  popupType: "case" | "surveyor" | null = null;
+  popupType: 'case' | 'surveyor' | null = null;
   selectedCase: CaseItem | null = null;
   selectedSurveyor: Surveyor | null = null;
   caseFields: { label: string; value: string | number }[] = [];
@@ -154,13 +154,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private readonly fullscreenChangeHandler = (): void => {
     const fsEl =
-      document.fullscreenElement ?? (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+      document.fullscreenElement ??
+      (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
     if (fsEl) {
       fsEl.appendChild(this.popupHost.nativeElement);
-      this.mapHost.nativeElement.classList.add("fs-active");
+      this.mapHost.nativeElement.classList.add('fs-active');
     } else {
       this.mapWrapper.nativeElement.appendChild(this.popupHost.nativeElement);
-      this.mapHost.nativeElement.classList.remove("fs-active");
+      this.mapHost.nativeElement.classList.remove('fs-active');
     }
 
     window.setTimeout(() => this.refreshPopupPosition(), 200);
@@ -171,7 +172,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    google.maps.event.trigger(this.map, "resize");
+    google.maps.event.trigger(this.map, 'resize');
     window.setTimeout(() => this.refreshPopupPosition(), 100);
   };
 
@@ -185,16 +186,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         lng: this._latLongCoordinate.long,
       },
       zoom: 13,
-      mapId: "najm-geolocator",
+      mapId: 'najm-geolocator',
     });
 
     this.routes.init(this.map);
     this.caseMarkers.init(this.map, (item, position) =>
-      this.openPopup(item.id, position, "case", item),
+      this.openPopup(item.id, position, 'case', item),
     );
     this.surveyorMarkers.init(this.map, {
       onMarkerClick: (surveyor, position) =>
-        this.openPopup(surveyor.id, position, "surveyor", surveyor),
+        this.openPopup(surveyor.id, position, 'surveyor', surveyor),
       onActiveSurveyorUpdate: (surveyor, position) => {
         if (this.activeMarkerId !== surveyor.id) {
           return;
@@ -221,15 +222,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.routes.getSurveyorBearing(surveyorId, position),
     });
 
-    this.mapClickListener = this.map.addListener("click", () =>
-      this.closePopup(),
-    );
-    window.addEventListener("resize", this.onResize);
-    document.addEventListener("fullscreenchange", this.fullscreenChangeHandler);
-    document.addEventListener(
-      "webkitfullscreenchange",
-      this.fullscreenChangeHandler,
-    );
+    this.mapClickListener = this.map.addListener('click', () => this.closePopup());
+    window.addEventListener('resize', this.onResize);
+    document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
+    document.addEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
 
     this.focusMap(this._latLongCoordinate);
     this.renderSurveyors();
@@ -248,15 +244,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.surveyorMarkers.destroy();
     this.routes.destroy();
     this.mapClickListener?.remove();
-    window.removeEventListener("resize", this.onResize);
-    document.removeEventListener(
-      "fullscreenchange",
-      this.fullscreenChangeHandler,
-    );
-    document.removeEventListener(
-      "webkitfullscreenchange",
-      this.fullscreenChangeHandler,
-    );
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
+    document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
   }
 
   isAdmin(): boolean {
@@ -279,12 +269,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   async assignToCase(selectedCase: CaseItem, assign: number): Promise<void> {
     const title = `${this.ls.instant(
-      assign === AssignStatus.Assign ? "map.assignTitle" : "map.reassignTitle",
+      assign === AssignStatus.Assign ? 'map.assignTitle' : 'map.reassignTitle',
     )} ${selectedCase.caseNumber}`;
     const modalRef = this.modal.open({
       title,
       component: AvailableSurveyorsComponent,
-      size: "xl",
+      size: 'xl',
       data: {
         selectedCase,
         assigned: assign,
@@ -338,18 +328,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
     const selectedSurveyorId = value.selectedSurveyorId || undefined;
-    if (
-      this.highlightedSurveyorId &&
-      this.highlightedSurveyorId !== selectedSurveyorId
-    ) {
+    if (this.highlightedSurveyorId && this.highlightedSurveyorId !== selectedSurveyorId) {
       this.routes.removeRoute(this.highlightedSurveyorId);
     }
 
     this.highlightedSurveyorId = selectedSurveyorId;
     this.routes.setHighlightedSurveyorId(this.highlightedSurveyorId);
-    this.surveyorMarkers.setTrackedSurveyorId(
-      this.highlightedSurveyorId ?? null,
-    );
+    this.surveyorMarkers.setTrackedSurveyorId(this.highlightedSurveyorId ?? null);
 
     if (selectedSurveyorId) {
       this.syncHighlightedRoute();
@@ -372,23 +357,19 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.caseMarkers.render(
-      this._cases,
-      this.activeMarkerId,
-      (item, position) => {
-        if (this.popupType !== "case" || this.activeMarkerId !== item.id) {
-          return;
-        }
+    this.caseMarkers.render(this._cases, this.activeMarkerId, (item, position) => {
+      if (this.popupType !== 'case' || this.activeMarkerId !== item.id) {
+        return;
+      }
 
-        this.selectedCase = item;
-        this.caseFields = this.buildCaseFields(item);
-        this.popupTracker.update(position);
-      },
-    );
+      this.selectedCase = item;
+      this.caseFields = this.buildCaseFields(item);
+      this.popupTracker.update(position);
+    });
   }
 
   private get activeSurveyorMarkerId(): string | null {
-    return this.popupType === "surveyor" ? this.activeMarkerId : null;
+    return this.popupType === 'surveyor' ? this.activeMarkerId : null;
   }
 
   private syncHighlightedRoute(): void {
@@ -396,9 +377,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const surveyor = this._surveyors.find(
-      (item) => item.id === this.highlightedSurveyorId,
-    );
+    const surveyor = this._surveyors.find((item) => item.id === this.highlightedSurveyorId);
     if (!surveyor) {
       this.routes.removeRoute(this.highlightedSurveyorId);
       return;
@@ -417,10 +396,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private updateHighlightedRoutePosition(
-    surveyorId: string,
-    position: google.maps.LatLng,
-  ): void {
+  private updateHighlightedRoutePosition(surveyorId: string, position: google.maps.LatLng): void {
     if (this.highlightedSurveyorId !== surveyorId) {
       return;
     }
@@ -446,7 +422,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private async openPopup(
     id: string,
     latLng: google.maps.LatLng,
-    type: "case" | "surveyor",
+    type: 'case' | 'surveyor',
     data: CaseItem | Surveyor,
   ): Promise<void> {
     if (!this.map) {
@@ -457,9 +433,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.closePopup(false);
     this.activeMarkerId = id;
     this.popupType = type;
-    this.surveyorMarkers.setActiveSurveyorId(type === "surveyor" ? id : null);
+    this.surveyorMarkers.setActiveSurveyorId(type === 'surveyor' ? id : null);
 
-    if (type === "case") {
+    if (type === 'case') {
       await this.loadCasePopup(data as CaseItem, requestId);
     } else {
       await this.loadSurveyorPopup(data as Surveyor, id, requestId);
@@ -476,16 +452,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  private async loadCasePopup(
-    item: CaseItem,
-    requestId: number,
-  ): Promise<void> {
+  private async loadCasePopup(item: CaseItem, requestId: number): Promise<void> {
     this.selectedCase = item;
 
     try {
-      const freshCase = await firstValueFrom(
-        this.apiService.getCaseById(item.id),
-      );
+      const freshCase = await firstValueFrom(this.apiService.getCaseById(item.id));
       if (requestId !== this.popupRequestSeq) {
         return;
       }
@@ -493,7 +464,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       this.selectedCase = freshCase;
       this.caseFields = this.buildCaseFields(freshCase);
     } catch (error) {
-      console.error("Error fetching case details", error);
+      console.error('Error fetching case details', error);
       if (requestId === this.popupRequestSeq) {
         this.closePopup();
       }
@@ -519,9 +490,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private getCaseBySurveyor(surveyorId: string): CaseItem | undefined {
     const assigned = this._cases.filter(
-      (item) =>
-        item.assignedSurveyorId === surveyorId &&
-        item.status === CaseStatusEnum.Assigned,
+      (item) => item.assignedSurveyorId === surveyorId && item.status === CaseStatusEnum.Assigned,
     );
     if (assigned.length === 0) return undefined;
     return assigned.reduce((earliest, item) => {
@@ -535,56 +504,54 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  private buildCaseFields(
-    item: CaseItem,
-  ): { label: string; value: string | number }[] {
+  private buildCaseFields(item: CaseItem): { label: string; value: string | number }[] {
     const statusKey: Record<number, string> = {
-      1: "cases.statusRegistered",
-      2: "cases.statusAssigned",
-      3: "cases.statusArrived",
-      4: "cases.statusClosed",
-      5: "cases.statusRejected",
-      6: "cases.statusDuplicate",
+      1: 'cases.statusRegistered',
+      2: 'cases.statusAssigned',
+      3: 'cases.statusArrived',
+      4: 'cases.statusClosed',
+      5: 'cases.statusRejected',
+      6: 'cases.statusDuplicate',
     };
     const rows: { label: string; value: string | number }[] = [
       {
-        label: this.ls.instant("map.fieldStatus"),
-        value: this.ls.instant(statusKey[item.status] ?? "cases.typeUnknown"),
+        label: this.ls.instant('map.fieldStatus'),
+        value: this.ls.instant(statusKey[item.status] ?? 'cases.typeUnknown'),
       },
       {
-        label: this.ls.instant("map.fieldType"),
+        label: this.ls.instant('map.fieldType'),
         value:
           item.caseType === CaseTypeEnum.RMS
-            ? this.ls.instant("cases.typeRMS")
-            : this.ls.instant("cases.typeNormal"),
+            ? this.ls.instant('cases.typeRMS')
+            : this.ls.instant('cases.typeNormal'),
       },
       {
-        label: this.ls.instant("map.fieldSurveyor"),
-        value: item.assignedSurveyorName ?? item.assignedSurveyorId ?? "-",
+        label: this.ls.instant('map.fieldSurveyor'),
+        value: item.assignedSurveyorName ?? item.assignedSurveyorId ?? '-',
       },
       {
-        label: this.ls.instant("map.fieldCreatedAt"),
+        label: this.ls.instant('map.fieldCreatedAt'),
         value: this.fmtTime(item.createdTimeUtc || item.registrationTimeUtc),
       },
     ];
 
     if (item.assignmentTimeUtc) {
       rows.push({
-        label: this.ls.instant("map.fieldAssignedAt"),
+        label: this.ls.instant('map.fieldAssignedAt'),
         value: this.fmtTime(item.assignmentTimeUtc),
       });
     }
 
     if (item.arrivalTimeUtc) {
       rows.push({
-        label: this.ls.instant("map.fieldArrivedAt"),
+        label: this.ls.instant('map.fieldArrivedAt'),
         value: this.fmtTime(item.arrivalTimeUtc),
       });
     }
 
     if (item.status === CaseStatusEnum.Assigned) {
       rows.push({
-        label: this.ls.instant("map.fieldEstTime"),
+        label: this.ls.instant('map.fieldEstTime'),
         value: item.etaMinutes ?? 0,
       });
     }
@@ -594,9 +561,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private async buildSurveyorRows(surveyor: Surveyor): Promise<SurveyorTableRow[]> {
     try {
-      const result = await firstValueFrom(
-        this.caseServices.GetCasesBySurveyorId(surveyor.id),
-      );
+      const result = await firstValueFrom(this.caseServices.GetCasesBySurveyorId(surveyor.id));
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rows = result.map((item: any) => ({
@@ -618,14 +583,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       }));
 
       // Mark the earliest-assigned Assigned case as active
-      const assignedRows = rows.filter(
-        (r) => r.status === CaseStatusEnum.Assigned,
-      );
+      const assignedRows = rows.filter((r) => r.status === CaseStatusEnum.Assigned);
       if (assignedRows.length > 0) {
         const nearest = assignedRows.reduce((earliest, r) => {
-          const itemTime = r.assignmentTimeUtc
-            ? new Date(r.assignmentTimeUtc).getTime()
-            : Infinity;
+          const itemTime = r.assignmentTimeUtc ? new Date(r.assignmentTimeUtc).getTime() : Infinity;
           const minTime = earliest.assignmentTimeUtc
             ? new Date(earliest.assignmentTimeUtc).getTime()
             : Infinity;
@@ -636,26 +597,26 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
       return rows;
     } catch (error) {
-      console.error("Error fetching surveyor cases", error);
+      console.error('Error fetching surveyor cases', error);
       return [];
     }
   }
 
   private fmtTime(iso: string | null | undefined): string {
     if (!iso) {
-      return "-";
+      return '-';
     }
 
     try {
-      return new Date(iso).toLocaleString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
+      return new Date(iso).toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
       });
     } catch {
-      return "-";
+      return '-';
     }
   }
 
@@ -681,12 +642,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     const service = new google.maps.DistanceMatrixService();
     service.getDistanceMatrix(
       {
-        origins: [
-          new google.maps.LatLng(surveyor.latitude, surveyor.longitude),
-        ],
-        destinations: [
-          new google.maps.LatLng(activeRow.latitude, activeRow.longitude),
-        ],
+        origins: [new google.maps.LatLng(surveyor.latitude, surveyor.longitude)],
+        destinations: [new google.maps.LatLng(activeRow.latitude, activeRow.longitude)],
         travelMode: google.maps.TravelMode.DRIVING,
       },
       (response, status) => {

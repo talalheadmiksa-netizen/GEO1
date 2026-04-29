@@ -12,6 +12,7 @@ npm start
 ## Configure
 
 Edit `src/assets/config/app-config.json`:
+
 - `apiBaseUrl`
 - `signalRBaseUrl`
 - `googleMapsApiKey`

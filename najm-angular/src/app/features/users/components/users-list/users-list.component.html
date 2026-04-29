@@ -2,22 +2,20 @@
   <app-sidebar />
 
   <div class="flex-1 flex flex-col overflow-hidden">
-
     <app-page-header
       titleKey="nav.users"
       subtitleKey="users.managementCenter"
       searchPlaceholderKey="common.search"
       [searchValue]="searchQuery"
-      (searchChange)="onSearch($event)">
-    </app-page-header>
+      (searchChange)="onSearch($event)"
+    ></app-page-header>
 
     <main class="flex-1 flex flex-col overflow-hidden p-5 gap-4">
-
       <div class="shrink-0">
         <app-users-filter
           (filterChange)="onFilterChange($event)"
-          (filterReset)="onReset()">
-        </app-users-filter>
+          (filterReset)="onReset()"
+        ></app-users-filter>
       </div>
 
       <div class="flex-1 min-h-0">
@@ -39,10 +37,9 @@
           (edit)="openEdit($event)"
           (toggleActive)="toggleActive($event)"
           (resetPassword)="openResetPassword($event)"
-          (deleteUser)="openDeleteConfirm($event)">
-        </app-users-navigation-tab>
+          (deleteUser)="openDeleteConfirm($event)"
+        ></app-users-navigation-tab>
       </div>
-
     </main>
   </div>
 </div>
@@ -57,8 +54,8 @@
     [saving]="saving"
     [currentUserId]="currentUserId"
     (closeModal)="closeDialog()"
-    (save)="saveUser($event)">
-  </app-user-form-modal>
+    (save)="saveUser($event)"
+  ></app-user-form-modal>
 }
 
 @if (resetPasswordDialogOpen) {
@@ -66,8 +63,8 @@
     [user]="resetPasswordUser"
     [saving]="resetSaving"
     (closeModal)="closeResetPassword()"
-    (save)="saveResetPassword($event)">
-  </app-reset-password-modal>
+    (save)="saveResetPassword($event)"
+  ></app-reset-password-modal>
 }
 
 @if (deleteConfirmOpen) {
@@ -75,8 +72,8 @@
     [user]="deleteUserToConfirm"
     [saving]="deleteSaving"
     (closeModal)="closeDeleteConfirm()"
-    (confirm)="confirmDeleteUser()">
-  </app-delete-user-confirmation-modal>
+    (confirm)="confirmDeleteUser()"
+  ></app-delete-user-confirmation-modal>
 }
 
 @if (deactivateConfirmOpen) {
@@ -84,6 +81,6 @@
     [user]="deactivateUserToConfirm"
     [saving]="deactivateSaving"
     (closeModal)="closeDeactivateConfirm()"
-    (confirm)="confirmDeactivateUser()">
-  </app-deactivate-user-confirmation-modal>
+    (confirm)="confirmDeactivateUser()"
+  ></app-deactivate-user-confirmation-modal>
 }

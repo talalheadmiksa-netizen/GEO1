@@ -28,9 +28,9 @@ import { AuthService } from '../../../auth/services/auth.service';
     DeleteUserConfirmationModalComponent,
     DeactivateUserConfirmationModalComponent,
     AppPageHeaderComponent,
-    TranslatePipe
+    TranslatePipe,
   ],
-  templateUrl: './users-list.component.html'
+  templateUrl: './users-list.component.html',
 })
 export class UsersListComponent implements OnInit {
   private readonly usersService = inject(UsersService);
@@ -80,22 +80,24 @@ export class UsersListComponent implements OnInit {
   loadUsers(): void {
     this.loading = true;
 
-    this.usersService.getUsersPaginated({
-      ...this.activeFilter,
-      search: this.searchQuery || undefined,
-      pageNumber: this.currentPage,
-      pageSize: this.pageSize
-    }).subscribe({
-      next: result => {
-        this.users = result.items ?? [];
-        this.totalCount = result.totalCount ?? 0;
-        this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
+    this.usersService
+      .getUsersPaginated({
+        ...this.activeFilter,
+        search: this.searchQuery || undefined,
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize,
+      })
+      .subscribe({
+        next: (result) => {
+          this.users = result.items ?? [];
+          this.totalCount = result.totalCount ?? 0;
+          this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+        },
+      });
   }
 
   openCreate(): void {
@@ -116,7 +118,14 @@ export class UsersListComponent implements OnInit {
     this.selectedUser = null;
   }
 
-  saveUser(value: { fullName: string; email: string; userName: string; password: string; role: AppRole; isActive: boolean }): void {
+  saveUser(value: {
+    fullName: string;
+    email: string;
+    userName: string;
+    password: string;
+    role: AppRole;
+    isActive: boolean;
+  }): void {
     if (this.saving) return;
 
     this.saving = true;
@@ -127,7 +136,7 @@ export class UsersListComponent implements OnInit {
           email: value.email,
           userName: value.userName,
           role: value.role as AppRole,
-          isActive: this.isCurrentUser(this.selectedUser) ? true : value.isActive
+          isActive: this.isCurrentUser(this.selectedUser) ? true : value.isActive,
         })
       : this.usersService.createUser({
           fullName: value.fullName,
@@ -135,20 +144,25 @@ export class UsersListComponent implements OnInit {
           userName: value.userName,
           password: value.password,
           role: value.role as AppRole,
-          isActive: value.isActive
+          isActive: value.isActive,
         });
 
     request$.subscribe({
       next: () => {
         this.saving = false;
-        this.toast.success(this.ls.instant(this.selectedUser ? 'users.updateSuccess' : 'users.createSuccess'));
+        this.toast.success(
+          this.ls.instant(this.selectedUser ? 'users.updateSuccess' : 'users.createSuccess'),
+        );
         this.closeDialog();
         this.loadUsers();
       },
-      error: err => {
+      error: (err) => {
         this.saving = false;
-        this.toast.error(err?.error?.message ?? this.ls.instant(this.selectedUser ? 'users.updateFail' : 'users.createFail'));
-      }
+        this.toast.error(
+          err?.error?.message ??
+            this.ls.instant(this.selectedUser ? 'users.updateFail' : 'users.createFail'),
+        );
+      },
     });
   }
 
@@ -165,7 +179,7 @@ export class UsersListComponent implements OnInit {
         this.toast.success(this.ls.instant('users.activateSuccess'));
         this.loadUsers();
       },
-      error: () => this.toast.error(this.ls.instant('users.statusFail'))
+      error: () => this.toast.error(this.ls.instant('users.statusFail')),
     });
   }
 
@@ -201,7 +215,7 @@ export class UsersListComponent implements OnInit {
       error: () => {
         this.deactivateSaving = false;
         this.toast.error(this.ls.instant('users.statusFail'));
-      }
+      },
     });
   }
 
@@ -230,10 +244,10 @@ export class UsersListComponent implements OnInit {
         this.toast.success(this.ls.instant('users.resetPasswordSuccess'));
         this.closeResetPassword();
       },
-      error: err => {
+      error: (err) => {
         this.resetSaving = false;
         this.toast.error(err?.error?.message ?? this.ls.instant('users.resetPasswordFail'));
-      }
+      },
     });
   }
 
@@ -272,7 +286,7 @@ export class UsersListComponent implements OnInit {
       error: () => {
         this.deleteSaving = false;
         this.toast.error(this.ls.instant('users.deleteFail'));
-      }
+      },
     });
   }
 

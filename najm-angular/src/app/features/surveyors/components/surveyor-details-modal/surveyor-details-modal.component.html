@@ -1,48 +1,58 @@
 <div class="space-y-5">
-
   <!-- Profile Header -->
-  <div class="rounded-xl overflow-hidden shadow-sm"
-       [ngStyle]="{ background: UIHelper.getSurveyorHeaderGradient(surveyor.status) }">
-
+  <div
+    class="rounded-xl overflow-hidden shadow-sm"
+    [ngStyle]="{ background: UIHelper.getSurveyorHeaderGradient(surveyor.status) }"
+  >
     <div class="flex items-center gap-4 px-5 py-4 text-white">
-
-      <div class="flex-shrink-0 w-14 h-14 rounded-full bg-white/20
-                  border-2 border-white/30 flex items-center justify-center
-                  text-xl font-extrabold tracking-tight select-none">
+      <div
+        class="flex-shrink-0 w-14 h-14 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center text-xl font-extrabold tracking-tight select-none"
+      >
         {{ initials }}
       </div>
 
       <div class="flex-1 min-w-0">
-
         <h3 class="text-xl font-extrabold leading-tight truncate">
           {{ surveyor.name ?? ('surveyors.unknown' | translate) }}
         </h3>
 
         <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
-
-          <span class="inline-flex items-center gap-1.5 bg-white/15 rounded-full px-2.5 py-0.5 font-semibold">
+          <span
+            class="inline-flex items-center gap-1.5 bg-white/15 rounded-full px-2.5 py-0.5 font-semibold"
+          >
             <span class="text-base leading-none">
               {{ UIHelper.getSurveyorVehicleEmoji(surveyor.vehicleType) }}
             </span>
             {{ UIHelper.getSurveyorVehicleTypeKey(surveyor.vehicleType) | translate }}
           </span>
 
-          <span class="inline-flex items-center gap-1 bg-white/15 rounded-full px-2.5 py-0.5 font-semibold">
+          <span
+            class="inline-flex items-center gap-1 bg-white/15 rounded-full px-2.5 py-0.5 font-semibold"
+          >
             <span class="w-1.5 h-1.5 rounded-full bg-white/80 inline-block"></span>
             {{ UIHelper.getSurveyorStatusKey(surveyor.status) | translate }}
           </span>
-
         </div>
 
         @if (surveyor.cityNameEn || surveyor.zoneNameEn) {
           <div class="mt-1.5 text-xs opacity-75 flex items-center gap-1">
-
-            <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24"
-                 stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <svg
+              class="w-3 h-3 flex-shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
             </svg>
 
             <span>{{ surveyor.cityNameEn }}</span>
@@ -52,15 +62,13 @@
             }
 
             <span>{{ surveyor.zoneNameEn }}</span>
-
           </div>
         }
-
       </div>
 
-      <div class="flex-shrink-0 flex flex-col items-center justify-center
-                  w-14 h-14 rounded-full bg-white/15 border-2 border-white/25">
-
+      <div
+        class="flex-shrink-0 flex flex-col items-center justify-center w-14 h-14 rounded-full bg-white/15 border-2 border-white/25"
+      >
         <span class="text-2xl font-extrabold leading-none">
           {{ surveyor.assignedCaseCount ?? 0 }}
         </span>
@@ -68,15 +76,12 @@
         <span class="text-[9px] font-bold uppercase tracking-wider opacity-75 mt-0.5">
           {{ 'surveyors.casesCount' | translate }}
         </span>
-
       </div>
-
     </div>
   </div>
 
   <!-- Info Cards -->
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-
     <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
       <div class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">
         {{ 'cases.city' | translate }}
@@ -128,27 +133,33 @@
       </div>
 
       <div class="text-xs font-mono font-semibold text-slate-700">
-        {{ surveyor.latitude | number:'1.4-4' }}
+        {{ surveyor.latitude | number: '1.4-4' }}
       </div>
 
       <div class="text-xs font-mono font-semibold text-slate-700 mt-0.5">
-        {{ surveyor.longitude | number:'1.4-4' }}
+        {{ surveyor.longitude | number: '1.4-4' }}
       </div>
     </div>
-
   </div>
 
   <div class="border-t border-slate-100"></div>
 
   <!-- Cases -->
   <div>
-
     <div class="flex items-center gap-2.5 mb-3">
-      <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24"
-           stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
-                 M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      <svg
+        class="w-4 h-4 text-slate-500"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                 M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+        />
       </svg>
 
       <h4 class="text-sm font-bold text-slate-700">
@@ -156,7 +167,9 @@
       </h4>
 
       @if (!loading) {
-        <span class="text-xs font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100">
+        <span
+          class="text-xs font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100"
+        >
           {{ cases.length }}
         </span>
       }
@@ -165,7 +178,9 @@
     <!-- Loading -->
     @if (loading) {
       <div class="py-12 flex flex-col items-center gap-3">
-        <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        <div
+          class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"
+        ></div>
         <span class="text-xs text-slate-400 font-semibold">
           {{ 'details.loadingCases' | translate }}
         </span>
@@ -174,8 +189,9 @@
 
     <!-- Empty -->
     @if (!loading && cases.length === 0) {
-      <div class="py-10 flex flex-col items-center gap-2 text-center
-                  bg-slate-50 rounded-xl border border-dashed border-slate-200">
+      <div
+        class="py-10 flex flex-col items-center gap-2 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200"
+      >
         <div class="text-4xl mb-1">📭</div>
         <div class="text-sm font-bold text-slate-500">
           {{ 'details.noActiveCases' | translate }}
@@ -188,37 +204,38 @@
 
     <!-- List -->
     @if (!loading && cases.length > 0) {
-
       <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-
         @for (c of cases; track c.caseNumber) {
-
-          <div class="group bg-white rounded-xl border border-slate-100 shadow-sm p-3.5
-                      flex items-start gap-3 hover:border-blue-200 hover:shadow-md transition">
-
-            <div class="flex-shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-offset-1"
-                 [ngClass]="UIHelper.getCaseStatusDotClass(c.status)"></div>
+          <div
+            class="group bg-white rounded-xl border border-slate-100 shadow-sm p-3.5 flex items-start gap-3 hover:border-blue-200 hover:shadow-md transition"
+          >
+            <div
+              class="flex-shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-offset-1"
+              [ngClass]="UIHelper.getCaseStatusDotClass(c.status)"
+            ></div>
 
             <div class="flex-1 min-w-0">
-
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-extrabold text-slate-900">
                   {{ c.caseNumber }}
                 </span>
 
-                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
-                      [ngClass]="UIHelper.getCaseStatusClass(c.status)">
+                <span
+                  class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  [ngClass]="UIHelper.getCaseStatusClass(c.status)"
+                >
                   {{ UIHelper.getCaseStatusKey(c.status) | translate }}
                 </span>
 
-                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
-                      [ngClass]="UIHelper.getCaseTypeClass(c.caseType)">
+                <span
+                  class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  [ngClass]="UIHelper.getCaseTypeClass(c.caseType)"
+                >
                   {{ UIHelper.getCaseTypeKey(c.caseType) | translate }}
                 </span>
               </div>
 
               <div class="mt-1.5 flex flex-wrap items-center gap-x-3 text-[11px] text-slate-500">
-
                 @if (c.city) {
                   <span class="flex items-center gap-1">
                     <span>{{ c.city }}{{ c.zone ? ', ' + c.zone : '' }}</span>
@@ -227,18 +244,16 @@
 
                 @if (c.createdAt) {
                   <span>
-                    {{ c.createdAt | date:'dd MMM yyyy HH:mm' }}
+                    {{ c.createdAt | date: 'dd MMM yyyy HH:mm' }}
                   </span>
                 }
-
               </div>
-
             </div>
 
             @if (c.etaMinutes !== null) {
-              <div class="flex-shrink-0 flex flex-col items-center justify-center
-                          w-12 h-11 rounded-lg bg-slate-50 border border-slate-200">
-
+              <div
+                class="flex-shrink-0 flex flex-col items-center justify-center w-12 h-11 rounded-lg bg-slate-50 border border-slate-200"
+              >
                 <span class="text-sm font-extrabold text-slate-800">
                   {{ c.etaMinutes }}
                 </span>
@@ -246,18 +261,11 @@
                 <span class="text-[9px] font-bold text-slate-500 uppercase">
                   {{ 'details.min' | translate }}
                 </span>
-
               </div>
             }
-
           </div>
-
         }
-
       </div>
-
     }
-
   </div>
-
 </div>

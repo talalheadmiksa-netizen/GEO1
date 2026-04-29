@@ -5,11 +5,6 @@ import { SurveyorsListComponent } from './components/surveyors-list/surveyors-li
 import { SurveyorsFilterComponent } from './components/surveyours-filter/surveyors-filter.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    SurveyorsRoutingModule,
-    SurveyorsListComponent,
-    SurveyorsFilterComponent
-  ]
+  imports: [CommonModule, SurveyorsRoutingModule, SurveyorsListComponent, SurveyorsFilterComponent],
 })
 export class SurveyorModule {}

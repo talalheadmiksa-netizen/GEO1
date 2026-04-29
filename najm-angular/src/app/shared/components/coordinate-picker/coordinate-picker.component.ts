@@ -137,10 +137,11 @@ export class CoordinatePickerComponent implements AfterViewInit, OnChanges, OnDe
     await this.mapsService.load();
 
     this.map = new google.maps.Map(this.mapHost.nativeElement, {
-      center: toLatLngLiteral(this.area) ?? toLatLngLiteralFromValue(this.value) ?? {
-        lat: DEFAULT_CENTER.latitude,
-        lng: DEFAULT_CENTER.longitude,
-      },
+      center: toLatLngLiteral(this.area) ??
+        toLatLngLiteralFromValue(this.value) ?? {
+          lat: DEFAULT_CENTER.latitude,
+          lng: DEFAULT_CENTER.longitude,
+        },
       zoom: this.hasSelectableArea ? 14 : 11,
       clickableIcons: false,
       fullscreenControl: false,
@@ -290,7 +291,9 @@ export class CoordinatePickerComponent implements AfterViewInit, OnChanges, OnDe
   }
 
   private emitValidity(): void {
-    this.coordinateValidityChange.emit(this.hasPositiveCoordinates && this.currentCoordinatesInArea);
+    this.coordinateValidityChange.emit(
+      this.hasPositiveCoordinates && this.currentCoordinatesInArea,
+    );
   }
 
   private get value(): CoordinateValue {
@@ -307,16 +310,14 @@ export function isCoordinateInsideArea(
   area: LocationOption | null | undefined,
   nearbyAreas: LocationOption[] = [],
 ): boolean {
-  if (!isValidCoordinate(latitude, longitude) || !isValidCoordinate(area?.latitude, area?.longitude)) {
+  if (
+    !isValidCoordinate(latitude, longitude) ||
+    !isValidCoordinate(area?.latitude, area?.longitude)
+  ) {
     return false;
   }
 
-  const distance = distanceMeters(
-    area!.latitude,
-    area!.longitude,
-    latitude,
-    longitude,
-  );
+  const distance = distanceMeters(area!.latitude, area!.longitude, latitude, longitude);
 
   return distance <= getCoordinateAreaRadiusMeters(area, nearbyAreas);
 }
@@ -335,14 +336,15 @@ export function getCoordinateAreaRadiusMeters(
     .filter((distance) => distance > 50)
     .sort((a, b) => a - b)[0];
 
-  const radius = nearestNeighborDistance
-    ? nearestNeighborDistance * 0.75
-    : DEFAULT_RADIUS_METERS;
+  const radius = nearestNeighborDistance ? nearestNeighborDistance * 0.75 : DEFAULT_RADIUS_METERS;
 
   return clamp(radius, MIN_RADIUS_METERS, MAX_RADIUS_METERS);
 }
 
-function boundsFromCircle(center: google.maps.LatLngLiteral, radiusMeters: number): google.maps.LatLngBounds {
+function boundsFromCircle(
+  center: google.maps.LatLngLiteral,
+  radiusMeters: number,
+): google.maps.LatLngBounds {
   const latDelta = radiusMeters / 111320;
   const lngDelta = radiusMeters / (111320 * Math.max(0.2, Math.cos(toRadians(center.lat))));
 
@@ -352,7 +354,9 @@ function boundsFromCircle(center: google.maps.LatLngLiteral, radiusMeters: numbe
   );
 }
 
-function toLatLngLiteral(area: LocationOption | null | undefined): google.maps.LatLngLiteral | null {
+function toLatLngLiteral(
+  area: LocationOption | null | undefined,
+): google.maps.LatLngLiteral | null {
   if (!isValidCoordinate(area?.latitude, area?.longitude)) {
     return null;
   }
@@ -374,7 +378,10 @@ function toLatLngLiteralFromValue(value: CoordinateValue): google.maps.LatLngLit
   };
 }
 
-function isValidCoordinate(latitude: number | null | undefined, longitude: number | null | undefined): boolean {
+function isValidCoordinate(
+  latitude: number | null | undefined,
+  longitude: number | null | undefined,
+): boolean {
   return toNumber(latitude) > 0 && toNumber(longitude) > 0;
 }
 
@@ -384,9 +391,7 @@ function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number):
   const dLng = toRadians(lng2 - lng1);
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRadians(lat1)) *
-      Math.cos(toRadians(lat2)) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
 
   return earthRadiusMeters * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }

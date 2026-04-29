@@ -1,28 +1,23 @@
 ﻿<div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
-
   <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
     <div class="flex items-center gap-2">
       <h3 class="text-sm font-bold text-gray-800">{{ 'surveyors.title' | translate }}</h3>
-     @if(!loading){
-<span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-        {{ totalCount }}
-      </span>
-     }
-      
-     @if(loading) {
-            <span  class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
+      @if (!loading) {
+        <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+          {{ totalCount }}
+        </span>
+      }
 
-     }
+      @if (loading) {
+        <span class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
+      }
     </div>
 
     <div class="export-actions">
       <button
         (click)="openCreateSurveyor()"
-        class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
-               text-white bg-blue-500
-               border border-blue-500 rounded-xl
-               hover:bg-blue-600
-               transition shadow-sm">
+        class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-500 border border-blue-500 rounded-xl hover:bg-blue-600 transition shadow-sm"
+      >
         <img src="assets/images/icons/plus-white.svg" class="w-4 h-4" alt="" />
         {{ 'surveyors.create' | translate }}
       </button>
@@ -46,38 +41,41 @@
     </div>
   </div>
 
-  <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
-       (scroll)="onScroll($event)">
+  <div
+    class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
+    (scroll)="onScroll($event)"
+  >
     <app-shared-table
       [data]="displayedSurveyors"
       [columns]="columns"
       [loading]="loading"
-      [highlightQuery]="highlightQuery">
-    </app-shared-table>
+      [highlightQuery]="highlightQuery"
+    ></app-shared-table>
   </div>
 
-  @if(showPagination) {
- <div class="px-5 pb-3">
-    <app-pagenation
-      [currentPage]="page"
-      [totalPages]="totalPages"
-      [totalCount]="totalCount"
-      [pageSize]="pageSize"
-      (pageChange)="onPageChange($event)"
-      (pageSizeChange)="onPageSizeChange($event)">
-    </app-pagenation>
-  </div>
+  @if (showPagination) {
+    <div class="px-5 pb-3">
+      <app-pagenation
+        [currentPage]="page"
+        [totalPages]="totalPages"
+        [totalCount]="totalCount"
+        [pageSize]="pageSize"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-pagenation>
+    </div>
   }
- 
-
 </div>
 
 <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
-    <p class="px-2 py-1 rounded-full text-xs"
-       [ngClass]="UIHelper.getSurveyorStatusClass(row.status)"
-       [innerHTML]="UIHelper.getSurveyorStatusKey(row.status) | translate | highlightText: highlightQuery">
-    </p>
+    <p
+      class="px-2 py-1 rounded-full text-xs"
+      [ngClass]="UIHelper.getSurveyorStatusClass(row.status)"
+      [innerHTML]="
+        UIHelper.getSurveyorStatusKey(row.status) | translate | highlightText: highlightQuery
+      "
+    ></p>
   </div>
 </ng-template>
 
@@ -86,32 +84,39 @@
     <button
       class="hover:opacity-75 transition-opacity"
       (click)="openSurveyorsDetails(row)"
-      title="View">
+      title="View"
+    >
       <img src="assets/images/icons/eye.svg" class="w-5 h-5" alt="View" />
     </button>
-    @if(isAdmin()) {
-    <button
-      class="hover:opacity-75 transition-opacity"
-      (click)="openEditSurveyor(row)"
-      title="Edit">
-      <img src="assets/images/icons/edit.svg" class="w-5 h-5" alt="Edit" />
-    </button>
-  }
-  @if (showMapAction) {
-    <button
-     
-      class="hover:opacity-75 transition-opacity"
-      (click)="viewInMap(row)"
-      title="Show on map">
-      <img src="assets/images/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
-    </button>
-  }
+    @if (isAdmin()) {
+      <button
+        class="hover:opacity-75 transition-opacity"
+        (click)="openEditSurveyor(row)"
+        title="Edit"
+      >
+        <img src="assets/images/icons/edit.svg" class="w-5 h-5" alt="Edit" />
+      </button>
+    }
+    @if (showMapAction) {
+      <button
+        class="hover:opacity-75 transition-opacity"
+        (click)="viewInMap(row)"
+        title="Show on map"
+      >
+        <img src="assets/images/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
+      </button>
+    }
   </div>
 </ng-template>
 
 <ng-template #vehicleType let-row let-highlightQuery="highlightQuery">
-  <span class="px-2 py-1 rounded-full text-xs"
-        [ngClass]="UIHelper.getSurveyorVehicleTypeClass(row.vehicleType)"
-        [innerHTML]="UIHelper.getSurveyorVehicleTypeKey(row.vehicleType) | translate | highlightText: highlightQuery">
-  </span>
+  <span
+    class="px-2 py-1 rounded-full text-xs"
+    [ngClass]="UIHelper.getSurveyorVehicleTypeClass(row.vehicleType)"
+    [innerHTML]="
+      UIHelper.getSurveyorVehicleTypeKey(row.vehicleType)
+        | translate
+        | highlightText: highlightQuery
+    "
+  ></span>
 </ng-template>

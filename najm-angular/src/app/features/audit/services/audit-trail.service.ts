@@ -5,43 +5,41 @@ import { AuditTrailResponse } from '../utils/audit-trails.model';
 import { EntityType, TimelineDataMap } from '../utils/audit.util';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuditTrailService {
-  private httpRequestServices = inject(HttpRequestService)
+  private httpRequestServices = inject(HttpRequestService);
 
+  getTimeline<T extends EntityType>(
+    entityType: T,
+    entityId: string,
+    fromDate?: string,
+    toDate?: string,
+    eventType?: string,
+    severity?: string,
+  ): Observable<AuditTrailResponse<TimelineDataMap[T]>> {
+    const body: Record<string, string | number | undefined> = {
+      entityType,
+      entityId,
+      fromDate,
+      toDate,
+      eventType,
+      severity,
+    };
 
-getTimeline<T extends EntityType>(
-  entityType: T,
-  entityId: string,
-  fromDate?: string,
-  toDate?: string,
-  eventType?: string,
-  severity?: string
-): Observable<AuditTrailResponse<TimelineDataMap[T]>> {
+    Object.keys(body).forEach((key) => {
+      if (body[key] === undefined || body[key] === null || body[key] === '') {
+        delete body[key];
+      }
+    });
 
-  const body: Record<string, string | number | undefined> = {
-    entityType,
-    entityId,
-    fromDate,
-    toDate,
-    eventType,
-    severity
-  };
+    return this.httpRequestServices.post<AuditTrailResponse<TimelineDataMap[T]>>(
+      `/auditTrail/Details`,
+      body,
+    );
+  }
 
-  Object.keys(body).forEach(key => {
-    if (body[key] === undefined || body[key] === null || body[key] === '') {
-      delete body[key];
-    }
-  });
-
-  return this.httpRequestServices.post<
-    AuditTrailResponse<TimelineDataMap[T]>
-  >(`/auditTrail/Details`, body);
-}
-
-  public getEvents(){
-  return this.httpRequestServices.get('/auditTrail/GetAllEventTypesLookup')
-
+  public getEvents() {
+    return this.httpRequestServices.get('/auditTrail/GetAllEventTypesLookup');
   }
 }

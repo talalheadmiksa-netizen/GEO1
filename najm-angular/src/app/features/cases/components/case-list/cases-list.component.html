@@ -2,22 +2,20 @@
   <app-sidebar />
 
   <div class="flex-1 flex flex-col overflow-hidden">
-
     <app-page-header
       titleKey="nav.cases"
       subtitleKey="cases.managementCenter"
       searchPlaceholderKey="common.search"
       [searchValue]="searchQuery"
-      (searchChange)="onSearch($event)">
-    </app-page-header>
+      (searchChange)="onSearch($event)"
+    ></app-page-header>
 
     <main class="flex-1 flex flex-col overflow-hidden p-5 gap-4">
-
       <div class="shrink-0">
         <app-cases-filter
           (filterChange)="onFilterChange($event)"
-          (filterReset)="onReset()">
-        </app-cases-filter>
+          (filterReset)="onReset()"
+        ></app-cases-filter>
       </div>
 
       <div class="flex-1 min-h-0">
@@ -33,10 +31,9 @@
           (emitSearch)="onSearch($event)"
           (pageChange)="onPageChange($event)"
           (pageSizeChange)="onPageSizeChange($event)"
-          (refresh)="loadCases()">
-        </app-cases-tab>
+          (refresh)="loadCases()"
+        ></app-cases-tab>
       </div>
-
     </main>
   </div>
 </div>

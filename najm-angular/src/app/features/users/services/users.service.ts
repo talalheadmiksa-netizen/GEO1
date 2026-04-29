@@ -7,7 +7,7 @@ import {
   PagedResult,
   UpdateUserRequest,
   UserItem,
-  UsersListFilter
+  UsersListFilter,
 } from '../models/user.models';
 
 @Injectable({ providedIn: 'root' })
@@ -56,7 +56,7 @@ export class UsersService {
       role: 'Role',
       isActive: 'IsActive',
       pageNumber: 'PageNumber',
-      pageSize: 'PageSize'
+      pageSize: 'PageSize',
     };
 
     return names[key] ?? key;

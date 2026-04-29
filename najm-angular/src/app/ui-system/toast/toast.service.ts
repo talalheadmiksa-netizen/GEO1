@@ -1,4 +1,10 @@
-import { ApplicationRef, createComponent, EnvironmentInjector, inject, Injectable } from '@angular/core';
+import {
+  ApplicationRef,
+  createComponent,
+  EnvironmentInjector,
+  inject,
+  Injectable,
+} from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Toast, ToastType } from './toast.model';
 import { ToastContainerComponent } from './toast-container.component';
@@ -12,8 +18,8 @@ export class ToastService {
   private mounted = false;
   private readonly ls = inject(LanguageService);
 
-   private appRef: ApplicationRef = inject(ApplicationRef)
-    private environmentInjector: EnvironmentInjector = inject(EnvironmentInjector)
+  private appRef: ApplicationRef = inject(ApplicationRef);
+  private environmentInjector: EnvironmentInjector = inject(EnvironmentInjector);
 
   success(message: string, title?: string, duration = 4000): void {
     this.show(message, 'success', title ?? this.ls.instant('toast.successTitle'), duration);
@@ -32,7 +38,7 @@ export class ToastService {
   }
 
   dismiss(id: number): void {
-    this.toasts$.next(this.toasts$.value.filter(t => t.id !== id));
+    this.toasts$.next(this.toasts$.value.filter((t) => t.id !== id));
   }
 
   private show(message: string, type: ToastType, title: string, duration: number): void {

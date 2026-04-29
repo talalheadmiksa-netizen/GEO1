@@ -4,9 +4,6 @@ import { AuditRoutingModule } from './audit-routing.module';
 
 @NgModule({
   declarations: [],
-  imports: [
-    CommonModule,
-    AuditRoutingModule
-  ]
+  imports: [CommonModule, AuditRoutingModule],
 })
-export class AuditModule { }
+export class AuditModule {}

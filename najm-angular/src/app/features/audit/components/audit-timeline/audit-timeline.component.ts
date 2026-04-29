@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 
 import { TranslatePipe } from '../../../../shared';
@@ -31,7 +25,7 @@ export class AuditTimelineComponent {
       this.events();
       this.expandedCards.set({});
     },
-    { allowSignalWrites: true }
+    { allowSignalWrites: true },
   );
 
   toggleCard(id: number): void {

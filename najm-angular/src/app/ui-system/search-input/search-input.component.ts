@@ -18,7 +18,7 @@ export class SearchInputComponent {
   readonly ls = inject(LanguageService);
 
   constructor() {
-    this.searchSubject.pipe(debounceTime(300)).subscribe(value => {
+    this.searchSubject.pipe(debounceTime(300)).subscribe((value) => {
       this.searchChange.emit(value);
     });
   }

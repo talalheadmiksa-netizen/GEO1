@@ -23,10 +23,9 @@ export interface GetCasesPaginatedParams {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CasesService {
-
   private http: HttpRequestService = inject(HttpRequestService);
 
   getCases(params: GetCasesParams): Observable<CaseItem[]> {
@@ -34,44 +33,33 @@ export class CasesService {
   }
 
   private cleanParams(params: GetCasesParams): Record<string, unknown> {
-    return Object.fromEntries(
-      Object.entries(params).filter(([, v]) => v != null && v !== '')
-    );
+    return Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''));
   }
 
-  
   createCase(payload: Partial<CaseItem>): Observable<unknown> {
-    return this.http.post(
-     '/cases/create',
-      payload
-    );
+    return this.http.post('/cases/create', payload);
   }
 
-    updateCase(payload: Partial<CaseItem>): Observable<unknown> {
+  updateCase(payload: Partial<CaseItem>): Observable<unknown> {
     return this.http.put(`/cases/update`, payload);
   }
 
-
-  assignCase(payload:{caseId:string ; surveyorId:string}): Observable<unknown> {
+  assignCase(payload: { caseId: string; surveyorId: string }): Observable<unknown> {
     return this.http.post('/cases/assign', payload);
   }
 
-
   getCasesType(): Observable<LocationOption[]> {
-    return this.http.get<LocationOption[]>('/cases/GetCaseTypesLookups')
+    return this.http.get<LocationOption[]>('/cases/GetCaseTypesLookups');
   }
 
   getCasesPaginated(params: GetCasesPaginatedParams): Observable<PagedResult<CaseItem>> {
     const cleaned = Object.fromEntries(
-      Object.entries(params).filter(([, v]) => v != null && v !== '')
+      Object.entries(params).filter(([, v]) => v != null && v !== ''),
     );
     return this.http.post<PagedResult<CaseItem>>('/cases/GetPagination', cleaned);
   }
 
-
-    GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
-    return this.http.get<CaseItem[]>(
-    (`/cases/GetCasesBySurveyorId/${id}`)
-    );
+  GetCasesBySurveyorId(id: string): Observable<CaseItem[]> {
+    return this.http.get<CaseItem[]>(`/cases/GetCasesBySurveyorId/${id}`);
   }
 }

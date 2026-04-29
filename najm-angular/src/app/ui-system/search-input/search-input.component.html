@@ -1,12 +1,13 @@
 <div class="w-full">
-  <div class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-xl bg-gray-50
-              focus-within:bg-white focus-within:border-emerald-400 focus-within:ring-2
-              focus-within:ring-emerald-50 transition-all duration-200">
-
+  <div
+    class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-xl bg-gray-50 focus-within:bg-white focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-50 transition-all duration-200"
+  >
     <!-- Icon -->
     <svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24">
-      <path fill="currentColor"
-        d="M10 2a8 8 0 105.293 14.293l4.707 4.707 1.414-1.414-4.707-4.707A8 8 0 0010 2z"/>
+      <path
+        fill="currentColor"
+        d="M10 2a8 8 0 105.293 14.293l4.707 4.707 1.414-1.414-4.707-4.707A8 8 0 0010 2z"
+      />
     </svg>
 
     <!-- Input -->
@@ -19,15 +20,10 @@
     />
 
     <!-- Clear button -->
-     @if(value) {
-   <button
-      (click)="clear()"
-      class="text-gray-400 hover:text-gray-600 text-sm shrink-0"
-    >
-      ✕
-    </button>
-     }
- 
-
+    @if (value) {
+      <button (click)="clear()" class="text-gray-400 hover:text-gray-600 text-sm shrink-0">
+        ✕
+      </button>
+    }
   </div>
 </div>

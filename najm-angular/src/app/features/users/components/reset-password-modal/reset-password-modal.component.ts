@@ -10,16 +10,16 @@ import { UserItem } from '../../models/user.models';
   selector: 'app-reset-password-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
-  templateUrl: './reset-password-modal.component.html'
+  templateUrl: './reset-password-modal.component.html',
 })
 export class ResetPasswordModalComponent {
   readonly ls = inject(LanguageService);
-  private readonly validBorder = 'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50';
-  private readonly invalidBorder = 'border-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-50';
+  private readonly validBorder =
+    'border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-50';
+  private readonly invalidBorder =
+    'border-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-50';
 
-  readonly v = new FormValidation(
-    this.validBorder
-  );
+  readonly v = new FormValidation(this.validBorder);
 
   @Input() user: UserItem | null = null;
   @Input() saving = false;
@@ -31,7 +31,9 @@ export class ResetPasswordModalComponent {
   confirmPassword = '';
 
   get passwordMismatch(): boolean {
-    return !!this.newPassword && !!this.confirmPassword && this.newPassword !== this.confirmPassword;
+    return (
+      !!this.newPassword && !!this.confirmPassword && this.newPassword !== this.confirmPassword
+    );
   }
 
   submit(): void {

@@ -4,7 +4,7 @@ import { from, Observable, switchMap } from 'rxjs';
 import { AppConfigService } from '..';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HttpRequestService {
   private http = inject(HttpClient);
@@ -18,43 +18,31 @@ export class HttpRequestService {
 
   get<T>(path: string, options?: { params?: HttpParams | Record<string, string> }): Observable<T> {
     return this.baseUrl$.pipe(
-      switchMap(cfg =>
+      switchMap((cfg) =>
         this.http.get<T>(this.buildUrl(cfg, path), {
-        params: options?.params
-      })
-      )
+          params: options?.params,
+        }),
+      ),
     );
   }
 
   post<T>(path: string, body?: unknown): Observable<T> {
     return this.baseUrl$.pipe(
-      switchMap(cfg =>
-        this.http.post<T>(this.buildUrl(cfg, path), body)
-      )
+      switchMap((cfg) => this.http.post<T>(this.buildUrl(cfg, path), body)),
     );
   }
 
   put<T>(path: string, body?: unknown): Observable<T> {
-    return this.baseUrl$.pipe(
-      switchMap(cfg =>
-        this.http.put<T>(this.buildUrl(cfg, path), body)
-      )
-    );
+    return this.baseUrl$.pipe(switchMap((cfg) => this.http.put<T>(this.buildUrl(cfg, path), body)));
   }
 
   delete<T>(path: string): Observable<T> {
-    return this.baseUrl$.pipe(
-      switchMap(cfg =>
-        this.http.delete<T>(this.buildUrl(cfg, path))
-      )
-    );
+    return this.baseUrl$.pipe(switchMap((cfg) => this.http.delete<T>(this.buildUrl(cfg, path))));
   }
 
-   patch<T>(path: string, body?: unknown): Observable<T> {
+  patch<T>(path: string, body?: unknown): Observable<T> {
     return this.baseUrl$.pipe(
-      switchMap(cfg =>
-        this.http.patch<T>(this.buildUrl(cfg, path), body)
-      )
+      switchMap((cfg) => this.http.patch<T>(this.buildUrl(cfg, path), body)),
     );
   }
 }

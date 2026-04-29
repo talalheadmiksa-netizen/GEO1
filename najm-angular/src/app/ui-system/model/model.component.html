@@ -6,12 +6,8 @@
   <!-- MODAL -->
   <div
     role="presentation"
-    class="bg-white rounded-2xl shadow-xl w-full max-h-[90vh]
-           flex flex-col overflow-hidden mt-10"
-    [ngClass]="[
-      sizeClass,
-      isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0',
-    ]"
+    class="bg-white rounded-2xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mt-10"
+    [ngClass]="[sizeClass, isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0']"
     (click)="$event.stopPropagation()"
   >
     <!-- HEADER -->
@@ -19,12 +15,7 @@
       <h2 class="text-lg font-semibold">
         {{ config.title }}
       </h2>
-      <button
-        (click)="close()"
-        class="text-gray-500 hover:text-black text-xl"
-      >
-        ✕
-      </button>
+      <button (click)="close()" class="text-gray-500 hover:text-black text-xl">✕</button>
     </div>
 
     <!-- BODY -->

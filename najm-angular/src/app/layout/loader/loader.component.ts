@@ -7,12 +7,10 @@ import { LoaderService } from '../../core';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './loader.component.html',
-  styleUrls: ['./loader.component.css']
+  styleUrls: ['./loader.component.css'],
 })
 export class LoaderComponent {
-  private loader: LoaderService = inject(LoaderService)
-
+  private loader: LoaderService = inject(LoaderService);
 
   progress$ = this.loader.progress$;
-
 }

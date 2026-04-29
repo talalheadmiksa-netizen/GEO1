@@ -18,25 +18,31 @@ export class SignalRService {
   private _reconnectingToastShown = false;
 
   readonly messages$ = this.queueSubject.asObservable();
- 
 
   async connect(): Promise<void> {
     if (this.connection?.state === signalR.HubConnectionState.Connected) return;
 
-    this.connectionStateService.setStatus('connecting')
+    this.connectionStateService.setStatus('connecting');
     const cfg = await this.configService.load();
     this.connection = new signalR.HubConnectionBuilder()
       .withUrl(cfg.signalRBaseUrl)
       .withAutomaticReconnect()
       .build();
 
-    this.connection.on('mapUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
-    this.connection.on('dashboardUpdate', (message: RealtimeEnvelope<unknown>) => this.queueSubject.next(message));
+    this.connection.on('mapUpdate', (message: RealtimeEnvelope<unknown>) =>
+      this.queueSubject.next(message),
+    );
+    this.connection.on('dashboardUpdate', (message: RealtimeEnvelope<unknown>) =>
+      this.queueSubject.next(message),
+    );
     this.connection.onreconnecting(() => {
       this.connectionStateService.setStatus('disconnected');
       if (!this._reconnectingToastShown) {
         this._reconnectingToastShown = true;
-        this.toast.warning(this.ls.instant('toast.reconnecting'), this.ls.instant('toast.connectionLost'));
+        this.toast.warning(
+          this.ls.instant('toast.reconnecting'),
+          this.ls.instant('toast.connectionLost'),
+        );
       }
     });
     this.connection.onreconnected(() => {
@@ -47,21 +53,26 @@ export class SignalRService {
     this.connection.onclose(() => {
       this._reconnectingToastShown = false;
       this.connectionStateService.setStatus('disconnected');
-      this.toast.error(this.ls.instant('toast.connectionLostMsg'), this.ls.instant('toast.disconnected'));
+      this.toast.error(
+        this.ls.instant('toast.connectionLostMsg'),
+        this.ls.instant('toast.disconnected'),
+      );
     });
 
     await this.connection.start();
     this.connectionStateService.setStatus('connected');
-    this.toast.success(this.ls.instant('toast.connectionEstablished'), this.ls.instant('toast.connected'));
-    await this.connection.invoke("JoinDefaultGroups");
+    this.toast.success(
+      this.ls.instant('toast.connectionEstablished'),
+      this.ls.instant('toast.connected'),
+    );
+    await this.connection.invoke('JoinDefaultGroups');
   }
 
   async disconnect(): Promise<void> {
     if (!this.connection) return;
 
     try {
-      
-this.connectionStateService.setStatus('disconnected')
+      this.connectionStateService.setStatus('disconnected');
       // Stop the connection gracefully
       await this.connection.stop();
 
@@ -69,11 +80,10 @@ this.connectionStateService.setStatus('disconnected')
       this.connection.off('mapUpdate');
       this.connection.off('dashboardUpdate');
 
-     this.connectionStateService.setStatus('disconnected')
+      this.connectionStateService.setStatus('disconnected');
     } catch (error) {
       console.error('Error while disconnecting:', error);
-      this.connectionStateService.setStatus('disconnected')
+      this.connectionStateService.setStatus('disconnected');
     }
   }
-
 }

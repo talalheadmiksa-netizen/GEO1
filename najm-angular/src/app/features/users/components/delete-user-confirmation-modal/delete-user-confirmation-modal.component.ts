@@ -8,7 +8,7 @@ import { UserItem } from '../../models/user.models';
   selector: 'app-delete-user-confirmation-modal',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
-  templateUrl: './delete-user-confirmation-modal.component.html'
+  templateUrl: './delete-user-confirmation-modal.component.html',
 })
 export class DeleteUserConfirmationModalComponent {
   readonly ls = inject(LanguageService);

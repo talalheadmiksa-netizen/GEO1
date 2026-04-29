@@ -2,15 +2,23 @@ import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LanguageService } from '../../../../core';
-import { FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone, LocationOption, TranslatePipe } from '../../../../shared';
+import {
+  FiltersModel,
+  GeoFilterLookup,
+  CaseTypeEnum,
+  City,
+  Zone,
+  Subzone,
+  LocationOption,
+  TranslatePipe,
+} from '../../../../shared';
 import { CustomSelectComponent } from '../../../../ui-system';
-
 
 @Component({
   selector: 'app-filter-panel',
   standalone: true,
   imports: [CommonModule, FormsModule, CustomSelectComponent, TranslatePipe],
-  templateUrl: './filter-panel.component.html'
+  templateUrl: './filter-panel.component.html',
 })
 export class FilterPanelComponent {
   @Input({ required: true }) model!: FiltersModel;

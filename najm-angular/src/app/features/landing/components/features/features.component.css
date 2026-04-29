@@ -1,16 +1,16 @@
 .feature-item {
-  @apply flex flex-col items-center justify-center
+  @apply flex flex-col items-center justify-center;
 }
 .feature-item .icon {
-  @apply bg-[#14F487] rounded-[8px] p-2
+  @apply bg-[#14F487] rounded-[8px] p-2;
 }
 
 .feature-item h3 {
-  @apply my-4 text-white font-semibold 
+  @apply my-4 text-white font-semibold;
 }
 
 .feature-item p {
-  @apply  text-white font-semibold text-base
+  @apply text-white font-semibold text-base;
 }
 
 .stat-card {

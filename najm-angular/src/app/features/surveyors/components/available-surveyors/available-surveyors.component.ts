@@ -1,26 +1,26 @@
-import {
-  Component,
-  inject,
-  OnInit,
-  TemplateRef,
-  ViewChild,
-} from "@angular/core";
+import { Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass, NgIf } from '@angular/common';
 
 import { LanguageService } from '../../../../core';
 import { AssignStatus, TranslatePipe, UIHelper } from '../../../../shared';
-import { MODAL_DATA, MODAL_REF, ToastService, SharedTableComponent, TableColumn } from '../../../../ui-system';
-import { CasesService } from "../../../cases/services/cases.service";
-import { AvailableSurveyor } from "../../models/available-surveyor.mode";
-import { SurveyorsService } from "../../services/surveyors.service";
-import { AVAILABLE_SURVEYORS_COLUMNS } from "../../table-config/surveyors.column";
+import {
+  MODAL_DATA,
+  MODAL_REF,
+  ToastService,
+  SharedTableComponent,
+  TableColumn,
+} from '../../../../ui-system';
+import { CasesService } from '../../../cases/services/cases.service';
+import { AvailableSurveyor } from '../../models/available-surveyor.mode';
+import { SurveyorsService } from '../../services/surveyors.service';
+import { AVAILABLE_SURVEYORS_COLUMNS } from '../../table-config/surveyors.column';
 
 @Component({
-  selector: "app-available-surveyors",
+  selector: 'app-available-surveyors',
   standalone: true,
   imports: [SharedTableComponent, NgClass, NgIf, TranslatePipe],
-  templateUrl: "./available-surveyors.component.html",
+  templateUrl: './available-surveyors.component.html',
 })
 export class AvailableSurveyorsComponent implements OnInit {
   private caseServices: CasesService = inject(CasesService);
@@ -30,8 +30,8 @@ export class AvailableSurveyorsComponent implements OnInit {
   public loadingRows: Record<string, boolean> = {};
 
   readonly UIHelper = UIHelper;
-  @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<unknown>;
-  @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<unknown>;
+  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
+  @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<unknown>;
 
   data = inject(MODAL_DATA);
   modalRef = inject(MODAL_REF);
@@ -59,8 +59,12 @@ export class AvailableSurveyorsComponent implements OnInit {
           ? res.filter((s) => s.surveyorId !== currentSurveyorId)
           : res;
       },
-      error: () => { this.loading = false; },
-      complete: () => { this.loading = false; },
+      error: () => {
+        this.loading = false;
+      },
+      complete: () => {
+        this.loading = false;
+      },
     });
   }
 
@@ -68,7 +72,10 @@ export class AvailableSurveyorsComponent implements OnInit {
     this.loadingRows[row.surveyorId] = true;
     this.disabled = true;
     const selectedSurveyor = row;
-    const api$ = this.caseServices.assignCase({ caseId: this.caseId, surveyorId: selectedSurveyor.surveyorId, })
+    const api$ = this.caseServices.assignCase({
+      caseId: this.caseId,
+      surveyorId: selectedSurveyor.surveyorId,
+    });
 
     api$.subscribe({
       next: () => {
@@ -87,7 +94,7 @@ export class AvailableSurveyorsComponent implements OnInit {
         this.loadingRows[row.surveyorId] = false;
         this.toast.error(
           err?.error?.message ?? this.ls.instant('toast.assignFailed'),
-          this.ls.instant('toast.assignFailedTitle')
+          this.ls.instant('toast.assignFailedTitle'),
         );
       },
       complete: () => {
@@ -95,5 +102,4 @@ export class AvailableSurveyorsComponent implements OnInit {
       },
     });
   }
-
 }

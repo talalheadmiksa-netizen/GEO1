@@ -5,12 +5,12 @@ import { AuditTrailComponent } from './screens/audit-trail/audit-trail.component
 const routes: Routes = [
   {
     path: '',
-    component: AuditTrailComponent
-  }
+    component: AuditTrailComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AuditRoutingModule { }
+export class AuditRoutingModule {}

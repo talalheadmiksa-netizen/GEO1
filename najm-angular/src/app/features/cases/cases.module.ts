@@ -4,11 +4,6 @@ import { CasesRoutingModule } from './cases-routing.module';
 import { CasesListComponent, CasesFilterComponent } from '.';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    CasesRoutingModule,
-    CasesListComponent,
-    CasesFilterComponent
-  ]
+  imports: [CommonModule, CasesRoutingModule, CasesListComponent, CasesFilterComponent],
 })
 export class CasesModule {}

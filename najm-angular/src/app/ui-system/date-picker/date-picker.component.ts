@@ -1,6 +1,4 @@
-import {
-  Component, Input, forwardRef, HostListener, ElementRef, inject
-} from '@angular/core';
+import { Component, Input, forwardRef, HostListener, ElementRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { LanguageService } from '../../core/services/language.service';
@@ -10,11 +8,13 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
   selector: 'app-date-picker',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
-  providers: [{
-    provide: NG_VALUE_ACCESSOR,
-    useExisting: forwardRef(() => DatePickerComponent),
-    multi: true,
-  }],
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => DatePickerComponent),
+      multi: true,
+    },
+  ],
   templateUrl: './date-picker.component.html',
 })
 export class DatePickerComponent implements ControlValueAccessor {
@@ -52,7 +52,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.currentMonth = new Date(
       this.currentMonth.getFullYear(),
       this.currentMonth.getMonth() - 1,
-      1
+      1,
     );
   }
 
@@ -60,7 +60,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.currentMonth = new Date(
       this.currentMonth.getFullYear(),
       this.currentMonth.getMonth() + 1,
-      1
+      1,
     );
   }
 
@@ -80,10 +80,10 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   monthLabel(): string {
-    return this.currentMonth.toLocaleDateString(
-      this.ls.isRtl ? 'ar-SA' : 'en-US',
-      { month: 'long', year: 'numeric' }
-    );
+    return this.currentMonth.toLocaleDateString(this.ls.isRtl ? 'ar-SA' : 'en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
   }
 
   dayNames(): string[] {
@@ -92,7 +92,7 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   days(): (Date | null)[] {
-    const year  = this.currentMonth.getFullYear();
+    const year = this.currentMonth.getFullYear();
     const month = this.currentMonth.getMonth();
     const first = new Date(year, month, 1).getDay();
     const total = new Date(year, month + 1, 0).getDate();
@@ -109,16 +109,18 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   isToday(day: Date): boolean {
     const t = new Date();
-    return day.getFullYear() === t.getFullYear()
-        && day.getMonth()    === t.getMonth()
-        && day.getDate()     === t.getDate();
+    return (
+      day.getFullYear() === t.getFullYear() &&
+      day.getMonth() === t.getMonth() &&
+      day.getDate() === t.getDate()
+    );
   }
 
   isInRange(day: Date): boolean {
     if (!this.rangeStart || !this.rangeEnd) return false;
-    const d    = day.getTime();
+    const d = day.getTime();
     const from = new Date(this.rangeStart + 'T00:00:00').getTime();
-    const to   = new Date(this.rangeEnd   + 'T00:00:00').getTime();
+    const to = new Date(this.rangeEnd + 'T00:00:00').getTime();
     return d > from && d < to;
   }
 
@@ -130,17 +132,24 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   formatDisplay(dateStr: string): string {
-    return new Date(dateStr + 'T00:00:00').toLocaleDateString(
-      this.ls.isRtl ? 'ar-SA' : 'en-US',
-      { day: 'numeric', month: 'short', year: 'numeric' }
-    );
+    return new Date(dateStr + 'T00:00:00').toLocaleDateString(this.ls.isRtl ? 'ar-SA' : 'en-US', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   }
 
   private toYMD(day: Date): string {
     return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
   }
 
-  writeValue(v: string): void  { this.value = v ?? ''; }
-  registerOnChange(fn: (v: string) => void): void  { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
+  writeValue(v: string): void {
+    this.value = v ?? '';
+  }
+  registerOnChange(fn: (v: string) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
 }

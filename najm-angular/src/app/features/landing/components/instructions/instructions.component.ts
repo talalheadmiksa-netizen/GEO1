@@ -7,6 +7,6 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
   standalone: true,
   imports: [AnimateOnScrollDirective, TranslatePipe],
   templateUrl: './instructions.component.html',
-  styleUrl: './instructions.component.css'
+  styleUrl: './instructions.component.css',
 })
 export class InstructionsComponent {}

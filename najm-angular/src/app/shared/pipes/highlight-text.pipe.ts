@@ -3,7 +3,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Pipe({
   name: 'highlightText',
-  standalone: true
+  standalone: true,
 })
 export class HighlightTextPipe implements PipeTransform {
   private readonly sanitizer = inject(DomSanitizer);
@@ -16,7 +16,7 @@ export class HighlightTextPipe implements PipeTransform {
       .trim()
       .split(/\s+/)
       .filter(Boolean)
-      .map(term => this.escapeRegex(term))
+      .map((term) => this.escapeRegex(term))
       .sort((a, b) => b.length - a.length);
 
     if (!terms.length) {
@@ -25,7 +25,7 @@ export class HighlightTextPipe implements PipeTransform {
 
     const highlighted = text.replace(
       new RegExp(`(${terms.join('|')})`, 'giu'),
-      `${this.markOpen}$1</mark>`
+      `${this.markOpen}$1</mark>`,
     );
 
     return this.sanitizer.bypassSecurityTrustHtml(highlighted);

@@ -5,7 +5,7 @@ import {
   NavigationEnd,
   NavigationCancel,
   NavigationError,
-  RouterOutlet
+  RouterOutlet,
 } from '@angular/router';
 
 import { LoaderComponent } from './layout/loader/loader.component';
@@ -18,15 +18,13 @@ import { LoaderService } from './core/services/loader.service';
   template: `
     <app-loader></app-loader>
     <router-outlet />
-  `
+  `,
 })
 export class AppComponent {
-  private router: Router = inject(Router)
-private loader: LoaderService = inject(LoaderService);
+  private router: Router = inject(Router);
+  private loader: LoaderService = inject(LoaderService);
   constructor() {
-
-    this.router.events.subscribe(event => {
-
+    this.router.events.subscribe((event) => {
       // START loader on navigation
       if (event instanceof NavigationStart) {
         this.loader.start();
@@ -40,7 +38,6 @@ private loader: LoaderService = inject(LoaderService);
       ) {
         this.loader.complete();
       }
-
     });
   }
 }

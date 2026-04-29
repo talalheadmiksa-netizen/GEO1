@@ -1,19 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/**/*.{html,ts}",
-  ],
+  content: ['./src/**/*.{html,ts}'],
   theme: {
     extend: {
       colors: {
-      bg: "var(--bg)",
-      panel: "var(--panel)",
-      brand: "var(--brand)",
-      success: "var(--success)",
-      warning: "var(--warning)",
-      danger: "var(--danger)",
-      muted: "var(--muted)",
-       blue: {
+        bg: 'var(--bg)',
+        panel: 'var(--panel)',
+        brand: 'var(--brand)',
+        success: 'var(--success)',
+        warning: 'var(--warning)',
+        danger: 'var(--danger)',
+        muted: 'var(--muted)',
+        blue: {
           50: '#EFF6FF',
           100: '#DBEAFE',
           200: '#BFDBFE',
@@ -85,13 +83,11 @@ module.exports = {
           800: '#6B21A8',
           900: '#581C87',
         },
-          primary: '#0f3d2e',
-      primaryLight: '#1f7a5a',
-      accent: '#22c55e'
-    
-    }
-
+        primary: '#0f3d2e',
+        primaryLight: '#1f7a5a',
+        accent: '#22c55e',
+      },
     },
   },
   plugins: [require('tailwind-scrollbar')({ nocompatible: true })],
-}
+};

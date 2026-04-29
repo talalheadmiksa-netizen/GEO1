@@ -1,22 +1,17 @@
-import {
-  Component,
-  ViewChild,
-  ViewContainerRef,
-  AfterViewInit,
-} from "@angular/core";
+import { Component, ViewChild, ViewContainerRef, AfterViewInit } from '@angular/core';
 
-import { CommonModule } from "@angular/common";
-import { ModalRef } from "./modal-ref";
-import { ModalConfig } from "./modal.config";
+import { CommonModule } from '@angular/common';
+import { ModalRef } from './modal-ref';
+import { ModalConfig } from './modal.config';
 
 @Component({
-  selector: "app-model",
+  selector: 'app-model',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './model.component.html',
 })
 export class ModelComponent implements AfterViewInit {
-  @ViewChild("container", { read: ViewContainerRef, static: true })
+  @ViewChild('container', { read: ViewContainerRef, static: true })
   viewContainer!: ViewContainerRef;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -48,18 +43,18 @@ export class ModelComponent implements AfterViewInit {
 
   get sizeClass() {
     switch (this.config?.size) {
-      case "sm":
-        return "max-w-sm";
-      case "md":
-        return "max-w-md";
-      case "lg":
-        return "max-w-2xl";
-      case "xl":
-        return "max-w-4xl";
-      case "full":
-        return "w-screen h-screen";
+      case 'sm':
+        return 'max-w-sm';
+      case 'md':
+        return 'max-w-md';
+      case 'lg':
+        return 'max-w-2xl';
+      case 'xl':
+        return 'max-w-4xl';
+      case 'full':
+        return 'w-screen h-screen';
       default:
-        return "max-w-md";
+        return 'max-w-md';
     }
   }
 }

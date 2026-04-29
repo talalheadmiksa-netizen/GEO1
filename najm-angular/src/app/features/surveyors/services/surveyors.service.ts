@@ -5,7 +5,6 @@ import { PagedResult, Surveyor } from '../../../shared/models/domain.models';
 import { AvailableSurveyor } from '../models/available-surveyor.mode';
 
 export interface GetSurveyorsParams {
-
   cityId?: number;
   zoneId?: number;
   subZoneId?: number;
@@ -24,46 +23,36 @@ export interface GetSurveyorsPaginatedParams {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SurveyorsService {
-
-  private http: HttpRequestService = inject(HttpRequestService)
+  private http: HttpRequestService = inject(HttpRequestService);
 
   getSurveyors(params: GetSurveyorsParams): Observable<Surveyor[]> {
     return this.http.post<Surveyor[]>('/surveyors/Get', this.cleanParams(params));
   }
 
   private cleanParams(params: GetSurveyorsParams): Record<string, unknown> {
-    return Object.fromEntries(
-      Object.entries(params).filter(([, v]) => v != null && v !== '')
-    );
+    return Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''));
   }
 
   getAvailableSurveyors(caseId: string): Observable<AvailableSurveyor[]> {
-    return this.http.get<AvailableSurveyor[]>(
-      `/surveyors/GetAvailableSurveyors/${caseId}`
-    );
+    return this.http.get<AvailableSurveyor[]>(`/surveyors/GetAvailableSurveyors/${caseId}`);
   }
 
   getSurveyorsPaginated(params: GetSurveyorsPaginatedParams): Observable<PagedResult<Surveyor>> {
     const cleaned = Object.fromEntries(
-      Object.entries(params).filter(([, v]) => v != null && v !== '')
+      Object.entries(params).filter(([, v]) => v != null && v !== ''),
     );
     return this.http.post<PagedResult<Surveyor>>('/surveyors/GetPagination', cleaned);
   }
 
-    GetSurveyorDetails(id: string): Observable<Surveyor> {
-    return this.http.get<Surveyor>(
-     `/surveyors/details/${id}`
-    );
+  GetSurveyorDetails(id: string): Observable<Surveyor> {
+    return this.http.get<Surveyor>(`/surveyors/details/${id}`);
   }
 
-    createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
-    return this.http.post(
-     '/surveyors/create',
-      payload
-    );
+  createSurveyor(payload: Partial<Surveyor>): Observable<unknown> {
+    return this.http.post('/surveyors/create', payload);
   }
 
   updateSurveyor(payload: Partial<Surveyor>): Observable<unknown> {

@@ -1,28 +1,49 @@
-import { CommonModule, AsyncPipe } from "@angular/common";
-import { Component, OnInit, OnDestroy, ViewChild, inject } from "@angular/core";
-import { Subscription, firstValueFrom } from "rxjs";
-import { StateFacade, LanguageService, ConnectionStateService, ApiService, SignalRService, Lang } from "../../../../core";
-import { GeoService } from "../../../../data-access/services/geo.service";
-import { SidebarComponent, AppPageHeaderComponent } from "../../../../layout";
-import { TranslatePipe, FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone } from "../../../../shared";
-import { ModelService } from "../../../../ui-system";
-import { CasesTabComponent, CaseManagementPageComponent } from "../../../cases";
-import { SurveyorsTabComponent, SurveyorManagementPageComponent } from "../../../surveyors";
-import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
-import { DashboardCardsComponent } from "../dashboard-cards/dashboard-cards.component";
-import { FilterPanelComponent } from "../filters/filter-panel.component";
-import { MapViewComponent } from "../map-view/map-view.component";
+import { CommonModule, AsyncPipe } from '@angular/common';
+import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import { Subscription, firstValueFrom } from 'rxjs';
+import {
+  StateFacade,
+  LanguageService,
+  ConnectionStateService,
+  ApiService,
+  SignalRService,
+  Lang,
+} from '../../../../core';
+import { GeoService } from '../../../../data-access/services/geo.service';
+import { SidebarComponent, AppPageHeaderComponent } from '../../../../layout';
+import {
+  TranslatePipe,
+  FiltersModel,
+  GeoFilterLookup,
+  CaseTypeEnum,
+  City,
+  Zone,
+  Subzone,
+} from '../../../../shared';
+import { ModelService } from '../../../../ui-system';
+import { CasesTabComponent, CaseManagementPageComponent } from '../../../cases';
+import { SurveyorsTabComponent, SurveyorManagementPageComponent } from '../../../surveyors';
+import { ConnectionStatusHelper } from '../../helpers/connection-status.helper';
+import { DashboardCardsComponent } from '../dashboard-cards/dashboard-cards.component';
+import { FilterPanelComponent } from '../filters/filter-panel.component';
+import { MapViewComponent } from '../map-view/map-view.component';
 
 @Component({
   selector: 'app-geolocator-page',
   standalone: true,
   imports: [
-    CommonModule, AsyncPipe, TranslatePipe,
-    DashboardCardsComponent, FilterPanelComponent, MapViewComponent,
-    CasesTabComponent, SurveyorsTabComponent,
-    SidebarComponent, AppPageHeaderComponent
+    CommonModule,
+    AsyncPipe,
+    TranslatePipe,
+    DashboardCardsComponent,
+    FilterPanelComponent,
+    MapViewComponent,
+    CasesTabComponent,
+    SurveyorsTabComponent,
+    SidebarComponent,
+    AppPageHeaderComponent,
   ],
-  templateUrl: './geolocator-page.component.html'
+  templateUrl: './geolocator-page.component.html',
 })
 export class GeoLocatorPageComponent implements OnInit, OnDestroy {
   @ViewChild('map') mapComponent!: MapViewComponent;
@@ -50,7 +71,6 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.langSub?.unsubscribe();
   }
 
-
   filters: FiltersModel = this.state.filters$.value;
   lookups: GeoFilterLookup = { cities: [], zones: [], subzones: [], casesType: [] };
 
@@ -69,9 +89,21 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.lookups = {
       ...this.lookups,
       casesType: [
-        { id: CaseTypeEnum.Normal, name: this.ls.instant('cases.typeNormal'), nameAr: this.ls.instant('cases.typeNormal'), latitude: 0, longitude: 0 },
-        { id: CaseTypeEnum.RMS,    name: this.ls.instant('cases.typeRMS'),    nameAr: this.ls.instant('cases.typeRMS'),    latitude: 0, longitude: 0 },
-      ]
+        {
+          id: CaseTypeEnum.Normal,
+          name: this.ls.instant('cases.typeNormal'),
+          nameAr: this.ls.instant('cases.typeNormal'),
+          latitude: 0,
+          longitude: 0,
+        },
+        {
+          id: CaseTypeEnum.RMS,
+          name: this.ls.instant('cases.typeRMS'),
+          nameAr: this.ls.instant('cases.typeRMS'),
+          latitude: 0,
+          longitude: 0,
+        },
+      ],
     };
   }
 
@@ -84,7 +116,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.filters = { ...saved };
 
     if (!saved.cityId) return;
-    const city = this.lookups.cities.find(c => c.id === saved.cityId);
+    const city = this.lookups.cities.find((c) => c.id === saved.cityId);
     if (!city) return;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -93,7 +125,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.lookups.zones = await firstValueFrom(this.geoService.getZones(city.id));
 
     if (!saved.zoneId) return;
-    const zone = this.lookups.zones.find(z => z.id === saved.zoneId);
+    const zone = this.lookups.zones.find((z) => z.id === saved.zoneId);
     if (!zone) return;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -102,7 +134,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.lookups.subzones = await firstValueFrom(this.geoService.getSubzones(zone.id));
 
     if (!saved.subzoneId) return;
-    const subzone = this.lookups.subzones.find(sz => sz.id === saved.subzoneId);
+    const subzone = this.lookups.subzones.find((sz) => sz.id === saved.subzoneId);
     if (!subzone) return;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -175,10 +207,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
 
   async onDashboardSearch(query: string): Promise<void> {
     this.dashboardSearchQuery = query;
-    await Promise.all([
-      this.state.applyCasesFilter(query),
-      this.state.applySurveyorsFilter(query),
-    ]);
+    await Promise.all([this.state.applyCasesFilter(query), this.state.applySurveyorsFilter(query)]);
   }
 
   async onReset(): Promise<void> {
@@ -187,16 +216,24 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.lookups.zones = [];
     this.lookups.subzones = [];
 
-    const defaultCity = this.lookups.cities.find(c => c.id === 3) ?? null;
+    const defaultCity = this.lookups.cities.find((c) => c.id === 3) ?? null;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    this.filters = { ...this.state.filters$.value, city: defaultCity as any, zone: null, subzone: null };
+    this.filters = {
+      ...this.state.filters$.value,
+      city: defaultCity as any,
+      zone: null,
+      subzone: null,
+    };
 
     if (defaultCity) {
-      this.state.latLongCoordinate$.next({ lat: defaultCity.latitude, long: defaultCity.longitude });
+      this.state.latLongCoordinate$.next({
+        lat: defaultCity.latitude,
+        long: defaultCity.longitude,
+      });
       this.lookups.zones = await firstValueFrom(this.geoService.getZones(3));
     }
     await this.state.applyFilters();
-    this.state.latLongCoordinate$.next({ selectedSurveyorId: "", lat: 24.7136, long: 46.6753 });
+    this.state.latLongCoordinate$.next({ selectedSurveyorId: '', lat: 24.7136, long: 46.6753 });
   }
 
   async createCase() {
@@ -204,7 +241,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
       title: 'Create Case',
       component: CaseManagementPageComponent,
       size: 'xl',
-      data: {}
+      data: {},
     });
 
     const result = await modalRef.result;
@@ -218,7 +255,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     const modalRef = this.modal.open({
       title: 'Create Surveyor',
       component: SurveyorManagementPageComponent,
-      size: 'xl'
+      size: 'xl',
     });
 
     const result = await modalRef.result;
@@ -237,5 +274,4 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
       this.signalR.connect();
     }
   }
-
 }

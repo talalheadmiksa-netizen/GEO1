@@ -1,5 +1,5 @@
 import { Injectable, NgZone, inject } from "@angular/core";
-import { Surveyor } from "../../../models/domain.models";
+import { Surveyor } from "../../../shared/models/domain.models";
 import { SurveyorMarkerRef } from "../helpers/interfaces";
 import { createRotatingMarkerClass } from "../helpers/extensions";
 import { MapIconService } from "./map-icon.service";

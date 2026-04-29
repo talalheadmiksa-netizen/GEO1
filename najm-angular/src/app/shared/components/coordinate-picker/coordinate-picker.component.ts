@@ -14,7 +14,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GoogleMapsService } from '../../../core/google-maps.service';
-import { LocationOption } from '../../../models/domain.models';
+import { LocationOption } from '../../models/domain.models';
 
 export interface CoordinateValue {
   latitude: number;
@@ -27,68 +27,13 @@ const DEFAULT_CENTER: CoordinateValue = { latitude: 24.7136, longitude: 46.6753 
 const DEFAULT_RADIUS_METERS = 3000;
 const MIN_RADIUS_METERS = 1200;
 const MAX_RADIUS_METERS = 6500;
-const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200';
 const INVALID_BORDER = 'border-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-50';
 
 @Component({
   selector: 'app-coordinate-picker',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  template: `
-    <div class="flex flex-col gap-3">
-      <div class="grid grid-cols-2 gap-x-4 gap-y-4">
-        <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ latitudeLabel }}</span>
-          <div class="relative">
-            <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
-                 alt="" />
-            <input
-              [(ngModel)]="draftLatitude"
-              (ngModelChange)="onManualCoordinateChange()"
-              type="number"
-              step="0.000001"
-              [placeholder]="latitudePlaceholder"
-              [disabled]="!hasSelectableArea"
-              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-              [ngClass]="coordinateInputClass">
-          </div>
-        </label>
-
-        <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ longitudeLabel }}</span>
-          <div class="relative">
-            <img src="assets/icons/location-pin-gray.svg"
-                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
-                 alt="" />
-            <input
-              [(ngModel)]="draftLongitude"
-              (ngModelChange)="onManualCoordinateChange()"
-              type="number"
-              step="0.000001"
-              [placeholder]="longitudePlaceholder"
-              [disabled]="!hasSelectableArea"
-              class="${INPUT_BASE} pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-              [ngClass]="coordinateInputClass">
-          </div>
-        </label>
-      </div>
-
-      <div class="relative h-64 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
-        <div #mapHost class="h-full w-full"></div>
-
-        <div *ngIf="!hasSelectableArea"
-             class="absolute inset-0 flex items-center justify-center bg-white/80 px-4 text-center text-sm font-semibold text-gray-500">
-          {{ selectAreaText }}
-        </div>
-      </div>
-
-      <div class="min-h-4">
-        <span *ngIf="showRequiredError" class="text-xs text-red-500">{{ requiredText }}</span>
-        <span *ngIf="showAreaError" class="text-xs text-red-500">{{ outsideAreaText }}</span>
-      </div>
-    </div>
-  `,
+  templateUrl: './coordinate-picker.component.html',
 })
 export class CoordinatePickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly mapsService = inject(GoogleMapsService);

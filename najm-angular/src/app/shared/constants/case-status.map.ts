@@ -1,4 +1,4 @@
-import { CaseStatusEnum } from "../../models/domain.models";
+import { CaseStatusEnum } from "../models/domain.models";
 
 type CaseIconKey =
     | 'registered'

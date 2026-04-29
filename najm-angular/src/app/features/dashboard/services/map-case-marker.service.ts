@@ -5,7 +5,7 @@ import {
     type Cluster,
     type Renderer,
 } from "@googlemaps/markerclusterer";
-import { CaseItem } from "../../../models/domain.models";
+import { CaseItem } from "../../../shared/models/domain.models";
 import { MapIconService } from "./map-icon.service";
 import { LanguageService } from "../../../core/language.service";
 

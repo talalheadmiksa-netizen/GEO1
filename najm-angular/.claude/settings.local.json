@@ -12,7 +12,8 @@
       "Bash(grep -i \"\\\\.ts$\")",
       "Bash(python3 *)",
       "mcp__ide__getDiagnostics",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(git rm *)"
     ]
   }
 }

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { Subject } from 'rxjs';
 import { AppConfigService } from './app-config.service';
-import { RealtimeEnvelope } from '../models/realtime.models';
+import { RealtimeEnvelope } from '../shared/models/realtime.models';
 import { ConnectionStateService } from './services/connection-state.service';
 import { ToastService } from '../ui-system/toast/toast.service';
 import { LanguageService } from './language.service';

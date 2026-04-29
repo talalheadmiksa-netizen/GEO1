@@ -9,7 +9,7 @@ import { LanguageService } from '../../../../core/language.service';
 import { LookupsService } from '../../../../core/services/lookups.service';
 import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
 import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
-import { CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum, SurveyorTypeEnum } from '../../../../models/domain.models';
+import { CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum, SurveyorTypeEnum } from '../../../../shared/models/domain.models';
 import { AuditTrailService } from '../../services/audit-trail.service';
 import { EntityType, AuditTimelineResponseDto, DisplayEvent, AuditSummaryData, FilterValues, AuditTimelineEventDto } from '../../utils/audit.util';
 import { AuditFilterComponent } from '../../components/audit-filter/audit-filter.component';

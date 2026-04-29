@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpRequestService } from '../../../core/services/http-request.service';
 import { Observable } from 'rxjs/internal/Observable';
-import { PagedResult, Surveyor } from '../../../models/domain.models';
+import { PagedResult, Surveyor } from '../../../shared/models/domain.models';
 import { AvailableSurveyor } from '../models/available-surveyor.mode';
-import { SurveyorCases } from '../../cases/models/surveyoe-cases.model';
+import { SurveyorCases } from '../../cases';
 
 export interface GetSurveyorsParams {
 

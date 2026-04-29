@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../../core/api.service';
 import { LanguageService } from '../../../../core/language.service';
 import { GeoService } from '../../../../data-access/services/geo.service';
-import { LocationOption, CaseTypeEnum, CaseStatusEnum } from '../../../../models/domain.models';
+import { LocationOption, CaseTypeEnum, CaseStatusEnum } from '../../../../shared/models/domain.models';
 import { CoordinatePickerComponent, CoordinateValue, isCoordinateInsideArea } from '../../../../shared/components/coordinate-picker/coordinate-picker.component';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
@@ -13,145 +13,11 @@ import { FormValidation } from '../../../../ui-system/form-validation';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system/model/modal.tokens';
 import { ToastService } from '../../../../ui-system/toast/toast.service';
 
-const INPUT_BASE = 'h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200';
-
 @Component({
   selector: 'app-case-management-page',
   standalone: true,
   imports: [CommonModule, FormsModule, CustomSelectComponent, CoordinatePickerComponent, TranslatePipe],
-  template: `
-    <div *ngIf="!fetchLoading" class="flex flex-col gap-6">
-
-      <p class="text-sm text-gray-400 -mt-1">{{ 'cases.fillDetails' | translate }}</p>
-
-      <div class="grid grid-cols-2 gap-x-4 gap-y-5">
-
-        <!-- Case Number -->
-        <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.caseNumber' | translate }}</span>
-          <input
-            [(ngModel)]="model.caseNumber"
-            type="text"
-            [placeholder]="ls.instant('cases.caseNumberPlaceholder')"
-            class="${INPUT_BASE} px-3.5"
-            [ngClass]="v.inputBorder(model.caseNumber)">
-          <span *ngIf="v.showError(model.caseNumber)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
-        </label>
-
-        <!-- Case Type -->
-        <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.caseType' | translate }}</span>
-          <app-custom-select
-            [(ngModel)]="model.caseType"
-            [options]="caseTypeOptions"
-            labelKey="name"
-            arabicLabelKey="nameAr"
-            valueKey="id"
-            [invalid]="v.selectInvalid(model.caseType)"
-            [placeholder]="ls.instant('common.selectType')">
-          </app-custom-select>
-          <span *ngIf="v.showError(model.caseType)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
-        </label>
-
-        <!-- Divider -->
-        <div class="col-span-2 border-t border-gray-100"></div>
-
-        <!-- City -->
-        <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.city' | translate }}</span>
-          <app-custom-select
-            [(ngModel)]="selectedCity"
-            (ngModelChange)="onCityChange($event)"
-            [options]="cities"
-            labelKey="name"
-            arabicLabelKey="nameAr"
-            [invalid]="v.selectInvalid(model.cityId)"
-            [placeholder]="ls.instant('common.selectCity')">
-          </app-custom-select>
-          <span *ngIf="v.showError(model.cityId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
-        </label>
-
-        <!-- Zone -->
-        <label class="flex flex-col gap-1.5">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.zone' | translate }}</span>
-          <app-custom-select
-            [(ngModel)]="selectedZone"
-            (ngModelChange)="onZoneChange($event)"
-            [options]="zones"
-            labelKey="name"
-            arabicLabelKey="nameAr"
-            [invalid]="v.selectInvalid(model.zoneId)"
-            [placeholder]="selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')">
-          </app-custom-select>
-          <span *ngIf="v.showError(model.zoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
-        </label>
-
-        <!-- Subzone -->
-        <label class="flex flex-col gap-1.5 col-span-2">
-          <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'cases.subzone' | translate }}</span>
-          <app-custom-select
-            [(ngModel)]="selectedSubzone"
-            (ngModelChange)="onSubzoneChange($event)"
-            [options]="subzones"
-            labelKey="name"
-            arabicLabelKey="nameAr"
-            [invalid]="v.selectInvalid(model.subzoneId)"
-            [placeholder]="selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')">
-          </app-custom-select>
-          <span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
-        </label>
-
-        <!-- Divider -->
-        <div class="col-span-2 border-t border-gray-100"></div>
-
-        <app-coordinate-picker
-          class="col-span-2"
-          [latitude]="model.latitude"
-          [longitude]="model.longitude"
-          [area]="selectedSubzone"
-          [nearbyAreas]="subzones"
-          [submitted]="v.submitted"
-          [latitudeLabel]="ls.instant('cases.latitude')"
-          [longitudeLabel]="ls.instant('cases.longitude')"
-          [latitudePlaceholder]="ls.instant('cases.latPlaceholder')"
-          [longitudePlaceholder]="ls.instant('cases.lngPlaceholder')"
-          [requiredText]="ls.instant('common.mustBePositive')"
-          [selectAreaText]="ls.instant('common.selectSubzoneToPickLocation')"
-          [outsideAreaText]="ls.instant('common.coordinatesOutsideArea')"
-          theme="emerald"
-          (coordinateChange)="onCoordinateChange($event)"
-          (coordinateValidityChange)="coordinatesInSelectedArea = $event">
-        </app-coordinate-picker>
-
-      </div>
-
-      <!-- Footer -->
-      <div class="flex justify-end pt-1">
-        <button
-          (click)="submit()"
-          [disabled]="loading"
-          class="flex items-center gap-2 px-5 py-2.5
-                 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                 text-white text-sm font-semibold rounded-xl shadow-sm
-                 disabled:opacity-60 disabled:cursor-not-allowed
-                 transition-colors duration-200">
-          <span *ngIf="loading"
-                class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0">
-          </span>
-          <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
-          <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
-          {{ loading ? ls.instant(isEditMode ? 'cases.updating' : 'cases.creating') : ls.instant(isEditMode ? 'cases.updateBtn' : 'cases.createBtn') }}
-        </button>
-      </div>
-
-    </div>
-
-    <!-- Fetch loading overlay -->
-    <div *ngIf="fetchLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-      <span class="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
-      <span class="text-sm text-gray-400">{{ 'cases.loadingDetails' | translate }}</span>
-    </div>
-  `,
+  templateUrl: './case-management-page.component.html',
 })
 export class CaseManagementPageComponent implements OnInit {
   private readonly api = inject(ApiService);

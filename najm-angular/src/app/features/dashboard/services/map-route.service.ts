@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { CaseItem, CaseStatusEnum, Surveyor } from "../../../models/domain.models";
+import { CaseItem, CaseStatusEnum, Surveyor } from "../../../shared/models/domain.models";
 import {
     bearingFromLatLng,
     distanceMeters,

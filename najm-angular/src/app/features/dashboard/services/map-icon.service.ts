@@ -1,5 +1,5 @@
 import { Injectable, inject } from "@angular/core";
-import { SurveyorStatusEnum } from "../../../models/domain.models";
+import { SurveyorStatusEnum } from "../../../shared/models/domain.models";
 import { getCaseIconPath } from "../../../shared/constants/case-status.map";
 import {
     SURVEYOR_ICON_PATH,

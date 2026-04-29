@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { CaseTypeEnum, City, LocationOption, Subzone, Zone } from '../../models/domain.models';
+import { CaseTypeEnum, City, LocationOption, Subzone, Zone } from '../../shared/models/domain.models';
 import { HttpRequestService } from '../../core/services/http-request.service';
 import { map, Observable } from 'rxjs';
 

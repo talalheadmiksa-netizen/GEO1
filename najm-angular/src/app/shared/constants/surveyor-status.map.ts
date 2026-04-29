@@ -1,4 +1,4 @@
-import { SurveyorStatusEnum, SurveyorTypeEnum } from "../../models/domain.models";
+import { SurveyorStatusEnum, SurveyorTypeEnum } from "../models/domain.models";
 
 
 export const SURVEYOR_STATUS_MAP = {

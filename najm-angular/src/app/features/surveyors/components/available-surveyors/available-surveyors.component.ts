@@ -27,7 +27,6 @@ import { AVAILABLE_SURVEYORS_COLUMNS } from "../../table-config/surveyors.column
   standalone: true,
   imports: [SharedTableComponent, NgClass, NgIf, TranslatePipe],
   templateUrl: "./available-surveyors.component.html",
-  styleUrl: "./available-surveyors.component.css",
 })
 export class AvailableSurveyorsComponent implements OnInit {
   private caseServices: CasesService = inject(CasesService);

@@ -1,10 +1,10 @@
 import { Injectable, NgZone, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
-import { DashboardMetrics, FiltersModel, CaseItem, Surveyor, LatLongCoordinate } from '../models/domain.models';
+import { DashboardMetrics, FiltersModel, CaseItem, Surveyor, LatLongCoordinate } from '../shared/models/domain.models';
 import { LocalStorageService } from './local-storage.service';
 import { SignalRService } from './signalr.service';
-import { CaseEventMessage, RealtimeEnvelope, SurveyorEventMessage, SurveyorLocationMessage } from '../models/realtime.models';
+import { CaseEventMessage, RealtimeEnvelope, SurveyorEventMessage, SurveyorLocationMessage } from '../shared/models/realtime.models';
 import camelcaseKeys from 'camelcase-keys';
 
 @Injectable({ providedIn: 'root' })

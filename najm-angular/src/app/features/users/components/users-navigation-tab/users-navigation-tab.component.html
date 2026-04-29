@@ -1,0 +1,119 @@
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
+
+  <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
+    <div class="flex items-center gap-2">
+      <h3 class="text-sm font-bold text-gray-800">{{ 'users.listTitle' | translate }}</h3>
+      <span *ngIf="!loading" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+        {{ totalCount }}
+      </span>
+      <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
+    </div>
+
+    <div class="export-actions">
+      <button
+        type="button"
+        (click)="create.emit()"
+        class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
+               text-white bg-emerald-500 border border-emerald-500 rounded-xl
+               hover:bg-emerald-600 transition shadow-sm">
+        <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
+        {{ 'users.create' | translate }}
+      </button>
+
+      <button type="button" (click)="exportCsv()" class="export-button export-button--csv">
+        <img src="assets/icons/file-csv.svg" class="export-button__icon" alt="" />
+        {{ 'common.csv' | translate }}
+      </button>
+
+      <button type="button" (click)="exportExcel()" class="export-button export-button--excel">
+        <img src="assets/icons/file-excel.svg" class="export-button__icon" alt="" />
+        {{ 'common.excel' | translate }}
+      </button>
+
+      <button type="button" (click)="exportPdf()" class="export-button export-button--pdf">
+        <img src="assets/icons/file-pdf.svg" class="export-button__icon" alt="" />
+        {{ 'common.pdf' | translate }}
+      </button>
+
+      <div class="w-52">
+        <app-search-input (search)="emitSearch.emit($event)"></app-search-input>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent">
+    <app-shared-table
+      [data]="users"
+      [columns]="columns"
+      [loading]="loading"
+      [highlightQuery]="highlightQuery">
+    </app-shared-table>
+  </div>
+
+  <div class="px-5 pb-3">
+    <app-pagenation
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [totalCount]="totalCount"
+      [pageSize]="pageSize"
+      (pageChange)="pageChange.emit($event)"
+      (pageSizeChange)="pageSizeChange.emit($event)">
+    </app-pagenation>
+  </div>
+
+</div>
+
+<ng-template #roleTpl let-row let-highlightQuery="highlightQuery">
+  <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"
+        [innerHTML]="getRoleText(row) | highlightText: highlightQuery">
+  </span>
+</ng-template>
+
+<ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
+  <span
+    class="px-2 py-1 rounded-full text-xs font-semibold"
+    [ngClass]="row.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'"
+    [innerHTML]="(row.isActive ? 'users.statusActive' : 'users.statusInactive') | translate | highlightText: highlightQuery">
+  </span>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <div class="flex items-center gap-2">
+    <button
+      type="button"
+      class="hover:opacity-75 transition-opacity"
+      (click)="edit.emit(row)"
+      [title]="ls.instant('users.edit')">
+      <img src="assets/icons/edit.svg" class="w-5 h-5" [alt]="ls.instant('users.edit')" />
+    </button>
+
+    <button
+      *ngIf="canToggleActive(row)"
+      type="button"
+      class="hover:opacity-75 transition-opacity"
+      (click)="toggleActive.emit(row)"
+      [title]="row.isActive ? ls.instant('users.deactivate') : ls.instant('users.activate')">
+      <img
+        [src]="row.isActive ? 'assets/icons/user-deactivate.svg' : 'assets/icons/check-circle-green.svg'"
+        class="w-5 h-5"
+        [alt]="row.isActive ? ls.instant('users.deactivate') : ls.instant('users.activate')" />
+    </button>
+
+    <button
+      type="button"
+      class="hover:opacity-75 transition-opacity"
+      (click)="resetPassword.emit(row)"
+      [title]="ls.instant('users.resetPassword')">
+      <img src="assets/icons/password-reset.svg" class="w-5 h-5" [alt]="ls.instant('users.resetPassword')" />
+    </button>
+
+    <button
+      *ngIf="canDelete(row)"
+      type="button"
+      class="hover:opacity-75 transition-opacity"
+      (click)="deleteUser.emit(row)"
+      [title]="ls.instant('users.delete')">
+      <img src="assets/icons/x-circle-red.svg" class="w-5 h-5" [alt]="ls.instant('users.delete')" />
+    </button>
+  </div>
+</ng-template>

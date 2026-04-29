@@ -18,7 +18,7 @@ import { GoogleMapsService } from "../../../../core/google-maps.service";
 import { LanguageService } from "../../../../core/language.service";
 import { ConnectionStateService } from "../../../../core/services/connection-state.service";
 import { StateFacade } from "../../../../core/state.facade";
-import { LatLongCoordinate, Surveyor, CaseItem, CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum } from "../../../../models/domain.models";
+import { LatLongCoordinate, Surveyor, CaseItem, CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum } from "../../../../shared/models/domain.models";
 import { getCaseStatusClass, CASE_STATUS_TO_ICON, AssignStatus } from "../../../../shared/constants/case-status.map";
 import { SURVEYOR_STATUS_MAP } from "../../../../shared/constants/surveyor-status.map";
 import { TranslatePipe } from "../../../../shared/pipes/translate.pipe";

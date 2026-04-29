@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { CaseItem, CaseStatusEnum } from '../../../../models/domain.models';
+import { CaseItem, CaseStatusEnum } from '../../../../shared/models/domain.models';
 import { SharedTableComponent, TableColumn } from '../../../../ui-system/shared-table.component';
 import { StateFacade } from '../../../../core/state.facade';
 import { SearchInputComponent } from '../../../../ui-system/search-input/search-input/search-input.component';
@@ -23,126 +23,7 @@ import { CaseManagementPageComponent } from '../case-managment-page/case-managem
   standalone: true,
   imports: [CommonModule, SharedTableComponent, SearchInputComponent, PagenationComponent, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
-  template: `
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full">
-
-      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
-        <div class="flex items-center gap-2">
-          <h3 class="text-sm font-bold text-gray-800">{{ 'cases.title' | translate }}</h3>
-          <span *ngIf="!loading" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-            {{ totalCount }}
-          </span>
-          <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
-        </div>
-       <div class="export-actions">
-
-  <button
-    (click)="openCreateCase()"
-    class="flex min-h-[34px] items-center gap-1.5 px-3 py-1.5 text-xs font-semibold
-           text-white bg-emerald-500
-           border border-emerald-500 rounded-xl
-           hover:bg-emerald-600
-           transition shadow-sm">
-    <img src="assets/icons/plus-white.svg" class="w-4 h-4" alt="" />
-    {{ 'cases.create' | translate }}
-  </button>
-
-  <button
-    (click)="exportCsv()"
-    class="export-button export-button--csv">
-
-    <img src="assets/icons/file-csv.svg" class="export-button__icon" alt="" />
-    {{ 'common.csv' | translate }}
-  </button>
-
-  <button
-    (click)="exportExcel()"
-    class="export-button export-button--excel">
-    <img src="assets/icons/file-excel.svg" class="export-button__icon" alt="" />
-    {{ 'common.excel' | translate }}
-  </button>
-
-  <button
-    (click)="exportPdf()"
-    class="export-button export-button--pdf">
-    <img src="assets/icons/file-pdf.svg" class="export-button__icon" alt="" />
-    {{ 'common.pdf' | translate }}
-  </button>
-  
-  <div class="w-52">
-    <app-search-input (search)="onSearch($event)"></app-search-input>
-  </div>
-
-</div>
-      </div>
-
-      <div class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
-           (scroll)="onScroll($event)">
-        <app-shared-table
-          [data]="displayedCases"
-          [columns]="columns"
-          [loading]="loading"
-          [highlightQuery]="highlightQuery">
-        </app-shared-table>
-      </div>
-
-      <div *ngIf="showPagination" class="px-5 pb-3">
-        <app-pagenation
-          [currentPage]="currentPage"
-          [totalPages]="totalPages"
-          [totalCount]="totalCount"
-          [pageSize]="pageSize"
-          (pageChange)="onPageChange($event)"
-          (pageSizeChange)="onPageSizeChange($event)">
-        </app-pagenation>
-      </div>
-
-    </div>
-
-    <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
-  <div class="flex items-center gap-2">
-    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getCaseStatusClasses(row.status)"
-       [innerHTML]="getCaseStatusText(row.status) | highlightText: highlightQuery">
-    </p>
-  </div>
-</ng-template>
-
-
-  <ng-template #typeTpl let-row let-highlightQuery="highlightQuery">
-  <div class="flex items-center gap-2">
-    <p
-      class="px-2 py-1 rounded-full text-xs"
-      ngClass="{{getCaseStatusClasses(row.caseType)}}"
-      [innerHTML]="getCaseTypeText(row.caseType) | highlightText: highlightQuery">
-    </p>
-  </div>
-</ng-template>
-
-<ng-template #actionsTpl let-row>
-  <div class="flex items-center gap-2">
-    <button
-      class="hover:opacity-75 transition-opacity"
-      (click)="openCaseDetails(row)"
-      title="View">
-      <img src="assets/icons/eye.svg" class="w-5 h-5" alt="View" />
-    </button>
-    <button *ngIf="isAdmin()"
-      class="hover:opacity-75 transition-opacity"
-      (click)="openEditCase(row)"
-      title="Edit">
-      <img src="assets/icons/edit.svg" class="w-5 h-5" alt="Edit" />
-    </button>
-    <button
-      *ngIf="isAdmin() && (row.status === 1 || row.status === 2)"
-      class="hover:opacity-75 transition-opacity"
-      (click)="openAssignCase(row)"
-      [title]="row.status === 2 ? ('map.reassign' | translate) : ('map.assign' | translate)">
-      <img src="assets/icons/user.svg" class="w-5 h-5" alt="Assign" />
-    </button>
-  </div>
-</ng-template>
-
-  `,
+  templateUrl: './cases-tab.component.html',
 })
 export class CasesTabComponent implements OnInit {
 

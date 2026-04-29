@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { HeaderComponent } from "../header/header.component";
-import { LandingPageComponent } from '../../features/landing/landing-page/landing-page.component';
 import { FooterComponent } from '../footer/footer.component';
+import { LandingPageComponent } from '../../features/landing/components/landing-page/landing-page.component';
 
 @Component({
   selector: 'app-public-layout',

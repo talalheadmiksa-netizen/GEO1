@@ -10,7 +10,7 @@ import {
   GeoFilterLookup,
   PagedResult,
   Surveyor
-} from '../models/domain.models';
+} from '../shared/models/domain.models';
 import { SILENT_REQUEST } from './contextToken';
 import { AvailableSurveyor } from '../features/surveyors/models/available-surveyor.mode';
 

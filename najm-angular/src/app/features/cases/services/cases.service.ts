@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpRequestService } from '../../../core/services/http-request.service';
 import { Observable } from 'rxjs/internal/Observable';
 import { map } from 'rxjs';
-import { CaseItem, LocationOption, City, PagedResult } from '../../../models/domain.models';
+import { CaseItem, LocationOption, City, PagedResult } from '../../../shared/models/domain.models';
 
 export interface GetCasesParams {
   cityId?: number;

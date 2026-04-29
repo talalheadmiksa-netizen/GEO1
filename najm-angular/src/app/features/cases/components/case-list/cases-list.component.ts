@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CaseItem } from '../../../../models/domain.models';
+import { CaseItem } from '../../../../shared/models/domain.models';
 import { CasesService } from '../../services/cases.service';
 import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
 import { CasesTabComponent } from '../case-tab/cases-tab.component';
@@ -11,50 +11,7 @@ import { CasesFilterComponent, CasesListFilter } from '../case-filter/cases-filt
   selector: 'app-cases-list',
   standalone: true,
   imports: [CommonModule, SidebarComponent, CasesTabComponent, CasesFilterComponent, AppPageHeaderComponent],
-  template: `
-    <div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
-      <app-sidebar />
-
-      <div class="flex-1 flex flex-col overflow-hidden">
-
-        <app-page-header
-          titleKey="nav.cases"
-          subtitleKey="cases.managementCenter"
-          searchPlaceholderKey="common.search"
-          [searchValue]="searchQuery"
-          (search)="onSearch($event)">
-        </app-page-header>
-
-        <main class="flex-1 flex flex-col overflow-hidden p-5 gap-4">
-
-          <div class="shrink-0">
-            <app-cases-filter
-              (filterChange)="onFilterChange($event)"
-              (filterReset)="onReset()">
-            </app-cases-filter>
-          </div>
-
-          <div class="flex-1 min-h-0">
-            <app-cases-tab
-              [cases]="cases"
-              [loading]="loading"
-              [currentPage]="currentPage"
-              [totalPages]="totalPages"
-              [totalCount]="totalCount"
-              [pageSize]="pageSize"
-              [clickableCaseNumber]="false"
-              [highlightQuery]="searchQuery"
-              (emitSearch)="onSearch($event)"
-              (pageChange)="onPageChange($event)"
-              (pageSizeChange)="onPageSizeChange($event)"
-              (refresh)="loadCases()">
-            </app-cases-tab>
-          </div>
-
-        </main>
-      </div>
-    </div>
-  `
+  templateUrl: './cases-list.component.html',
 })
 export class CasesListComponent implements OnInit {
   private readonly casesService = inject(CasesService);

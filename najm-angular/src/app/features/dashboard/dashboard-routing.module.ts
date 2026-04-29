@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { GeoLocatorPageComponent } from './components/geolocater-page/geolocator-page.component';
+import { GeoLocatorPageComponent } from '.';
 
 const routes: Routes = [
   { path: '', component: GeoLocatorPageComponent }

@@ -1,0 +1,151 @@
+<div *ngIf="!fetchLoading" class="flex flex-col gap-6">
+
+  <p class="text-sm text-gray-400 -mt-1">{{ 'surveyors.fillDetails' | translate }}</p>
+
+  <div class="grid grid-cols-2 gap-x-4 gap-y-5">
+
+    <!-- Name -->
+    <label class="flex flex-col gap-1.5 col-span-2">
+      <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.fullName' | translate }}</span>
+      <div class="relative">
+        <img src="assets/icons/user.svg"
+             class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none rtl:left-auto rtl:right-3"
+             alt="" />
+        <input
+          [(ngModel)]="model.name"
+          type="text"
+          [placeholder]="ls.instant('surveyors.namePlaceholder')"
+          class="h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200 pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8"
+          [ngClass]="v.inputBorder(model.name)">
+      </div>
+      <span *ngIf="v.showError(model.name)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
+    </label>
+
+    <!-- Status -->
+    <label class="flex flex-col gap-1.5">
+      <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.status' | translate }}</span>
+      <app-custom-select
+        [(ngModel)]="model.status"
+        [options]="statusOptions"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        valueKey="id"
+        [invalid]="v.selectInvalid(model.status)"
+        [placeholder]="ls.instant('common.selectStatus')">
+      </app-custom-select>
+      <span *ngIf="v.showError(model.status)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
+    </label>
+
+    <!-- Vehicle Type -->
+    <label class="flex flex-col gap-1.5">
+      <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.vehicleType' | translate }}</span>
+      <app-custom-select
+        [(ngModel)]="model.vehicleType"
+        [options]="vehicleTypeOptions"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        valueKey="id"
+        [invalid]="v.selectInvalid(model.vehicleType)"
+        [placeholder]="ls.instant('common.selectVehicle')">
+      </app-custom-select>
+      <span *ngIf="v.showError(model.vehicleType)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
+    </label>
+
+    <!-- Divider -->
+    <div class="col-span-2 border-t border-gray-100"></div>
+
+    <!-- City -->
+    <label class="flex flex-col gap-1.5">
+      <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.city' | translate }}</span>
+      <app-custom-select
+        [(ngModel)]="selectedCity"
+        (ngModelChange)="onCityChange($event)"
+        [options]="cities"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        [invalid]="v.selectInvalid(model.cityId)"
+        [placeholder]="ls.instant('common.selectCity')">
+      </app-custom-select>
+      <span *ngIf="v.showError(model.cityId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
+    </label>
+
+    <!-- Zone -->
+    <label class="flex flex-col gap-1.5">
+      <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.zone' | translate }}</span>
+      <app-custom-select
+        [(ngModel)]="selectedZone"
+        (ngModelChange)="onZoneChange($event)"
+        [options]="zones"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        [invalid]="v.selectInvalid(model.zoneId)"
+        [placeholder]="selectedCity ? ls.instant('common.selectZone') : ls.instant('common.selectCityFirst')">
+      </app-custom-select>
+      <span *ngIf="v.showError(model.zoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
+    </label>
+
+    <!-- Subzone -->
+    <label class="flex flex-col gap-1.5 col-span-2">
+      <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ 'surveyors.subzone' | translate }}</span>
+      <app-custom-select
+        [(ngModel)]="selectedSubzone"
+        (ngModelChange)="onSubzoneChange($event)"
+        [options]="subzones"
+        labelKey="name"
+        arabicLabelKey="nameAr"
+        [invalid]="v.selectInvalid(model.subzoneId)"
+        [placeholder]="selectedZone ? ls.instant('common.selectSubzone') : ls.instant('common.selectZoneFirst')">
+      </app-custom-select>
+      <span *ngIf="v.showError(model.subzoneId)" class="text-xs text-red-500">{{ 'common.required' | translate }}</span>
+    </label>
+
+    <!-- Divider -->
+    <div class="col-span-2 border-t border-gray-100"></div>
+
+    <app-coordinate-picker
+      class="col-span-2"
+      [latitude]="model.latitude"
+      [longitude]="model.longitude"
+      [area]="selectedSubzone"
+      [nearbyAreas]="subzones"
+      [submitted]="v.submitted"
+      [latitudeLabel]="ls.instant('surveyors.latitude')"
+      [longitudeLabel]="ls.instant('surveyors.longitude')"
+      [latitudePlaceholder]="ls.instant('surveyors.latPlaceholder')"
+      [longitudePlaceholder]="ls.instant('surveyors.lngPlaceholder')"
+      [requiredText]="ls.instant('common.mustBePositive')"
+      [selectAreaText]="ls.instant('common.selectSubzoneToPickLocation')"
+      [outsideAreaText]="ls.instant('common.coordinatesOutsideArea')"
+      theme="blue"
+      (coordinateChange)="onCoordinateChange($event)"
+      (coordinateValidityChange)="coordinatesInSelectedArea = $event">
+    </app-coordinate-picker>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="flex justify-end pt-1">
+    <button
+      (click)="submit()"
+      [disabled]="loading"
+      class="flex items-center gap-2 px-5 py-2.5
+             bg-blue-500 hover:bg-blue-600 active:bg-blue-700
+             text-white text-sm font-semibold rounded-xl shadow-sm
+             disabled:opacity-60 disabled:cursor-not-allowed
+             transition-colors duration-200">
+      <span *ngIf="loading"
+            class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0">
+      </span>
+      <img *ngIf="!loading && isEditMode" src="assets/icons/pencil-white.svg" class="w-4 h-4 shrink-0" alt="" />
+      <img *ngIf="!loading && !isEditMode" src="assets/icons/plus-white.svg" class="w-4 h-4 shrink-0" alt="" />
+      {{ loading ? ls.instant(isEditMode ? 'surveyors.updating' : 'surveyors.creating') : ls.instant(isEditMode ? 'surveyors.updateBtn' : 'surveyors.createBtn') }}
+    </button>
+  </div>
+
+</div>
+
+<!-- Fetch loading overlay -->
+<div *ngIf="fetchLoading" class="flex flex-col items-center justify-center py-16 gap-3">
+  <span class="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></span>
+  <span class="text-sm text-gray-400">{{ 'surveyors.loadingDetails' | translate }}</span>
+</div>

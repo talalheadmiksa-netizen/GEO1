@@ -1,12 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+type DateFormatType = 'date' | 'time' | 'datetime';
+
 @Pipe({
   name: 'utcToLocalDate',
   standalone: true
 })
 export class UtcToLocalDatePipe implements PipeTransform {
 
-    transform(value: string | Date): string {
+  transform(value: string | Date, type: DateFormatType = 'datetime'): string {
     if (!value) return '';
 
     const date = new Date(
@@ -15,17 +17,31 @@ export class UtcToLocalDatePipe implements PipeTransform {
         : value
     );
 
-    const options: Intl.DateTimeFormatOptions = {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
+    const optionsMap: Record<DateFormatType, Intl.DateTimeFormatOptions> = {
+      time: {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      },
+      date: {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      },
+      datetime: {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }
     };
 
-    return date.toLocaleString('en-GB', options)
-      .replace(',', ''); 
+    return new Intl.DateTimeFormat('en-GB', {
+      ...optionsMap[type]
+    })
+      .format(date)
+      .replace(',', '');
   }
-
 }

@@ -108,10 +108,10 @@
 
                 <div class="shrink-0 ltr:text-right rtl:text-left">
                   <p class="text-sm font-bold text-[var(--text)] leading-none">
-                    {{ event.eventTime | date: (isRtl() ? 'HH:mm' : 'h:mm a') }}
+                    {{ event.eventTime |  utcToLocalDate:'time' }}
                   </p>
                   <p class="text-xs text-muted mt-1">
-                    {{ event.eventTime | date: (isRtl() ? 'yyyy/MM/dd' : 'MMM d, y') }}
+                    {{ event.eventTime |  utcToLocalDate:'date' }}
                   </p>
                 </div>
               </div>

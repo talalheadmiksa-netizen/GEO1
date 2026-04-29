@@ -160,7 +160,7 @@
             <p class="text-xs font-bold text-slate-600">{{ 'timeline.registered' | translate }}</p>
             @if (details.registrationTimeUtc) {
               <p class="text-xs text-slate-500 mt-0.5">
-                {{ details.registrationTimeUtc | utcToLocalDate }}
+                {{ details.registrationTimeUtc | utcToLocalDate:'datetime' }}
               </p>
             }
             @if (!details.registrationTimeUtc) {
@@ -184,7 +184,7 @@
             </p>
             @if (details.assignmentTimeUtc) {
               <p class="text-xs text-slate-500 mt-0.5">
-                {{ details.assignmentTimeUtc |  utcToLocalDate }}
+                {{ details.assignmentTimeUtc |  utcToLocalDate:'datetime' }}
               </p>
             }
             @if (!details.assignmentTimeUtc) {
@@ -210,7 +210,7 @@
             </p>
             @if (details.arrivalTimeUtc) {
               <p class="text-xs text-slate-500 mt-0.5">
-                {{ details.arrivalTimeUtc | utcToLocalDate }}
+                {{ details.arrivalTimeUtc | utcToLocalDate:'datetime' }}
               </p>
             }
             @if (!details.arrivalTimeUtc) {
@@ -236,7 +236,7 @@
             </p>
             @if (details.closedTimeUtc) {
               <p class="text-xs text-slate-500 mt-0.5">
-                {{ details.closedTimeUtc | utcToLocalDate }}
+                {{ details.closedTimeUtc | utcToLocalDate:'datetime' }}
               </p>
             }
 

@@ -128,7 +128,7 @@
               </span>
 
               <span class="text-slate-300">•</span>
-              <span>{{ item.createdAt | utcToLocalDate }}</span>
+              <span>{{ item.createdAt | utcToLocalDate:'datetime' }}</span>
 
               @if (item.city || item.zone) {
                 <span class="text-slate-300">•</span>

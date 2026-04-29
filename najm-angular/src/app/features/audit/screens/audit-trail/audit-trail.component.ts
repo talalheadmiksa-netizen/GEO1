@@ -88,17 +88,34 @@ export class AuditTrailComponent implements OnInit {
   readonly displayEvents = computed((): DisplayEvent[] => {
     this.lang();
     const paginated = this.filteredEvents().slice(0, this.visibleCount());
-    return paginated.map((event, i) => ({
-      ...event,
-      showSeparator:
-        i === 0 ||
-        new Date(event.eventTime).toDateString() !==
-          new Date(paginated[i - 1].eventTime).toDateString(),
-      formattedDate: new Date(event.eventTime).toLocaleDateString(
-        this.ls.isRtl ? 'ar-SA' : 'en-US',
-        { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' },
-      ),
-    }));
+  return paginated.map((event, i) => {
+  // Ensure the date string is treated as UTC
+  const eventTimeUtc = event.eventTime.endsWith('Z') 
+    ? event.eventTime 
+    : event.eventTime + 'Z';
+  
+  const currentEventDate = new Date(eventTimeUtc);
+  
+  // Logic for the previous event date
+  const prevEventTimeUtc = i > 0 
+    ? (paginated[i - 1].eventTime.endsWith('Z') 
+        ? paginated[i - 1].eventTime 
+        : paginated[i - 1].eventTime + 'Z') 
+    : null;
+    
+  const prevEventDate = prevEventTimeUtc ? new Date(prevEventTimeUtc) : null;
+
+  return {
+    ...event,
+    showSeparator:
+      i === 0 ||
+      currentEventDate.toDateString() !== prevEventDate?.toDateString(),
+    formattedDate: currentEventDate.toLocaleDateString(
+      this.ls.isRtl ? 'ar-SA' : 'en-US',
+      { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' },
+    ),
+  };
+});
   });
 
   readonly summary = computed((): AuditSummaryData | null => {

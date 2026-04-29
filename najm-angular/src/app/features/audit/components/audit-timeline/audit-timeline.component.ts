@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, effect, input, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 
-import { TranslatePipe } from '../../../../shared';
+import { TranslatePipe, UtcToLocalDatePipe } from '../../../../shared';
 import { AuditTimelineEventDto, DisplayEvent } from '../../utils/audit.util';
 
 @Component({
   selector: 'app-audit-timeline',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DatePipe, TranslatePipe],
+  imports: [CommonModule, DatePipe, TranslatePipe , UtcToLocalDatePipe],
   templateUrl: './audit-timeline.component.html',
 })
 export class AuditTimelineComponent {

@@ -1,7 +1,7 @@
 import { Directive, ElementRef, AfterViewInit, OnDestroy, inject } from '@angular/core';
 
 @Directive({
-  selector: '[animOnScroll]',
+  selector: '[appAnimOnScroll]',
   standalone: true
 })
 export class AnimateOnScrollDirective implements AfterViewInit, OnDestroy {

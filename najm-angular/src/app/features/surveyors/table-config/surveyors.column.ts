@@ -1,8 +1,12 @@
+import { TemplateRef } from '@angular/core';
+import { Surveyor } from '../../../shared/models/domain.models';
 import { TableColumn } from '../../../ui-system';
 
 export const SURVEYORS_COLUMNS = (
-  viewInMap: (row: any) => void,
-  statusTpl: any, actionsTpl: any, vehicleTpl: any,
+  viewInMap: (row: Surveyor) => void,
+  statusTpl: TemplateRef<unknown>,
+  actionsTpl: TemplateRef<unknown>,
+  vehicleTpl: TemplateRef<unknown>,
   clickableName = true
 ): TableColumn[] => [
   {
@@ -46,8 +50,8 @@ export const SURVEYORS_COLUMNS = (
 
 
 export const AVAILABLE_SURVEYORS_COLUMNS = (
-  statusTpl: any,
-  actionsTpl: any
+  statusTpl: TemplateRef<unknown>,
+  actionsTpl: TemplateRef<unknown>
 ): TableColumn[] => [
   { key: 'surveyorId', label: 'surveyors.name' },
   { key: 'status', label: 'surveyors.status', type: 'custom', template: statusTpl },

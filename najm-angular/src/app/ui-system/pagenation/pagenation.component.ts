@@ -12,10 +12,10 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 })
 export class PagenationComponent {
   readonly ls = inject(LanguageService);
-  @Input() currentPage: number = 1;
-  @Input() totalPages: number = 1;
-  @Input() totalCount: number = 0;
-  @Input() pageSize: number = 10;
+  @Input() currentPage = 1;
+  @Input() totalPages = 1;
+  @Input() totalCount = 0;
+  @Input() pageSize = 10;
 
   @Output() pageChange = new EventEmitter<number>();
   @Output() pageSizeChange = new EventEmitter<number>();

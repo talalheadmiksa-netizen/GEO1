@@ -41,6 +41,24 @@ import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
 import { AuthService } from "../../../auth/services/auth.service";
 import { CasesService } from "../../../cases";
 
+export interface SurveyorTableRow {
+  caseNumber: string;
+  status: number;
+  caseType: number;
+  createdDate: string | null;
+  city: string;
+  zone: string;
+  etaMinutes: number | null | undefined;
+  etaArrivalTime: string | null;
+  createdAt: string;
+  assignmentTimeUtc: string | null;
+  isActive: boolean;
+  latitude: number;
+  longitude: number;
+  travelMinutes: number | null;
+  travelSeconds: number | null;
+}
+
 @Component({
   selector: "app-map-view",
   standalone: true,
@@ -127,8 +145,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   popupType: "case" | "surveyor" | null = null;
   selectedCase: CaseItem | null = null;
   selectedSurveyor: Surveyor | null = null;
-  caseFields: Array<{ label: string; value: string | number }> = [];
-  surveyorTableData: Array<any> = [];
+  caseFields: { label: string; value: string | number }[] = [];
+  surveyorTableData: SurveyorTableRow[] = [];
 
   private activeMarkerId: string | null = null;
 
@@ -136,7 +154,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private readonly fullscreenChangeHandler = (): void => {
     const fsEl =
-      document.fullscreenElement ?? (document as any).webkitFullscreenElement;
+      document.fullscreenElement ?? (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
     if (fsEl) {
       fsEl.appendChild(this.popupHost.nativeElement);
       this.mapHost.nativeElement.classList.add("fs-active");
@@ -310,7 +328,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  trackByCaseNumber(_index: number, item: any): string {
+  trackByCaseNumber(_index: number, item: { caseNumber: string }): string {
     return item.caseNumber;
   }
 
@@ -519,7 +537,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private buildCaseFields(
     item: CaseItem,
-  ): Array<{ label: string; value: string | number }> {
+  ): { label: string; value: string | number }[] {
     const statusKey: Record<number, string> = {
       1: "cases.statusRegistered",
       2: "cases.statusAssigned",
@@ -528,7 +546,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       5: "cases.statusRejected",
       6: "cases.statusDuplicate",
     };
-    const rows: Array<{ label: string; value: string | number }> = [
+    const rows: { label: string; value: string | number }[] = [
       {
         label: this.ls.instant("map.fieldStatus"),
         value: this.ls.instant(statusKey[item.status] ?? "cases.typeUnknown"),
@@ -574,12 +592,13 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     return rows;
   }
 
-  private async buildSurveyorRows(surveyor: Surveyor): Promise<any[]> {
+  private async buildSurveyorRows(surveyor: Surveyor): Promise<SurveyorTableRow[]> {
     try {
       const result = await firstValueFrom(
         this.caseServices.GetCasesBySurveyorId(surveyor.id),
       );
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rows = result.map((item: any) => ({
         caseNumber: item.caseNumber,
         status: item.status,
@@ -600,10 +619,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
       // Mark the earliest-assigned Assigned case as active
       const assignedRows = rows.filter(
-        (r: any) => r.status === CaseStatusEnum.Assigned,
+        (r) => r.status === CaseStatusEnum.Assigned,
       );
       if (assignedRows.length > 0) {
-        const nearest = assignedRows.reduce((earliest: any, r: any) => {
+        const nearest = assignedRows.reduce((earliest, r) => {
           const itemTime = r.assignmentTimeUtc
             ? new Date(r.assignmentTimeUtc).getTime()
             : Infinity;
@@ -684,7 +703,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     );
   }
 
-  private startEtaCountdown(row: any): void {
+  private startEtaCountdown(row: SurveyorTableRow): void {
     this.clearEtaCountdown();
     this.etaCountdownInterval = setInterval(() => {
       if (row.travelSeconds !== null && row.travelSeconds > 0) {

@@ -9,26 +9,26 @@ import autoTable from 'jspdf-autotable';
 })
 export class ExportService {
 
-  exportToExcel(data: any[], fileName: string): void {
+  exportToExcel(data: object[], fileName: string): void {
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
     const workbook: XLSX.WorkBook = {
       Sheets: { 'Data': worksheet },
       SheetNames: ['Data']
     };
 
-    const excelBuffer: any = XLSX.write(workbook, {
+    const excelBuffer: unknown = XLSX.write(workbook, {
       bookType: 'xlsx',
       type: 'array'
     });
 
-    const blob = new Blob([excelBuffer], {
+    const blob = new Blob([excelBuffer as BlobPart], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     });
 
     saveAs(blob, `${fileName}.xlsx`);
   }
 
-  exportToPdf(data: any[], fileName: string, title: string): void {
+  exportToPdf(data: object[], fileName: string, title: string): void {
   const doc = new jsPDF('l', 'mm', 'a4'); // landscape
 
   doc.setFontSize(14);
@@ -51,7 +51,7 @@ export class ExportService {
 }
 
 
-  exportToCsv(data: any[], fileName: string): void {
+  exportToCsv(data: object[], fileName: string): void {
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
     const csv = XLSX.utils.sheet_to_csv(worksheet);
 

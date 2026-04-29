@@ -3,10 +3,16 @@
   <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-50">
     <div class="flex items-center gap-2">
       <h3 class="text-sm font-bold text-gray-800">{{ 'surveyors.title' | translate }}</h3>
-      <span *ngIf="!loading" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+     @if(!loading){
+<span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
         {{ totalCount }}
       </span>
-      <span *ngIf="loading" class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
+     }
+      
+     @if(loading) {
+            <span  class="w-8 h-5 bg-gray-200 animate-pulse rounded-full inline-block"></span>
+
+     }
     </div>
 
     <div class="export-actions">
@@ -36,7 +42,7 @@
         {{ 'common.pdf' | translate }}
       </button>
 
-      <app-search-input (search)="onSearch($event)"></app-search-input>
+      <app-search-input (searchChange)="onSearch($event)"></app-search-input>
     </div>
   </div>
 
@@ -50,7 +56,8 @@
     </app-shared-table>
   </div>
 
-  <div *ngIf="showPagination" class="px-5 pb-3">
+  @if(showPagination) {
+ <div class="px-5 pb-3">
     <app-pagenation
       [currentPage]="page"
       [totalPages]="totalPages"
@@ -60,6 +67,8 @@
       (pageSizeChange)="onPageSizeChange($event)">
     </app-pagenation>
   </div>
+  }
+ 
 
 </div>
 
@@ -80,19 +89,23 @@
       title="View">
       <img src="assets/images/icons/eye.svg" class="w-5 h-5" alt="View" />
     </button>
-    <button *ngIf="isAdmin()"
+    @if(isAdmin()) {
+    <button
       class="hover:opacity-75 transition-opacity"
       (click)="openEditSurveyor(row)"
       title="Edit">
       <img src="assets/images/icons/edit.svg" class="w-5 h-5" alt="Edit" />
     </button>
+  }
+  @if (showMapAction) {
     <button
-      *ngIf="showMapAction"
+     
       class="hover:opacity-75 transition-opacity"
       (click)="viewInMap(row)"
       title="Show on map">
       <img src="assets/images/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
     </button>
+  }
   </div>
 </ng-template>
 

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { from, Observable, switchMap } from 'rxjs';
 import { AppConfigService } from '..';
 
@@ -12,21 +12,21 @@ export class HttpRequestService {
 
   private baseUrl$ = from(this.configService.load());
 
-  private buildUrl(cfg: any, path: string) {
+  private buildUrl(cfg: { apiBaseUrl: string }, path: string) {
     return `${cfg.apiBaseUrl}${path}`;
   }
 
-  get<T>(path: string , options?:any): Observable<T> {
+  get<T>(path: string, options?: { params?: HttpParams | Record<string, string> }): Observable<T> {
     return this.baseUrl$.pipe(
       switchMap(cfg =>
-        this.http.get<T>(this.buildUrl(cfg, path) , {
+        this.http.get<T>(this.buildUrl(cfg, path), {
         params: options?.params
       })
       )
     );
   }
 
-  post<T>(path: string, body?: any): Observable<T> {
+  post<T>(path: string, body?: unknown): Observable<T> {
     return this.baseUrl$.pipe(
       switchMap(cfg =>
         this.http.post<T>(this.buildUrl(cfg, path), body)
@@ -34,7 +34,7 @@ export class HttpRequestService {
     );
   }
 
-  put<T>(path: string, body?: any): Observable<T> {
+  put<T>(path: string, body?: unknown): Observable<T> {
     return this.baseUrl$.pipe(
       switchMap(cfg =>
         this.http.put<T>(this.buildUrl(cfg, path), body)
@@ -50,7 +50,7 @@ export class HttpRequestService {
     );
   }
 
-   patch<T>(path: string, body?: any): Observable<T> {
+   patch<T>(path: string, body?: unknown): Observable<T> {
     return this.baseUrl$.pipe(
       switchMap(cfg =>
         this.http.patch<T>(this.buildUrl(cfg, path), body)

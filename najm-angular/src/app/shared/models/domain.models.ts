@@ -133,7 +133,7 @@ export interface AssignCase {
 
 export interface PagedResult<T> {
   items: T[];
-  total: number;
+  totalCount: number;
 }
 
 export interface GeoFilterLookup {

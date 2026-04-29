@@ -21,8 +21,10 @@ export class LoginComponent {
   loading = false;
 
   private readonly ls = inject(LanguageService);
+  private readonly  auth: AuthService = inject(AuthService);
+  private readonly router: Router = inject(Router);
 
-  constructor(private auth: AuthService, private router: Router) { }
+ 
 
   goHome() {
     this.router.navigate(['/landing']);

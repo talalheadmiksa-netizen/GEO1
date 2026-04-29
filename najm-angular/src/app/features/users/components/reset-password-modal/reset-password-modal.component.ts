@@ -24,7 +24,7 @@ export class ResetPasswordModalComponent {
   @Input() user: UserItem | null = null;
   @Input() saving = false;
 
-  @Output() close = new EventEmitter<void>();
+  @Output() closeModal = new EventEmitter<void>();
   @Output() save = new EventEmitter<string>();
 
   newPassword = '';

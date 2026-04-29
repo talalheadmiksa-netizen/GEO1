@@ -3,9 +3,9 @@ import { TableColumn } from '../../../ui-system';
 import { UserItem } from '../models/user.models';
 
 export const USERS_NAVIGATION_COLUMNS = (
-  roleTpl: TemplateRef<any>,
-  statusTpl: TemplateRef<any>,
-  actionsTpl: TemplateRef<any>
+  roleTpl: TemplateRef<unknown>,
+  statusTpl: TemplateRef<unknown>,
+  actionsTpl: TemplateRef<unknown>
 ): TableColumn<UserItem>[] => [
   {
     key: 'fullName',

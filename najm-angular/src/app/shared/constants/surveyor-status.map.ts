@@ -27,9 +27,7 @@ export const SURVEYOR_TYPE_LABEL_MAP: Record<SurveyorTypeEnum, string> = {
   [SurveyorTypeEnum.Motorcycle]: 'Motorcycle'
 };
 
-export const SURVEYOR_STATUS: {
-  [key: number]: { text: string; classes: string };
-} = {
+export const SURVEYOR_STATUS: Record<number, { text: string; classes: string }> = {
   1: { text: 'Active', classes: 'bg-green-100 text-green-700' },
   2: { text: 'Offline', classes: 'bg-blue-100 text-blue-700' },
   3: { text: 'OnBreak', classes: 'bg-yellow-100 text-yellow-700' }

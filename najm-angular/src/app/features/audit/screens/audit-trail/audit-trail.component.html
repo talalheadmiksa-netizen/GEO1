@@ -20,8 +20,8 @@
         [errorMessage]="errorMessage()"
         [selectedEventType]="selectedEventType()"
         (selectedEventTypeChange)="selectedEventType.set($event)"
-        (load)="onFilterLoad($event)"
-        (reset)="onFilterReset()"
+        (filterLoad)="onFilterLoad($event)"
+        (filterReset)="onFilterReset()"
         (entityTypeChange)="getEntityOptions($event)">
       </app-audit-filter>
 

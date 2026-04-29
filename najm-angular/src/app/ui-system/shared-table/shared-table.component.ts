@@ -4,12 +4,14 @@ import { NgxSkeletonLoaderModule } from "ngx-skeleton-loader";
 import { TranslatePipe, HighlightTextPipe } from "../../shared";
 ;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface TableColumn<T = any> {
   key: string;
   label: string;
   type?: "text" | "date" | "custom";
   width?: string;
   render?: (row: T) => string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   template?: TemplateRef<any>;
   clickable?: boolean;
   onClick?: (row: T) => void;
@@ -26,15 +28,20 @@ export interface TableColumn<T = any> {
 })
 export class SharedTableComponent {
   private readonly datePipe = inject(DatePipe);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private _data: any[] = [];
 
   @Input()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   set data(value: any[]) { this._data = value ?? []; }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   get data(): any[] { return this._data; }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   @Input() columns: TableColumn<any>[] = [];
   @Input() loading = false;
   @Input() skeletonCount = 6;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   @Input() actionsTemplate?: TemplateRef<any>;
   @Input() highlightQuery = '';
 
@@ -45,6 +52,7 @@ export class SharedTableComponent {
     return Array(this.skeletonCount).fill(0);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   get sortedData(): any[] {
     return this.sortData(this._data);
   }
@@ -58,6 +66,7 @@ export class SharedTableComponent {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private sortData(data: any[]): any[] {
     if (!this.sortKey) return data;
 
@@ -84,6 +93,7 @@ export class SharedTableComponent {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   cellText(row: any, col: TableColumn<any>): string {
     const value = col.render ? col.render(row) : row?.[col.key];
     return String(value ?? '');
@@ -91,6 +101,7 @@ export class SharedTableComponent {
 
   dateText(value: unknown): string {
     if (!value) return '';
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return this.datePipe.transform(value as any, 'dd MMM yyyy HH:mm') ?? '';
   }
 

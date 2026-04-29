@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export class ModalRef<R = any> {
   private resolveFn!: (value: R | null) => void;
 

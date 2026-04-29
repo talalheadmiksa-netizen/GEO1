@@ -1,7 +1,7 @@
 ﻿<div class="fixed top-4 right-4 z-[9999999] flex flex-col gap-3 pointer-events-none w-80">
 
+@for (toast of toasts(); track toast.id) {
   <div
-    *ngFor="let toast of toastService.toasts$ | async; trackBy: trackById"
     class="pointer-events-auto relative flex items-start gap-3 bg-white
            rounded-2xl shadow-lg overflow-hidden
            border border-gray-100 px-4 py-3.5 toast-enter"
@@ -19,9 +19,11 @@
 
     <!-- Text -->
     <div class="flex-1 min-w-0">
-      <p class="text-sm font-semibold leading-snug" [ngClass]="titleColor(toast.type)">
+      <p class="text-sm font-semibold leading-snug"
+         [ngClass]="titleColor(toast.type)">
         {{ toast.title }}
       </p>
+
       <p class="text-xs text-gray-500 mt-0.5 leading-relaxed break-words">
         {{ toast.message }}
       </p>
@@ -41,5 +43,6 @@
     </span>
 
   </div>
+}
 
 </div>

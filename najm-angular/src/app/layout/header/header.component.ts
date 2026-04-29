@@ -14,6 +14,7 @@ import { TranslatePipe } from '../../shared';
 })
 export class HeaderComponent {
   private readonly ls = inject(LanguageService);
+  public router: Router  = inject(Router)
 
   isDark = false;
   openLang = false;
@@ -36,9 +37,10 @@ isScrolled = false;
   menuOpen = false;
   currentRoute = '';
 
-  constructor(public router: Router) {
+  constructor() {
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .subscribe((e: any) => {
         this.currentRoute = e.url;
       });

@@ -11,7 +11,7 @@
       subtitleKey="dashboard.subtitle"
       searchPlaceholderKey="dashboard.searchPlaceholder"
       [searchValue]="dashboardSearchQuery"
-      (search)="onDashboardSearch($event)">
+      (searchChange)="onDashboardSearch($event)">
     </app-page-header>
 
     <!-- Legacy header kept hidden while all nav pages use the shared header above. -->
@@ -43,7 +43,8 @@
             </svg>
           </button>
           <div class="absolute top-full left-0 w-full h-2"></div>
-          <div *ngIf="openLang"
+          @if(openLang) {
+          <div
                class="absolute top-full right-0 rtl:right-auto rtl:left-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-lg py-1 w-32 z-50">
             <button (click)="setLang('en')"
                     class="flex items-center gap-2 w-full px-3 py-2 text-sm hover:bg-gray-50 transition"
@@ -58,6 +59,7 @@
               {{ 'common.arabic' | translate }}
             </button>
           </div>
+        }
         </div>
 
         <button class="w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center
@@ -89,31 +91,53 @@
           </div>
           <div class="flex items-center gap-3">
 
-            <div *ngIf="connection.status$ | async as status" class="flex items-center gap-2">
+           @if (connection.status$ | async; as status) {
 
-              <button
-                (click)="onToggleConnection()"
-                class="text-xs font-semibold px-5 py-2 rounded-full border transition-all duration-200 flex items-center gap-2"
-                [ngClass]="ConnectionStatusHelper.getButtonClass(status)"
-                [disabled]="status === 'connecting'">
-                <span class="w-4 h-4 flex items-center justify-center">
-                  <ng-container [ngSwitch]="status">
-                    <img *ngSwitchCase="'connected'"    src="assets/images/dashboard/wifi.svg">
-                    <img *ngSwitchCase="'disconnected'" src="assets/images/dashboard/wifi-off.svg">
-                    <img *ngSwitchCase="'connecting'"   src="assets/images/dashboard/wifi-sync.svg">
-                  </ng-container>
-                </span>
-                {{ ConnectionStatusHelper.getActionLabelKey(status) | translate }}
-              </button>
+  <div class="flex items-center gap-2">
 
-              <span
-                class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                [ngClass]="ConnectionStatusHelper.getBadgeClass(status)">
-                <span class="w-1.5 h-1.5 rounded-full inline-block" [ngClass]="ConnectionStatusHelper.getDotClass(status)"></span>
-                {{ ConnectionStatusHelper.getBadgeLabelKey(status) | translate }}
-              </span>
+    <button
+      (click)="onToggleConnection()"
+      class="text-xs font-semibold px-5 py-2 rounded-full border transition-all duration-200 flex items-center gap-2"
+      [ngClass]="ConnectionStatusHelper.getButtonClass(status)"
+      [disabled]="status === 'connecting'">
 
-            </div>
+      <span class="w-4 h-4 flex items-center justify-center">
+
+        @switch (status) {
+          @case ('connected') {
+            <img src="assets/images/dashboard/wifi.svg" alt="">
+          }
+
+          @case ('disconnected') {
+            <img src="assets/images/dashboard/wifi-off.svg" alt="">
+          }
+
+          @case ('connecting') {
+            <img src="assets/images/dashboard/wifi-sync.svg" alt="">
+          }
+        }
+
+      </span>
+
+      {{ ConnectionStatusHelper.getActionLabelKey(status) | translate }}
+
+    </button>
+
+    <span
+      class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+      [ngClass]="ConnectionStatusHelper.getBadgeClass(status)">
+
+      <span class="w-1.5 h-1.5 rounded-full inline-block"
+            [ngClass]="ConnectionStatusHelper.getDotClass(status)">
+      </span>
+
+      {{ ConnectionStatusHelper.getBadgeLabelKey(status) | translate }}
+
+    </span>
+
+  </div>
+
+}
 
           </div>
         </div>
@@ -122,7 +146,7 @@
           [model]="filters"
           [lookups]="lookups"
           (changed)="onFiltersChanged($event)"
-          (reset)="onReset()"
+          (resetFilter)="onReset()"
           (cityChanged)="onCityChange($event)"
           (zoneChanged)="onZoneChange($event)"
           (caseTypeChanged)="onTypeChange($event)"

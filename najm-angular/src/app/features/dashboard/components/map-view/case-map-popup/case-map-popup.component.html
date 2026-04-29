@@ -10,10 +10,17 @@
 
   <!-- Body -->
   <div class="px-3.5 pb-3 pt-2">
-    <div *ngFor="let f of caseFields" class="flex items-baseline border-b border-gray-100 py-1 last:border-0">
-      <span class="min-w-[72px] shrink-0 text-[11px] text-gray-400">{{ f.label }}</span>
-      <span class="text-xs font-medium text-gray-900">{{ f.value }}</span>
-    </div>
+   @for (f of caseFields; track f) {
+  <div class="flex items-baseline border-b border-gray-100 py-1 last:border-0">
+    <span class="min-w-[72px] shrink-0 text-[11px] text-gray-400">
+      {{ f.label }}
+    </span>
+
+    <span class="text-xs font-medium text-gray-900">
+      {{ f.value }}
+    </span>
+  </div>
+}
 
     @if (selectedCase.status === CaseStatusEnum.Registered && isAdmin) {
       <button

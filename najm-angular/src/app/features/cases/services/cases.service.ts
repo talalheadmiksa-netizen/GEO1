@@ -1,8 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpRequestService } from '../../../core/services/http-request.service';
 import { Observable } from 'rxjs/internal/Observable';
-import { map } from 'rxjs';
-import { CaseItem, LocationOption, City, PagedResult } from '../../../shared/models/domain.models';
+import { CaseItem, LocationOption, PagedResult } from '../../../shared';
 
 export interface GetCasesParams {
   cityId?: number;
@@ -30,13 +29,13 @@ export class CasesService {
 
   private http: HttpRequestService = inject(HttpRequestService);
 
-  getCases(params: GetCasesParams): Observable<any> {
-    return this.http.post<any>('/cases/Get', this.cleanParams(params));
+  getCases(params: GetCasesParams): Observable<CaseItem[]> {
+    return this.http.post<CaseItem[]>('/cases/Get', this.cleanParams(params));
   }
 
-  private cleanParams(params: GetCasesParams): any {
+  private cleanParams(params: GetCasesParams): Record<string, unknown> {
     return Object.fromEntries(
-      Object.entries(params).filter(([_, v]) => v != null && v !== '')
+      Object.entries(params).filter(([, v]) => v != null && v !== '')
     );
   }
 
@@ -53,8 +52,8 @@ export class CasesService {
   }
 
 
-  assignCase(payload:{caseId:string , surveyorId:number}){
-    return this.http.post<any>('/cases/assign', payload);
+  assignCase(payload:{caseId:string ; surveyorId:string}): Observable<unknown> {
+    return this.http.post('/cases/assign', payload);
   }
 
 
@@ -64,7 +63,7 @@ export class CasesService {
 
   getCasesPaginated(params: GetCasesPaginatedParams): Observable<PagedResult<CaseItem>> {
     const cleaned = Object.fromEntries(
-      Object.entries(params).filter(([_, v]) => v != null && v !== '')
+      Object.entries(params).filter(([, v]) => v != null && v !== '')
     );
     return this.http.post<PagedResult<CaseItem>>('/cases/GetPagination', cleaned);
   }

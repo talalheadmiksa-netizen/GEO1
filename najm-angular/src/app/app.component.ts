@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   Router,
   NavigationStart,
@@ -21,20 +21,18 @@ import { LoaderService } from './core/services/loader.service';
   `
 })
 export class AppComponent {
-
-  constructor(
-    private router: Router,
-    private loader: LoaderService
-  ) {
+  private router: Router = inject(Router)
+private loader: LoaderService = inject(LoaderService);
+  constructor() {
 
     this.router.events.subscribe(event => {
 
-      // 🚀 START loader on navigation
+      // START loader on navigation
       if (event instanceof NavigationStart) {
         this.loader.start();
       }
 
-      // ✅ STOP loader on navigation end/cancel/error
+      //  STOP loader on navigation end/cancel/error
       if (
         event instanceof NavigationEnd ||
         event instanceof NavigationCancel ||

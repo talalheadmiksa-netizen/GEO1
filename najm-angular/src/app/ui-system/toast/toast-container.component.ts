@@ -2,6 +2,7 @@
 import { CommonModule } from '@angular/common';
 import { Toast } from './toast.model';
 import { ToastService } from './toast.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-toast-container',
@@ -12,6 +13,8 @@ import { ToastService } from './toast.service';
 })
 export class ToastContainerComponent {
   readonly toastService = inject(ToastService);
+
+  toasts = toSignal(this.toastService.toasts$);
 
   trackById(_: number, toast: Toast): number {
     return toast.id;

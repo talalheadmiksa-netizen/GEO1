@@ -2,9 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CaseItem } from '../../../../shared';
 import { CasesService } from '../../services/cases.service';
-import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
+import { SidebarComponent } from '../../../../layout';
 import { CasesTabComponent } from '../case-tab/cases-tab.component';
-import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
+import { AppPageHeaderComponent } from '../../../../layout';
 import { CasesFilterComponent, CasesListFilter } from '../case-filter/cases-filter.component';
 
 @Component({
@@ -39,9 +39,8 @@ export class CasesListComponent implements OnInit {
       pageSize: this.pageSize,
     }).subscribe({
       next: result => {
-        const r = result as any;
-        this.cases = r.items ?? [];
-        this.totalCount = r.totalCount;
+        this.cases = result.items ?? [];
+        this.totalCount = result.totalCount;
         this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
         this.loading = false;
       },

@@ -7,11 +7,11 @@ import {
 } from "../../../shared/constants/surveyor-status.map";
 import { LanguageService } from "../../../core/services/language.service";
 
-type ClusterTheme = {
+interface ClusterTheme {
     accent: string;
     soft: string;
     text: string;
-};
+}
 
 @Injectable()
 export class MapIconService {

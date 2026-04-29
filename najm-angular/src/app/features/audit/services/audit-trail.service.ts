@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { HttpRequestService } from '../../../core/services/http-request.service';
 import { AuditTrailResponse } from '../utils/audit-trails.model';
@@ -11,7 +10,6 @@ import { EntityType, TimelineDataMap } from '../utils/audit.util';
 export class AuditTrailService {
   private httpRequestServices = inject(HttpRequestService)
 
-  constructor(private readonly http: HttpClient) {}
 
 getTimeline<T extends EntityType>(
   entityType: T,
@@ -22,7 +20,7 @@ getTimeline<T extends EntityType>(
   severity?: string
 ): Observable<AuditTrailResponse<TimelineDataMap[T]>> {
 
-  const body: any = {
+  const body: Record<string, string | number | undefined> = {
     entityType,
     entityId,
     fromDate,

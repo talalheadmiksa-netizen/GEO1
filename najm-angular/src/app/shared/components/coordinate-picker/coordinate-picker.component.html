@@ -40,14 +40,21 @@
   <div class="relative h-64 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
     <div #mapHost class="h-full w-full"></div>
 
-    <div *ngIf="!hasSelectableArea"
+   @if(!hasSelectableArea) {
+  <div 
          class="absolute inset-0 flex items-center justify-center bg-white/80 px-4 text-center text-sm font-semibold text-gray-500">
       {{ selectAreaText }}
     </div>
+   }
+  
   </div>
 
   <div class="min-h-4">
-    <span *ngIf="showRequiredError" class="text-xs text-red-500">{{ requiredText }}</span>
-    <span *ngIf="showAreaError" class="text-xs text-red-500">{{ outsideAreaText }}</span>
+    @if(showRequiredError) {
+    <span  class="text-xs text-red-500">{{ requiredText }}</span>
+
+    }
+    @if (showAreaError) {    <span class="text-xs text-red-500">{{ outsideAreaText }}</span>
+}
   </div>
 </div>

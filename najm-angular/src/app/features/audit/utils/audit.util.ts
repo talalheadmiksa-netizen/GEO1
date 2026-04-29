@@ -5,10 +5,10 @@ export enum EntityType {
   CaseEntity = 2,
 }
 
-export type TimelineDataMap = {
+export interface TimelineDataMap {
   [EntityType.CaseEntity]: CaseAuditData;
   [EntityType.SurveyorEntity]: SurveyorAuditData;
-};
+}
 
 export interface AuditTimelineEventDto {
   auditTrailId: number;
@@ -18,7 +18,7 @@ export interface AuditTimelineEventDto {
   displaySeverity: string;
   displayTitle: string;
   displayDescription: string;
-  payload: any;
+  payload: Record<string, unknown> | null;
   dotClass: string;
   severityClass: string;
   formattedPayloadEntries: { label: string; displayValue: string }[];

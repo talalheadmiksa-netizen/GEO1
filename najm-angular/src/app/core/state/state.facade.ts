@@ -121,15 +121,17 @@ export class StateFacade {
       case 'SurveyorEvent':
         this.applySurveyorEvent(message.Payload as SurveyorEventMessage);
         break;
-      case 'CaseEvent':
-        let msg = message.Payload as CaseEventMessage
+      case 'CaseEvent': {
+        const msg = message.Payload as CaseEventMessage;
         if (msg.CaseType > 0 && msg.Status > 0)
           this.applyCaseEvent(msg);
         break;
-      case 'DashboardMetrics':
-        const result = camelcaseKeys(<any>message.Payload, { deep: true });
-        this.metrics$.next(result);
+      }
+      case 'DashboardMetrics': {
+        const result = camelcaseKeys(message.Payload as Record<string, unknown>, { deep: true });
+        this.metrics$.next(result as unknown as DashboardMetrics);
         break;
+      }
     }
   }
 

@@ -44,12 +44,15 @@
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.surveyors') }}</span>
       </a>
 
-      <a *ngIf="isAdmin()" routerLink="/users" routerLinkActive="nav-active" class="nav-item" [title]="ls.instant('nav.users')">
+      @if(isAdmin()) {
+ <a  routerLink="/users" routerLinkActive="nav-active" class="nav-item" [title]="ls.instant('nav.users')">
         <span class="nav-icon">
           <img src="assets/images/icons/nav-users.svg" class="w-5 h-5" alt="" />
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.users') }}</span>
       </a>
+      }
+     
 
       <a routerLink="/audit" routerLinkActive="nav-active audit-active" class="nav-item" [title]="ls.instant('nav.audit')">
         <span class="nav-icon">

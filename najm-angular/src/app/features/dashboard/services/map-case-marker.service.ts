@@ -12,12 +12,12 @@ import { LanguageService } from "../../../core/services/language.service";
 type CaseMarkerClickHandler = (item: CaseItem, position: google.maps.LatLng) => void;
 type ActiveCaseUpdateHandler = (item: CaseItem, position: google.maps.LatLng) => void;
 
-type CaseMarkerState = {
+interface CaseMarkerState {
     marker: google.maps.Marker;
     lat: number;
     lng: number;
     iconKey: string;
-};
+}
 
 @Injectable()
 export class MapCaseMarkerService {

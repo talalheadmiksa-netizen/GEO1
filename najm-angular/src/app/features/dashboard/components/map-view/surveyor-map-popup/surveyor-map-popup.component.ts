@@ -2,6 +2,7 @@ import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Surveyor, CaseStatusEnum, UIHelper, TranslatePipe } from '../../../../../shared';
 import { LanguageService } from '../../../../../core';
+import { SurveyorTableRow } from '../map-view.component';
 
 @Component({
   selector: 'app-surveyor-map-popup',
@@ -11,7 +12,7 @@ import { LanguageService } from '../../../../../core';
 })
 export class SurveyorMapPopupComponent {
   @Input({ required: true }) selectedSurveyor!: Surveyor;
-  @Input({ required: true }) surveyorTableData!: any[];
+  @Input({ required: true }) surveyorTableData!: SurveyorTableRow[];
 
   readonly ls = inject(LanguageService);
   readonly CaseStatusEnum = CaseStatusEnum;
@@ -22,7 +23,7 @@ export class SurveyorMapPopupComponent {
     return colors[this.selectedSurveyor.status] ?? '#6b7280';
   }
 
-  trackByCaseNumber(_: number, item: any): string {
+  trackByCaseNumber(_: number, item: { caseNumber: string }): string {
     return item.caseNumber;
   }
 }

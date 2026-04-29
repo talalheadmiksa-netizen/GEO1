@@ -12,10 +12,8 @@ export class ToastService {
   private mounted = false;
   private readonly ls = inject(LanguageService);
 
-  constructor(
-    private appRef: ApplicationRef,
-    private environmentInjector: EnvironmentInjector,
-  ) {}
+   private appRef: ApplicationRef = inject(ApplicationRef)
+    private environmentInjector: EnvironmentInjector = inject(EnvironmentInjector)
 
   success(message: string, title?: string, duration = 4000): void {
     this.show(message, 'success', title ?? this.ls.instant('toast.successTitle'), duration);

@@ -6,7 +6,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "lint": "ng lint"
   },
   "dependencies": {
     "@angular/animations": "^18.2.0",
@@ -36,10 +37,13 @@
     "@angular/compiler-cli": "^18.2.0",
     "@types/file-saver": "^2.0.7",
     "@types/google.maps": "^3.64.0",
+    "angular-eslint": "21.0.1",
     "autoprefixer": "^10.5.0",
+    "eslint": "^9.39.1",
     "postcss": "^8.5.10",
     "tailwind-scrollbar": "^3.1.0",
     "tailwindcss": "^3.4.19",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "typescript-eslint": "8.46.4"
   }
 }

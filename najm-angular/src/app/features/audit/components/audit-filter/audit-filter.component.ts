@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, input, model, output } from '@angul
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { CustomSelectComponent } from '../../../../ui-system/custom-select/custom-select.component';
-import { DatePickerComponent } from '../../../../ui-system/date-picker/date-picker.component';
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { DatePickerComponent } from '../../../../ui-system';
 import { FilterValues } from '../../utils/audit.util';
+import { CustomSelectComponent } from '../../../../ui-system';
+import { TranslatePipe } from '../../../../shared';
 
 @Component({
   selector: 'app-audit-filter',
@@ -19,7 +19,7 @@ export class AuditFilterComponent {
   // ── Inputs from parent ─────────────────────────────────────
   entityTypes        = input.required<{ name: string; nameAr: string; id: number }[]>();
   entityTypesOptions = input<{ id: string; name: string }[]>([]);
-  eventTypes         = input<any[]>([]);
+  eventTypes         = input<{ name: string; nameAr: string; value: string }[]>([]);
   loadingOptions     = input(false);
   loading            = input(false);
   errorMessage       = input('');
@@ -28,8 +28,8 @@ export class AuditFilterComponent {
   selectedEventType  = model('');
 
   // ── Outputs ────────────────────────────────────────────────
-  load             = output<FilterValues>();
-  reset            = output<void>();
+  filterLoad       = output<FilterValues>();
+  filterReset      = output<void>();
   entityTypeChange = output<number>(); // parent fetches entity options on change
 
   // ── Internal form state ────────────────────────────────────
@@ -45,7 +45,7 @@ export class AuditFilterComponent {
   }
 
   onLoad(): void {
-    this.load.emit({
+    this.filterLoad.emit({
       entityType:        this.entityType as number,
       entityId:          this.entityId,
       fromDate:          this.fromDate,
@@ -60,6 +60,6 @@ export class AuditFilterComponent {
     this.fromDate   = '';
     this.toDate     = '';
     this.selectedEventType.set('');
-    this.reset.emit();
+    this.filterReset.emit();
   }
 }

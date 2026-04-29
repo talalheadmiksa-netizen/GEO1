@@ -19,13 +19,15 @@
     />
 
     <!-- Clear button -->
-    <button
-      *ngIf="value"
+     @if(value) {
+   <button
       (click)="clear()"
       class="text-gray-400 hover:text-gray-600 text-sm shrink-0"
     >
       ✕
     </button>
+     }
+ 
 
   </div>
 </div>

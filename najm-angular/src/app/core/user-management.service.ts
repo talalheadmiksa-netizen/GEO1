@@ -30,7 +30,7 @@ export class UserManagementService {
   }
 
   updateUser(id: string, payload: SaveUserRequest): Observable<AuthUser> {
-    const { password, ...request } = payload;
+    const { password: _password, ...request } = payload;
     return this.http.put<AuthUser>(`${this.baseUrl}/users/${id}`, request);
   }
 

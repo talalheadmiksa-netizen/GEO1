@@ -1,122 +1,166 @@
 <div class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+
   <table class="w-full border-collapse text-sm">
+
+    <!-- HEADER -->
     <thead class="sticky top-0 bg-[#33835C0D] z-10">
+
       <tr>
-        <th
-          *ngFor="let col of columns"
-          [style.width]="col.width"
-          class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap"
-          [ngClass]="col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 transition-colors' : ''"
-          (click)="col.sortable && onSort(col)"
-        >
-          <div class="flex items-center gap-1.5">
-            {{ col.label | translate }}
 
-            <ng-container *ngIf="col.sortable">
-              <!-- Active sort: up arrow -->
-              <svg *ngIf="sortKey === col.key && sortDirection === 'asc'"
-                   class="w-3.5 h-3.5 text-emerald-600 shrink-0"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
-              </svg>
-              <!-- Active sort: down arrow -->
-              <svg *ngIf="sortKey === col.key && sortDirection === 'desc'"
-                   class="w-3.5 h-3.5 text-emerald-600 shrink-0"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-              </svg>
-              <!-- Inactive: neutral double arrow -->
-              <svg *ngIf="sortKey !== col.key"
-                   class="w-3.5 h-3.5 text-gray-300 shrink-0"
-                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M16 15l-4 4-4-4"/>
-              </svg>
-            </ng-container>
-          </div>
-        </th>
+        @for (col of columns; track col.key) {
 
-        <th *ngIf="actionsTemplate" class="px-4 py-3 text-black font-semibold">
-          {{ 'common.actions' | translate }}
-        </th>
+          <th
+            [style.width]="col.width"
+            class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap"
+            [ngClass]="col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 transition-colors' : ''"
+            (click)="col.sortable && onSort(col)">
+
+            <div class="flex items-center gap-1.5">
+
+              {{ col.label | translate }}
+
+              @if (col.sortable) {
+
+                @if (sortKey === col.key && sortDirection === 'asc') {
+                  <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                  </svg>
+                }
+
+                @else if (sortKey === col.key && sortDirection === 'desc') {
+                  <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                }
+
+                @else {
+                  <svg class="w-3.5 h-3.5 text-gray-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M16 15l-4 4-4-4"/>
+                  </svg>
+                }
+
+              }
+
+            </div>
+
+          </th>
+
+        }
+
+        @if (actionsTemplate) {
+          <th class="px-4 py-3 text-black font-semibold">
+            {{ 'common.actions' | translate }}
+          </th>
+        }
+
       </tr>
+
     </thead>
 
+    <!-- BODY -->
     <tbody>
-      <!-- Skeleton rows -->
-      <ng-container *ngIf="loading">
-        <tr *ngFor="let i of skeletonRows" class="border-b border-[#0000001A]">
-          <td *ngFor="let col of columns" class="px-4 py-3">
-            <ngx-skeleton-loader count="1" appearance="line" [theme]="cellSkeletonTheme"></ngx-skeleton-loader>
-          </td>
-          <td *ngIf="actionsTemplate" class="px-4 py-3">
-            <ngx-skeleton-loader count="1" appearance="line" [theme]="actionSkeletonTheme"></ngx-skeleton-loader>
+
+      <!-- LOADING -->
+      @if (loading) {
+
+        @for (i of skeletonRows; track i) {
+          <tr class="border-b border-[#0000001A]">
+
+            @for (col of columns; track col.key) {
+              <td class="px-4 py-3">
+                <ngx-skeleton-loader count="1" appearance="line" [theme]="cellSkeletonTheme"></ngx-skeleton-loader>
+              </td>
+            }
+
+            @if (actionsTemplate) {
+              <td class="px-4 py-3">
+                <ngx-skeleton-loader count="1" appearance="line" [theme]="actionSkeletonTheme"></ngx-skeleton-loader>
+              </td>
+            }
+
+          </tr>
+        }
+
+      }
+
+      <!-- EMPTY -->
+      @else if (sortedData.length === 0) {
+        <tr>
+          <td [attr.colspan]="columns.length + 1" class="py-10 text-center text-gray-400">
+            {{ 'common.noData' | translate }}
           </td>
         </tr>
-      </ng-container>
+      }
 
-      <!-- Empty -->
-      <tr *ngIf="!loading && sortedData.length === 0">
-        <td [attr.colspan]="columns.length + 1" class="py-10 text-center text-gray-400">
-          {{ 'common.noData' | translate }}
-        </td>
-      </tr>
+      <!-- DATA -->
+      @else {
 
-      <!-- Rows -->
-      <ng-container *ngIf="!loading">
-        <tr
-          *ngFor="let row of sortedData"
-          class="border-b border-[#0000001A] hover:bg-gray-50 transition"
-        >
-          <td
-            *ngFor="let col of columns"
-            class="px-4 py-3 text-gray-700 whitespace-nowrap"
-          >
-            <div
-              class="inline-block w-full"
-              [ngClass]="{ 'cursor-pointer text-[#33835C] hover:underline': col.clickable }"
-              (click)="col.clickable ? col.onClick?.(row) : null"
-            >
-              <ng-container [ngSwitch]="col.type">
-                <!-- CUSTOM -->
-                <ng-container *ngSwitchCase="'custom'">
-                  <ng-container
-                    *ngIf="col.template"
-                    [ngTemplateOutlet]="col.template"
-                    [ngTemplateOutletContext]="{ $implicit: row, highlightQuery: highlightQuery }">
-                  </ng-container>
+        @for (row of sortedData; track  row) {
+
+          <tr class="border-b border-[#0000001A] hover:bg-gray-50 transition">
+
+            @for (col of columns; track col.key) {
+
+              <td class="px-4 py-3 text-gray-700 whitespace-nowrap">
+
+                <div
+                  class="inline-block w-full"
+                  [ngClass]="{ 'cursor-pointer text-[#33835C] hover:underline': col.clickable }"
+                  [attr.tabindex]="col.clickable ? 0 : null"
+                  [attr.role]="col.clickable ? 'button' : null"
+                  (click)="col.clickable ? col.onClick?.(row) : null"
+                  (keydown.enter)="col.clickable ? col.onClick?.(row) : null"
+                  (keydown.space)="col.clickable ? col.onClick?.(row) : null">
+
+                  @switch (col.type) {
+
+                    @case ('custom') {
+                      @if (col.template) {
+                        <ng-container
+                          [ngTemplateOutlet]="col.template"
+                          [ngTemplateOutletContext]="{ $implicit: row, highlightQuery: highlightQuery }">
+                        </ng-container>
+                      }
+                    }
+
+                    @case ('text') {
+                      <span [innerHTML]="cellText(row, col) | highlightText: highlightQuery"></span>
+                    }
+
+                    @case ('date') {
+                      <span class="text-gray-500"
+                            [innerHTML]="dateText(row[col.key]) | highlightText: highlightQuery"></span>
+                    }
+
+                    @default {
+                      <span [innerHTML]="cellText(row, col) | highlightText: highlightQuery"></span>
+                    }
+
+                  }
+
+                </div>
+
+              </td>
+
+            }
+
+            @if (actionsTemplate) {
+              <td class="px-4 py-3">
+                <ng-container
+                  [ngTemplateOutlet]="actionsTemplate"
+                  [ngTemplateOutletContext]="{ $implicit: row }">
                 </ng-container>
+              </td>
+            }
 
-                <!-- TEXT -->
-                <span
-                  *ngSwitchCase="'text'"
-                  [innerHTML]="cellText(row, col) | highlightText: highlightQuery">
-                </span>
+          </tr>
 
-                <!-- DATE -->
-                <span
-                  *ngSwitchCase="'date'"
-                  class="text-gray-500"
-                  [innerHTML]="dateText(row[col.key]) | highlightText: highlightQuery">
-                </span>
+        }
 
-                <!-- DEFAULT -->
-                <span
-                  *ngSwitchDefault
-                  [innerHTML]="cellText(row, col) | highlightText: highlightQuery">
-                </span>
-              </ng-container>
-            </div>
-          </td>
+      }
 
-          <!-- Actions -->
-          <td *ngIf="actionsTemplate" class="px-4 py-3">
-            <ng-container
-              [ngTemplateOutlet]="actionsTemplate"
-              [ngTemplateOutletContext]="{ $implicit: row }">
-            </ng-container>
-          </td>
-        </tr>
-      </ng-container>
     </tbody>
+
   </table>
+
 </div>

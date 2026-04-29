@@ -16,7 +16,7 @@ export class DeleteUserConfirmationModalComponent {
   @Input() user: UserItem | null = null;
   @Input() saving = false;
 
-  @Output() close = new EventEmitter<void>();
+  @Output() closeModal = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<void>();
 
   get userName(): string {

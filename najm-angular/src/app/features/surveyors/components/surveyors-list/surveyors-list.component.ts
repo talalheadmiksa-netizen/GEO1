@@ -40,9 +40,8 @@ export class SurveyorsListComponent implements OnInit {
       pageSize: this.pageSize,
     }).subscribe({
       next: result => {
-        const r = result as any;
-        this.surveyors = r.items ?? [];
-        this.totalCount = r.totalCount
+        this.surveyors = result.items ?? [];
+        this.totalCount = result.totalCount
         this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
         this.loading = false;
       },

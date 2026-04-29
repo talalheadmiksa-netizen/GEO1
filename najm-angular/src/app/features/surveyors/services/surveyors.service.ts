@@ -3,7 +3,6 @@ import { HttpRequestService } from '../../../core/services/http-request.service'
 import { Observable } from 'rxjs/internal/Observable';
 import { PagedResult, Surveyor } from '../../../shared/models/domain.models';
 import { AvailableSurveyor } from '../models/available-surveyor.mode';
-import { SurveyorCases } from '../../cases';
 
 export interface GetSurveyorsParams {
 
@@ -31,13 +30,13 @@ export class SurveyorsService {
 
   private http: HttpRequestService = inject(HttpRequestService)
 
-  getSurveyors(params: GetSurveyorsParams): Observable<any> {
-    return this.http.post<any>('/surveyors/Get', this.cleanParams(params));
+  getSurveyors(params: GetSurveyorsParams): Observable<Surveyor[]> {
+    return this.http.post<Surveyor[]>('/surveyors/Get', this.cleanParams(params));
   }
 
-  private cleanParams(params: GetSurveyorsParams): any {
+  private cleanParams(params: GetSurveyorsParams): Record<string, unknown> {
     return Object.fromEntries(
-      Object.entries(params).filter(([_, v]) => v != null && v !== '')
+      Object.entries(params).filter(([, v]) => v != null && v !== '')
     );
   }
 
@@ -49,7 +48,7 @@ export class SurveyorsService {
 
   getSurveyorsPaginated(params: GetSurveyorsPaginatedParams): Observable<PagedResult<Surveyor>> {
     const cleaned = Object.fromEntries(
-      Object.entries(params).filter(([_, v]) => v != null && v !== '')
+      Object.entries(params).filter(([, v]) => v != null && v !== '')
     );
     return this.http.post<PagedResult<Surveyor>>('/surveyors/GetPagination', cleaned);
   }

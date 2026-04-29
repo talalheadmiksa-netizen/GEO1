@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserItem } from '../../models/user.models';
 import { ExportService, LanguageService } from '../../../../core';
@@ -13,10 +13,8 @@ import { USERS_NAVIGATION_COLUMNS } from '../../table-config/users-navigation.co
   templateUrl: './users-navigation-tab.component.html'
 })
 export class UsersNavigationTabComponent implements OnInit {
-  constructor(
-    private readonly exportService: ExportService,
-    readonly ls: LanguageService
-  ) {}
+   private readonly exportService: ExportService = inject(ExportService)
+    readonly ls: LanguageService  = inject(LanguageService)
 
   @Input() users: UserItem[] = [];
   @Input() loading = false;
@@ -38,9 +36,9 @@ export class UsersNavigationTabComponent implements OnInit {
   @Output() pageSizeChange = new EventEmitter<number>();
   @Output() refresh = new EventEmitter<void>();
 
-  @ViewChild('roleTpl', { static: true }) roleTpl!: TemplateRef<any>;
-  @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
-  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<any>;
+  @ViewChild('roleTpl', { static: true }) roleTpl!: TemplateRef<unknown>;
+  @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<unknown>;
+  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
 
   columns: TableColumn<UserItem>[] = [];
 

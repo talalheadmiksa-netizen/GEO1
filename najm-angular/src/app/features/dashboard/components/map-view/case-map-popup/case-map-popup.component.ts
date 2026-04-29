@@ -11,7 +11,7 @@ import { AssignStatus } from '../../../../../shared';
 })
 export class CaseMapPopupComponent {
   @Input({ required: true }) selectedCase!: CaseItem;
-  @Input({ required: true }) caseFields!: Array<{ label: string; value: string | number }>;
+  @Input({ required: true }) caseFields!: { label: string; value: string | number }[];
   @Input() isAdmin = false;
 
   @Output() assign = new EventEmitter<{ selectedCase: CaseItem; assignType: number }>();

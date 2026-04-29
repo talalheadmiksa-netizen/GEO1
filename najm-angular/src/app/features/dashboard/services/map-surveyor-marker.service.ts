@@ -28,24 +28,24 @@ type ActivePositionUpdateHandler = (
 type MarkerRemovedHandler = (surveyorId: string) => void;
 type RouteBearingProvider = (surveyorId: string, position: google.maps.LatLng) => number | null;
 
-type SurveyorMarkerServiceOptions = {
+interface SurveyorMarkerServiceOptions {
     onMarkerClick: SurveyorMarkerClickHandler;
     onActiveSurveyorUpdate: ActiveSurveyorUpdateHandler;
     onActivePositionUpdate: ActivePositionUpdateHandler;
     onTrackedPositionUpdate: ActivePositionUpdateHandler;
     onMarkerRemoved: MarkerRemovedHandler;
     getRouteBearing: RouteBearingProvider;
-};
+}
 
-type SurveyorMarkerState = {
+interface SurveyorMarkerState {
     marker: SurveyorMarkerRef;
     lat: number;
     lng: number;
     iconUrl: string;
     labelKey: string;
-};
+}
 
-type SurveyorMoveState = {
+interface SurveyorMoveState {
     marker: SurveyorMarkerRef;
     start: google.maps.LatLng;
     target: google.maps.LatLng;
@@ -54,7 +54,7 @@ type SurveyorMoveState = {
     durationMs: number;
     currentRotation: number;
     targetRotation: number;
-};
+}
 
 @Injectable()
 export class MapSurveyorMarkerService {
@@ -643,9 +643,9 @@ export class MapSurveyorMarkerService {
 
     private createProjectionOverlay(): google.maps.OverlayView {
         return new class extends google.maps.OverlayView {
-            override onAdd(): void { }
-            override draw(): void { }
-            override onRemove(): void { }
+            override onAdd(): void { return; }
+            override draw(): void { return; }
+            override onRemove(): void { return; }
         }();
     }
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LoaderService } from '../../core';
 
@@ -10,7 +10,9 @@ import { LoaderService } from '../../core';
   styleUrls: ['./loader.component.css']
 })
 export class LoaderComponent {
+  private loader: LoaderService = inject(LoaderService)
+
+
   progress$ = this.loader.progress$;
 
-  constructor(private loader: LoaderService) {}
 }

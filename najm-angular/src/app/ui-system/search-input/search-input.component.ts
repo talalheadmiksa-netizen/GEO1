@@ -10,7 +10,7 @@ import { LanguageService } from '../../core/services/language.service';
   templateUrl: './search-input.component.html',
 })
 export class SearchInputComponent {
-  @Output() search = new EventEmitter<string>();
+  @Output() searchChange = new EventEmitter<string>();
 
   value = '';
 
@@ -19,7 +19,7 @@ export class SearchInputComponent {
 
   constructor() {
     this.searchSubject.pipe(debounceTime(300)).subscribe(value => {
-      this.search.emit(value);
+      this.searchChange.emit(value);
     });
   }
 

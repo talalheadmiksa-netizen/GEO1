@@ -87,6 +87,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     const city = this.lookups.cities.find(c => c.id === saved.cityId);
     if (!city) return;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.filters.city = city as any;
     this.state.latLongCoordinate$.next({ lat: city.latitude, long: city.longitude });
     this.lookups.zones = await firstValueFrom(this.geoService.getZones(city.id));
@@ -95,6 +96,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     const zone = this.lookups.zones.find(z => z.id === saved.zoneId);
     if (!zone) return;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.filters.zone = zone as any;
     this.state.latLongCoordinate$.next({ lat: zone.latitude, long: zone.longitude });
     this.lookups.subzones = await firstValueFrom(this.geoService.getSubzones(zone.id));
@@ -103,6 +105,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     const subzone = this.lookups.subzones.find(sz => sz.id === saved.subzoneId);
     if (!subzone) return;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.filters.subzone = subzone as any;
     this.state.latLongCoordinate$.next({ lat: subzone.latitude, long: subzone.longitude });
   }
@@ -185,6 +188,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.lookups.subzones = [];
 
     const defaultCity = this.lookups.cities.find(c => c.id === 3) ?? null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.filters = { ...this.state.filters$.value, city: defaultCity as any, zone: null, subzone: null };
 
     if (defaultCity) {

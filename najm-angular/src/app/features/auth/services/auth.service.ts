@@ -100,11 +100,11 @@ export class AuthService {
     return payload.exp * 1000 <= Date.now();
   }
 
-  private decodeTokenPayload(token: string): any | null {
+  private decodeTokenPayload(token: string): { exp?: number } | null {
     try {
       const payload = token.split('.')[1];
       const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(decodeURIComponent(escape(atob(normalized))));
+      return JSON.parse(decodeURIComponent(escape(atob(normalized)))) as { exp?: number };
     } catch {
       return null;
     }

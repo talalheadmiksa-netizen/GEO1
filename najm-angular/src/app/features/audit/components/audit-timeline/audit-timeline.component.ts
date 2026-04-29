@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 
-import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { TranslatePipe } from '../../../../shared';
 import { AuditTimelineEventDto, DisplayEvent } from '../../utils/audit.util';
 
 @Component({

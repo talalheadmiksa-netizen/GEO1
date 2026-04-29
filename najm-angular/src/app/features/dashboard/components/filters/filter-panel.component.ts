@@ -16,7 +16,7 @@ export class FilterPanelComponent {
   @Input({ required: true }) model!: FiltersModel;
   @Input({ required: true }) lookups!: GeoFilterLookup;
   @Output() readonly changed = new EventEmitter<FiltersModel>();
-  @Output() readonly reset = new EventEmitter<void>();
+  @Output() readonly resetFilter = new EventEmitter<void>();
   @Output() caseTypeChanged = new EventEmitter<CaseTypeEnum>();
   @Output() cityChanged = new EventEmitter<City>();
   @Output() zoneChanged = new EventEmitter<Zone>();

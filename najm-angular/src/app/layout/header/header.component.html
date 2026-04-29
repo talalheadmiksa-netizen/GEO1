@@ -68,12 +68,12 @@
       </svg>
     </button>
 
-    <!-- SAFE AREA (المهم جدًا) -->
     <div class="absolute top-full left-0 w-full h-3"></div>
 
     <!-- Dropdown -->
+     @if(openLang) {
     <div
-      *ngIf="openLang"
+     
       class="absolute top-full left-0 mt-1 bg-[#14F487] rounded-md shadow-lg py-2 w-32 z-50"
     >
       <button
@@ -90,7 +90,7 @@
         العربية
       </button>
     </div>
-
+  }
   </div>
 
 </div>
@@ -101,7 +101,7 @@
     (click)="router.navigate(['/login'])"
     class="flex items-center gap-2 bg-[#2F7D57] hover:bg-[#2a6e4d] px-4 py-2 rounded-lg text-sm font-medium transition text-white shadow-md"
   >
-    <img src="../../../assets/images/landing/FaRegUserCircle.svg" class="w-4 h-4" />
+    <img src="../../../assets/images/landing/FaRegUserCircle.svg" class="w-4 h-4" alt="" />
     {{ 'landing.nav.login' | translate }}
   </button>
 
@@ -119,9 +119,9 @@
   >
     <div class="px-6 pb-4 flex flex-col gap-4 text-sm bg-[#0f3d2e]/95">
       <a routerLink="/" (click)="toggleMenu()">{{ 'landing.nav.home' | translate }}</a>
-      <a (click)="toggleMenu()">{{ 'landing.nav.services' | translate }}</a>
-      <a (click)="toggleMenu()">{{ 'landing.nav.about' | translate }}</a>
-      <a (click)="toggleMenu()">{{ 'landing.nav.contact' | translate }}</a>
+      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">{{ 'landing.nav.services' | translate }}</a>
+      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">{{ 'landing.nav.about' | translate }}</a>
+      <a href="javascript:void(0)" (click)="toggleMenu()" (keydown.enter)="toggleMenu()">{{ 'landing.nav.contact' | translate }}</a>
     </div>
   </div>
 </header>

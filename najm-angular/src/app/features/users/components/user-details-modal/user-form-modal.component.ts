@@ -6,6 +6,15 @@ import { LanguageService } from '../../../../core';
 import { TranslatePipe } from '../../../../shared';
 import { FormValidation } from '../../../../ui-system';
 
+export interface UserFormData {
+  fullName: string;
+  email: string;
+  userName: string;
+  password: string;
+  role: AppRole;
+  isActive: boolean;
+}
+
 @Component({
   selector: 'app-user-form-modal',
   standalone: true,
@@ -26,8 +35,8 @@ export class UserFormModalComponent implements OnChanges {
   @Input() saving = false;
   @Input() currentUserId: string | null = null;
 
-  @Output() close = new EventEmitter<void>();
-  @Output() save = new EventEmitter<any>();
+  @Output() closeModal = new EventEmitter<void>();
+  @Output() save = new EventEmitter<UserFormData>();
 
   form = {
     fullName: '',

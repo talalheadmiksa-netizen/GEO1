@@ -87,9 +87,8 @@ export class UsersListComponent implements OnInit {
       pageSize: this.pageSize
     }).subscribe({
       next: result => {
-        const r = result as any;
-        this.users = r.items ?? [];
-        this.totalCount = r.totalCount ?? 0;
+        this.users = result.items ?? [];
+        this.totalCount = result.totalCount ?? 0;
         this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
         this.loading = false;
       },
@@ -117,7 +116,7 @@ export class UsersListComponent implements OnInit {
     this.selectedUser = null;
   }
 
-  saveUser(value: any): void {
+  saveUser(value: { fullName: string; email: string; userName: string; password: string; role: AppRole; isActive: boolean }): void {
     if (this.saving) return;
 
     this.saving = true;

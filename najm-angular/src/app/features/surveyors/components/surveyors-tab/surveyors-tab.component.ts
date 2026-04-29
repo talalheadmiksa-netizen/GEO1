@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild } from "@angular/core";
+import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild, OnInit } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
 import { StateFacade, ExportService, LanguageService } from '../../../../core';
 import { Surveyor, UIHelper, TranslatePipe, HighlightTextPipe } from '../../../../shared';
@@ -15,13 +15,15 @@ import { AuthService } from "../../../auth/services/auth.service";
   providers: [DatePipe],
   templateUrl: './surveyors-tab.component.html',
 })
-export class SurveyorsTabComponent {
-  constructor(private exportService: ExportService, private datePipe: DatePipe) { }
-  readonly UIHelper = UIHelper;
+export class SurveyorsTabComponent implements OnInit {
+  
   private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
+  private exportService: ExportService = inject(ExportService)
+
+    readonly UIHelper = UIHelper;
 
   private _surveyors: Surveyor[] = [];
   visibleCount = 10;
@@ -41,10 +43,10 @@ export class SurveyorsTabComponent {
     return this.auth.isAdmin();
   }
   @Input() loading = false;
-  @Input() page: number = 1;
-  @Input() totalPages: number = 1;
-  @Input() totalCount: number = 0;
-  @Input() pageSize: number = 1;
+  @Input() page = 1;
+  @Input() totalPages = 1;
+  @Input() totalCount = 0;
+  @Input() pageSize = 1;
   @Input() showPagination = true;
   @Input() clickableName = true;
   @Input() showMapAction = true;
@@ -57,9 +59,9 @@ export class SurveyorsTabComponent {
   @Output() refresh = new EventEmitter<void>();
 
 
-  @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
-  @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
-  @ViewChild("vehicleType", { static: true }) vehicleType!: TemplateRef<any>;
+  @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<unknown>;
+  @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<unknown>;
+  @ViewChild("vehicleType", { static: true }) vehicleType!: TemplateRef<unknown>;
 
   public columns: TableColumn[] = [];
 
@@ -194,7 +196,7 @@ export class SurveyorsTabComponent {
     }
   }
 
-  viewInMap(row: any) {
+  viewInMap(row: Surveyor) {
     this.state.latLongCoordinate$.next({ selectedSurveyorId: row.id, lat: row.latitude, long: row.longitude });
     const mapElement = document.querySelector('app-map-view');
     if (mapElement) {

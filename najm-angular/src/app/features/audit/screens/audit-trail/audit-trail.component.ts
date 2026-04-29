@@ -5,11 +5,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { finalize, skip } from 'rxjs';
-import { LanguageService } from '../../../../core/services/language.service';
+import { LanguageService } from '../../../../core';
 import { LookupsService } from '../../../../data-access/services/lookups.service';
-import { AppPageHeaderComponent } from '../../../../layout/app-page-header/app-page-header.component';
-import { SidebarComponent } from '../../../../layout/sidebar/sidebar.component';
-import { CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum, SurveyorTypeEnum } from '../../../../shared/models/domain.models';
+import { AppPageHeaderComponent } from '../../../../layout';
+import { SidebarComponent } from '../../../../layout';
+import { CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum, SurveyorTypeEnum } from '../../../../shared';
 import { AuditTrailService } from '../../services/audit-trail.service';
 import { EntityType, AuditTimelineResponseDto, DisplayEvent, AuditSummaryData, FilterValues, AuditTimelineEventDto } from '../../utils/audit.util';
 import { AuditFilterComponent } from '../../components/audit-filter/audit-filter.component';
@@ -52,7 +52,7 @@ export class AuditTrailComponent implements OnInit {
   loading            = signal(false);
   loadingOptions     = signal(false);
   errorMessage       = signal('');
-  eventTypes         = signal<any[]>([]);
+  eventTypes         = signal<{ name: string; nameAr: string; value: string }[]>([]);
   entityTypesOptions = signal<{ id: string; name: string }[]>([]);
 
   result        = signal<AuditTimelineResponseDto | undefined>(undefined);
@@ -60,7 +60,7 @@ export class AuditTrailComponent implements OnInit {
   visibleCount  = signal(10);
   lang          = signal(this.ls.lang$.value);
 
-  private rawResponse: any = null;
+  private rawResponse: Record<string, unknown> | null = null;
 
   // ── Computed ───────────────────────────────────────────────
 
@@ -219,13 +219,14 @@ export class AuditTrailComponent implements OnInit {
     )
     .pipe(finalize(() => this.loading.set(false)))
     .subscribe({
-      next: (res: any) => {
-        if (!res || !res.auditTrailLogs) {
+      next: (res) => {
+        const resMap = res as unknown as Record<string, unknown>;
+        if (!resMap || !resMap['auditTrailLogs']) {
           this.errorMessage.set(this.ls.instant('audit.errorLoadingTimeline'));
           return;
         }
-        this.rawResponse = res;
-        this.result.set(this.mapResponse(res));
+        this.rawResponse = resMap;
+        this.result.set(this.mapResponse(resMap));
       },
       error: () => { this.errorMessage.set(this.ls.instant('audit.errorLoadingTimeline')); }
     });
@@ -263,41 +264,44 @@ export class AuditTrailComponent implements OnInit {
 
   // ── Response mapping ───────────────────────────────────────
 
-  private mapResponse(res: any): AuditTimelineResponseDto {
-    const events = (res.auditTrailLogs || [])
-      .map((e: any) => this.mapEvent(e))
-      .sort((a: any, b: any) =>
+  private mapResponse(res: Record<string, unknown>): AuditTimelineResponseDto {
+    const logs = (res['auditTrailLogs'] as Record<string, unknown>[]) ?? [];
+    const summary = res['summary'] as Record<string, unknown> | undefined;
+    const events = logs
+      .map((e) => this.mapEvent(e))
+      .sort((a: AuditTimelineEventDto, b: AuditTimelineEventDto) =>
         new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime()
       );
 
     return {
-      entityId:       res.auditTrailLogs?.[0]?.entityId,
-      entityType:     res.summary?.entity,
-      currentStatus:  res.summary?.currentStatus,
-      totalEvents:    res.summary?.totalEvents,
-      firstEventTime: events[0]?.eventTime,
-      lastEventTime:  events[events.length - 1]?.eventTime,
+      entityId:       String(logs[0]?.['entityId'] ?? ''),
+      entityType:     String(summary?.['entity'] ?? ''),
+      currentStatus:  String(summary?.['currentStatus'] ?? ''),
+      totalEvents:    (summary?.['totalEvents'] as number) ?? 0,
+      firstEventTime: events[0]?.eventTime ?? '',
+      lastEventTime:  events[events.length - 1]?.eventTime ?? '',
       events,
     };
   }
 
-  private mapEvent(e: any): AuditTimelineEventDto {
-    const payload  = e.dataJson ?? null;
-    const severity = this.resolveSeverity(e.eventType);
+  private mapEvent(e: Record<string, unknown>): AuditTimelineEventDto {
+    const payload  = (e['dataJson'] as Record<string, unknown> | null) ?? null;
+    const eventType = String(e['eventType'] ?? '');
+    const severity = this.resolveSeverity(eventType);
 
     const formattedPayloadEntries = payload
       ? Object.entries(payload)
           .filter(([, v]) => v !== null && v !== undefined && v !== '')
           .map(([key, value]) => ({
             label:        this.formatKey(key),
-            displayValue: this.formatPayloadValue(value, key, e.eventType),
+            displayValue: this.formatPayloadValue(value, key, eventType),
           }))
       : [];
 
     return {
-      auditTrailId:               e.id,
-      eventType:                  e.eventType,
-      eventTime:                  e.performedAtUtc,
+      auditTrailId:               e['id'] as number,
+      eventType,
+      eventTime:                  String(e['performedAtUtc'] ?? ''),
       severity,
       displaySeverity:            this.ls.instant(`audit.severity${severity}`),
       displayTitle:               this.getTitle(e),
@@ -331,11 +335,12 @@ export class AuditTrailComponent implements OnInit {
     return map[severity] ?? 'bg-[var(--brand-soft)] text-brand';
   }
 
-  private getDescription(e: any): string {
-    const template = this.ls.instant(`eventDescriptions.${e.eventType}`);
-    const name = e.entityType === 'CaseEntity'
-      ? (e.dataJson?.caseNumber ?? e.entityId ?? '')
-      : (e.dataJson?.name      ?? e.entityId ?? '');
+  private getDescription(e: Record<string, unknown>): string {
+    const template = this.ls.instant(`eventDescriptions.${String(e['eventType'] ?? '')}`);
+    const dataJson = e['dataJson'] as Record<string, unknown> | null;
+    const name = e['entityType'] === 'CaseEntity'
+      ? String(dataJson?.['caseNumber'] ?? e['entityId'] ?? '')
+      : String(dataJson?.['name'] ?? e['entityId'] ?? '');
     return template.replace('{name}', name);
   }
 
@@ -348,13 +353,14 @@ export class AuditTrailComponent implements OnInit {
     return 'Info';
   }
 
-  private getTitle(e: any): string {
-    if (!e.dataJson) return e.eventType;
-    if (e.entityType === 'CaseEntity')
-      return `${this.ls.instant('cases.case')} ${e.dataJson.caseNumber}`;
-    if (e.entityType === 'SurveyorEntity')
-      return `${this.ls.instant('surveyors.surveyor')} ${e.dataJson.name}`;
-    return e.eventType;
+  private getTitle(e: Record<string, unknown>): string {
+    const dataJson = e['dataJson'] as Record<string, unknown> | null;
+    if (!dataJson) return String(e['eventType'] ?? '');
+    if (e['entityType'] === 'CaseEntity')
+      return `${this.ls.instant('cases.case')} ${dataJson['caseNumber']}`;
+    if (e['entityType'] === 'SurveyorEntity')
+      return `${this.ls.instant('surveyors.surveyor')} ${dataJson['name']}`;
+    return String(e['eventType'] ?? '');
   }
 
   private formatKey(key: string): string {
@@ -363,7 +369,7 @@ export class AuditTrailComponent implements OnInit {
     return key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()).trim();
   }
 
-  private isDateValue(value: any): boolean {
+  private isDateValue(value: unknown): boolean {
     return typeof value === 'string'
       && /^\d{4}-\d{2}-\d{2}T/.test(value)
       && !isNaN(new Date(value).getTime());
@@ -413,7 +419,7 @@ export class AuditTrailComponent implements OnInit {
     return null;
   }
 
-  private formatPayloadValue(value: any, key = '', eventType = ''): string {
+  private formatPayloadValue(value: unknown, key = '', eventType = ''): string {
     if (value === null || value === undefined) return '-';
     if (typeof value === 'boolean') return value ? '✓' : '✗';
     if (typeof value === 'number') {
@@ -421,7 +427,7 @@ export class AuditTrailComponent implements OnInit {
       if (resolved) return resolved;
     }
     if (this.isDateValue(value)) {
-      return new Date(value).toLocaleString(this.ls.isRtl ? 'ar-SA' : 'en-US', {
+      return new Date(value as string).toLocaleString(this.ls.isRtl ? 'ar-SA' : 'en-US', {
         year: 'numeric', month: 'short', day: 'numeric',
         hour: '2-digit', minute: '2-digit',
       });
@@ -431,8 +437,8 @@ export class AuditTrailComponent implements OnInit {
   }
 
   getEvents(): void {
-    this.auditService.getEvents().subscribe((res: any) => {
-      this.eventTypes.set(res.map((v: any) => ({
+    this.auditService.getEvents().subscribe((res: unknown) => {
+      this.eventTypes.set((res as string[]).map((v: string) => ({
         name:   this.eventTypeLabels[v]?.en ?? v,
         nameAr: this.eventTypeLabels[v]?.ar ?? v,
         value:  v,

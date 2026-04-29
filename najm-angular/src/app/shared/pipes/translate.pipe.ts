@@ -8,7 +8,7 @@ export class TranslatePipe implements PipeTransform {
   private readonly ls  = inject(LanguageService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  private lastTranslations: Record<string, any> | null = null;
+  private lastTranslations: Record<string, unknown> | null = null;
   private cache = new Map<string, string>();
 
   constructor() {

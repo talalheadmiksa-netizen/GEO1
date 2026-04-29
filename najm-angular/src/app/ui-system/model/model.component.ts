@@ -3,7 +3,6 @@ import {
   ViewChild,
   ViewContainerRef,
   AfterViewInit,
-  HostListener,
 } from "@angular/core";
 
 import { CommonModule } from "@angular/common";
@@ -20,7 +19,9 @@ export class ModelComponent implements AfterViewInit {
   @ViewChild("container", { read: ViewContainerRef, static: true })
   viewContainer!: ViewContainerRef;
 
-  config!: ModalConfig<any, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  config!: ModalConfig<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   modalRef!: ModalRef<any>;
 
   isOpen = false;
@@ -31,6 +32,7 @@ export class ModelComponent implements AfterViewInit {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   close(result?: any) {
     this.modalRef.close(result);
   }

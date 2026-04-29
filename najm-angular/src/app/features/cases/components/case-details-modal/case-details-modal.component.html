@@ -1,12 +1,14 @@
 ﻿<div class="space-y-5">
 
   <!-- Loading -->
-  <div *ngIf="loading" class="py-16 flex flex-col items-center gap-3">
+   @if(loading){
+  <div  class="py-16 flex flex-col items-center gap-3">
     <div class="w-9 h-9 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
     <span class="text-xs text-slate-400 font-semibold">{{ 'cases.loadingDetails' | translate }}</span>
   </div>
-
-  <ng-container *ngIf="!loading && details">
+}
+@if(!loading && details) {
+ 
 
     <!-- Header -->
     <div class="rounded-xl overflow-hidden shadow-sm"
@@ -45,9 +47,11 @@
         <div class="text-sm font-bold text-slate-800">
           {{ details.assignedSurveyorName || details.assignedSurveyorId || '—' }}
         </div>
-        <div *ngIf="details.etaMinutes != null" class="text-xs text-slate-500 mt-0.5">
+        @if(details.etaMinutes !== null) {
+        <div  class="text-xs text-slate-500 mt-0.5">
           {{ 'details.eta' | translate }} {{ details.etaMinutes }} {{ 'details.min' | translate }}
         </div>
+      }
       </div>
 
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
@@ -122,10 +126,13 @@
                [ngClass]="details.registrationTimeUtc ? 'border-blue-500' : 'border-slate-300'"></div>
           <div class="ps-3">
             <p class="text-xs font-bold text-slate-600">{{ 'timeline.registered' | translate }}</p>
-            <p *ngIf="details.registrationTimeUtc" class="text-xs text-slate-500 mt-0.5">
+            @if(details.registrationTimeUtc){
+              <p  class="text-xs text-slate-500 mt-0.5">
               {{ details.registrationTimeUtc | date:'dd MMM yyyy HH:mm' }}
             </p>
-            <p *ngIf="!details.registrationTimeUtc" class="text-xs text-slate-400 mt-0.5">—</p>
+            }
+            @if (!details.registrationTimeUtc) {
+            <p  class="text-xs text-slate-400 mt-0.5">—</p>}
           </div>
         </div>
 
@@ -138,12 +145,16 @@
                [ngClass]="details.assignmentTimeUtc ? 'text-slate-600' : 'text-slate-400'">
               {{ 'timeline.assigned' | translate }}
             </p>
-            <p *ngIf="details.assignmentTimeUtc" class="text-xs text-slate-500 mt-0.5">
+            @if (details.assignmentTimeUtc) {
+            <p  class="text-xs text-slate-500 mt-0.5">
               {{ details.assignmentTimeUtc | date:'dd MMM yyyy HH:mm' }}
             </p>
-            <p *ngIf="!details.assignmentTimeUtc" class="text-xs text-slate-400 mt-0.5">
+            }
+            @if (!details.assignmentTimeUtc) {
+            <p class="text-xs text-slate-400 mt-0.5">
               {{ 'timeline.notYetAssigned' | translate }}
             </p>
+          }
           </div>
         </div>
 
@@ -156,12 +167,16 @@
                [ngClass]="details.arrivalTimeUtc ? 'text-slate-600' : 'text-slate-400'">
               {{ 'timeline.arrived' | translate }}
             </p>
-            <p *ngIf="details.arrivalTimeUtc" class="text-xs text-slate-500 mt-0.5">
+            @if (details.arrivalTimeUtc) {
+            <p class="text-xs text-slate-500 mt-0.5">
               {{ details.arrivalTimeUtc | date:'dd MMM yyyy HH:mm' }}
             </p>
-            <p *ngIf="!details.arrivalTimeUtc" class="text-xs text-slate-400 mt-0.5">
+          }
+          @if(!details.arrivalTimeUtc){
+            <p  class="text-xs text-slate-400 mt-0.5">
               {{ 'timeline.notYetArrived' | translate }}
             </p>
+          }
           </div>
         </div>
 
@@ -174,18 +189,23 @@
                [ngClass]="details.closedTimeUtc ? 'text-slate-600' : 'text-slate-400'">
               {{ 'timeline.closed' | translate }}
             </p>
-            <p *ngIf="details.closedTimeUtc" class="text-xs text-slate-500 mt-0.5">
+            @if(details.closedTimeUtc){
+<p  class="text-xs text-slate-500 mt-0.5">
               {{ details.closedTimeUtc | date:'dd MMM yyyy HH:mm' }}
             </p>
-            <p *ngIf="!details.closedTimeUtc" class="text-xs text-slate-400 mt-0.5">
+            }
+          
+            @if(!details.closedTimeUtc) {
+            <p  class="text-xs text-slate-400 mt-0.5">
               {{ 'timeline.notYetClosed' | translate }}
             </p>
+          }
           </div>
         </div>
 
       </div>
     </div>
 
-  </ng-container>
-
+  
+}
 </div>

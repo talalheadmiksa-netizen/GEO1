@@ -1,11 +1,13 @@
+import { TemplateRef } from '@angular/core';
+import { CaseItem } from '../../../shared';
 import { TableColumn } from "../../../ui-system";
 
 export const CASES_COLUMNS = (
-  openCase: (row: any) => void,
-  statusTpl: any,
-  typepl: any,
+  openCase: (row: CaseItem) => void,
+  statusTpl: TemplateRef<unknown>,
+  typepl: TemplateRef<unknown>,
   clickableCaseNumber = true,
-  actionsTpl?: any
+  actionsTpl?: TemplateRef<unknown>
 ): TableColumn[] => [
   {
     key: 'caseNumber',
@@ -53,7 +55,7 @@ export const CASES_COLUMNS = (
 ];
 
 export const CASES_SURVEYOR_COLUMNS = (
-  statusTpl: any,
+  statusTpl: TemplateRef<unknown>,
 ): TableColumn[] => [
   { key: 'caseNumber', label: 'cases.caseNumber' },
   { key: 'status', label: 'cases.status', type: 'custom', template: statusTpl },

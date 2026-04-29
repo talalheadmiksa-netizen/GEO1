@@ -12,17 +12,26 @@
 </ng-template>
 
 <ng-template #actionsTpl let-row>
+
   <div class="flex items-center gap-2">
+
     <button
       class="bg-[#22c55e] text-white rounded-md px-4 py-2 flex items-center justify-center gap-2 min-w-[80px]"
       (click)="assignToCase(row)"
       [disabled]="loadingRows[row.surveyorId]">
-      <ng-container *ngIf="!loadingRows[row.surveyorId]; else loader">
+
+      @if (!loadingRows[row.surveyorId]) {
+
         {{ (isAssigned ? 'map.assign' : 'map.reassign') | translate }}
-      </ng-container>
-      <ng-template #loader>
+
+      } @else {
+
         <span class="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
-      </ng-template>
+
+      }
+
     </button>
+
   </div>
+
 </ng-template>

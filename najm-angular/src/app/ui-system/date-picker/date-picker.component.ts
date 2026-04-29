@@ -1,5 +1,5 @@
 import {
-  Component, Input, forwardRef, HostListener, ElementRef, inject, OnChanges
+  Component, Input, forwardRef, HostListener, ElementRef, inject
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -17,19 +17,19 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
   }],
   templateUrl: './date-picker.component.html',
 })
-export class DatePickerComponent implements ControlValueAccessor, OnChanges {
+export class DatePickerComponent implements ControlValueAccessor {
   @Input() placeholder = 'Select date';
   @Input() minDate?: string;
   @Input() maxDate?: string;
   @Input() rangeStart?: string;
   @Input() rangeEnd?: string;
 
-  value: string = '';
+  value = '';
   isOpen = false;
   currentMonth = new Date();
 
-  private onChange: (v: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (v: string) => void = (_: string) => undefined;
+  private onTouched: () => void = () => undefined;
 
   private el = inject(ElementRef);
   readonly ls = inject(LanguageService);
@@ -40,8 +40,6 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.isOpen = false;
     }
   }
-
-  ngOnChanges(): void {}
 
   toggle(): void {
     this.isOpen = !this.isOpen;
@@ -143,6 +141,6 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
   }
 
   writeValue(v: string): void  { this.value = v ?? ''; }
-  registerOnChange(fn: any): void  { this.onChange = fn; }
-  registerOnTouched(fn: any): void { this.onTouched = fn; }
+  registerOnChange(fn: (v: string) => void): void  { this.onChange = fn; }
+  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
 }

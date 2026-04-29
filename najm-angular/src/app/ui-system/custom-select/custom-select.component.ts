@@ -1,6 +1,6 @@
 import {
   Component, Input, forwardRef, HostListener, ElementRef, inject,
-  OnChanges, ViewChild, ElementRef as ElRef
+  ViewChild
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -9,6 +9,8 @@ import { LanguageService } from '../../core/services/language.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { Subject, filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+type SelectOption = Record<string, unknown>;
 
 const dropdownOpened$ = new Subject<CustomSelectComponent>();
 
@@ -23,8 +25,8 @@ const dropdownOpened$ = new Subject<CustomSelectComponent>();
   }],
   templateUrl: './custom-select.component.html',
 })
-export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
-  @Input() options: any[] = [];
+export class CustomSelectComponent implements ControlValueAccessor {
+  @Input() options: object[] = [];
   @Input() labelKey = 'name';
   @Input() arabicLabelKey = '';
   @Input() valueKey?: string;
@@ -51,14 +53,14 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
       : 'border-gray-200 hover:border-gray-300';
   }
 
-  @ViewChild('searchInput') searchInputRef?: ElRef<HTMLInputElement>;
+  @ViewChild('searchInput') searchInputRef?: ElementRef<HTMLInputElement>;
 
   isOpen = false;
   searchQuery = '';
-  value: any = null;
+  value: unknown = null;
 
-  private onChange: (v: any) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (v: unknown) => void = (_: unknown) => undefined;
+  private onTouched: () => void = () => undefined;
   private el = inject(ElementRef);
 
   @HostListener('document:click', ['$event.target'])
@@ -68,10 +70,8 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
     }
   }
 
-  ngOnChanges(): void {}
-
   toggle(): void {
-    this.isOpen ? this.close() : this.open();
+    if (this.isOpen) { this.close(); } else { this.open(); }
   }
 
   open(): void {
@@ -86,7 +86,7 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
     this.searchQuery = '';
   }
 
-  get filteredOptions(): any[] {
+  get filteredOptions(): object[] {
     const q = this.searchQuery.trim().toLowerCase();
     if (!q) return this.options;
     return this.options.filter(o =>
@@ -104,44 +104,49 @@ export class CustomSelectComponent implements ControlValueAccessor, OnChanges {
     );
   }
 
-  selectOption(opt: any): void {
-    const val = this.valueKey ? opt[this.valueKey] : opt;
+  selectOption(opt: object): void {
+    const o = opt as SelectOption;
+    const val = this.valueKey ? o[this.valueKey] : opt;
     this.value = val;
     this.onChange(val);
     this.onTouched();
     this.close();
   }
 
-  getLabel(opt: any): string {
+  getLabel(opt: object): string {
+    const o = opt as SelectOption;
     if (this.arabicLabelKey && this.ls.isRtl) {
-      return opt?.[this.arabicLabelKey] ?? opt?.[this.labelKey] ?? String(opt);
+      return String(o[this.arabicLabelKey] ?? o[this.labelKey] ?? o);
     }
-    return opt?.[this.labelKey] ?? String(opt);
+    return String(o[this.labelKey] ?? o);
   }
 
-  private resolveLabel(opt: any): string {
+  private resolveLabel(opt: object): string {
+    const o = opt as SelectOption;
     if (this.arabicLabelKey && this.ls.isRtl) {
-      return opt?.[this.arabicLabelKey] ?? opt?.[this.labelKey] ?? String(opt);
+      return String(o[this.arabicLabelKey] ?? o[this.labelKey] ?? o);
     }
-    return opt?.[this.labelKey] ?? String(opt);
+    return String(o[this.labelKey] ?? o);
   }
 
   get selectedLabel(): string {
     if (this.value === null || this.value === undefined) return '';
     if (this.valueKey) {
-      const opt = this.options.find(o => o[this.valueKey!] === this.value);
+      const key = this.valueKey;
+      const opt = this.options.find(o => (o as SelectOption)[key] === this.value);
       return opt ? this.resolveLabel(opt) : '';
     }
-    return this.resolveLabel(this.value);
+    return this.resolveLabel(this.value as object);
   }
 
-  isSelected(opt: any): boolean {
+  isSelected(opt: object): boolean {
     if (this.value === null || this.value === undefined) return false;
-    if (this.valueKey) return opt[this.valueKey] === this.value;
+    const o = opt as SelectOption;
+    if (this.valueKey) return o[this.valueKey] === this.value;
     return opt === this.value;
   }
 
-  writeValue(value: any): void { this.value = value; }
-  registerOnChange(fn: any): void { this.onChange = fn; }
-  registerOnTouched(fn: any): void { this.onTouched = fn; }
+  writeValue(value: unknown): void { this.value = value; }
+  registerOnChange(fn: (value: unknown) => void): void { this.onChange = fn; }
+  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
 }

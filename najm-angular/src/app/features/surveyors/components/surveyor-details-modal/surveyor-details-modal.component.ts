@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import {  LanguageService } from '../../../../core';
-import { Surveyor, UIHelper, TranslatePipe } from '../../../../shared';
+import { Surveyor, UIHelper, TranslatePipe, CaseItem } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 import { CasesService } from '../../../cases';
 
@@ -20,7 +20,7 @@ export class SurveyorDetailsModalComponent implements OnInit {
   readonly ls = inject(LanguageService);
   readonly UIHelper = UIHelper;
 
-  cases: any[] = [];
+  cases: { caseNumber: string; status: number; caseType: number; city: string; zone: string; etaMinutes: number; createdAt: string }[] = [];
   loading = true;
 
   get initials(): string {
@@ -34,17 +34,17 @@ export class SurveyorDetailsModalComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const res: any[] = await firstValueFrom(
+      const res = await firstValueFrom(
         this.caseService.GetCasesBySurveyorId(this.surveyor.id)
-      ) as any[];
-      this.cases = res.map((item: any) => ({
-        caseNumber: item?.caseNumber ?? item.caseNumber,
-        status: item?.status ?? item.status,
-        caseType: item?.caseType ?? item.caseType,
-        city: item?.cityNameEn ?? item.cityNameEn,
-        zone: item?.zoneNameEn ?? item.zoneNameEn,
-        etaMinutes: item.etaMinutes,
-        createdAt: item?.registrationTimeUtc ?? item.registrationTimeUtc,
+      );
+      this.cases = res.map((item: CaseItem) => ({
+        caseNumber: item.caseNumber,
+        status: item.status,
+        caseType: item.caseType,
+        city: item.cityNameEn ?? '',
+        zone: item.zoneNameEn ?? '',
+        etaMinutes: item.etaMinutes ?? 0,
+        createdAt: item.registrationTimeUtc ?? '',
       }));
     } catch {
       this.cases = [];
@@ -53,7 +53,7 @@ export class SurveyorDetailsModalComponent implements OnInit {
     }
   }
 
-  trackByCaseNumber(_: number, item: any): string {
+  trackByCaseNumber(_: number, item: { caseNumber: string }): string {
     return item.caseNumber;
   }
 }

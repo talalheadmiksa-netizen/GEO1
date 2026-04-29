@@ -1,13 +1,14 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
-import { StateFacade, ExportService, LanguageService } from '../../../../core';
-import { CaseItem, CaseStatusEnum, UIHelper, TranslatePipe, AssignStatus, HighlightTextPipe } from '../../../../shared';
-import { SearchInputComponent, PagenationComponent, ModelService, SharedTableComponent, TableColumn } from '../../../../ui-system';
-import { CaseDetailsModalComponent } from '../case-details-modal/case-details-modal.component';
-import { AvailableSurveyorsComponent } from '../../../surveyors/components/available-surveyors/available-surveyors.component';
-import { CASES_COLUMNS } from '../../table-config/cases.column';
-import { CaseManagementPageComponent } from '../case-managment-page/case-management-page.component';
-import { AuthService } from '../../../auth/services/auth.service';
+import { CommonModule, DatePipe } from "@angular/common";
+import { Component, OnInit, inject, Input, Output, EventEmitter, ViewChild, TemplateRef } from "@angular/core";
+import { StateFacade, LanguageService, ExportService } from "../../../../core";
+import { TranslatePipe, HighlightTextPipe, CaseItem, UIHelper, CaseStatusEnum, AssignStatus } from "../../../../shared";
+import { SharedTableComponent, SearchInputComponent, PagenationComponent, ModelService, TableColumn } from "../../../../ui-system";
+import { AuthService } from "../../../auth/services/auth.service";
+import { AvailableSurveyorsComponent } from "../../../surveyors";
+import { CASES_COLUMNS } from "../../table-config/cases.column";
+import { CaseDetailsModalComponent } from "../case-details-modal/case-details-modal.component";
+import { CaseManagementPageComponent } from "../case-managment-page/case-management-page.component";
+
 
 @Component({
   selector: 'app-cases-tab',
@@ -18,11 +19,12 @@ import { AuthService } from '../../../auth/services/auth.service';
 })
 export class CasesTabComponent implements OnInit {
 
-  constructor(private exportService: ExportService, private datePipe: DatePipe) { }
   private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
+  private exportService: ExportService = inject(ExportService);
+   private datePipe: DatePipe = inject(DatePipe);
   isAdmin(): boolean {
     return this.auth.isAdmin();
   }
@@ -42,10 +44,10 @@ export class CasesTabComponent implements OnInit {
   }
 
   @Input() loading = false;
-  @Input() currentPage: number = 1;
-  @Input() totalPages: number = 1;
-  @Input() totalCount: number = 0;
-  @Input() pageSize: number = 1;
+  @Input() currentPage = 1;
+  @Input() totalPages = 1;
+  @Input() totalCount = 0;
+  @Input() pageSize = 1;
   @Input() showPagination = true;
   @Input() clickableCaseNumber = true;
   @Input() infiniteScroll = false;
@@ -57,9 +59,9 @@ export class CasesTabComponent implements OnInit {
   @Output() pageSizeChange = new EventEmitter<number>();
   @Output() refresh = new EventEmitter<void>();
 
-  @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<any>;
-  @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<any>;
-  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<any>;
+  @ViewChild('statusTpl', { static: true }) statusTpl!: TemplateRef<unknown>;
+  @ViewChild('typeTpl', { static: true }) typeTpl!: TemplateRef<unknown>;
+  @ViewChild('actionsTpl', { static: true }) actionsTpl!: TemplateRef<unknown>;
   public columns: TableColumn[] = [];
 
   public ngOnInit(): void {

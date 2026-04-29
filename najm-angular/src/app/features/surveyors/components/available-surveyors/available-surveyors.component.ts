@@ -27,18 +27,18 @@ export class AvailableSurveyorsComponent implements OnInit {
   private surveyorsService: SurveyorsService = inject(SurveyorsService);
   private readonly toast = inject(ToastService);
   private readonly ls = inject(LanguageService);
-  public loadingRows: { [key: string]: boolean } = {};
+  public loadingRows: Record<string, boolean> = {};
 
   readonly UIHelper = UIHelper;
-  @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
-  @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
+  @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<unknown>;
+  @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<unknown>;
 
   data = inject(MODAL_DATA);
   modalRef = inject(MODAL_REF);
-  public isAssigned: boolean = false;
+  public isAssigned = false;
   availableSurveyors: AvailableSurveyor[] = [];
   private caseId: string = this.data.selectedCase.id;
-  public disabled: boolean = false;
+  public disabled = false;
   public loading = true;
   AssignStatus = AssignStatus;
   private readonly surveyorServices = inject(SurveyorsService);
@@ -64,7 +64,7 @@ export class AvailableSurveyorsComponent implements OnInit {
     });
   }
 
-  public assignToCase(row: any) {
+  public assignToCase(row: AvailableSurveyor) {
     this.loadingRows[row.surveyorId] = true;
     this.disabled = true;
     const selectedSurveyor = row;
@@ -82,7 +82,7 @@ export class AvailableSurveyorsComponent implements OnInit {
           surveyorId: selectedSurveyor.surveyorId,
         });
       },
-      error: (err: any) => {
+      error: (err: { error?: { message?: string } }) => {
         this.disabled = false;
         this.loadingRows[row.surveyorId] = false;
         this.toast.error(

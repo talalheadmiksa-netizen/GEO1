@@ -36,7 +36,7 @@ export class GoogleMapsService {
   getETA(origin: string, destination: string) {
   return from(this.configService.load()).pipe(
     switchMap(cfg =>
-      this.http.get<any>(
+      this.http.get<unknown>(
         `https://maps.googleapis.com/maps/api/distancematrix/json`,
         {
           params: {

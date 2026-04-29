@@ -12,13 +12,13 @@ export class LanguageService {
     (localStorage.getItem('lang') as Lang) ?? 'en'
   );
 
-  readonly translations$ = new BehaviorSubject<Record<string, any>>({});
+  readonly translations$ = new BehaviorSubject<Record<string, unknown>>({});
 
   init(): Promise<void> {
     return new Promise<void>(resolve => {
       this.applyDir(this.lang$.value);
       this.http
-        .get<Record<string, any>>(`assets/i18n/${this.lang$.value}.json`)
+        .get<Record<string, unknown>>(`assets/i18n/${this.lang$.value}.json`)
         .subscribe({
           next: t => { this.translations$.next(t); resolve(); },
           error: () => resolve(),
@@ -31,7 +31,7 @@ export class LanguageService {
     this.lang$.next(lang);
     this.applyDir(lang);
     this.http
-      .get<Record<string, any>>(`assets/i18n/${lang}.json`)
+      .get<Record<string, unknown>>(`assets/i18n/${lang}.json`)
       .subscribe(t => this.translations$.next(t));
   }
 
@@ -43,9 +43,9 @@ export class LanguageService {
 
   instant(key: string): string {
     const parts = key.split('.');
-    let node: any = this.translations$.value;
+    let node: unknown = this.translations$.value;
     for (const part of parts) {
-      node = node?.[part];
+      node = (node as Record<string, unknown>)?.[part];
       if (node === undefined) return key;
     }
     return typeof node === 'string' ? node : key;

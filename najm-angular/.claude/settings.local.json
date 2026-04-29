@@ -14,7 +14,8 @@
       "mcp__ide__getDiagnostics",
       "Bash(node *)",
       "Bash(git rm *)",
-      "PowerShell(head *)"
+      "PowerShell(head *)",
+      "Bash(npx eslint *)"
     ]
   }
 }

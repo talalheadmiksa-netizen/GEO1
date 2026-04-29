@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { DashboardMetrics, GeoFilterLookup, CaseItem, Surveyor, PagedResult, AssignCase } from '../../shared';
+import { DashboardMetrics, GeoFilterLookup, CaseItem, Surveyor, PagedResult } from '../../shared';
 import { SILENT_REQUEST } from '../state/contextToken';
 import { AppConfigService } from './app-config.service';
 
@@ -36,10 +36,10 @@ export class ApiService {
   // -------------------------
   // helpers
   // -------------------------
-  private cleanPayload(payload: Record<string, any>): Record<string, any> {
+  private cleanPayload(payload: object): Record<string, unknown> {
     return Object.fromEntries(
       Object.entries(payload).filter(
-        ([_, v]) => v != null && v !== '' && v !== 0
+        ([, v]) => v != null && v !== '' && v !== 0
       )
     );
   }
@@ -90,7 +90,7 @@ export class ApiService {
   }
 
   getCasesGet(filters: CaseFilterPayload = {}): Observable<CaseItem[]> {
-    const { withSilentCall, pageNumber, pageSize, ...rest } = filters;
+    const { withSilentCall, pageNumber: _pn, pageSize: _ps, ...rest } = filters;
     const payload = this.cleanPayload(rest);
     if (withSilentCall) {
       return this.http.post<CaseItem[]>(this.url('/cases/Get'), payload, { context: new HttpContext().set(SILENT_REQUEST, true) });
@@ -99,7 +99,7 @@ export class ApiService {
   }
 
   getSurveyorsGet(filters: GeoFilterPayload = {}): Observable<Surveyor[]> {
-    const { withSilentCall, pageNumber, pageSize, ...rest } = filters;
+    const { withSilentCall, pageNumber: _pn2, pageSize: _ps2, ...rest } = filters;
     const payload = this.cleanPayload(rest);
     if (withSilentCall) {
       return this.http.post<Surveyor[]>(this.url('/surveyors/Get'), payload, { context: new HttpContext().set(SILENT_REQUEST, true) });

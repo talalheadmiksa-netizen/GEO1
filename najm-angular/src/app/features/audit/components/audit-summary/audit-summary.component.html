@@ -1,5 +1,6 @@
 ﻿<!-- Loading skeleton -->
-<div *ngIf="loading()"
+@if(loading()){
+<div 
   class="bg-panel rounded-2xl shadow border border-[var(--line)] overflow-hidden animate-pulse">
   <div class="bg-gradient-to-br from-brand to-blue-800 p-5 space-y-2">
     <div class="h-3 w-24 bg-white/30 rounded-full"></div>
@@ -15,9 +16,10 @@
     <div class="bg-bg rounded-xl h-20 border border-[var(--line)]"></div>
   </div>
 </div>
-
+}
 <!-- Empty state -->
-<div *ngIf="!loading() && !result()"
+ @if(!loading() && !result()){
+<div 
   class="bg-panel rounded-2xl shadow border border-[var(--line)] p-10 h-full
          flex flex-col items-center justify-center text-center min-h-[340px]">
 
@@ -38,9 +40,10 @@
   </div>
 
 </div>
-
+}
 <!-- Summary card -->
-<div *ngIf="result()"
+ @if(result()){
+<div
   class="bg-panel rounded-2xl shadow border border-[var(--line)] overflow-hidden">
 
   <!-- Gradient header -->
@@ -119,3 +122,4 @@
   </div>
 
 </div>
+}

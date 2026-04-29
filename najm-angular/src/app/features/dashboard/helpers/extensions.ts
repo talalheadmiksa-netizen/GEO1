@@ -15,7 +15,7 @@ export function createRotatingMarkerClass() {
     constructor(
       position: google.maps.LatLng,
       private iconUrl: string,
-      private readonly size: number = 32,
+      private readonly size = 32,
     ) {
       super();
       this.position = position;

@@ -18,7 +18,7 @@ export class AppPageHeaderComponent implements OnChanges, OnDestroy {
   @Input() searchPlaceholderKey = 'common.search';
   @Input() searchValue = '';
 
-  @Output() search = new EventEmitter<string>();
+  @Output() searchChange = new EventEmitter<string>();
 
   openLang = false;
   value = '';
@@ -29,7 +29,7 @@ export class AppPageHeaderComponent implements OnChanges, OnDestroy {
   constructor() {
     this.searchSub = this.searchSubject
       .pipe(debounceTime(300))
-      .subscribe(value => this.search.emit(value));
+      .subscribe(value => this.searchChange.emit(value));
   }
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -8,13 +8,13 @@ export class LoaderService {
   progress$ = this.progressSubject.asObservable();
 
   private requestCount = 0;
-  private interval: any;
+  private interval: ReturnType<typeof setInterval> | null = null;
   private progressValue = 0;
 
   // ------------------------
   // START (called per API)
   // ------------------------
-  start(isSlient:boolean= false) {
+  start(_isSlient = false) {
     this.requestCount++;
 
     if (this.requestCount === 1) {
@@ -41,7 +41,7 @@ export class LoaderService {
     this.progressValue = 0;
     this.progressSubject.next(0);
 
-    clearInterval(this.interval);
+    clearInterval(this.interval ?? undefined);
 
     this.interval = setInterval(() => {
       if (this.progressValue < 90) {
@@ -55,7 +55,7 @@ export class LoaderService {
   // PROGRESS FINISH
   // ------------------------
   private finishProgress() {
-    clearInterval(this.interval);
+    clearInterval(this.interval ?? undefined);
 
     this.progressSubject.next(100);
 

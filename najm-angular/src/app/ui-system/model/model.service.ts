@@ -1,4 +1,4 @@
-import { ApplicationRef, createComponent, EnvironmentInjector, Injectable, Injector } from '@angular/core';
+import { ApplicationRef, createComponent, EnvironmentInjector, inject, Injectable, Injector } from '@angular/core';
 import { ModalRef } from './modal-ref';
 import { ModalConfig } from './modal.config';
 import { MODAL_DATA, MODAL_REF } from './modal.tokens';
@@ -8,12 +8,12 @@ import { ModelComponent } from './model.component';
   providedIn: 'root'
 })
 export class ModelService {
- constructor(
-    private appRef: ApplicationRef,
-    private environmentInjector: EnvironmentInjector
-  ) {}
+  private appRef: ApplicationRef = inject(ApplicationRef)
+    private environmentInjector: EnvironmentInjector = inject(EnvironmentInjector)
 
-  open<T, R = any>(config: ModalConfig<T, R>): ModalRef<R> {
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  open<T, R = any>(config: ModalConfig<T>): ModalRef<R> {
 
     const modalRef = new ModalRef<R>();
 

@@ -16,7 +16,7 @@
         class="h-8 w-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center"
         [title]="ls.instant('common.cancel')"
         [disabled]="saving"
-        (click)="close.emit()">
+        (click)="closeModal.emit()">
         <img src="assets/images/icons/x-close-gray.svg" class="w-3.5 h-3.5" alt="" />
       </button>
     </div>
@@ -31,7 +31,7 @@
           type="button"
           class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200 disabled:opacity-60"
           [disabled]="saving"
-          (click)="close.emit()">
+          (click)="closeModal.emit()">
           {{ 'common.cancel' | translate }}
         </button>
 
@@ -40,7 +40,10 @@
           class="px-4 py-2 rounded-xl bg-orange-500 text-white text-sm font-semibold hover:bg-orange-600 disabled:opacity-60 flex items-center gap-2"
           [disabled]="saving"
           (click)="confirm.emit()">
-          <span *ngIf="saving" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+          @if(saving){
+          <span  class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+
+          }
           {{ saving ? ('users.deactivating' | translate) : ('users.confirmDeactivateAction' | translate) }}
         </button>
       </div>

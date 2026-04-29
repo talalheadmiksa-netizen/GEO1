@@ -398,3 +398,4 @@ chunk-*.js.map
 # =========================
 .DS_Store
 Thumbs.db
+/src/backend/Najm.GeoLocator.BusinessApi/dotnet-tools.json

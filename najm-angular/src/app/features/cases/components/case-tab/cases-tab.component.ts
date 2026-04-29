@@ -164,8 +164,10 @@ export class CasesTabComponent implements OnInit {
 
   formatDate(date?: string | null): string {
     if (!date) return '—';
+if (typeof date !== 'string') return '';
 
-    return this.datePipe.transform(date, 'dd MMM yyyy HH:mm') || '—';
+const utcDate = new Date(date + 'Z');
+    return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm') || '—';
   }
   onSearch(value: string): void {
     if (this.infiniteScroll) this.visibleCount = 10;

@@ -1,13 +1,13 @@
 import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Surveyor, CaseStatusEnum, UIHelper, TranslatePipe } from '../../../../../shared';
+import { Surveyor, CaseStatusEnum, UIHelper, TranslatePipe, UtcToLocalDatePipe } from '../../../../../shared';
 import { SurveyorTableRow } from '../map-view.component';
 import { LanguageService } from '../../../../../core';
 
 @Component({
   selector: 'app-surveyor-map-popup',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe , UtcToLocalDatePipe],
   templateUrl: './surveyor-map-popup.component.html',
 })
 export class SurveyorMapPopupComponent {

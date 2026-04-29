@@ -6,8 +6,8 @@ import { GeoService } from "../../../../data-access/services/geo.service";
 import { SidebarComponent, AppPageHeaderComponent } from "../../../../layout";
 import { TranslatePipe, FiltersModel, GeoFilterLookup, CaseTypeEnum, City, Zone, Subzone } from "../../../../shared";
 import { ModelService } from "../../../../ui-system";
-import { CasesTabComponent, CaseManagementPageComponent } from "../../../cases";
-import { SurveyorsTabComponent, SurveyorManagementPageComponent } from "../../../surveyors";
+import { CasesTabComponent } from "../../../cases";
+import { SurveyorsTabComponent } from "../../../surveyors";
 import { ConnectionStatusHelper } from "../../helpers/connection-status.helper";
 import { DashboardCardsComponent } from "../dashboard-cards/dashboard-cards.component";
 import { FilterPanelComponent } from "../filters/filter-panel.component";
@@ -221,34 +221,6 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
     this.state.latLongCoordinate$.next({ selectedSurveyorId: '', lat: 24.7136, long: 46.6753 });
   }
 
-  async createCase() {
-    const modalRef = this.modal.open({
-      title: 'Create Case',
-      component: CaseManagementPageComponent,
-      size: 'xl',
-      data: {},
-    });
-
-    const result = await modalRef.result;
-
-    if (result) {
-      console.log('NEW CASE:', result);
-    }
-  }
-
-  async createSurveyor() {
-    const modalRef = this.modal.open({
-      title: 'Create Surveyor',
-      component: SurveyorManagementPageComponent,
-      size: 'xl',
-    });
-
-    const result = await modalRef.result;
-
-    if (result) {
-      console.log('NEW Sur:', result);
-    }
-  }
 
   onToggleConnection() {
     const status = this.connection.status;

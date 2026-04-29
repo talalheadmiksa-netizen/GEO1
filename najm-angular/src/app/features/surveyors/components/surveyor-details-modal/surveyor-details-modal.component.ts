@@ -2,14 +2,14 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { LanguageService } from '../../../../core';
-import { Surveyor, UIHelper, TranslatePipe, CaseItem } from '../../../../shared';
+import { Surveyor, UIHelper, TranslatePipe, CaseItem, UtcToLocalDatePipe } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 import { CasesService } from '../../../cases';
 
 @Component({
   selector: 'app-surveyor-details-modal',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe , UtcToLocalDatePipe],
   templateUrl: './surveyor-details-modal.component.html',
 })
 export class SurveyorDetailsModalComponent implements OnInit {

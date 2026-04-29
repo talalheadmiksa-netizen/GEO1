@@ -9,7 +9,7 @@
   ViewChild,
   inject,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { Subscription, firstValueFrom } from 'rxjs';
 import {
   ApiService,
@@ -74,7 +74,7 @@ export interface SurveyorTableRow {
     MapRouteService,
     MapCaseMarkerService,
     MapSurveyorMarkerService,
-    MapPopupTrackerService,
+    MapPopupTrackerService,DatePipe
   ],
   templateUrl: './map-view.component.html',
   styleUrl: './map-view.component.css',
@@ -86,6 +86,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly caseServices = inject(CasesService);
   public connection: ConnectionStateService = inject(ConnectionStateService);
   readonly ls = inject(LanguageService);
+  private datePipe = inject(DatePipe)
 
   private readonly mapsService = inject(GoogleMapsService);
   private readonly modal = inject(ModelService);
@@ -602,19 +603,16 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private fmtTime(iso: string | null | undefined): string {
+  private fmtTime(iso: string | null | undefined): any {
     if (!iso) {
       return '-';
     }
 
     try {
-      return new Date(iso).toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+    
+
+const utcDate = new Date(iso + 'Z');
+return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm')
     } catch {
       return '-';
     }

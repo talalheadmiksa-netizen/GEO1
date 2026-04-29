@@ -2,13 +2,13 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../../core';
-import { CaseItem, UIHelper, TranslatePipe } from '../../../../shared';
+import { CaseItem, UIHelper, TranslatePipe, UtcToLocalDatePipe } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 
 @Component({
   selector: 'app-case-details-modal',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe ,UtcToLocalDatePipe ],
   templateUrl: './case-details-modal.component.html',
 })
 export class CaseDetailsModalComponent implements OnInit {

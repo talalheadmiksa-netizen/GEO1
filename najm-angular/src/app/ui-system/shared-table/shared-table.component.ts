@@ -101,11 +101,16 @@ export class SharedTableComponent {
     return String(value ?? '');
   }
 
-  dateText(value: unknown): string {
-    if (!value) return '';
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return this.datePipe.transform(value as any, 'dd MMM yyyy HH:mm') ?? '';
-  }
+dateText(value: unknown): string {
+  if (!value) return '';
+
+  if (typeof value !== 'string') return '';
+
+const utcDate = new Date(value + 'Z');
+
+  return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm') ?? '';
+}
+
 
   readonly cellSkeletonTheme = { height: '14px', borderRadius: '4px', marginBottom: '0' };
   readonly actionSkeletonTheme = {

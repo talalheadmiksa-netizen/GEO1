@@ -16,6 +16,7 @@ export * from './models/realtime.models';
 // Pipes
 export * from './pipes/highlight-text.pipe';
 export * from './pipes/translate.pipe';
+export * from './pipes/utc-to-local-date.pipe';
 
 // Utilities
 export * from './ui-helpers/uiHelpers';

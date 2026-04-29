@@ -12,7 +12,6 @@ import { AssignStatus } from "../../../../shared/constants/case-status.map";
 import { CasesService } from "../../../cases/services/cases.service";
 import { ApiService } from "../../../../core/api.service";
 import { LanguageService } from "../../../../core/language.service";
-import { getSurveyorStatusClasses } from "../../../../shared/constants/surveyor-status.map";
 import { TranslatePipe } from "../../../../shared/pipes/translate.pipe";
 import { UIHelper } from "../../../../shared/ui-helpers/uiHelpers";
 import { MODAL_DATA, MODAL_REF } from "../../../../ui-system/model/modal.tokens";
@@ -35,7 +34,7 @@ export class AvailableSurveyorsComponent implements OnInit {
   private readonly ls = inject(LanguageService);
   public loadingRows: { [key: string]: boolean } = {};
 
-  UIHelper = UIHelper;
+  readonly UIHelper = UIHelper;
   @ViewChild("actionsTpl", { static: true }) actionsTpl!: TemplateRef<any>;
   @ViewChild("statusTpl", { static: true }) statusTpl!: TemplateRef<any>;
 
@@ -102,16 +101,4 @@ export class AvailableSurveyorsComponent implements OnInit {
     });
   }
 
-  getText(status: number): string {
-    const keys: Record<number, string> = {
-      1: 'surveyors.statusActive',
-      2: 'surveyors.statusOffline',
-      3: 'surveyors.statusOnBreak',
-    };
-    return this.ls.instant(keys[status] ?? 'surveyors.statusOffline');
-  }
-
-  getClass(status: number) {
-    return getSurveyorStatusClasses(status);
-  }
 }

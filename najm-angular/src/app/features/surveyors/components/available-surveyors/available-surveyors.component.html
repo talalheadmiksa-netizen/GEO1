@@ -5,8 +5,8 @@
 
 <ng-template #statusTpl let-row>
   <div class="flex items-center gap-2">
-    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="getClass(row.status)">
-      {{ getText(row.status) }}
+    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveyorStatusClass(row.status)">
+      {{ UIHelper.getSurveyorStatusKey(row.status) | translate }}
     </p>
   </div>
 </ng-template>

@@ -65,8 +65,9 @@
 
 <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
-    <p class="px-2 py-1 rounded-full text-xs" [ngClass]="UIHelper.getSurveryStatusClasses(row.status)"
-       [innerHTML]="getSurveyorStatusText(row.status) | highlightText: highlightQuery">
+    <p class="px-2 py-1 rounded-full text-xs"
+       [ngClass]="UIHelper.getSurveyorStatusClass(row.status)"
+       [innerHTML]="UIHelper.getSurveyorStatusKey(row.status) | translate | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>
@@ -96,7 +97,8 @@
 </ng-template>
 
 <ng-template #vehicleType let-row let-highlightQuery="highlightQuery">
-  <span class="px-2 py-1 rounded-full text-xs" [ngClass]="typeClassMap(row.vehicleType)"
-        [innerHTML]="getVehicleTypeText(row.vehicleType) | highlightText: highlightQuery">
+  <span class="px-2 py-1 rounded-full text-xs"
+        [ngClass]="UIHelper.getSurveyorVehicleTypeClass(row.vehicleType)"
+        [innerHTML]="UIHelper.getSurveyorVehicleTypeKey(row.vehicleType) | translate | highlightText: highlightQuery">
   </span>
 </ng-template>

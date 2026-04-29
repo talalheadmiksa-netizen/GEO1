@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
-import { Surveyor, SurveyorTypeEnum } from "../../../../shared/models/domain.models";
+import { Surveyor } from "../../../../shared/models/domain.models";
 import {
   SharedTableComponent,
   TableColumn,
@@ -9,7 +9,6 @@ import { SURVEYORS_COLUMNS } from "../../table-config/surveyors.column";
 import { UIHelper } from '../../../../shared/ui-helpers/uiHelpers';
 import { StateFacade } from "../../../../core/state.facade";
 import { SearchInputComponent } from "../../../../ui-system/search-input/search-input/search-input.component";
-import { getSurveyorStatusText, getSurveyorTypeClass } from "../../../../shared/constants/surveyor-status.map";
 import { PagenationComponent } from "../../../../ui-system/pagenation/pagenation.component";
 import { ModelService } from "../../../../ui-system/model/model.service";
 import { SurveyorDetailsModalComponent } from "../surveyor-details-modal/surveyor-details-modal.component";
@@ -29,7 +28,7 @@ import { SurveyorManagementPageComponent } from "../surveyor-management-page/sur
 })
 export class SurveyorsTabComponent {
   constructor(private exportService: ExportService, private datePipe: DatePipe) { }
-  UIHelper = UIHelper;
+  readonly UIHelper = UIHelper;
   private readonly auth = inject(AuthService);
   readonly state = inject(StateFacade);
   private readonly modal = inject(ModelService);
@@ -85,8 +84,6 @@ export class SurveyorsTabComponent {
     this.pageSizeChange.emit(size);
   }
 
-  typeClassMap = getSurveyorTypeClass;
-  SurveyorTypeEnum = SurveyorTypeEnum;
   public ngOnInit(): void {
     this.columns = SURVEYORS_COLUMNS(
       this.viewInMap.bind(this),
@@ -100,8 +97,8 @@ export class SurveyorsTabComponent {
   exportPdf(): void {
     const exportData = this._surveyors.map(x => ({
       'Surveyor Name': x.name || '—',
-      'Status': getSurveyorStatusText(x.status),
-      'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
+      'Status': UIHelper.getSurveyorStatusText(x.status),
+      'Vehicle Type': UIHelper.getSurveyorVehicleTypeText(x.vehicleType),
       'Assigned Cases': x.assignedCaseCount ?? 0,
       'City': x.cityNameEn || '—',
       'Zone': x.zoneNameEn || '—',
@@ -120,8 +117,8 @@ export class SurveyorsTabComponent {
   exportExcel(): void {
     const exportData = this._surveyors.map(x => ({
       'Surveyor Name': x.name || '—',
-      'Status': getSurveyorStatusText(x.status),
-      'Vehicle Type': SurveyorTypeEnum[x.vehicleType],
+      'Status': UIHelper.getSurveyorStatusText(x.status),
+      'Vehicle Type': UIHelper.getSurveyorVehicleTypeText(x.vehicleType),
       'Assigned Cases': x.assignedCaseCount ?? 0,
       'City': x.cityNameEn || '—',
       'Zone': x.zoneNameEn || '—',
@@ -137,8 +134,8 @@ export class SurveyorsTabComponent {
   exportCsv(): void {
     const exportData = this._surveyors.map(x => ({
       'Surveyor Name': x.name || '—',
-      'Status': getSurveyorStatusText(x.status),
-      'Vehicle Type': "",
+      'Status': UIHelper.getSurveyorStatusText(x.status),
+      'Vehicle Type': UIHelper.getSurveyorVehicleTypeText(x.vehicleType),
       'Assigned Cases': x.assignedCaseCount ?? 0,
       'City': x.cityNameEn || '—',
       'Zone': x.zoneNameEn || '—',
@@ -225,20 +222,5 @@ export class SurveyorsTabComponent {
 
 
 
-
-  public getSurveyorStatusText(status: number): string {
-    const keys: Record<number, string> = {
-      1: 'surveyors.statusActive',
-      2: 'surveyors.statusOffline',
-      3: 'surveyors.statusOnBreak',
-    };
-    return this.ls.instant(keys[status] ?? 'surveyors.statusOffline');
-  }
-
-  public getVehicleTypeText(type: number): string {
-    return type === 2
-      ? this.ls.instant('surveyors.vehicleMotorcycle')
-      : this.ls.instant('surveyors.vehicleCar');
-  }
 
 }

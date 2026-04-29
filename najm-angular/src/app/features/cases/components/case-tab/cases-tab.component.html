@@ -66,8 +66,8 @@
 <ng-template #statusTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
     <p class="px-2 py-1 rounded-full text-xs"
-       [ngClass]="getCaseStatusClasses(row.status)"
-       [innerHTML]="getCaseStatusText(row.status) | highlightText: highlightQuery">
+       [ngClass]="UIHelper.getCaseStatusClass(row.status)"
+       [innerHTML]="UIHelper.getCaseStatusKey(row.status) | translate | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>
@@ -75,8 +75,8 @@
 <ng-template #typeTpl let-row let-highlightQuery="highlightQuery">
   <div class="flex items-center gap-2">
     <p class="px-2 py-1 rounded-full text-xs"
-       [ngClass]="getCaseStatusClasses(row.caseType)"
-       [innerHTML]="getCaseTypeText(row.caseType) | highlightText: highlightQuery">
+       [ngClass]="UIHelper.getCaseTypeClass(row.caseType)"
+       [innerHTML]="UIHelper.getCaseTypeKey(row.caseType) | translate | highlightText: highlightQuery">
     </p>
   </div>
 </ng-template>

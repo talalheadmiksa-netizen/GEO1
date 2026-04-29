@@ -19,7 +19,8 @@ import { LanguageService } from "../../../../core/language.service";
 import { ConnectionStateService } from "../../../../core/services/connection-state.service";
 import { StateFacade } from "../../../../core/state.facade";
 import { LatLongCoordinate, Surveyor, CaseItem, CaseStatusEnum, SurveyorStatusEnum, CaseTypeEnum } from "../../../../shared/models/domain.models";
-import { getCaseStatusClass, CASE_STATUS_TO_ICON, AssignStatus } from "../../../../shared/constants/case-status.map";
+import { CASE_STATUS_TO_ICON, AssignStatus } from "../../../../shared/constants/case-status.map";
+import { UIHelper } from "../../../../shared/ui-helpers/uiHelpers";
 import { SURVEYOR_STATUS_MAP } from "../../../../shared/constants/surveyor-status.map";
 import { TranslatePipe } from "../../../../shared/pipes/translate.pipe";
 import { ModelService } from "../../../../ui-system/model/model.service";
@@ -109,7 +110,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     public caseStatusEnum = CaseStatusEnum;
     public surveyorStatusEnum = SurveyorStatusEnum;
     SURVEYOR_STATUS_MAP = SURVEYOR_STATUS_MAP;
-    getCaseStatusFn = getCaseStatusClass;
+    readonly UIHelper = UIHelper;
+    getCaseStatusFn = UIHelper.getCaseStatusClass;
     getCaseStatusLabel = CASE_STATUS_TO_ICON;
     AssignStatus = AssignStatus;
 

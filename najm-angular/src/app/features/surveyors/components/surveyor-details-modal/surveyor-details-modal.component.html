@@ -2,7 +2,7 @@
 
   <!-- Profile Header -->
   <div class="rounded-xl overflow-hidden shadow-sm"
-       [ngStyle]="{ background: headerGradient }">
+       [ngStyle]="{ background: UIHelper.getSurveyorHeaderGradient(surveyor.status) }">
     <div class="flex items-center gap-4 px-5 py-4 text-white">
 
       <!-- Initials Avatar -->
@@ -15,18 +15,18 @@
       <!-- Name + meta -->
       <div class="flex-1 min-w-0">
         <h3 class="text-xl font-extrabold leading-tight truncate">
-          {{ surveyor.name ?? ls.instant('surveyors.unknown') }}
+          {{ surveyor.name ?? ('surveyors.unknown' | translate) }}
         </h3>
         <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
           <span class="inline-flex items-center gap-1.5 bg-white/15
                        rounded-full px-2.5 py-0.5 font-semibold">
-            <span class="text-base leading-none">{{ vehicleEmoji }}</span>
-            {{ vehicleLabel }}
+            <span class="text-base leading-none">{{ UIHelper.getSurveyorVehicleEmoji(surveyor.vehicleType) }}</span>
+            {{ UIHelper.getSurveyorVehicleTypeKey(surveyor.vehicleType) | translate }}
           </span>
           <span class="inline-flex items-center gap-1 bg-white/15
                        rounded-full px-2.5 py-0.5 font-semibold">
             <span class="w-1.5 h-1.5 rounded-full bg-white/80 inline-block"></span>
-            {{ statusLabel }}
+            {{ UIHelper.getSurveyorStatusKey(surveyor.status) | translate }}
           </span>
         </div>
         <div *ngIf="surveyor.cityNameEn || surveyor.zoneNameEn"
@@ -163,7 +163,7 @@
 
         <!-- Status dot -->
         <div class="flex-shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-offset-1"
-             [ngClass]="getDotClass(c.status)"></div>
+             [ngClass]="UIHelper.getCaseStatusDotClass(c.status)"></div>
 
         <!-- Main content -->
         <div class="flex-1 min-w-0">
@@ -171,14 +171,13 @@
             <span class="text-sm font-extrabold text-slate-900 tracking-tight">
               {{ c.caseNumber }}
             </span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full
-                         text-[10px] font-bold border"
-                  [ngClass]="getCaseStatusClass(c.status)">
-              {{ getCaseStatusLabel(c.status) }}
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  [ngClass]="UIHelper.getCaseStatusClass(c.status)">
+              {{ UIHelper.getCaseStatusKey(c.status) | translate }}
             </span>
-            <span class="text-[10px] font-semibold text-slate-500
-                         bg-slate-100 px-1.5 py-0.5 rounded-md border border-slate-200">
-              {{ c.caseType }}
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  [ngClass]="UIHelper.getCaseTypeClass(c.caseType)">
+              {{ UIHelper.getCaseTypeKey(c.caseType) | translate }}
             </span>
           </div>
 

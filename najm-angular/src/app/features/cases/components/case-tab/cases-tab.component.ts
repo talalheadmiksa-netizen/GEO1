@@ -59,7 +59,7 @@ export class CasesTabComponent implements OnInit {
   @Input() clickableCaseNumber = true;
   @Input() infiniteScroll = false;
   @Input() highlightQuery = '';
-  UIHelper = UIHelper;
+  readonly UIHelper = UIHelper;
 
   @Output() emitSearch = new EventEmitter<string>();
   @Output() pageChange = new EventEmitter<number>();
@@ -84,8 +84,8 @@ export class CasesTabComponent implements OnInit {
   exportPdf(): void {
   const exportData = this._cases.map(x => ({
     'Case Number': x.caseNumber,
-    'Case Status': this.UIHelper.getCaseStatusText(x.status),
-    'Case Type': this.getCaseTypeText(x.caseType),
+    'Case Status': UIHelper.getCaseStatusText(x.status),
+    'Case Type': UIHelper.getCaseTypeText(x.caseType),
     'City': x.cityNameEn || '—',
     'Zone': x.zoneNameEn || '—',
     'Sub Zone': x.subZoneNameEn || '—',
@@ -107,8 +107,8 @@ export class CasesTabComponent implements OnInit {
   exportExcel(): void {
     const exportData = this._cases.map(x => ({
       "Case Number": x.caseNumber,
-      "Case Status": this.UIHelper.getCaseStatusText(x.status),
-      "Case Type": this.getCaseTypeText(x.caseType),
+      "Case Status": UIHelper.getCaseStatusText(x.status),
+      "Case Type": UIHelper.getCaseTypeText(x.caseType),
       "City": x.cityNameEn,
       "Zone": x.zoneNameEn,
       "Sub Zone": x.subZoneNameEn,
@@ -127,8 +127,8 @@ export class CasesTabComponent implements OnInit {
   exportCsv(): void {
     const exportData = this._cases.map(x => ({
       "Case Number": x.caseNumber,
-      "Case Status": this.UIHelper.getCaseStatusText(x.status),
-      "Case Type": this.getCaseTypeText(x.caseType),
+      "Case Status": UIHelper.getCaseStatusText(x.status),
+      "Case Type": UIHelper.getCaseTypeText(x.caseType),
       "City": x.cityNameEn,
       "Zone": x.zoneNameEn,
       "Sub Zone": x.subZoneNameEn,
@@ -149,44 +149,6 @@ export class CasesTabComponent implements OnInit {
 
     return this.datePipe.transform(date, 'dd MMM yyyy HH:mm') || '—';
   }
-  public getCaseTypeText(type: number): string {
-    const keys: Record<number, string> = { 1: 'cases.typeNormal', 2: 'cases.typeRMS' };
-    return this.ls.instant(keys[type] ?? 'cases.typeUnknown');
-  }
-
-  public getCaseStatusText(status: number): string {
-    const keys: Record<number, string> = {
-      1: 'cases.statusRegistered',
-      2: 'cases.statusAssigned',
-      3: 'cases.statusArrived',
-      4: 'cases.statusClosed',
-      5: 'cases.statusRejected',
-      6: 'cases.statusDuplicate',
-    };
-    return this.ls.instant(keys[status] ?? 'cases.statusRegistered');
-  }
-  public getCaseStatusClasses(status: number): string {
-    switch (status) {
-      case 1:
-        return 'bg-gray-100 text-black-700';   // Registered
-      case 2:
-        return 'bg-green-100 text-green-700';    // Assigned
-      case 3:
-        return 'bg-blue-100 text-blue-700';// Arrived
-      case 4:
-        return 'bg-red-100 text-red-700';    // Closed
-      case 5:
-        return 'bg-purple-100 text-purple-700';      // Rejected
-      case 6:
-        return 'bg-purple-100 text-purple-700';// Duplicate
-      default:
-        return 'bg-gray-50 text-gray-500';     // Unknown / default
-    }
-  }
-
-
-
-
   onSearch(value: string): void {
     if (this.infiniteScroll) this.visibleCount = 10;
     this.emitSearch.emit(value);

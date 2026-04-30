@@ -11,11 +11,11 @@
     "EventHub:AuditTrailHubName": "eh-audit-trail-dev",
     "Redis:ConnectionString": "najmpocredisdev.redis.cache.windows.net:6380,password=b0vCyJCCjdIx8E7yIjWffVPTtoO7ESh0JAzCaBNEayk=,ssl=True,abortConnect=False",
     "SignalR:ConnectionString": "Endpoint=https://najmpocsignalrdev.service.signalr.net;AccessKey=4id7vhczBQmv2SQCc02ZZsILkIZaLgSjZQ5Z58PYYmJyhZaCwRXeJQQJ99CDACF24PCXJ3w3AAAAASRSVbRj;Version=1.0;",
-    "SyncSettings:BatchSize": "2000",
+    "SyncSettings:BatchSize": "500",
     "SyncSettings:Parallelism": "3",
-    "Schedules:Cases": "*/5 * * * * *",
-    "Schedules:Surveyors": "*/5 * * * * *",
-    "Schedules:Dashboard": "*/5 * * * * *"
+    "Schedules:Cases": "30 */1 * * * *",
+    "Schedules:Surveyors": "10 */1 * * * *",
+    "Schedules:Dashboard": "0 */1 * * * *"
   },
 
   "Host": {

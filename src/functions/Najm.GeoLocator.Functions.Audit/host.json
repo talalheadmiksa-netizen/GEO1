@@ -1,10 +1,20 @@
 {
   "version": "2.0",
+  "functionTimeout": "00:10:00",
   "logging": {
     "applicationInsights": {
       "samplingSettings": {
         "isEnabled": true
       }
+    }
+  },
+  "extensions": {
+    "eventHubs": {
+      "maxEventBatchSize": 100,
+      "minEventBatchSize": 20,
+      "maxWaitTime": "00:00:10",
+      "prefetchCount": 300,
+      "batchCheckpointFrequency": 1
     }
   }
 }

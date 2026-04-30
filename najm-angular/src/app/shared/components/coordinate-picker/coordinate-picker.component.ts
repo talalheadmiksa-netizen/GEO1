@@ -133,33 +133,39 @@ export class CoordinatePickerComponent implements AfterViewInit, OnChanges, OnDe
     this.emitValidity();
   }
 
-  async ngAfterViewInit(): Promise<void> {
-    await this.mapsService.load();
+async ngAfterViewInit(): Promise<void> {
+  await this.mapsService.load();
 
-    this.map = new google.maps.Map(this.mapHost.nativeElement, {
-      center: toLatLngLiteral(this.area) ??
-        toLatLngLiteralFromValue(this.value) ?? {
-          lat: DEFAULT_CENTER.latitude,
-          lng: DEFAULT_CENTER.longitude,
-        },
-      zoom: this.hasSelectableArea ? 14 : 11,
-      clickableIcons: false,
-      fullscreenControl: false,
-      mapTypeControl: false,
-      streetViewControl: false,
-      zoomControl: true,
-      mapId: 'najm-geolocator-coordinate-picker',
-    });
+  this.map = new google.maps.Map(this.mapHost.nativeElement, {
+    center:
+      toLatLngLiteral(this.area) ??
+      toLatLngLiteralFromValue(this.value) ?? {
+        lat: DEFAULT_CENTER.latitude,
+        lng: DEFAULT_CENTER.longitude,
+      },
+    zoom: this.hasSelectableArea ? 14 : 11,
+    clickableIcons: false,
+    fullscreenControl: false,
+    mapTypeControl: false,
+    streetViewControl: false,
+    zoomControl: true,
+    mapId: 'najm-geolocator-coordinate-picker',
+  });
 
-    this.mapClickListener = this.map.addListener('click', (event: google.maps.MapMouseEvent) => {
-      if (event.latLng) {
-        this.selectFromMap(event.latLng);
-      }
-    });
+  this.mapClickListener = this.map.addListener('click', (event: google.maps.MapMouseEvent) => {
+    if (event.latLng) {
+      this.selectFromMap(event.latLng);
+    }
+  });
 
-    this.syncMap(true);
-    this.emitValidity();
-  }
+  this.draftLatitude = toNumber(this.latitude);
+  this.draftLongitude = toNumber(this.longitude);
+
+  this.syncMap(true); 
+  this.updateMarker();
+
+  this.emitValidity();
+}
 
   ngOnDestroy(): void {
     this.mapClickListener?.remove();

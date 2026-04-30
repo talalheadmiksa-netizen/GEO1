@@ -8,6 +8,8 @@ import {
   EventEmitter,
   ViewChild,
   TemplateRef,
+  HostListener,
+  ElementRef,
 } from '@angular/core';
 import { StateFacade, LanguageService, ExportService } from '../../../../core';
 import {
@@ -52,6 +54,22 @@ export class CasesTabComponent implements OnInit {
   readonly ls = inject(LanguageService);
   private exportService: ExportService = inject(ExportService);
   private datePipe: DatePipe = inject(DatePipe);
+  private readonly el = inject(ElementRef);
+
+  exportDropdownOpen = false;
+
+  toggleExportDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    this.exportDropdownOpen = !this.exportDropdownOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocClick(e: MouseEvent): void {
+    if (!this.el.nativeElement.contains(e.target)) {
+      this.exportDropdownOpen = false;
+    }
+  }
+
   isAdmin(): boolean {
     return this.auth.isAdmin();
   }

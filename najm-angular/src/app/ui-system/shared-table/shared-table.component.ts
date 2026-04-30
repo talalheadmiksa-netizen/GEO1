@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, Input, TemplateRef, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, TemplateRef, inject } from '@angular/core';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { TranslatePipe, HighlightTextPipe } from '../../shared';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -23,9 +23,11 @@ export interface TableColumn<T = any> {
   imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
   templateUrl: './shared-table.component.html',
+  styles: [':host { display: flex; flex-direction: column; min-height: 0; }'],
 })
 export class SharedTableComponent {
   private readonly datePipe = inject(DatePipe);
+  @Output() tableScroll = new EventEmitter<Event>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private _data: any[] = [];
 

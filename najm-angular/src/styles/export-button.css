@@ -1,3 +1,4 @@
+/* ── Export actions container ─────────────────────────── */
 .export-actions {
   display: flex;
   align-items: center;
@@ -6,6 +7,7 @@
   justify-content: flex-end;
 }
 
+/* ── Legacy individual export buttons (kept for users tab) ── */
 .export-button {
   --export-color: #2563eb;
   --export-soft: #eff6ff;
@@ -74,4 +76,165 @@
   --export-border: #fecaca;
   --export-border-hover: #fca5a5;
   --export-shadow: rgba(220, 38, 38, 0.14);
+}
+
+/* ── Dropdown export button ───────────────────────────── */
+.export-dropdown-wrapper {
+  position: relative;
+}
+
+.export-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px 6px 9px;
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #eef2ff 0%, #e0e7ff 100%);
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 1px 3px rgba(67, 56, 202, 0.12),
+    0 0 0 0 rgba(99, 102, 241, 0);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 200ms ease,
+    transform 160ms ease;
+  white-space: nowrap;
+}
+
+.export-trigger-btn:hover {
+  background: linear-gradient(160deg, #e0e7ff 0%, #c7d2fe 100%);
+  border-color: #a5b4fc;
+  box-shadow:
+    0 4px 14px rgba(67, 56, 202, 0.22),
+    0 1px 3px rgba(67, 56, 202, 0.1);
+  transform: translateY(-1px);
+}
+
+.export-trigger-btn.active {
+  background: linear-gradient(160deg, #e0e7ff 0%, #c7d2fe 100%);
+  border-color: #818cf8;
+  box-shadow:
+    0 4px 14px rgba(67, 56, 202, 0.2),
+    0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.export-trigger-btn:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.35);
+  outline-offset: 2px;
+}
+
+.export-trigger-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: #6366f1;
+}
+
+.export-trigger-chevron {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  color: #818cf8;
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.export-trigger-btn.active .export-trigger-chevron {
+  transform: rotate(180deg);
+}
+
+/* ── Dropdown panel ───────────────────────────────────── */
+.export-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 100;
+  min-width: 168px;
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 14px;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.07),
+    0 10px 28px -4px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.03);
+  padding: 5px;
+  animation: export-dropdown-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top right;
+}
+
+@keyframes export-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Dropdown items ───────────────────────────────────── */
+.export-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  text-align: start;
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease;
+}
+
+.export-dropdown-item:hover {
+  transform: translateX(2px);
+}
+
+.export-dropdown-item:active {
+  transform: translateX(2px) scale(0.98);
+}
+
+.export-dropdown-item__icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.export-dropdown-item--pdf {
+  color: #dc2626;
+}
+.export-dropdown-item--pdf:hover {
+  background: #fef2f2;
+}
+
+.export-dropdown-item--excel {
+  color: #059669;
+}
+.export-dropdown-item--excel:hover {
+  background: #ecfdf5;
+}
+
+.export-dropdown-item--csv {
+  color: #2563eb;
+}
+.export-dropdown-item--csv:hover {
+  background: #eff6ff;
+}
+
+/* thin separator between items */
+.export-dropdown-item + .export-dropdown-item {
+  margin-top: 2px;
 }

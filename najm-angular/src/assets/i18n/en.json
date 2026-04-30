@@ -5,6 +5,7 @@
     "csv": "CSV",
     "excel": "Excel",
     "pdf": "PDF",
+    "export": "Export",
     "required": "This field is required.",
     "invalidEmail": "Please enter a valid email address.",
     "mustBePositive": "Must be greater than 0.",

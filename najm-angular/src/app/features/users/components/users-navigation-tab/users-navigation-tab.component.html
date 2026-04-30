@@ -48,10 +48,9 @@
   </div>
 
   <!-- Table -->
-  <div
-    class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
-  >
+  <div class="flex-1 min-h-0 flex flex-col p-2">
     <app-shared-table
+      class="flex-1 min-h-0"
       [data]="users"
       [columns]="columns"
       [loading]="loading"

@@ -22,34 +22,52 @@
         {{ 'surveyors.create' | translate }}
       </button>
 
-      <button (click)="exportCsv()" class="export-button export-button--csv">
-        <img src="assets/images/icons/file-csv.svg" class="export-button__icon" alt="" />
-        {{ 'common.csv' | translate }}
-      </button>
+      <div class="export-dropdown-wrapper">
+        <button
+          type="button"
+          class="export-trigger-btn"
+          [class.active]="exportDropdownOpen"
+          (click)="toggleExportDropdown($event)"
+        >
+          <svg class="export-trigger-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+          {{ 'common.export' | translate }}
+          <svg class="export-trigger-chevron" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
 
-      <button (click)="exportExcel()" class="export-button export-button--excel">
-        <img src="assets/images/icons/file-excel.svg" class="export-button__icon" alt="" />
-        {{ 'common.excel' | translate }}
-      </button>
-
-      <button (click)="exportPdf()" class="export-button export-button--pdf">
-        <img src="assets/images/icons/file-pdf.svg" class="export-button__icon" alt="" />
-        {{ 'common.pdf' | translate }}
-      </button>
+        @if (exportDropdownOpen) {
+          <div class="export-dropdown">
+            <button type="button" class="export-dropdown-item export-dropdown-item--pdf" (click)="exportPdf(); exportDropdownOpen = false">
+              <img src="assets/images/icons/file-pdf.svg" class="export-dropdown-item__icon" alt="" />
+              {{ 'common.pdf' | translate }}
+            </button>
+            <button type="button" class="export-dropdown-item export-dropdown-item--excel" (click)="exportExcel(); exportDropdownOpen = false">
+              <img src="assets/images/icons/file-excel.svg" class="export-dropdown-item__icon" alt="" />
+              {{ 'common.excel' | translate }}
+            </button>
+            <button type="button" class="export-dropdown-item export-dropdown-item--csv" (click)="exportCsv(); exportDropdownOpen = false">
+              <img src="assets/images/icons/file-csv.svg" class="export-dropdown-item__icon" alt="" />
+              {{ 'common.csv' | translate }}
+            </button>
+          </div>
+        }
+      </div>
 
       <app-search-input (searchChange)="onSearch($event)"></app-search-input>
     </div>
   </div>
 
-  <div
-    class="flex-1 overflow-auto p-2 scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent"
-    (scroll)="onScroll($event)"
-  >
+  <div class="flex-1 min-h-0 flex flex-col p-2">
     <app-shared-table
+      class="flex-1 min-h-0"
       [data]="displayedSurveyors"
       [columns]="columns"
       [loading]="loading"
       [highlightQuery]="highlightQuery"
+      (tableScroll)="onScroll($event)"
     ></app-shared-table>
   </div>
 
@@ -86,7 +104,7 @@
       (click)="openSurveyorsDetails(row)"
       title="View"
     >
-      <img src="assets/images/icons/eye.svg" class="w-5 h-5" alt="View" />
+      <img src="assets/images/icons/eye.svg" class="w-5 h-5 min-w-5 min-h-5" alt="View" />
     </button>
     @if (isAdmin()) {
       <button
@@ -94,7 +112,7 @@
         (click)="openEditSurveyor(row)"
         title="Edit"
       >
-        <img src="assets/images/icons/edit.svg" class="w-5 h-5" alt="Edit" />
+        <img src="assets/images/icons/edit.svg" class="w-5 h-5 min-w-5 min-h-5" alt="Edit" />
       </button>
     }
     @if (showMapAction) {
@@ -103,7 +121,7 @@
         (click)="viewInMap(row)"
         title="Show on map"
       >
-        <img src="assets/images/icons/map-marker.svg" class="w-5 h-5" alt="Map" />
+        <img src="assets/images/icons/map-marker.svg" class="w-5 h-5 min-w-5 min-h-5" alt="Map" />
       </button>
     }
   </div>

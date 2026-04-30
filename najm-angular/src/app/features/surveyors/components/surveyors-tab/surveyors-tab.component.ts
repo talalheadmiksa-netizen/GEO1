@@ -7,6 +7,8 @@ import {
   TemplateRef,
   ViewChild,
   OnInit,
+  HostListener,
+  ElementRef,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { StateFacade, ExportService, LanguageService } from '../../../../core';
@@ -43,6 +45,21 @@ export class SurveyorsTabComponent implements OnInit {
   private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
   private exportService: ExportService = inject(ExportService);
+  private readonly el = inject(ElementRef);
+
+  exportDropdownOpen = false;
+
+  toggleExportDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    this.exportDropdownOpen = !this.exportDropdownOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocClick(e: MouseEvent): void {
+    if (!this.el.nativeElement.contains(e.target)) {
+      this.exportDropdownOpen = false;
+    }
+  }
 
   readonly UIHelper = UIHelper;
 

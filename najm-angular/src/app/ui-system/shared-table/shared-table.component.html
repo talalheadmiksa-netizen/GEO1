@@ -1,7 +1,7 @@
-<div class="w-full overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+<div class="flex-1 min-h-0 overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent" (scroll)="tableScroll.emit($event)">
   <table class="w-full border-collapse text-sm">
     <!-- HEADER -->
-    <thead class="sticky top-0 bg-[#33835C0D] z-10">
+    <thead class="sticky top-0 bg-[#f0faf6] z-10">
       <tr>
         @for (col of columns; track col.key) {
           <th

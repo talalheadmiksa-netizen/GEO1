@@ -1,6 +1,7 @@
 {
   "apiBaseUrl": "https://localhost:53480/api",
   "signalRBaseUrl": "https://localhost:53480/hubs/geolocator",
+  "simulatorPageUrl": "https://localhost:53482/simulator/pages/NajmGeoLocatorSimulator.html",
   "googleMapsApiKey": "AIzaSyA-JDQJfmKAMXRVNotfWb4Nc2Iw1jhC98A",
   "defaultCityId": "3"
 }

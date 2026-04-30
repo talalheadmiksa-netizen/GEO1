@@ -1,22 +1,173 @@
-:root{
-  --bg:#0b1320; --panel:#121c2d; --soft:#18263d; --text:#e8edf5; --muted:#aab5c7; --accent:#4aa8ff; --good:#27c281; --warn:#ffb020;
-  font-family: Inter, Segoe UI, Arial, sans-serif;
+:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel-soft: #f9fbff;
+  --soft: #eef7f2;
+  --text: #1b2b45;
+  --muted: #6b7a90;
+  --line: #dce4f0;
+  --accent: #0f3d2e;
+  --accent-light: #1f7a5a;
+  --good: #11a36a;
+  --warn: #d89000;
+  --danger: #d53b3b;
+  --shadow: 0 10px 30px rgba(19, 41, 75, 0.08);
+  font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif;
 }
-body{margin:0;background:linear-gradient(180deg,#08111e,#0d1727);color:var(--text);}
-header{display:flex;gap:18px;align-items:center;padding:16px 24px;background:#0e1828;border-bottom:1px solid #233656;position:sticky;top:0}
-header a{color:var(--text);text-decoration:none;padding:8px 12px;border-radius:10px}
-header a:hover{background:var(--soft)}
-main{padding:24px;display:grid;gap:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid #243758;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-.card h2{margin-top:0;font-size:1rem}
-label{display:block;color:var(--muted);margin-bottom:6px}
-input,select,textarea{width:100%;box-sizing:border-box;padding:10px 12px;background:#0f1a2b;border:1px solid #294161;border-radius:10px;color:var(--text)}
-button{padding:11px 14px;border:none;border-radius:12px;background:var(--accent);color:white;font-weight:600;cursor:pointer}
-button.secondary{background:#2a3951}
-button.good{background:var(--good)}
-button.warn{background:var(--warn);color:#17202e}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap}
-.kpi{font-size:1.7rem;font-weight:700}
-.log{font-family:Consolas,monospace;max-height:320px;overflow:auto;white-space:pre-wrap;background:#0a1321;padding:12px;border-radius:12px;border:1px solid #223250}
-small{color:var(--muted)}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+header strong {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+header a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+header a:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+
+main {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  outline: none;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-light);
+  box-shadow: 0 0 0 3px rgba(31, 122, 90, 0.12);
+}
+
+button {
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--accent-light), var(--accent));
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(15, 61, 46, 0.16);
+}
+
+button.secondary {
+  background: #eaf3ef;
+  color: var(--accent);
+}
+
+button.good {
+  background: linear-gradient(180deg, #16b978, var(--good));
+}
+
+button.warn {
+  background: linear-gradient(180deg, #e4a317, var(--warn));
+  color: #1b2b45;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kpi {
+  color: var(--accent);
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.log {
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+small {
+  color: var(--muted);
+}

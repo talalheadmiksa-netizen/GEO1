@@ -128,6 +128,7 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:4200",
+                "http://localhost:53985",
                 "https://ambitious-stone-0640da303-preview.westeurope.7.azurestaticapps.net"
             )
             .AllowAnyHeader()

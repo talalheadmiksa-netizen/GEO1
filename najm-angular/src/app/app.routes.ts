@@ -41,6 +41,11 @@ export const APP_ROUTES: Routes = [
         path: 'audit',
         loadChildren: () => import('./features/audit/audit.module').then((m) => m.AuditModule),
       },
+      {
+        path: 'simulator',
+        loadChildren: () =>
+          import('./features/simulator/simulator.module').then((m) => m.SimulatorModule),
+      },
     ],
   },
 

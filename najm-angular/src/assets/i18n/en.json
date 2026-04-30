@@ -35,6 +35,8 @@
     "users": "Users",
     "audit": "Audit Trail",
     "auditSubtitle": "Lifecycle timeline and event history for surveyors and cases",
+    "simulator": "Simulator",
+    "simulatorSubtitle": "Live simulator workspace",
     "logout": "Logout",
     "operations": "Operations",
     "geoLocator": "GeoLocator"

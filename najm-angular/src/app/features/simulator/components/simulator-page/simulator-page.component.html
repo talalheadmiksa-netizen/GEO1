@@ -1,0 +1,26 @@
+<div class="flex h-screen overflow-hidden bg-[#f5f7fb]">
+  <app-sidebar />
+
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <app-page-header titleKey="nav.simulator" subtitleKey="nav.simulatorSubtitle"></app-page-header>
+
+    <main class="flex-1 min-w-0 overflow-hidden bg-[#f5f7fb] p-5">
+      <div class="h-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        @if (simulatorUrl) {
+          <iframe
+            class="block h-full w-full border-0"
+            [src]="simulatorUrl"
+            title="Najm GeoLocator Simulator"
+            loading="eager"
+            referrerpolicy="no-referrer-when-downgrade"
+            allow="geolocation; clipboard-read; clipboard-write"
+          ></iframe>
+        } @else {
+          <div class="flex h-full items-center justify-center text-sm text-gray-400">
+            Loading simulator...
+          </div>
+        }
+      </div>
+    </main>
+  </div>
+</div>

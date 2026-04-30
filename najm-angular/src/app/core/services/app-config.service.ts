@@ -21,4 +21,8 @@ export class AppConfigService {
   get apiBaseUrl(): string {
     return this.config?.apiBaseUrl ?? '';
   }
+
+  get simulatorPageUrl(): string {
+    return this.config?.simulatorPageUrl ?? '';
+  }
 }

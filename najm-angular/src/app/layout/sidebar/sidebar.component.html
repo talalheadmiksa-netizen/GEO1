@@ -94,6 +94,20 @@
         </span>
         <span class="nav-label" [class.is-visible]="expanded">{{ ls.instant('nav.audit') }}</span>
       </a>
+
+      <a
+        routerLink="/simulator"
+        routerLinkActive="nav-active"
+        class="nav-item"
+        [title]="ls.instant('nav.simulator')"
+      >
+        <span class="nav-icon">
+          <img src="assets/images/icons/map-marker.svg" class="w-5 h-5" alt="" />
+        </span>
+        <span class="nav-label" [class.is-visible]="expanded">
+          {{ ls.instant('nav.simulator') }}
+        </span>
+      </a>
     </div>
   </nav>
 

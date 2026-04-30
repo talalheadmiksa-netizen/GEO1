@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Najm GeoLocator Simulator - Stress Test Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0f3d2e",
+                        primaryLight: "#1f7a5a",
+                        accent: "#22c55e"
+                    }
+                }
+            }
+        };
+    </script>
     <style>
         :root {
             --bg: #f5f7fb;
@@ -29,6 +44,9 @@
         html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
             background: var(--bg);
             color: var(--text);
             font: 14px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif
@@ -44,9 +62,11 @@
         }
 
         .app {
-            max-width: 1920px;
+            width: 100%;
+            max-width: 100%;
             margin: 0 auto;
-            padding: 14px
+            padding: 14px;
+            overflow-x: hidden
         }
 
         .topbar {
@@ -54,7 +74,12 @@
             justify-content: space-between;
             align-items: flex-start;
             gap: 14px;
-            margin-bottom: 12px
+            margin-bottom: 12px;
+            min-width: 0
+        }
+
+        .title {
+            min-width: 0
         }
 
         .title h1 {
@@ -76,44 +101,97 @@
         }
 
         .btn {
-            border: 1px solid var(--line);
-            background: var(--panel2);
-            color: var(--text);
-            padding: 9px 12px;
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid #e5e7eb;
+            background: #f3f4f6;
+            color: #374151;
+            padding: 8px 14px;
             border-radius: 12px;
             cursor: pointer;
-            transition: .18s ease;
-            box-shadow: var(--shadow)
+            transition: all 200ms ease;
+            box-shadow: none;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap
         }
 
             .btn:hover {
                 transform: translateY(-1px);
-                border-color: rgba(31,122,90,.42)
+                border-color: #d1d5db;
+                background: #e5e7eb
             }
 
             .btn.primary {
-                background: linear-gradient(180deg,var(--accent-light),var(--accent));
-                border-color: var(--accent)
+                background: #10b981;
+                border-color: #10b981;
+                color: #ffffff;
+                box-shadow: 0 1px 2px rgba(16,185,129,.18)
+            }
+
+            .btn.primary:hover {
+                background: #059669;
+                border-color: #059669
             }
 
             .btn.success {
-                background: linear-gradient(180deg,#16b978,var(--success));
-                border-color: #0d8f5a
+                background: #22c55e;
+                border-color: #22c55e;
+                color: #ffffff
+            }
+
+            .btn.success:hover {
+                background: #16a34a;
+                border-color: #16a34a
             }
 
             .btn.warn {
-                background: linear-gradient(180deg,#e4a317,var(--warn));
-                border-color: #b37700
+                background: #f59e0b;
+                border-color: #f59e0b;
+                color: #ffffff
+            }
+
+            .btn.warn:hover {
+                background: #d97706;
+                border-color: #d97706
             }
 
             .btn.danger {
-                background: linear-gradient(180deg,#e35656,var(--danger));
-                border-color: #b92b2b
+                background: #ef4444;
+                border-color: #ef4444;
+                color: #ffffff
+            }
+
+            .btn.danger:hover {
+                background: #dc2626;
+                border-color: #dc2626
             }
 
             .btn.flat {
-                background: transparent;
-                box-shadow: none
+                background: #ffffff;
+                color: #4b5563;
+                border-color: #e5e7eb
+            }
+
+            .btn.flat:hover {
+                background: #f9fafb;
+                color: #111827
+            }
+
+            .btn.connected {
+                background: #ecfdf5;
+                color: #047857;
+                border-color: #a7f3d0
+            }
+
+            .btn.disconnected {
+                background: #fef2f2;
+                color: #b91c1c;
+                border-color: #fecaca
             }
 
         .small-btn {
@@ -167,7 +245,8 @@
             display: grid;
             grid-template-columns: minmax(0,3fr) minmax(320px,1fr);
             gap: 12px;
-            margin-bottom: 12px
+            margin-bottom: 12px;
+            min-width: 0
         }
 
         .map-card {
@@ -238,11 +317,52 @@
         }
 
         #map {
+            position: relative;
             width: 100%;
             height: calc(100% - 40px);
-            border-radius: 14px;
+            border-radius: 18px;
             overflow: hidden;
-            background: #eef7f2
+            border: 1px solid var(--line);
+            background: #eaf1ff
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6) }
+            70% { box-shadow: 0 0 0 10px rgba(34,197,94,0) }
+            100% { box-shadow: 0 0 0 0 rgba(34,197,94,0) }
+        }
+
+        @keyframes pulse-yellow {
+            0% { box-shadow: 0 0 0 0 rgba(234,179,8,.6) }
+            70% { box-shadow: 0 0 0 10px rgba(234,179,8,0) }
+            100% { box-shadow: 0 0 0 0 rgba(234,179,8,0) }
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239,68,68,.6) }
+            70% { box-shadow: 0 0 0 10px rgba(239,68,68,0) }
+            100% { box-shadow: 0 0 0 0 rgba(239,68,68,0) }
+        }
+
+        .map-card.border-live-connected {
+            border: 2px solid #22c55e;
+            animation: pulse-green 2s infinite;
+            border-radius: 6px;
+            padding: 10px
+        }
+
+        .map-card.border-live-connecting {
+            border: 2px solid #eab308;
+            animation: pulse-yellow 2s infinite;
+            border-radius: 6px;
+            padding: 10px
+        }
+
+        .map-card.border-live-disconnected {
+            border: 2px solid #ef4444;
+            animation: pulse-red 2s infinite;
+            border-radius: 6px;
+            padding: 10px
         }
 
         .log-box {
@@ -305,13 +425,15 @@
 
         .tables-layer {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0,1fr) minmax(0,1fr);
             gap: 12px;
-            margin-bottom: 12px
+            margin-bottom: 12px;
+            min-width: 0
         }
 
         .table-wrap {
-            overflow: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
             border-radius: 14px;
             border: 1px solid var(--line);
             max-height: 360px
@@ -320,13 +442,16 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 980px
+            min-width: 0;
+            table-layout: fixed
         }
 
         th, td {
             padding: 9px 10px;
             border-bottom: 1px solid var(--line);
-            vertical-align: top
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word
         }
 
         th {
@@ -410,13 +535,24 @@
         .bottom-layer {
             display: grid;
             grid-template-columns: 1.3fr .9fr;
-            gap: 12px
+            gap: 12px;
+            min-width: 0
         }
 
         .form-grid {
             display: grid;
             grid-template-columns: repeat(3,1fr);
-            gap: 10px
+            gap: 10px;
+            min-width: 0
+        }
+
+        .card,
+        .map-log-layer > *,
+        .tables-layer > *,
+        .bottom-layer > *,
+        .form-grid > *,
+        details {
+            min-width: 0
         }
 
             .form-grid.two {
@@ -426,28 +562,313 @@
         .field {
             display: flex;
             flex-direction: column;
-            gap: 5px
+            gap: 6px
         }
 
             .field label {
-                color: var(--muted);
-                font-size: 12px
+                color: #6b7280;
+                font-size: 12px;
+                font-weight: 600;
+                letter-spacing: .025em;
+                text-transform: uppercase
             }
+
+        .field label::after {
+            content: " *";
+            color: #ef4444;
+            font-weight: 700
+        }
+
+        .manual-tabs .field label::after {
+            content: ""
+        }
 
             .field input, .field select, .field textarea {
                 width: 100%;
+                height: 40px;
                 background: #ffffff;
-                border: 1px solid var(--line);
-                color: var(--text);
-                border-radius: 11px;
-                padding: 9px 10px;
-                outline: none
+                border: 1px solid #e5e7eb;
+                color: #1f2937;
+                border-radius: 12px;
+                padding: 0 14px;
+                font-size: 14px;
+                outline: none;
+                transition: all 200ms ease
+            }
+
+            .field input::placeholder, .field textarea::placeholder {
+                color: #9ca3af
+            }
+
+            .field input:hover, .field select:hover, .field textarea:hover {
+                border-color: #d1d5db
+            }
+
+            .field input:focus, .field select:focus, .field textarea:focus {
+                border-color: #34d399;
+                box-shadow: 0 0 0 2px #ecfdf5
+            }
+
+            .field input:required:user-invalid,
+            .field select:required:user-invalid,
+            .field textarea:required:user-invalid {
+                border-color: #fca5a5;
+                box-shadow: 0 0 0 2px #fef2f2
+            }
+
+            .field select {
+                appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+                background-position: right 10px center;
+                background-repeat: no-repeat;
+                background-size: 16px;
+                padding-inline-end: 36px
             }
 
             .field textarea {
-                min-height: 78px;
+                height: auto;
+                min-height: 88px;
+                padding-top: 10px;
+                padding-bottom: 10px;
                 resize: vertical
             }
+
+        .sim-native-select {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            min-height: 1px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            padding: 0 !important;
+            border: 0 !important;
+            margin: 0 !important
+        }
+
+        .sim-select {
+            position: relative;
+            width: 100%
+        }
+
+        .sim-select-trigger {
+            width: 100%;
+            height: 40px;
+            padding: 0 36px 0 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            text-align: start;
+            font-size: 14px;
+            outline: none;
+            transition: all 200ms ease;
+            cursor: pointer
+        }
+
+        .sim-select-trigger:hover {
+            border-color: #d1d5db
+        }
+
+        .sim-select.open .sim-select-trigger {
+            border-color: #34d399;
+            box-shadow: 0 0 0 2px #ecfdf5
+        }
+
+        .sim-select-trigger-text {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .sim-select-placeholder {
+            color: #9ca3af
+        }
+
+        .sim-select-chevron {
+            position: absolute;
+            right: 10px;
+            top: 12px;
+            width: 16px;
+            height: 16px;
+            color: #6b7280;
+            transition: transform 200ms ease;
+            pointer-events: none
+        }
+
+        .sim-select.open .sim-select-chevron {
+            transform: rotate(180deg)
+        }
+
+        .sim-select-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 80;
+            background: #ffffff;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(17,24,39,.14);
+            overflow: hidden
+        }
+
+        .sim-select:not(.open) .sim-select-panel {
+            display: none
+        }
+
+        .sim-select-search {
+            padding: 10px 12px 8px;
+            border-bottom: 1px solid #f9fafb
+        }
+
+        .sim-select-search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #f9fafb;
+            transition: all 150ms ease
+        }
+
+        .sim-select-search-box:focus-within {
+            background: #ffffff;
+            box-shadow: 0 0 0 1px #34d399
+        }
+
+        .field .sim-select-search-input {
+            width: 100%;
+            height: auto;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: #374151;
+            font-size: 12px;
+            outline: none;
+            box-shadow: none
+        }
+
+        .field .sim-select-search-input:focus {
+            border: 0;
+            box-shadow: none
+        }
+
+        .sim-select-options {
+            max-height: 192px;
+            overflow: auto;
+            padding: 4px 0
+        }
+
+        .sim-select-option,
+        .sim-select-empty {
+            width: 100%;
+            min-height: 38px;
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 0;
+            background: #ffffff;
+            color: #374151;
+            text-align: start;
+            font-size: 14px;
+            transition: background-color 150ms ease, color 150ms ease
+        }
+
+        .sim-select-option:hover {
+            background: #f9fafb
+        }
+
+        .sim-select-option.is-selected {
+            background: #ecfdf5;
+            color: #047857;
+            font-weight: 600
+        }
+
+        .sim-select-option-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: transparent;
+            flex: 0 0 auto
+        }
+
+        .sim-select-option.is-selected .sim-select-option-dot {
+            background: #10b981
+        }
+
+        .sim-select-option-label {
+            flex: 1;
+            min-width: 0
+        }
+
+        .sim-select-option mark {
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 4px;
+            padding: 0 2px
+        }
+
+        .sim-select-check {
+            color: #10b981;
+            font-size: 13px;
+            line-height: 1
+        }
+
+        .sim-select-empty {
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 12px
+        }
+
+        .field.is-invalid > input,
+        .field.is-invalid > textarea,
+        .field.is-invalid > select,
+        .field.is-invalid .sim-select-trigger {
+            border-color: #fca5a5;
+            box-shadow: 0 0 0 2px #fef2f2
+        }
+
+        .field-required-error {
+            display: none;
+            color: #ef4444;
+            font-size: 12px;
+            line-height: 1.25
+        }
+
+        .field.is-invalid .field-required-error {
+            display: block
+        }
+
+        html[dir="rtl"] .topbar,
+        html[dir="rtl"] .panel-title,
+        html[dir="rtl"] .toolbar,
+        html[dir="rtl"] .actions {
+            direction: rtl
+        }
+
+        html[dir="rtl"] .actions {
+            justify-content: flex-start
+        }
+
+        html[dir="rtl"] .field select {
+            background-position: left 10px center
+        }
+
+        html[dir="rtl"] .sim-select-trigger {
+            padding: 0 14px 0 36px
+        }
+
+        html[dir="rtl"] .sim-select-chevron {
+            right: auto;
+            left: 10px
+        }
 
         details {
             border: 1px solid rgba(31,122,90,.12);
@@ -513,6 +934,26 @@
             }
         }
 
+        @media (max-width:1100px) {
+            .stats {
+                grid-template-columns: repeat(2,minmax(0,1fr))
+            }
+
+            .topbar {
+                flex-direction: column
+            }
+
+            .actions {
+                justify-content: flex-start
+            }
+
+            .btn {
+                min-height: 36px;
+                padding: 7px 10px;
+                font-size: 12px
+            }
+        }
+
         @media (max-width:800px) {
             .stats {
                 grid-template-columns: repeat(2,1fr)
@@ -561,6 +1002,568 @@
             <section class="card"><div class="panel-title"><h2>Manual Actions</h2><span class="sub">Dropdown or free-text targeted scenarios</span></div><div class="manual-tabs"><div><div class="form-grid two"><div class="field"><label>Selected Surveyor</label><select id="manualSurveyorSelect"></select></div><div class="field"><label>Selected Case</label><select id="manualCaseSelect"></select></div><div class="field"><label>Surveyor Status</label><select id="manualSurveyorStatus"><option value="1">Active</option><option value="2">Offline</option><option value="3">OnBreak</option></select></div><div class="field"><label>Case Status</label><select id="manualCaseStatus"><option value="1">Registered</option><option value="2">Assigned</option><option value="3">Arrived</option><option value="4">Closed</option><option value="5">Rejected</option><option value="6">Duplicate</option></select></div></div><div class="toolbar" style="margin-top:10px"><button class="btn" id="btnCreateSurveyor">Create Surveyor</button><button class="btn" id="btnCreateCase">Create Case</button><button class="btn" id="btnChangeSurveyorStatus">Change Surveyor Status</button><button class="btn" id="btnChangeCaseStatus">Change Case Status</button><button class="btn" id="btnAssignCase">Assign Case</button><button class="btn" id="btnReassignCase">Reassign Case</button><button class="btn" id="btnArriveCase">Trigger Arrival</button><button class="btn" id="btnCloseCase">Close Case</button></div></div><div class="divider"></div><div><h3 style="margin:0 0 8px">Free-Text Targeting</h3><div class="form-grid two"><div class="field"><label>Surveyor ID / Name</label><input id="manualSurveyorText" placeholder="SVY-T01-20260429-000101 or Surveyor 000101" /></div><div class="field"><label>Case ID / Case Number</label><input id="manualCaseText" placeholder="CASE-T01-20260429-000501 or C-000501" /></div></div><div class="field" style="margin-top:10px"><label>Optional Payload Override JSON</label><textarea id="manualPayloadJson" placeholder='{"reasonCode":"LOAD_TEST","priority":"High"}'></textarea></div><div class="toolbar" style="margin-top:10px"><button class="btn" id="btnManualFindTargets">Find Targets</button><button class="btn" id="btnManualCreateCaseWithText">Create Case With Text ID</button><button class="btn" id="btnManualCreateSurveyorWithText">Create Surveyor With Text ID</button><button class="btn" id="btnManualApplyCaseStatusText">Apply Case Status By Text</button><button class="btn" id="btnManualApplySurveyorStatusText">Apply Surveyor Status By Text</button><button class="btn" id="btnManualSendLocationText">Send One Location Payload</button></div><div class="footer-note">Free text lets you target exact case/surveyor numbers from another system or from another simulator device.</div></div></div></section>
         </div>
     </div>
+    <script>
+        const simulatorTranslations = {
+            ar: {
+                "Najm GeoLocator Simulator": "محاكي تحديد الموقع من نجم",
+                "Stress Test Edition": "إصدار اختبار الضغط",
+                "Multi-device traffic simulator for surveyor movement, case lifecycle, SignalR/REST streaming, seeded IDs, targeted manual payloads, and real-time diagnostics. Payload contracts and endpoint paths are preserved.": "محاكي متعدد الأجهزة لحركة المعاينين ودورة حياة الحوادث وبث SignalR/REST والمعرفات المولدة والحمولات اليدوية والتشخيصات المباشرة، مع الحفاظ على عقود البيانات ومسارات الخدمات.",
+                "Open Simulator Help": "فتح دليل المحاكي",
+                "Disconnect SignalR": "قطع اتصال SignalR",
+                "Connect SignalR": "اتصال SignalR",
+                "Start Simulation": "بدء المحاكاة",
+                "Pause": "إيقاف مؤقت",
+                "Resume": "استئناف",
+                "Stop": "إيقاف",
+                "Reset State": "إعادة تعيين الحالة",
+                "Surveyors": "المعاينون",
+                "Cases": "الحوادث",
+                "Active Journeys": "الرحلات النشطة",
+                "SignalR Connected": "SignalR متصل",
+                "Events Sent": "الأحداث المرسلة",
+                "Open Cases": "الحوادث المفتوحة",
+                "Errors": "الأخطاء",
+                "Seed": "البذرة",
+                "Generated": "تم إنشاؤه",
+                "Running loops": "حلقات تعمل",
+                "Live clients": "عملاء مباشرون",
+                "SignalR + REST": "SignalR + REST",
+                "Not closed": "غير مغلقة",
+                "Runtime issues": "مشاكل التشغيل",
+                "ID / random source": "مصدر المعرف / العشوائية",
+                "Simulation Map": "خريطة المحاكاة",
+                "Active": "نشط",
+                "On Break": "في استراحة",
+                "Offline": "غير متصل",
+                "Runtime Logs": "سجلات التشغيل",
+                "Clear": "مسح",
+                "Copy": "نسخ",
+                "Health: Ready": "الحالة: جاهز",
+                "Loop delay: 0 ms": "تأخير الحلقة: 0 مللي ثانية",
+                "Connection, status, workload, mobility": "الاتصال والحالة وحجم العمل والحركة",
+                "Lifecycle and assignment": "دورة الحياة والتعيين",
+                "Surveyor": "المعاين",
+                "Status": "الحالة",
+                "SignalR": "SignalR",
+                "Vehicle": "المركبة",
+                "Current Case": "الحادثة الحالية",
+                "Location": "الموقع",
+                "Journey": "الرحلة",
+                "Actions": "الإجراءات",
+                "Case": "الحادثة",
+                "Type": "النوع",
+                "Assigned Surveyor": "المعاين المعين",
+                "Timeline": "الخط الزمني",
+                "Runtime Configuration": "إعدادات التشغيل",
+                "Stored in browser local storage": "محفوظة في التخزين المحلي للمتصفح",
+                "Environment & Connectivity": "البيئة والاتصال",
+                "Streaming API Base URL": "رابط Streaming API الأساسي",
+                "SignalR Ingestion Hub URL": "رابط مركز استقبال SignalR",
+                "Google Maps API Key": "مفتاح Google Maps",
+                "SignalR Client Send Method": "طريقة إرسال عميل SignalR",
+                "SignalR Location Fallback Endpoint": "مسار احتياطي إرسال الموقع",
+                "Geography Preset": "إعداد جغرافي مسبق",
+                "Jordan": "الأردن",
+                "Saudi Arabia": "السعودية",
+                "Custom": "مخصص",
+                "Multi-Device Seed & Identity": "البذرة والهوية متعددة الأجهزة",
+                "Simulator Seed Number": "رقم بذرة المحاكي",
+                "Device / Team Member Name": "اسم الجهاز / عضو الفريق",
+                "ID Prefix Scope": "نطاق بادئة المعرف",
+                "Surveyor Start Number": "رقم بداية المعاين",
+                "Case Start Number": "رقم بداية الحادثة",
+                "Use Seeded Random Locations": "استخدام مواقع عشوائية بالبذرة",
+                "Yes": "نعم",
+                "No": "لا",
+                "Use a different seed and ID scope per device to run parallel load without case/surveyor ID conflicts.": "استخدم بذرة ونطاق معرف مختلفين لكل جهاز لتشغيل حمل متواز بدون تعارض في معرفات الحوادث أو المعاينين.",
+                "Simulation Geography": "جغرافيا المحاكاة",
+                "Center Latitude": "خط عرض المركز",
+                "Center Longitude": "خط طول المركز",
+                "Radius KM": "نصف القطر كم",
+                "City ID": "معرف المدينة",
+                "Zone ID": "معرف المنطقة",
+                "Subzone ID": "معرف النطاق الفرعي",
+                "Total Surveyors": "إجمالي المعاينين",
+                "Active Surveyors": "المعاينون النشطون",
+                "Offline Surveyors": "المعاينون غير المتصلين",
+                "On Break Surveyors": "المعاينون في استراحة",
+                "Motorcycle %": "نسبة الدراجات %",
+                "Max Cases per Surveyor": "أقصى عدد حوادث لكل معاين",
+                "Location Update Interval (sec)": "فاصل تحديث الموقع (ثانية)",
+                "Movement Speed Multiplier": "مضاعف سرعة الحركة",
+                "Location Accuracy Meters": "دقة الموقع بالمتر",
+                "Total Cases": "إجمالي الحوادث",
+                "Initially Unassigned Cases": "حوادث غير معينة مبدئيا",
+                "Case Creation Delay (ms)": "تأخير إنشاء الحادثة (مللي ثانية)",
+                "Auto Assignment Delay (ms)": "تأخير التعيين التلقائي (مللي ثانية)",
+                "Case Close Delay After Arrival (ms)": "تأخير إغلاق الحادثة بعد الوصول (مللي ثانية)",
+                "Case Type Mix": "مزيج أنواع الحوادث",
+                "Normal Only": "عادي فقط",
+                "Mixed Normal + RMS": "مزيج عادي + RMS",
+                "Load / Performance Factors": "عوامل الحمل والأداء",
+                "Concurrent Journey Limit": "حد الرحلات المتزامنة",
+                "Random Jitter %": "نسبة التذبذب العشوائي %",
+                "SignalR Reconnect Attempts": "محاولات إعادة اتصال SignalR",
+                "Force REST Fallback %": "نسبة فرض REST الاحتياطي %",
+                "Emit Verbose Logs": "إصدار سجلات تفصيلية",
+                "Auto Loop Idle Surveyors": "تشغيل المعاينين الخاملين تلقائيا",
+                "Apply Configuration": "تطبيق الإعدادات",
+                "Load Defaults": "تحميل الافتراضيات",
+                "Export Config": "تصدير الإعدادات",
+                "Import Config": "استيراد الإعدادات",
+                "Manual Actions": "إجراءات يدوية",
+                "Dropdown or free-text targeted scenarios": "سيناريوهات موجهة بالقائمة أو النص الحر",
+                "Selected Surveyor": "المعاين المحدد",
+                "Selected Case": "الحادثة المحددة",
+                "Surveyor Status": "حالة المعاين",
+                "Case Status": "حالة الحادثة",
+                "Registered": "مسجلة",
+                "Assigned": "معينة",
+                "Arrived": "وصل",
+                "Closed": "مغلقة",
+                "Rejected": "مرفوضة",
+                "Duplicate": "مكررة",
+                "Create Surveyor": "إنشاء معاين",
+                "Create Case": "إنشاء حادثة",
+                "Change Surveyor Status": "تغيير حالة المعاين",
+                "Change Case Status": "تغيير حالة الحادثة",
+                "Assign Case": "تعيين الحادثة",
+                "Reassign Case": "إعادة تعيين الحادثة",
+                "Trigger Arrival": "تفعيل الوصول",
+                "Close Case": "إغلاق الحادثة",
+                "Free-Text Targeting": "استهداف بالنص الحر",
+                "Surveyor ID / Name": "معرف / اسم المعاين",
+                "Case ID / Case Number": "معرف / رقم الحادثة",
+                "Optional Payload Override JSON": "تعديل JSON اختياري للحمولة",
+                "Find Targets": "بحث عن الأهداف",
+                "Create Case With Text ID": "إنشاء حادثة بمعرف نصي",
+                "Create Surveyor With Text ID": "إنشاء معاين بمعرف نصي",
+                "Apply Case Status By Text": "تطبيق حالة الحادثة بالنص",
+                "Apply Surveyor Status By Text": "تطبيق حالة المعاين بالنص",
+                "Send One Location Payload": "إرسال حمولة موقع واحدة",
+                "Free text lets you target exact case/surveyor numbers from another system or from another simulator device.": "يسمح النص الحر باستهداف أرقام حوادث أو معاينين محددة من نظام آخر أو من جهاز محاكاة آخر.",
+                "Search...": "بحث...",
+                "No options available": "لا توجد خيارات",
+                "No results": "لا توجد نتائج",
+                "Please select": "اختر...",
+                "This field is required.": "هذا الحقل مطلوب.",
+                "Car": "سيارة",
+                "Motorcycle": "دراجة نارية",
+                "OnBreak": "في استراحة",
+                "Break": "استراحة",
+                "Disconnect": "قطع الاتصال",
+                "Connected": "متصل",
+                "Connecting": "جار الاتصال",
+                "Disconnected": "غير متصل",
+                "FallbackREST": "REST احتياطي"
+            }
+        };
+
+        const simulatorOriginalText = new WeakMap();
+        const simulatorOriginalPlaceholder = new WeakMap();
+        const enhancedSelects = new Map();
+        let simulatorLang = "en";
+
+        function getSimulatorLang() {
+            const langFromQuery = new URLSearchParams(window.location.search).get("lang");
+            const langFromStorage = (() => {
+                try { return localStorage.getItem("lang"); } catch { return ""; }
+            })();
+            const lang = (langFromQuery || langFromStorage || document.documentElement.lang || "en").toLowerCase();
+            return lang.startsWith("ar") ? "ar" : "en";
+        }
+
+        function simTranslate(value) {
+            return simulatorLang === "ar" ? simulatorTranslations.ar[value] || value : value;
+        }
+
+        function simulatorEscapeRegExp(value) {
+            return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        function simulatorEscapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function setSimulatorDirection() {
+            document.documentElement.lang = simulatorLang;
+            document.documentElement.dir = simulatorLang === "ar" ? "rtl" : "ltr";
+            document.body.dir = simulatorLang === "ar" ? "rtl" : "ltr";
+            document.title = simTranslate("Najm GeoLocator Simulator") + " - " + simTranslate("Stress Test Edition");
+        }
+
+        function translateTextNodes(root = document.body) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    const parent = node.parentElement;
+                    if (!parent || parent.closest("script, style, svg")) return NodeFilter.FILTER_REJECT;
+                    return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+
+            nodes.forEach((node) => {
+                if (!simulatorOriginalText.has(node)) simulatorOriginalText.set(node, node.nodeValue);
+                else {
+                    const previousOriginal = simulatorOriginalText.get(node);
+                    const previousTrimmed = previousOriginal.trim();
+                    const currentTrimmed = node.nodeValue.trim();
+                    const previousTranslated = simTranslate(previousTrimmed);
+                    if (
+                        currentTrimmed &&
+                        currentTrimmed !== previousTrimmed &&
+                        currentTrimmed !== previousTranslated
+                    ) {
+                        simulatorOriginalText.set(node, node.nodeValue);
+                    }
+                }
+                const original = simulatorOriginalText.get(node);
+                const trimmed = original.trim();
+                if (!trimmed) return;
+                const translated = simTranslate(trimmed);
+                node.nodeValue = original.replace(trimmed, translated);
+            });
+        }
+
+        function translatePlaceholders(root = document.body) {
+            root.querySelectorAll("[placeholder]").forEach((element) => {
+                if (!simulatorOriginalPlaceholder.has(element)) {
+                    simulatorOriginalPlaceholder.set(element, element.getAttribute("placeholder"));
+                }
+                const original = simulatorOriginalPlaceholder.get(element);
+                element.setAttribute("placeholder", simTranslate(original));
+            });
+        }
+
+        function applySimulatorTranslations(root = document.body) {
+            simulatorLang = getSimulatorLang();
+            setSimulatorDirection();
+            translateTextNodes(root);
+            translatePlaceholders(root);
+            syncSearchableSelects();
+            updateLiveMapBorder();
+        }
+
+        function applyAngularFieldStyle() {
+            const fieldClasses = [
+                "h-10",
+                "w-full",
+                "border",
+                "rounded-xl",
+                "bg-white",
+                "text-sm",
+                "text-gray-800",
+                "placeholder-gray-400",
+                "outline-none",
+                "transition-all",
+                "duration-200",
+                "px-3.5",
+                "border-gray-200",
+                "focus:border-emerald-400",
+                "focus:ring-2",
+                "focus:ring-emerald-50"
+            ];
+            const selectClasses = [
+                "pe-9",
+                "hover:border-gray-300",
+                "active:scale-[.99]",
+                "cursor-pointer"
+            ];
+            const textAreaClasses = [
+                "min-h-[88px]",
+                "resize-y",
+                "py-2.5"
+            ];
+            const labelClasses = [
+                "block",
+                "text-xs",
+                "font-semibold",
+                "uppercase",
+                "tracking-wide",
+                "text-gray-500"
+            ];
+
+            document.querySelectorAll(".field label").forEach((label) => {
+                label.classList.add(...labelClasses);
+            });
+
+            document.querySelectorAll(".field input, .field select, .field textarea").forEach((field) => {
+                const isManualActionField = !!field.closest(".manual-tabs");
+                field.required = !isManualActionField;
+                field.setAttribute("aria-required", String(!isManualActionField));
+                if (isManualActionField) {
+                    field.removeAttribute("required");
+                }
+                field.classList.add(...fieldClasses);
+                field.addEventListener("input", () => simulatorValidateField(field, false));
+                field.addEventListener("change", () => simulatorValidateField(field, false));
+
+                if (field.tagName === "TEXTAREA") {
+                    field.classList.remove("h-10");
+                    field.classList.add(...textAreaClasses);
+                }
+
+                if (field.tagName === "SELECT") {
+                    field.classList.add(...selectClasses);
+                }
+            });
+        }
+
+        function simulatorFieldValue(field) {
+            if (field.tagName === "SELECT") return field.value;
+            return field.value?.trim?.() ?? field.value;
+        }
+
+        function simulatorEnsureRequiredError(fieldContainer) {
+            let error = fieldContainer.querySelector(":scope > .field-required-error");
+            if (!error) {
+                error = document.createElement("span");
+                error.className = "field-required-error";
+                fieldContainer.appendChild(error);
+            }
+            error.textContent = simTranslate("This field is required.");
+            return error;
+        }
+
+        function simulatorValidateField(field, showError = true) {
+            if (!field.required || field.classList.contains("sim-select-search-input")) return true;
+            const fieldContainer = field.closest(".field");
+            if (!fieldContainer) return true;
+
+            const value = simulatorFieldValue(field);
+            const valid = value !== null && value !== undefined && String(value).trim() !== "";
+            const error = simulatorEnsureRequiredError(fieldContainer);
+            const customSelect = enhancedSelects.get(field);
+
+            fieldContainer.classList.toggle("is-invalid", showError && !valid);
+            field.setAttribute("aria-invalid", String(showError && !valid));
+            error.textContent = simTranslate("This field is required.");
+
+            if (customSelect) {
+                customSelect.root.classList.toggle("is-invalid", showError && !valid);
+                customSelect.trigger.setAttribute("aria-invalid", String(showError && !valid));
+            }
+
+            return valid;
+        }
+
+        function simulatorRevealInvalidField(field) {
+            field.closest("details")?.setAttribute("open", "");
+            field.closest(".field")?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            const customSelect = enhancedSelects.get(field);
+            setTimeout(() => {
+                if (customSelect) customSelect.trigger.focus();
+                else field.focus();
+            }, 120);
+        }
+
+        function simulatorValidateRequiredFields() {
+            const fields = Array.from(
+                document.querySelectorAll(".field input, .field select, .field textarea")
+            ).filter((field) => !field.classList.contains("sim-select-search-input"));
+            let firstInvalid = null;
+
+            fields.forEach((field) => {
+                const valid = simulatorValidateField(field, true);
+                if (!valid && !firstInvalid) firstInvalid = field;
+            });
+
+            if (firstInvalid) {
+                simulatorRevealInvalidField(firstInvalid);
+                return false;
+            }
+
+            return true;
+        }
+
+        function simulatorAttachHeaderValidation() {
+            document.addEventListener(
+                "click",
+                (event) => {
+                    const button = event.target.closest(".topbar .actions button");
+                    if (!button) return;
+
+                    if (!simulatorValidateRequiredFields()) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                    }
+                },
+                true
+            );
+        }
+
+        function closeSearchableSelects(except = null) {
+            enhancedSelects.forEach((state) => {
+                if (state.root !== except) state.root.classList.remove("open");
+            });
+        }
+
+        function getOptionLabel(option) {
+            return option?.textContent?.trim() || "";
+        }
+
+        function renderSearchableSelect(state) {
+            const options = Array.from(state.select.options);
+            const selected = state.select.selectedOptions[0] || options.find((opt) => opt.value === state.select.value);
+            const selectedLabel = selected ? getOptionLabel(selected) : "";
+            const query = state.search.value.trim().toLowerCase();
+            const visibleOptions = options.filter((option) => getOptionLabel(option).toLowerCase().includes(query));
+
+            state.text.textContent = selectedLabel || simTranslate("Please select");
+            state.text.classList.toggle("sim-select-placeholder", !selectedLabel);
+            state.options.innerHTML = "";
+
+            if (visibleOptions.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "sim-select-empty";
+                empty.textContent = options.length === 0 ? simTranslate("No options available") : simTranslate("No results");
+                state.options.appendChild(empty);
+                return;
+            }
+
+            visibleOptions.forEach((option) => {
+                const label = getOptionLabel(option);
+                const button = document.createElement("button");
+                const isSelected = option.selected;
+                const escapedLabel = simulatorEscapeHtml(label);
+                const highlighted = query
+                    ? escapedLabel.replace(new RegExp(`(${simulatorEscapeRegExp(query)})`, "ig"), "<mark>$1</mark>")
+                    : escapedLabel;
+                button.type = "button";
+                button.className = `sim-select-option${isSelected ? " is-selected" : ""}`;
+                button.innerHTML = `<span class="sim-select-option-dot"></span><span class="sim-select-option-label">${highlighted}</span>${isSelected ? '<span class="sim-select-check">✓</span>' : ""}`;
+                button.addEventListener("click", () => {
+                    state.select.value = option.value;
+                    state.select.dispatchEvent(new Event("input", { bubbles: true }));
+                    state.select.dispatchEvent(new Event("change", { bubbles: true }));
+                    simulatorValidateField(state.select, false);
+                    state.root.classList.remove("open");
+                    state.search.value = "";
+                    renderSearchableSelect(state);
+                    applySimulatorTranslations(state.root);
+                });
+                state.options.appendChild(button);
+            });
+        }
+
+        function enhanceSearchableSelect(select) {
+            if (enhancedSelects.has(select)) return;
+
+            select.classList.add("sim-native-select");
+            const root = document.createElement("div");
+            root.className = "sim-select";
+            root.innerHTML = `
+                <button type="button" class="sim-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="sim-select-trigger-text"></span>
+                    <svg class="sim-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </button>
+                <div class="sim-select-panel">
+                    <div class="sim-select-search">
+                        <div class="sim-select-search-box">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" stroke="#9CA3AF" stroke-width="2"></circle>
+                                <path d="m21 21-4.35-4.35" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"></path>
+                            </svg>
+                            <input class="sim-select-search-input" type="text" autocomplete="off" placeholder="${simTranslate("Search...")}" />
+                        </div>
+                    </div>
+                    <div class="sim-select-options" role="listbox"></div>
+                </div>
+            `;
+
+            select.insertAdjacentElement("afterend", root);
+            const state = {
+                select,
+                root,
+                trigger: root.querySelector(".sim-select-trigger"),
+                text: root.querySelector(".sim-select-trigger-text"),
+                search: root.querySelector(".sim-select-search-input"),
+                options: root.querySelector(".sim-select-options")
+            };
+
+            state.trigger.addEventListener("click", () => {
+                const open = !root.classList.contains("open");
+                closeSearchableSelects(root);
+                root.classList.toggle("open", open);
+                state.trigger.setAttribute("aria-expanded", String(open));
+                if (open) {
+                    renderSearchableSelect(state);
+                    setTimeout(() => state.search.focus(), 30);
+                }
+            });
+            state.search.addEventListener("input", () => renderSearchableSelect(state));
+            select.addEventListener("change", () => renderSearchableSelect(state));
+            new MutationObserver(() => renderSearchableSelect(state)).observe(select, {
+                childList: true,
+                subtree: true,
+                characterData: true,
+                attributes: true
+            });
+
+            enhancedSelects.set(select, state);
+            renderSearchableSelect(state);
+        }
+
+        function enhanceSearchableSelects() {
+            document.querySelectorAll(".field select").forEach(enhanceSearchableSelect);
+        }
+
+        function syncSearchableSelects() {
+            enhancedSelects.forEach((state) => {
+                state.search.placeholder = simTranslate("Search...");
+                renderSearchableSelect(state);
+            });
+        }
+
+        function updateLiveMapBorder() {
+            const mapCard = document.querySelector(".map-card");
+            if (!mapCard) return;
+
+            const toggle = document.getElementById("btnToggleSignalR");
+            const signalRText = document.getElementById("surveyorTableBody")?.textContent || "";
+            const enabled = toggle?.classList.contains("connected");
+            const busy = toggle?.disabled || signalRText.includes("Connecting") || signalRText.includes("جار الاتصال");
+
+            mapCard.classList.remove("border-live-connected", "border-live-connecting", "border-live-disconnected");
+            if (busy) {
+                mapCard.classList.add("border-live-connecting");
+            } else if (enabled) {
+                mapCard.classList.add("border-live-connected");
+            } else {
+                mapCard.classList.add("border-live-disconnected");
+            }
+        }
+
+        document.addEventListener("click", (event) => {
+            if (!event.target.closest(".sim-select")) closeSearchableSelects();
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeSearchableSelects();
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => {
+                applyAngularFieldStyle();
+                applySimulatorTranslations();
+                enhanceSearchableSelects();
+                simulatorAttachHeaderValidation();
+                applySimulatorTranslations();
+                setInterval(applySimulatorTranslations, 900);
+            }, 0);
+        });
+    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
     <script src="NajmGeoLocatorSimulator.js"></script>
 </body>

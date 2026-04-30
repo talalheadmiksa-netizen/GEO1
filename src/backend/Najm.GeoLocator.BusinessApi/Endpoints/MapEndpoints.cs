@@ -28,6 +28,9 @@ public static class MapEndpoints
                 return Results.Ok(data);
             })
             .WithTags("Map")
+            .Produces<object>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
             .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         return app;

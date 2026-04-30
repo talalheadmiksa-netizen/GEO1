@@ -14,9 +14,13 @@ public static class AuthEndpoints
             .WithTags("Auth");
 
         group.MapPost("/login", Login)
+            .Produces<AuthResponse>(StatusCodes.Status200OK)
+            .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized)
             .AllowAnonymous();
 
         group.MapGet("/me", Me)
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
             .RequireAuthorization();
 
         return app;
@@ -29,7 +33,7 @@ public static class AuthEndpoints
     {
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null || !user.IsActive || !await userManager.CheckPasswordAsync(user, request.Password))
-            return Results.Json(new { message = "Invalid email or password." }, statusCode: StatusCodes.Status401Unauthorized);
+            return Results.Json(new ErrorResponse("Invalid email or password."), statusCode: StatusCodes.Status401Unauthorized);
 
         var (token, expiresAtUtc) = await tokenService.CreateTokenAsync(user);
         return Results.Ok(new AuthResponse(token, expiresAtUtc, await ToUserResponse(user, userManager)));

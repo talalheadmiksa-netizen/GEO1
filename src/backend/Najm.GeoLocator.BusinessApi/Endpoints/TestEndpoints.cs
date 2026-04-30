@@ -29,18 +29,21 @@ public static class TestEndpoints
             });
             var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest());
             return Results.Ok();
-        });
+        })
+        .Produces(StatusCodes.Status200OK);
 
         group.MapGet("/ClearAllAsync", async (ICaseCacheRepository cacheReop) =>
         {
             await cacheReop.ClearAllAsync();
-        });
+        })
+        .Produces(StatusCodes.Status200OK);
 
         group.MapGet("/SyncData", async ([FromServices] ICaseSyncService caseSyncService, [FromServices] ISurveyorSyncService surveyorSyncService, CancellationToken ct) =>
         {
             await caseSyncService.SyncAsync(ct);
             await surveyorSyncService.SyncAsync(ct);
-        });
+        })
+        .Produces(StatusCodes.Status200OK);
 
 
         return app;

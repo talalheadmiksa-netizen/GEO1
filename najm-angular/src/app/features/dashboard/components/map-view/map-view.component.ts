@@ -667,7 +667,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     try {
     
 
-const utcDate = new Date(iso + 'Z');
+const utcDate = new Date(iso.includes('Z') ? iso : iso + 'Z');
 return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm')
     } catch {
       return '-';

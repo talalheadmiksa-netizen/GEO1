@@ -36,3 +36,5 @@ public sealed record GeoLocatorFilterRequest(
     int? SubZoneId,
     string? CaseType,
     string? SurveyorStatus);
+
+public sealed record ErrorResponse(string Message);

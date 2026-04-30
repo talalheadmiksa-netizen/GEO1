@@ -19,16 +19,59 @@ public static class UsersEndpoints
             .WithTags("Users")
             .RequireAuthorization(policy => policy.RequireRole(AppRoles.Admin));
 
-        group.MapGet("/GetPagination", GetUsersPagination);
-        group.MapGet("/{id}", GetUser);
-        group.MapPost("/", CreateUser);
-        group.MapPut("/{id}", UpdateUser);
+        group.MapGet("/GetPagination", GetUsersPagination)
+            .Produces<PagedResult<UserResponse>>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
+        group.MapGet("/{id}", GetUser)
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/", CreateUser)
+            .Produces<UserResponse>(StatusCodes.Status201Created)
+            .Produces<IEnumerable<IdentityError>>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
+        group.MapPut("/{id}", UpdateUser)
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .Produces<IEnumerable<IdentityError>>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
         group.MapPatch("/{id}/activate", async (string id, ClaimsPrincipal principal, UserManager<ApplicationUser> userManager) =>
-            await SetActive(id, true, principal, userManager));
+            await SetActive(id, true, principal, userManager))
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .Produces<IEnumerable<IdentityError>>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
         group.MapPatch("/{id}/deactivate", async (string id, ClaimsPrincipal principal, UserManager<ApplicationUser> userManager) =>
-            await SetActive(id, false, principal, userManager));
-        group.MapPost("/{id}/reset-password", ResetPassword);
-        group.MapDelete("/{id}", DeleteUser);
+            await SetActive(id, false, principal, userManager))
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .Produces<IEnumerable<IdentityError>>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/{id}/reset-password", ResetPassword)
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<IEnumerable<IdentityError>>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
+        group.MapDelete("/{id}", DeleteUser)
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<IEnumerable<IdentityError>>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
 
         return app;
     }
@@ -102,7 +145,7 @@ public static class UsersEndpoints
     {
         var normalizedRole = NormalizeRole(request.Role);
         if (!await roleManager.RoleExistsAsync(normalizedRole))
-            return Results.BadRequest(new { message = "Invalid role." });
+            return Results.BadRequest(new ErrorResponse("Invalid role."));
 
         var user = new ApplicationUser
         {
@@ -137,14 +180,14 @@ public static class UsersEndpoints
 
         var normalizedRole = NormalizeRole(request.Role);
         if (!await roleManager.RoleExistsAsync(normalizedRole))
-            return Results.BadRequest(new { message = "Invalid role." });
+            return Results.BadRequest(new ErrorResponse("Invalid role."));
 
         user.FullName = request.FullName.Trim();
         user.Email = request.Email.Trim();
         user.UserName = request.Email.Trim();
 
         if (IsCurrentUser(id, principal) && !request.IsActive)
-            return Results.BadRequest(new { message = "You cannot deactivate your own account." });
+            return Results.BadRequest(new ErrorResponse("You cannot deactivate your own account."));
 
         user.IsActive = request.IsActive;
         user.UpdatedAtUtc = DateTime.UtcNow;
@@ -186,7 +229,7 @@ public static class UsersEndpoints
             return Results.NotFound();
 
         if (!isActive && IsCurrentUser(id, principal))
-            return Results.BadRequest(new { message = "You cannot deactivate your own account." });
+            return Results.BadRequest(new ErrorResponse("You cannot deactivate your own account."));
 
         user.IsActive = isActive;
         user.UpdatedAtUtc = DateTime.UtcNow;
@@ -204,7 +247,7 @@ public static class UsersEndpoints
             return Results.NotFound();
 
         if (IsCurrentUser(id, principal))
-            return Results.BadRequest(new { message = "You cannot delete your own account." });
+            return Results.BadRequest(new ErrorResponse("You cannot delete your own account."));
 
         var result = await userManager.DeleteAsync(user);
         return result.Succeeded ? Results.NoContent() : Results.BadRequest(result.Errors);

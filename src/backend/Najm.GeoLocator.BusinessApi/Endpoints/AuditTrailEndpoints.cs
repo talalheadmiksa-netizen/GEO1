@@ -10,28 +10,43 @@ public static class AuditTrailEndpoints
     public static IEndpointRouteBuilder MapAuditTrailEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/auditTrail")
-            .WithTags("AuditTrail").RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
+            .WithTags("AuditTrail")
+            .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         group.MapPost("/Details", async (IAuditTrailService service, AuditTrailFilterRequest filter) =>
         { 
             return Results.Ok(await service.GetAuditTrailDetailsAsync(filter));
-        }).RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
+        })
+        .Produces<IReadOnlyList<string>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         group.MapGet("/GetAllEventTypesLookup", () =>
         { 
             return Results.Ok(EventTypes.GetAllEventTypes());
-        }).RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
+        })
+        .Produces<List<LookupDto<string>>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         group.MapGet("/GetAllSurveyorsLookup", async (ISurveyorMapService service) =>
         { 
             return Results.Ok(await service.GetSurveyorsLookupAsync());
         })
+        .Produces<List<LookupDto<string>>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
         .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         group.MapGet("/GetAllCasesLookup", async (ICaseMapService service) =>
         { 
             return Results.Ok(await service.GetCasesLookupAsync());
         })
+        .Produces<List<LookupDto<string>>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
         .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
          
         return app;

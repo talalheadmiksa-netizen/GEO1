@@ -10,7 +10,10 @@ public static class RolesEndpoints
             .WithTags("Roles")
             .RequireAuthorization(policy => policy.RequireRole(AppRoles.Admin));
 
-        group.MapGet("/", () => Results.Ok<IReadOnlyList<string>>(new[] { AppRoles.Admin, AppRoles.ViewUser }));
+        group.MapGet("/", () => Results.Ok<IReadOnlyList<string>>(new[] { AppRoles.Admin, AppRoles.ViewUser }))
+            .Produces<IReadOnlyList<string>>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
 
         return app;
     }

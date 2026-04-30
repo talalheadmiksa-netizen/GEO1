@@ -842,7 +842,6 @@ async function emitSurveyorStatusEvent(
 ) {
     
     s.status = next;
-    debugger;
     const payload = {
         surveyorId: s.id,
         name: s.name,

@@ -1,3 +1,4 @@
+using Najm.GeoLocator.Shared.Contracts.Dtos;
 using Najm.GeoLocator.Shared.Data.Security;
 using Najm.GeoLocator.Shared.Service.Implementation;
 
@@ -14,6 +15,9 @@ public static class DashboardEndpoints
                 return Results.Ok(data);
             })
             .WithTags("Dashboard")
+            .Produces<DashboardMetricsDto>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
             .RequireAuthorization(AuthPolicies.RequireGeoLocatorView);
 
         return app;

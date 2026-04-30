@@ -26,6 +26,10 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
     {
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
         {
+            var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
+            if (cachedCases != null && cachedCases.Count > 0) 
+                return cachedCases.OrderByDescending(a => a.RegistrationTimeUtc).ToList();
+
             var query = ApplyCaseFilters(dbContext.Cases.Include(aa => aa.Surveyor).AsNoTracking(), filter);
 
             return await query.Select(c => new CaseMapDto
@@ -59,6 +63,10 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<PagedResult<CaseMapDto>> GetCasesPaginationAsync(CaseFilterRequest filter)
         {
+            var pagedCachedCases = await caseCacheRepository.GetCasesPaginationAsync(filter);
+            if (pagedCachedCases != null && pagedCachedCases.TotalCount > 0)
+                return pagedCachedCases;
+
             int pageNumber = filter.PageNumber <= 0 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize <= 0 ? 10 : filter.PageSize;
 
@@ -107,7 +115,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         }
 
         public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
-        {
+        { 
             var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
             if (cachedCase != null) return cachedCase;
 
@@ -144,10 +152,16 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         }
 
         public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
-        {
+        { 
             var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
-            if (cachedCases != null && cachedCases.Count > 0) return cachedCases.OrderBy(a => a.CaseType).ThenBy(a => a.Status).ThenBy(a => a.AssignmentTimeUtc).ToList();
-
+            if (cachedCases != null && cachedCases.Count > 0)
+            {
+                return cachedCases.OrderBy(a => a.CaseType)
+                              .ThenBy(a => a.Status)
+                                .ThenBy(a => a.AssignmentTimeUtc)
+                             .ToList();
+            }
+            
             return await dbContext.Cases
                 .AsNoTracking()
                 .Where(c => c.AssignedSurveyorId == surveyorId).OrderBy(a => a.CaseType).ThenBy(a => a.Status).ThenBy(a => a.AssignmentTimeUtc)

@@ -10,32 +10,20 @@ public class MapQueryService(
 {
     public async Task<object> GetMapStateAsync(FilterStateRequest filter, CancellationToken cancellationToken)
     {
-        var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest());
-        var cases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { });//all Cases returned [need filter/pagination]
-
-        if (filter.CityId.HasValue)
+        var surveyors = await surveyorCacheRepository.GetSurveyorsAsync(new SurveyorFilterRequest
         {
-            surveyors = surveyors.Where(x => x.CityId == filter.CityId).ToList();
-            cases = cases.Where(x => x.CityId == filter.CityId).ToList();
-        }
+            CityId = filter.CityId,
+            ZoneId = filter.ZoneId,
+            SubzoneId = filter.SubzoneId,
 
-        if (filter.ZoneId.HasValue)
+        });
+        var cases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest
         {
-            surveyors = surveyors.Where(x => x.ZoneId == filter.ZoneId).ToList();
-            cases = cases.Where(x => x.ZoneId == filter.ZoneId).ToList();
-        }
-
-        if (filter.SubzoneId.HasValue)
-        {
-            surveyors = surveyors.Where(x => x.SubzoneId == filter.SubzoneId).ToList();
-            cases = cases.Where(x => x.SubzoneId == filter.SubzoneId).ToList();
-        }
-
-        if (filter.CaseType.HasValue)
-        {
-            cases = cases.Where(x => x.CaseType == filter.CaseType).ToList();
-        }
-
+            CaseType = filter.CaseType,
+            CityId = filter.CityId,
+            ZoneId = filter.ZoneId,
+            SubzoneId = filter.SubzoneId,
+        }); 
         return new { Surveyors = surveyors, Cases = cases };
     }
 }

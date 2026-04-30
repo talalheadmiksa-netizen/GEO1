@@ -146,11 +146,11 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
         {
             var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
-            if (cachedCases != null && cachedCases.Count > 0) return cachedCases.OrderBy(a => a.CaseType).OrderBy(a => a.Status).ToList();
+            if (cachedCases != null && cachedCases.Count > 0) return cachedCases.OrderBy(a => a.CaseType).ThenBy(a => a.Status).ThenBy(a => a.AssignmentTimeUtc).ToList();
 
             return await dbContext.Cases
                 .AsNoTracking()
-                .Where(c => c.AssignedSurveyorId == surveyorId).OrderBy(a => a.CaseType).OrderBy(a => a.Status)
+                .Where(c => c.AssignedSurveyorId == surveyorId).OrderBy(a => a.CaseType).ThenBy(a => a.Status).ThenBy(a => a.AssignmentTimeUtc)
                 .Select(c => c.ToCaseMapDto())
                 .ToListAsync();
         }

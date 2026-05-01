@@ -27,7 +27,7 @@ public static class CacheMapperExtension
             CaseType = (int)values.FirstOrDefault(x => x.Name == "CaseType").Value!,
             Status = (int)values.FirstOrDefault(x => x.Name == "Status").Value,
             AssignedSurveyorId = values.FirstOrDefault(x => x.Name == "AssignedSurveyorId").Value!,
-            AssignedSurveyorName = values.FirstOrDefault(x => x.Name == "AssignedSurveyorName").Value!,
+            AssignedSurveyorName = values.FirstOrDefault(x => x.Name == "AssignedSurveyor").Value!,
             Latitude = (double)values.FirstOrDefault(x => x.Name == "Latitude").Value,
             Longitude = (double)values.FirstOrDefault(x => x.Name == "Longitude").Value,
             CityId = (int)values.FirstOrDefault(x => x.Name == "CityId").Value,

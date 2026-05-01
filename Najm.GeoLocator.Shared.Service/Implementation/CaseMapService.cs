@@ -236,24 +236,28 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 return Result<object>.Failure("CASE_NOT_FOUND", $"Case '{request.CaseId}' was not found.");
 
             var previousSurveyorId = caseDto.AssignedSurveyorId;
-            caseDto.AssignedSurveyorId = request.SurveyorId;
-            caseDto.AssignmentTimeUtc = DateTime.UtcNow;
-            caseDto.Status = (int)CaseStatus.Assigned;
-
-            await caseCacheRepository.UpsertAsync(caseDto);
-
-            _ = Task.Run(async () =>
+            var survyour = await dbContext.Surveyors.FindAsync(request.SurveyorId);
+            if (survyour != null)
             {
-                try
+                caseDto.AssignedSurveyorId = survyour.Id;
+                caseDto.AssignedSurveyorName = survyour.Name;
+                caseDto.AssignmentTimeUtc = DateTime.UtcNow;
+                caseDto.Status = (int)CaseStatus.Assigned;
+                await caseCacheRepository.UpsertAsync(caseDto);
+                _ = Task.Run(async () =>
                 {
-                    await ProcessReassignEvents(request, caseDto, previousSurveyorId);
-                }
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
-            });
-            return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
+                    try
+                    {
+                        await ProcessReassignEvents(request, caseDto, previousSurveyorId);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw ex;
+                    }
+                });
+                return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
+            }
+            return Result<object>.Failure("ERR_SURVEYOR_NOT_FOUND", $"Case '{request.SurveyorId}' was not found.");
         }
 
 

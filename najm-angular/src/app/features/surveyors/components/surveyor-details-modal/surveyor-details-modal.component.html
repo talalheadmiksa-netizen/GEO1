@@ -34,7 +34,7 @@
           </span>
         </div>
 
-        @if (surveyor.cityNameEn || surveyor.zoneNameEn) {
+        @if (surveyor.cityNameEn || surveyor.cityNameAr) {
           <div class="mt-1.5 text-xs opacity-75 flex items-center gap-1">
             <svg
               class="w-3 h-3 flex-shrink-0"
@@ -55,13 +55,17 @@
               />
             </svg>
 
-            <span>{{ surveyor.cityNameEn }}</span>
+            <span>{{ cityName }}</span>
 
-            @if (surveyor.cityNameEn && surveyor.zoneNameEn) {
+            @if (zoneName && zoneName !== '—') {
               <span class="opacity-60">•</span>
+              <span>{{ zoneName }}</span>
             }
 
-            <span>{{ surveyor.zoneNameEn }}</span>
+            @if (subzoneName && subzoneName !== '—') {
+              <span class="opacity-60">•</span>
+              <span>{{ subzoneName }}</span>
+            }
           </div>
         }
       </div>
@@ -82,52 +86,34 @@
 
   <!-- Info Cards -->
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+    <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
       <div class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">
         {{ 'cases.city' | translate }}
       </div>
-      <div class="text-sm font-bold text-slate-800 truncate">
-        {{ surveyor.cityNameEn || '—' }}
+      <div class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
+        {{ cityName }}
       </div>
-
-      @if (surveyor.cityNameAr) {
-        <div class="text-xs text-slate-500 mt-0.5 truncate" dir="rtl">
-          {{ surveyor.cityNameAr }}
-        </div>
-      }
     </div>
 
-    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+    <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
       <div class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">
         {{ 'cases.zone' | translate }}
       </div>
-      <div class="text-sm font-bold text-slate-800 truncate">
-        {{ surveyor.zoneNameEn || '—' }}
+      <div class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
+        {{ zoneName }}
       </div>
-
-      @if (surveyor.zoneNameAr) {
-        <div class="text-xs text-slate-500 mt-0.5 truncate" dir="rtl">
-          {{ surveyor.zoneNameAr }}
-        </div>
-      }
     </div>
 
-    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+    <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
       <div class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">
         {{ 'details.subzone' | translate }}
       </div>
-      <div class="text-sm font-bold text-slate-800 truncate">
-        {{ surveyor.subZoneNameEn || '—' }}
+      <div class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
+        {{ subzoneName }}
       </div>
-
-      @if (surveyor.subZoneNameAr) {
-        <div class="text-xs text-slate-500 mt-0.5 truncate" dir="rtl">
-          {{ surveyor.subZoneNameAr }}
-        </div>
-      }
     </div>
 
-    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+    <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
       <div class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">
         {{ 'details.coordinates' | translate }}
       </div>

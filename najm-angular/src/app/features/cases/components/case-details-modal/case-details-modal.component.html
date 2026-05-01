@@ -49,11 +49,11 @@
 
     <!-- Info Cards -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
           {{ 'cases.surveyor' | translate }}
         </div>
-        <div class="text-sm font-bold text-slate-800">
+        <div class="text-sm font-bold text-slate-800 dark:text-slate-200">
           {{ details.assignedSurveyorName || details.assignedSurveyorId || '—' }}
         </div>
         @if (details.etaMinutes !== null) {
@@ -63,7 +63,7 @@
         }
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
           {{ 'cases.status' | translate }}
         </div>
@@ -75,7 +75,7 @@
         </span>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
           {{ 'cases.caseType' | translate }}
         </div>
@@ -87,14 +87,14 @@
         </span>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
           {{ 'details.coordinates' | translate }}
         </div>
         <button
           type="button"
           (click)="openLocationMap()"
-          class="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 hover:border-blue-200 transition-colors text-xs font-semibold"
+          class="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 hover:border-blue-200 transition-colors text-xs font-semibold"
         >
           <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
@@ -106,7 +106,7 @@
 
     <!-- Location Cards -->
     <div class="grid grid-cols-3 gap-3">
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="flex items-center gap-1.5 mb-1.5">
           <img
             src="assets/images/icons/location-pin.svg"
@@ -117,32 +117,32 @@
             {{ 'cases.city' | translate }}
           </div>
         </div>
-        <div class="text-sm font-bold text-slate-800">{{ details.cityNameEn || '—' }}</div>
+        <div class="text-sm font-bold text-slate-800 dark:text-slate-200">{{ cityName }}</div>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="flex items-center gap-1.5 mb-1.5">
           <img src="assets/images/icons/map-zone.svg" class="w-3 h-3 flex-shrink-0" alt="zone" />
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             {{ 'cases.zone' | translate }}
           </div>
         </div>
-        <div class="text-sm font-bold text-slate-800">{{ details.zoneNameEn || '—' }}</div>
+        <div class="text-sm font-bold text-slate-800 dark:text-slate-200">{{ zoneName }}</div>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+      <div class="bg-slate-50 dark:bg-[#22252f] rounded-xl p-3 border border-slate-100 dark:border-[#2d3140]">
         <div class="flex items-center gap-1.5 mb-1.5">
           <img src="assets/images/icons/subzone.svg" class="w-3 h-3 flex-shrink-0" alt="subzone" />
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             {{ 'details.subzone' | translate }}
           </div>
         </div>
-        <div class="text-sm font-bold text-slate-800">{{ details.subZoneNameEn || '—' }}</div>
+        <div class="text-sm font-bold text-slate-800 dark:text-slate-200">{{ subzoneName }}</div>
       </div>
     </div>
 
     <!-- Divider -->
-    <div class="border-t border-slate-100"></div>
+    <div class="border-t border-slate-100 dark:border-[#2d3140]"></div>
 
     <!-- Timeline -->
     <div>
@@ -152,12 +152,12 @@
       </div>
 
       <div class="relative ps-5">
-        <div class="absolute start-1.5 top-2 bottom-2 w-px bg-slate-200"></div>
+        <div class="absolute start-1.5 top-2 bottom-2 w-px bg-slate-200 dark:bg-[#2d3140]"></div>
 
         <!-- Registered -->
         <div class="relative mb-4">
           <div
-            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white dark:bg-[#1a1d27]"
             [ngClass]="details.registrationTimeUtc ? 'border-blue-500' : 'border-slate-300'"
           ></div>
           <div class="ps-3">
@@ -176,7 +176,7 @@
         <!-- Assigned -->
         <div class="relative mb-4">
           <div
-            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white dark:bg-[#1a1d27]"
             [ngClass]="details.assignmentTimeUtc ? 'border-amber-500' : 'border-slate-300'"
           ></div>
           <div class="ps-3">
@@ -202,7 +202,7 @@
         <!-- Arrived -->
         <div class="relative mb-4">
           <div
-            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white dark:bg-[#1a1d27]"
             [ngClass]="details.arrivalTimeUtc ? 'border-purple-500' : 'border-slate-300'"
           ></div>
           <div class="ps-3">
@@ -228,7 +228,7 @@
         <!-- Closed -->
         <div class="relative">
           <div
-            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white"
+            class="absolute -start-3.5 top-1 w-3 h-3 rounded-full border-2 bg-white dark:bg-[#1a1d27]"
             [ngClass]="details.closedTimeUtc ? 'border-gray-500' : 'border-slate-300'"
           ></div>
           <div class="ps-3">

@@ -46,6 +46,21 @@ export class SurveyorDetailsModalComponent implements OnInit {
       .toUpperCase();
   }
 
+  /** Language-aware city name */
+  get cityName(): string {
+    return (this.ls.isRtl ? this.surveyor.cityNameAr : this.surveyor.cityNameEn) || this.surveyor.cityNameEn || '—';
+  }
+
+  /** Language-aware zone name */
+  get zoneName(): string {
+    return (this.ls.isRtl ? this.surveyor.zoneNameAr : this.surveyor.zoneNameEn) || this.surveyor.zoneNameEn || '—';
+  }
+
+  /** Language-aware subzone name */
+  get subzoneName(): string {
+    return (this.ls.isRtl ? this.surveyor.subZoneNameAr : this.surveyor.subZoneNameEn) || this.surveyor.subZoneNameEn || '—';
+  }
+
   async ngOnInit(): Promise<void> {
     try {
       const surv = await firstValueFrom(this.surveyorsService.GetSurveyorDetails(this.surveyor.id));
@@ -56,8 +71,8 @@ export class SurveyorDetailsModalComponent implements OnInit {
         caseNumber: item.caseNumber,
         status: item.status,
         caseType: item.caseType,
-        city: item.cityNameEn ?? '',
-        zone: item.zoneNameEn ?? '',
+        city: (this.ls.isRtl ? item.cityNameAr : item.cityNameEn) || item.cityNameEn || '',
+        zone: (this.ls.isRtl ? item.zoneNameAr : item.zoneNameEn) || item.zoneNameEn || '',
         etaMinutes: item.etaMinutes ?? 0,
         createdAt: item.registrationTimeUtc ?? '',
       }));

@@ -26,6 +26,21 @@ export class CaseDetailsModalComponent implements OnInit {
   loading = true;
   readonly UIHelper = UIHelper;
 
+  get cityName(): string {
+    if (!this.details) return '—';
+    return (this.ls.isRtl ? this.details.cityNameAr : this.details.cityNameEn) || this.details.cityNameEn || '—';
+  }
+
+  get zoneName(): string {
+    if (!this.details) return '—';
+    return (this.ls.isRtl ? this.details.zoneNameAr : this.details.zoneNameEn) || this.details.zoneNameEn || '—';
+  }
+
+  get subzoneName(): string {
+    if (!this.details) return '—';
+    return (this.ls.isRtl ? this.details.subZoneNameAr : this.details.subZoneNameEn) || this.details.subZoneNameEn || '—';
+  }
+
   async ngOnInit(): Promise<void> {
     try {
       this.details = await firstValueFrom(this.api.getCaseById(this.caseItem.id));

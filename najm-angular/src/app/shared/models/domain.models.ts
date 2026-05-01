@@ -119,8 +119,11 @@ export interface CaseItem {
   subzoneId: number;
   etaMinutes?: number | null;
   cityNameEn?: string;
+  cityNameAr?: string;
   zoneNameEn?: string;
+  zoneNameAr?: string;
   subZoneNameEn?: string;
+  subZoneNameAr?: string;
 }
 
 export interface LocationOption {

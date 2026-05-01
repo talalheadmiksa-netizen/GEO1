@@ -27,7 +27,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         public async Task<List<CaseMapDto>> GetCasesAsync(CaseFilterRequest filter)
         {
             var cachedCases = await caseCacheRepository.GetCasesAsync(filter);
-            if (cachedCases != null && cachedCases.Count > 0) 
+            if (cachedCases != null && cachedCases.Count > 0)
                 return cachedCases.OrderByDescending(a => a.RegistrationTimeUtc).ToList();
 
             var query = ApplyCaseFilters(dbContext.Cases.Include(aa => aa.Surveyor).AsNoTracking(), filter);
@@ -115,8 +115,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         }
 
         public async Task<CaseMapDto?> GetCaseDetailsAsync(string caseId)
-        { 
-            var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
+        {
+            var cachedCase = await GetCaseFromCache(caseId);
             if (cachedCase != null) return cachedCase;
 
             return await dbContext.Cases
@@ -152,7 +152,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
         }
 
         public async Task<List<CaseMapDto>> GetCasesBySurveyorIdAsync(string surveyorId)
-        { 
+        {
             var cachedCases = await caseCacheRepository.GetCasesAsync(new CaseFilterRequest { AssignedSurveyorId = surveyorId });
             if (cachedCases != null && cachedCases.Count > 0)
             {
@@ -161,7 +161,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                                 .ThenBy(a => a.AssignmentTimeUtc)
                              .ToList();
             }
-            
+
             return await dbContext.Cases
                 .AsNoTracking()
                 .Where(c => c.AssignedSurveyorId == surveyorId).OrderBy(a => a.CaseType).ThenBy(a => a.Status).ThenBy(a => a.AssignmentTimeUtc)
@@ -256,6 +256,8 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             return Result<object>.Success(new { caseDto.Id, request.SurveyorId });
         }
 
+
+        #region Private Helper Methods
         private async Task ProcessReassignEvents(AssignCaseRequest request, CaseMapDto caseDto, string? previousSurveyorId)
         {
             bool isReassign = !string.IsNullOrEmpty(previousSurveyorId)
@@ -346,18 +348,34 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             }
         }
 
+        private async Task<CaseMapDto?> GetCaseFromCache(string caseId)
+        {
+            var cachedCase = await caseCacheRepository.GetCaseDetailsAsync(caseId);
+            if (cachedCase != null)
+            {
+                var City = dbContext.Cities.FirstOrDefault(c => c.Id == cachedCase.CityId);
+                if (City != null)
+                {
+                    cachedCase.CityNameAr = City.ArabicName;
+                    cachedCase.CityNameEn = City.EnglishName;
+                }
+                var Zone = dbContext.Zones.FirstOrDefault(c => c.Id == cachedCase.ZoneId);
+                if (Zone != null)
+                {
+                    cachedCase.ZoneNameAr = Zone.ArabicName;
+                    cachedCase.ZoneNameEn = Zone.EnglishName;
+                }
+                var SubZone = dbContext.Subzones.FirstOrDefault(c => c.Id == cachedCase.SubzoneId);
+                if (SubZone != null)
+                {
+                    cachedCase.SubZoneNameAr = SubZone.ArabicName;
+                    cachedCase.SubZoneNameEn = SubZone.EnglishName;
+                }
+                return cachedCase;
+            }
 
-
-
-
-
-
-
-
-
-
-
-        #region Helper Methods
+            return null;
+        }
 
         private IQueryable<CaseEntity> ApplyCaseFilters(IQueryable<CaseEntity> query, CaseFilterRequest filter)
         {

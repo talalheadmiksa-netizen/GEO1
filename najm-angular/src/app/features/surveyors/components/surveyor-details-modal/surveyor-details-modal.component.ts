@@ -5,17 +5,19 @@ import { LanguageService } from '../../../../core';
 import { Surveyor, UIHelper, TranslatePipe, CaseItem, UtcToLocalDatePipe } from '../../../../shared';
 import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
 import { CasesService } from '../../../cases';
+import { SurveyorsService } from '../../services/surveyors.service';
 
 @Component({
   selector: 'app-surveyor-details-modal',
   standalone: true,
-  imports: [CommonModule, TranslatePipe , UtcToLocalDatePipe],
+  imports: [CommonModule, TranslatePipe, UtcToLocalDatePipe],
   templateUrl: './surveyor-details-modal.component.html',
 })
 export class SurveyorDetailsModalComponent implements OnInit {
-  readonly surveyor: Surveyor = inject(MODAL_DATA);
+  surveyor: Surveyor = inject(MODAL_DATA);
   readonly modalRef = inject(MODAL_REF);
   private readonly caseService = inject(CasesService);
+  private readonly surveyorsService = inject(SurveyorsService);
   readonly ls = inject(LanguageService);
   readonly UIHelper = UIHelper;
 
@@ -41,6 +43,9 @@ export class SurveyorDetailsModalComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
+      const surv = await firstValueFrom(this.surveyorsService.GetSurveyorDetails(this.surveyor.id));
+      if (surv)
+        this.surveyor = surv;
       const res = await firstValueFrom(this.caseService.GetCasesBySurveyorId(this.surveyor.id));
       this.cases = res.map((item: CaseItem) => ({
         caseNumber: item.caseNumber,

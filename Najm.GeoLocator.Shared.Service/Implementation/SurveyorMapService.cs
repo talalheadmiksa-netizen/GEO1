@@ -27,7 +27,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
         public async Task<SurveyorMapDto?> GetSurveyorDetailsAsync(string surveyorId)
         {
-            var cachedSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
+            var cachedSurveyor = await GetSurveyorFromCache(surveyorId);
             if (cachedSurveyor != null) return cachedSurveyor;
 
             return await dbContext.Surveyors
@@ -54,7 +54,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                 })
                 .FirstOrDefaultAsync();
         }
-
+   
         public async Task<List<SurveyorMapDto>> GetSurveyorsAsync(SurveyorFilterRequest filter)
         {
             var cachedSurveyors = await surveyorCacheRepository.GetSurveyorsAsync(filter, true);
@@ -205,7 +205,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             return surveyorDto;
         }
 
-
         public async Task<bool> UpdateSurveyorAsync(UpdateSurveyorRequest request, CancellationToken cancellationToken)
         {
             var surveyorDto = await surveyorCacheRepository.GetSurveyorDetailsAsync(request.Id, true);
@@ -234,7 +233,34 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
 
         #region Private Helper Methods
+        private async Task<SurveyorMapDto?> GetSurveyorFromCache(string surveyorId)
+        {
+            var cachedSurveyor = await surveyorCacheRepository.GetSurveyorDetailsAsync(surveyorId, true);
+            if (cachedSurveyor != null)
+            {
+                var City = dbContext.Cities.FirstOrDefault(c => c.Id == cachedSurveyor.CityId);
+                if (City != null)
+                {
+                    cachedSurveyor.CityNameAr = City.ArabicName;
+                    cachedSurveyor.CityNameEn = City.EnglishName;
+                }
+                var Zone = dbContext.Zones.FirstOrDefault(c => c.Id == cachedSurveyor.ZoneId);
+                if (Zone != null)
+                {
+                    cachedSurveyor.ZoneNameAr = Zone.ArabicName;
+                    cachedSurveyor.ZoneNameEn = Zone.EnglishName;
+                }
+                var SubZone = dbContext.Subzones.FirstOrDefault(c => c.Id == cachedSurveyor.SubzoneId);
+                if (SubZone != null)
+                {
+                    cachedSurveyor.SubZoneNameAr = SubZone.ArabicName;
+                    cachedSurveyor.SubZoneNameEn = SubZone.EnglishName;
+                }
+                return cachedSurveyor;
+            }
 
+            return null;
+        }
         private IQueryable<SurveyorEntity> ApplyFilters(IQueryable<SurveyorEntity> query, SurveyorFilterRequest request)
         {
             if (!string.IsNullOrWhiteSpace(request.Search))
@@ -257,7 +283,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
 
             return query;
         }
-
         private async Task PublishAuditEventAsync(string eventType, SurveyorMapDto surveyorDto, string description = "")
         {
             var auditEvent = new EventEnvelope<AuditTrailPayload>
@@ -280,7 +305,6 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
             };
             await eventPublisher.PublishAsync(hubNames.AuditTrail, auditEvent);
         }
-
 
         #endregion
     }

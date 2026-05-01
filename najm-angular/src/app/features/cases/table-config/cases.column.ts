@@ -65,10 +65,10 @@ export const CASES_COLUMNS = (
 ];
 
 export const CASES_SURVEYOR_COLUMNS = (statusTpl: TemplateRef<unknown>): TableColumn[] => [
-  { key: 'caseNumber', label: 'cases.caseNumber' },
-  { key: 'status', label: 'cases.status', type: 'custom', template: statusTpl },
-  { key: 'createdTimeUtc', label: 'cases.registeredAt', type: 'date' },
-  { key: 'latitude', label: 'cases.latitude' },
-  { key: 'longitude', label: 'cases.longitude' },
-  { key: 'etaMinutes', label: 'map.colEstTime' },
+  { key: 'caseNumber', label: 'cases.caseNumber', width: '18%' },
+  { key: 'status', label: 'cases.status', type: 'custom', template: statusTpl, width: '15%' },
+  { key: 'createdTimeUtc', label: 'cases.registeredAt', type: 'date', width: '22%' },
+  { key: 'latitude', label: 'cases.latitude', width: '15%' },
+  { key: 'longitude', label: 'cases.longitude', width: '15%' },
+  { key: 'etaMinutes', label: 'map.colEstTime', width: '15%' },
 ];

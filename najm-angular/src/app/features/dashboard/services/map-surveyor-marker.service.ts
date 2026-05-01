@@ -7,6 +7,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { averageLatLng, bearingFromLatLng, interpolateAngle } from './map-geometry';
 
 type SurveyorMarkerClickHandler = (surveyor: Surveyor, position: google.maps.LatLng) => void;
+type SurveyorMarkerRightClickHandler = (surveyor: Surveyor, position: google.maps.LatLng, mouseEvent: google.maps.MapMouseEvent) => void;
 
 type ActiveSurveyorUpdateHandler = (surveyor: Surveyor, position: google.maps.LatLng) => void;
 
@@ -17,6 +18,7 @@ type RouteBearingProvider = (surveyorId: string, position: google.maps.LatLng) =
 
 interface SurveyorMarkerServiceOptions {
   onMarkerClick: SurveyorMarkerClickHandler;
+  onMarkerRightClick: SurveyorMarkerRightClickHandler;
   onActiveSurveyorUpdate: ActiveSurveyorUpdateHandler;
   onActivePositionUpdate: ActivePositionUpdateHandler;
   onTrackedPositionUpdate: ActivePositionUpdateHandler;
@@ -379,6 +381,17 @@ export class MapSurveyorMarkerService {
         }
 
         this.zone.run(() => this.options!.onMarkerClick(latest, marker.getPosition()));
+      });
+
+      marker.addRightClickListener((mouseEvent) => {
+        const latest = this.surveyors.get(id);
+        if (!latest || !this.options) {
+          return;
+        }
+
+        this.zone.run(() =>
+          this.options!.onMarkerRightClick(latest, marker.getPosition(), mouseEvent as unknown as google.maps.MapMouseEvent),
+        );
       });
 
       state = {

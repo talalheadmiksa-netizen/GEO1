@@ -127,6 +127,10 @@ export class MapRouteService {
     this.scheduleFlush();
   }
 
+  hasRoute(surveyorId: string): boolean {
+    return this.routePolylines.has(surveyorId);
+  }
+
   removeRoute(surveyorId: string): void {
     const route = this.routePolylines.get(surveyorId);
     if (route) {

@@ -223,7 +223,10 @@
     "assignTitle": "تعيين",
     "reassignTitle": "إعادة تعيين",
     "activeCase": "في الطريق",
-    "arrivedLabel": "مدة الوصول"
+    "arrivedLabel": "مدة الوصول",
+    "drawRouteToCase": "رسم المسار إلى الحادثة المعيّنة",
+    "removeRoute": "إزالة المسار من الخريطة",
+    "viewSurveyor": "عرض تفاصيل المعاين"
   },
   "login": {
     "title": "مرحباً بعودتك",

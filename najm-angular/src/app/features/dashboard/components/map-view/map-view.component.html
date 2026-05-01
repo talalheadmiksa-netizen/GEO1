@@ -1,4 +1,6 @@
 <section
+  #mapSection
+  style="position: relative;"
   [ngClass]="{
     'border-live-connected': (connection.status$ | async) === 'connected',
     'border-live-connecting': (connection.status$ | async) === 'connecting',
@@ -57,4 +59,78 @@
       }
     </div>
   </div>
+
+  <!-- ── Surveyor right-click context menu ─────────────────────────
+       Placed OUTSIDE .map-wrapper so overflow:hidden doesn't clip it.
+       Positioned absolute relative to #mapSection (position:relative). -->
+  @if (contextMenuVisible && contextMenuSurveyor) {
+    <!-- Backdrop -->
+    <div
+      class="absolute inset-0 z-[1998]"
+      (click)="closeContextMenu()"
+      (contextmenu)="$event.preventDefault(); closeContextMenu()"
+    ></div>
+
+    <!-- Menu card -->
+    <div
+      class="context-menu"
+      [style.left.px]="contextMenuX"
+      [style.top.px]="contextMenuY"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Surveyor name header -->
+      <div class="context-menu__header">
+        <span class="context-menu__avatar">
+          {{ (contextMenuSurveyor.name ?? '?')[0].toUpperCase() }}
+        </span>
+        <span class="context-menu__name">{{ contextMenuSurveyor.name }}</span>
+      </div>
+
+      <div class="context-menu__divider"></div>
+
+      <!-- Draw Route -->
+      @if (!contextMenuHasRoute && contextMenuHasAssignedCase) {
+        <button type="button" class="context-menu__item context-menu__item--draw" (click)="contextMenuDrawRoute()">
+          <span class="context-menu__item-icon context-menu__item-icon--draw">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h4l3 8 4-16 3 8h4"/>
+            </svg>
+          </span>
+          <span class="context-menu__item-label">{{ 'map.drawRouteToCase' | translate }}</span>
+          <svg class="context-menu__item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      }
+
+      <!-- Remove Route -->
+      @if (contextMenuHasRoute) {
+        <button type="button" class="context-menu__item context-menu__item--remove" (click)="contextMenuRemoveRoute()">
+          <span class="context-menu__item-icon context-menu__item-icon--remove">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </span>
+          <span class="context-menu__item-label">{{ 'map.removeRoute' | translate }}</span>
+          <svg class="context-menu__item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      }
+
+      <!-- View Surveyor Details — always shown -->
+      <button type="button" class="context-menu__item context-menu__item--view" (click)="contextMenuViewSurveyor()">
+        <span class="context-menu__item-icon context-menu__item-icon--view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
+        <span class="context-menu__item-label">{{ 'map.viewSurveyor' | translate }}</span>
+        <svg class="context-menu__item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  }
 </section>

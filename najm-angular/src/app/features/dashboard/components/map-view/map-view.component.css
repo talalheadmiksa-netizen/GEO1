@@ -207,3 +207,203 @@
   border-radius: 6px;
   padding: 10px;
 }
+
+/* ── Surveyor right-click context menu ──────────────────────────── */
+.context-menu {
+  position: absolute;
+  z-index: 1999;
+  min-width: 220px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 6px -1px rgba(15, 23, 42, 0.08),
+    0 12px 32px -4px rgba(15, 23, 42, 0.14),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  animation: ctx-appear 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top left;
+}
+
+@keyframes ctx-appear {
+  from { opacity: 0; transform: scale(0.92) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+
+/* Header */
+.context-menu__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px 10px;
+  background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+}
+
+.context-menu__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.30);
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+
+.context-menu__name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+  letter-spacing: 0.01em;
+}
+
+/* Divider */
+.context-menu__divider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 0;
+}
+
+/* Items */
+.context-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.13s ease;
+  position: relative;
+}
+
+.context-menu__item:last-child {
+  border-radius: 0 0 14px 14px;
+}
+
+.context-menu__item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  transition: transform 0.13s ease;
+}
+
+.context-menu__item-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.context-menu__item-label {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.context-menu__item-arrow {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity 0.13s, transform 0.13s;
+  flex-shrink: 0;
+}
+
+/* Draw Route — emerald theme */
+.context-menu__item--draw {
+  color: #065f46;
+}
+
+.context-menu__item-icon--draw {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.context-menu__item--draw:hover {
+  background: #f0fdf4;
+}
+
+.context-menu__item--draw:hover .context-menu__item-icon--draw {
+  background: #a7f3d0;
+  transform: scale(1.08);
+}
+
+.context-menu__item--draw:hover .context-menu__item-arrow {
+  opacity: 0.5;
+  transform: translateX(2px);
+  color: #059669;
+}
+
+/* Remove Route — red theme */
+.context-menu__item--remove {
+  color: #991b1b;
+}
+
+.context-menu__item-icon--remove {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.context-menu__item--remove:hover {
+  background: #fff5f5;
+}
+
+.context-menu__item--remove:hover .context-menu__item-icon--remove {
+  background: #fecaca;
+  transform: scale(1.08);
+}
+
+.context-menu__item--remove:hover .context-menu__item-arrow {
+  opacity: 0.5;
+  transform: translateX(2px);
+  color: #dc2626;
+}
+
+/* View Surveyor — blue/slate theme */
+.context-menu__item--view {
+  color: #1e3a5f;
+}
+
+.context-menu__item-icon--view {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.context-menu__item--view:hover {
+  background: #eff6ff;
+}
+
+.context-menu__item--view:hover .context-menu__item-icon--view {
+  background: #bfdbfe;
+  transform: scale(1.08);
+}
+
+.context-menu__item--view:hover .context-menu__item-arrow {
+  opacity: 0.5;
+  transform: translateX(2px);
+  color: #2563eb;
+}
+
+/* Flip context menu arrows in RTL */
+:host-context([dir="rtl"]) .context-menu__item-arrow {
+  transform: scaleX(-1);
+}
+
+:host-context([dir="rtl"]) .context-menu__item:hover .context-menu__item-arrow {
+  transform: scaleX(-1) translateX(2px);
+}

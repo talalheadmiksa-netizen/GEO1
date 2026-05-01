@@ -110,6 +110,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   @ViewChild('popupHost', { static: true })
   private readonly popupHost!: ElementRef<HTMLDivElement>;
 
+  @ViewChild('mapSection', { static: true })
+  private readonly mapSection!: ElementRef<HTMLElement>;
+
   @Input() set latLongCoordinate(value: LatLongCoordinate) {
     this._latLongCoordinate = value;
     this.focusMap(value);
@@ -154,6 +157,17 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   selectedSurveyor: Surveyor | null = null;
   caseFields: { label: string; value: string | number }[] = [];
   surveyorTableData: SurveyorTableRow[] = [];
+
+  // Context menu state
+  contextMenuVisible = false;
+  contextMenuX = 0;
+  contextMenuY = 0;
+  contextMenuSurveyor: Surveyor | null = null;
+  contextMenuHasRoute = false;
+  contextMenuHasAssignedCase = false;
+
+  /** Surveyor IDs whose routes were manually removed — skip auto-redraw until explicitly drawn */
+  private readonly suppressedRoutes = new Set<string>();
 
   private activeMarkerId: string | null = null;
 
@@ -203,6 +217,8 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.surveyorMarkers.init(this.map, {
       onMarkerClick: (surveyor, position) =>
         this.openPopup(surveyor.id, position, 'surveyor', surveyor),
+      onMarkerRightClick: (surveyor, _position, mouseEvent) =>
+        this.onSurveyorRightClick(surveyor, mouseEvent as unknown as MouseEvent),
       onActiveSurveyorUpdate: (surveyor, position) => {
         if (this.activeMarkerId !== surveyor.id) {
           return;
@@ -229,7 +245,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
         this.routes.getSurveyorBearing(surveyorId, position),
     });
 
-    this.mapClickListener = this.map.addListener('click', () => this.closePopup());
+    this.mapClickListener = this.map.addListener('click', () => {
+      this.closePopup();
+      this.closeContextMenu();
+    });
     window.addEventListener('resize', this.onResize);
     document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
     document.addEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
@@ -377,6 +396,69 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  onSurveyorRightClick(surveyor: Surveyor, event: MouseEvent): void {
+    event.preventDefault();
+    const hasRoute = this.routes.hasRoute(surveyor.id);
+    const assignedCase = this.getRouteCaseForSurveyor(surveyor.id);
+    const hasAssignedCase = !!assignedCase;
+
+    // Position relative to the section element so it works regardless of scroll
+    const sectionRect = this.mapSection?.nativeElement.getBoundingClientRect();
+    const x = sectionRect ? event.clientX - sectionRect.left : event.clientX;
+    const y = sectionRect ? event.clientY - sectionRect.top : event.clientY;
+
+    this.contextMenuSurveyor = surveyor;
+    this.contextMenuHasRoute = hasRoute;
+    this.contextMenuHasAssignedCase = hasAssignedCase;
+    this.contextMenuX = x;
+    this.contextMenuY = y;
+    this.contextMenuVisible = true;
+  }
+
+  closeContextMenu(): void {
+    this.contextMenuVisible = false;
+    this.contextMenuSurveyor = null;
+  }
+
+  contextMenuDrawRoute(): void {
+    const surveyor = this.contextMenuSurveyor;
+    this.closeContextMenu();
+    if (!surveyor) return;
+
+    // Clear suppression so syncHighlightedRoute will draw it
+    this.suppressedRoutes.delete(surveyor.id);
+
+    // Focus the surveyor to trigger route drawing
+    this.state.latLongCoordinate$.next({
+      selectedSurveyorId: surveyor.id,
+      lat: surveyor.latitude,
+      long: surveyor.longitude,
+    });
+  }
+
+  contextMenuRemoveRoute(): void {
+    const surveyor = this.contextMenuSurveyor;
+    this.closeContextMenu();
+    if (!surveyor) return;
+
+    // Suppress auto-redraw for this surveyor
+    this.suppressedRoutes.add(surveyor.id);
+    this.routes.removeRoute(surveyor.id);
+  }
+
+  contextMenuViewSurveyor(): void {
+    const surveyor = this.contextMenuSurveyor;
+    this.closeContextMenu();
+    if (!surveyor) return;
+
+    this.modal.open({
+      title: surveyor.name ?? this.ls.instant('surveyors.details'),
+      component: SurveyorDetailsModalComponent,
+      size: 'lg',
+      data: surveyor,
+    });
+  }
+
   private focusMap(value: LatLongCoordinate): void {
     if (!this.map) {
       return;
@@ -392,7 +474,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.routes.setHighlightedSurveyorId(this.highlightedSurveyorId);
     this.surveyorMarkers.setTrackedSurveyorId(this.highlightedSurveyorId ?? null);
 
+    // Clear suppression when explicitly focusing a surveyor from outside (table row click)
     if (selectedSurveyorId) {
+      this.suppressedRoutes.delete(selectedSurveyorId);
       this.syncHighlightedRoute();
     }
 
@@ -438,6 +522,11 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   private syncHighlightedRoute(): void {
     if (!this.highlightedSurveyorId) {
+      return;
+    }
+
+    // Skip if the user manually removed this route
+    if (this.suppressedRoutes.has(this.highlightedSurveyorId)) {
       return;
     }
 

@@ -223,7 +223,10 @@
     "assignTitle": "Assign",
     "reassignTitle": "Re-assign",
     "activeCase": "En-Route",
-    "arrivedLabel": "Arrived In Min"
+    "arrivedLabel": "Arrived In Min",
+    "drawRouteToCase": "Draw Route To Assigned Case",
+    "removeRoute": "Remove Route From Map",
+    "viewSurveyor": "View Surveyor Details"
   },
   "login": {
     "title": "Welcome Back",

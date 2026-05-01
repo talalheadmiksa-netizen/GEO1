@@ -8,5 +8,6 @@ export interface SurveyorMarkerRef {
   getMap(): google.maps.Map | google.maps.StreetViewPanorama | null;
   setMap(map: google.maps.Map | null): void;
   addClickListener(handler: () => void): void;
+  addRightClickListener(handler: (event: MouseEvent) => void): void;
   setRotation(degrees: number): void;
 }

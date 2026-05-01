@@ -176,6 +176,14 @@ export function createRotatingMarkerClass() {
       });
     }
 
+    addRightClickListener(handler: (event: MouseEvent) => void): void {
+      this.container.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        handler(event);
+      });
+    }
+
     private applyVisibility(): void {
       const display = this.visible ? '' : 'none';
       this.container.style.display = display;

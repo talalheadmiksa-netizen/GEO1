@@ -17,7 +17,7 @@
           step="0.000001"
           [placeholder]="latitudePlaceholder"
           [disabled]="!hasSelectableArea"
-          class="h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200 pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+          class="h-10 w-full border rounded-xl bg-white dark:bg-[#22252f] text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 outline-none transition-all duration-200 pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8 disabled:bg-gray-50 dark:disabled:bg-[#1a1d27] disabled:text-gray-400 disabled:cursor-not-allowed"
           [ngClass]="coordinateInputClass"
         />
       </div>
@@ -40,19 +40,19 @@
           step="0.000001"
           [placeholder]="longitudePlaceholder"
           [disabled]="!hasSelectableArea"
-          class="h-10 w-full border rounded-xl bg-white text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200 pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+          class="h-10 w-full border rounded-xl bg-white dark:bg-[#22252f] text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 outline-none transition-all duration-200 pl-8 pr-3.5 rtl:pl-3.5 rtl:pr-8 disabled:bg-gray-50 dark:disabled:bg-[#1a1d27] disabled:text-gray-400 disabled:cursor-not-allowed"
           [ngClass]="coordinateInputClass"
         />
       </div>
     </label>
   </div>
 
-  <div class="relative h-64 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+  <div class="relative h-64 overflow-hidden rounded-xl border border-gray-200 dark:border-[#2d3140] bg-gray-100 dark:bg-[#22252f]">
     <div #mapHost class="h-full w-full"></div>
 
     @if (!hasSelectableArea) {
       <div
-        class="absolute inset-0 flex items-center justify-center bg-white/80 px-4 text-center text-sm font-semibold text-gray-500"
+        class="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-[#1a1d27]/90 px-4 text-center text-sm font-semibold text-gray-500 dark:text-gray-400"
       >
         {{ selectAreaText }}
       </div>

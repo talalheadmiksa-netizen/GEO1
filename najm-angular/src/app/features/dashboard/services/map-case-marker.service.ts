@@ -208,8 +208,8 @@ export class MapCaseMarkerService {
       this.caseClusterer = new MarkerClusterer({
         map: this.map,
         algorithm: new SuperClusterAlgorithm({
-          maxZoom: 15,
-          radius: 70,
+          maxZoom: 17,
+          radius: 56,
         }),
         renderer: this.caseClusterRenderer,
         onClusterClick: this.relaxedClusterClick,
@@ -253,21 +253,38 @@ export class MapCaseMarkerService {
     cluster: Cluster,
     map: google.maps.Map,
   ): void => {
-    const currentZoom = map.getZoom() ?? 13;
-    const maxNextZoom = Math.min(currentZoom + 2, 15);
+    const nextZoom = Math.min(
+      this.resolveBreakZoom(cluster),
+      17,
+    );
+    map.panTo(cluster.position);
+    map.setZoom(nextZoom);
+  };
 
-    if (cluster.bounds) {
-      google.maps.event.addListenerOnce(map, 'idle', () => {
-        const zoom = map.getZoom();
-        if (zoom !== undefined && zoom > maxNextZoom) {
-          map.setZoom(maxNextZoom);
-        }
-      });
-      map.fitBounds(cluster.bounds, 96);
-      return;
+  /**
+   * Calculates the minimum zoom at which the cluster's markers would separate,
+   * using the diagonal of the cluster bounds as the max inter-marker distance.
+   */
+  private resolveBreakZoom(cluster: Cluster): number {
+    const bounds = cluster.bounds;
+
+    if (!bounds) {
+      return 17;
     }
 
-    map.panTo(cluster.position);
-    map.setZoom(maxNextZoom);
-  };
+    const ne = bounds.getNorthEast();
+    const sw = bounds.getSouthWest();
+    const maxDistMeters = google.maps.geometry.spherical.computeDistanceBetween(ne, sw);
+
+    if (maxDistMeters === 0) {
+      return 17;
+    }
+
+    const earthCircumference = 40075016.686;
+    const minZoom = Math.log2(
+      (56 * earthCircumference) / (maxDistMeters * 256),
+    );
+
+    return Math.ceil(minZoom) + 1;
+  }
 }

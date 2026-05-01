@@ -67,8 +67,8 @@ export class MapSurveyorMarkerService {
 
   private moveRaf: number | null = null;
   private readonly renderDelayMs = 90;
-  private readonly clusterGridSizePx = 80;
-  private readonly clusterMaxZoom = 15;
+  private readonly clusterRadiusPx = 56;   // half the min separation; icon is 52 px so centres stay ≥ 56 px apart
+  private readonly clusterMaxZoom = 17;
   private readonly boundsPaddingRatio = 0.35;
   private readonly surveyorMinMoveMeters = 0.25;
   private readonly surveyorTeleportDistanceMeters = 2500;
@@ -266,43 +266,75 @@ export class MapSurveyorMarkerService {
     projection: google.maps.MapCanvasProjection,
     renderIds: Set<string>,
   ): void {
-    const buckets = new Map<string, Surveyor[]>();
+    // Collect all visible surveyors with their pixel positions
+    const candidates: { surveyor: Surveyor; x: number; y: number }[] = [];
 
     this.surveyors.forEach((surveyor, id) => {
-      if (id === this.activeSurveyorId) {
-        return;
-      }
+      if (id === this.activeSurveyorId) return;
 
       const position = this.toLatLng(surveyor);
-      if (!bounds.contains(position)) {
-        return;
-      }
+      if (!bounds.contains(position)) return;
 
       const point = projection.fromLatLngToDivPixel(position);
-      if (!point) {
-        return;
+      if (!point) return;
+
+      candidates.push({ surveyor, x: point.x, y: point.y });
+    });
+
+    // Greedy single-pass clustering with radius guarantee:
+    // A new cluster is only created when the candidate is further than
+    // clusterRadiusPx from every existing cluster centre.
+    // This ensures no two cluster markers are ever closer than
+    // clusterRadiusPx pixels — preventing visual overlap.
+    const rSq = this.clusterRadiusPx * this.clusterRadiusPx;
+
+    interface ClusterBucket {
+      members: Surveyor[];
+      cx: number;   // running pixel centroid x
+      cy: number;   // running pixel centroid y
+    }
+
+    const clusters: ClusterBucket[] = [];
+
+    for (const { surveyor, x, y } of candidates) {
+      let nearest: ClusterBucket | null = null;
+      let nearestDSq = Infinity;
+
+      for (const cluster of clusters) {
+        const dx = x - cluster.cx;
+        const dy = y - cluster.cy;
+        const dSq = dx * dx + dy * dy;
+        if (dSq <= rSq && dSq < nearestDSq) {
+          nearest = cluster;
+          nearestDSq = dSq;
+        }
       }
 
-      const key = `${Math.floor(point.x / this.clusterGridSizePx)}:${Math.floor(point.y / this.clusterGridSizePx)}`;
-      const bucket = buckets.get(key) ?? [];
-      bucket.push(surveyor);
-      buckets.set(key, bucket);
-    });
+      if (nearest) {
+        nearest.members.push(surveyor);
+        // Update centroid incrementally (no need to re-project)
+        const n = nearest.members.length;
+        nearest.cx = nearest.cx + (x - nearest.cx) / n;
+        nearest.cy = nearest.cy + (y - nearest.cy) / n;
+      } else {
+        clusters.push({ members: [surveyor], cx: x, cy: y });
+      }
+    }
 
     const nextClusterKeys = new Set<string>();
 
-    buckets.forEach((bucket) => {
-      if (bucket.length <= 1) {
-        renderIds.add(bucket[0].id);
-        return;
+    for (const cluster of clusters) {
+      if (cluster.members.length === 1) {
+        renderIds.add(cluster.members[0].id);
+        continue;
       }
 
-      const ids = bucket.map((item) => item.id).sort();
+      const ids = cluster.members.map((m) => m.id).sort();
       const key = ids.join('|');
-      const position = averageLatLng(bucket.map((item) => this.toLatLng(item)));
+      const position = averageLatLng(cluster.members.map((m) => this.toLatLng(m)));
       nextClusterKeys.add(key);
       this.upsertClusterMarker(key, ids, position);
-    });
+    }
 
     for (const [key, marker] of this.clusterMarkers.entries()) {
       if (!nextClusterKeys.has(key)) {
@@ -577,28 +609,63 @@ export class MapSurveyorMarkerService {
     }
 
     const ids = this.clusterMembers.get(key) ?? [];
-    const bounds = new google.maps.LatLngBounds();
+    const positions = ids
+      .map((id) => this.surveyors.get(id))
+      .filter((s): s is Surveyor => !!s)
+      .map((s) => this.toLatLng(s));
 
-    ids.forEach((id) => {
-      const surveyor = this.surveyors.get(id);
-      if (surveyor) {
-        bounds.extend(this.toLatLng(surveyor));
-      }
-    });
-
-    if (bounds.isEmpty()) {
+    if (positions.length === 0) {
       return;
     }
 
-    const currentZoom = this.map.getZoom() ?? 13;
-    const maxNextZoom = Math.min(currentZoom + 2, this.clusterMaxZoom);
-    google.maps.event.addListenerOnce(this.map, 'idle', () => {
-      const zoom = this.map?.getZoom();
-      if (zoom !== undefined && zoom > maxNextZoom) {
-        this.map?.setZoom(maxNextZoom);
+    const center = averageLatLng(positions);
+    const breakZoom = this.resolveBreakZoom(positions);
+    const nextZoom = Math.min(breakZoom, this.clusterMaxZoom);
+
+    this.map.panTo(center);
+    this.map.setZoom(nextZoom);
+  }
+
+  /**
+   * Returns the minimum zoom level at which the farthest two members of the
+   * cluster would be separated by more than clusterRadiusPx pixels, meaning
+   * the cluster will break apart in a single step.
+   *
+   * Google Maps pixel scale: at zoom Z, 1 degree latitude ≈ 256 * 2^Z / 360 px.
+   * We use the great-circle distance between the two farthest points and solve
+   * for the zoom where that distance in pixels > clusterRadiusPx.
+   */
+  private resolveBreakZoom(positions: google.maps.LatLng[]): number {
+    // Find the maximum great-circle distance between any two members (metres)
+    let maxDistMeters = 0;
+    for (let i = 0; i < positions.length; i++) {
+      for (let j = i + 1; j < positions.length; j++) {
+        const d = google.maps.geometry.spherical.computeDistanceBetween(
+          positions[i],
+          positions[j],
+        );
+        if (d > maxDistMeters) maxDistMeters = d;
       }
-    });
-    this.map.fitBounds(bounds, 96);
+    }
+
+    if (maxDistMeters === 0) {
+      // All markers at the same spot — jump to clusterMaxZoom
+      return this.clusterMaxZoom;
+    }
+
+    // Earth circumference in metres at the equator
+    const earthCircumference = 40075016.686;
+    // At zoom Z, the map is 256 * 2^Z pixels wide for the full equator
+    // pixels per metre at zoom Z = (256 * 2^Z) / earthCircumference
+    // We want: maxDistMeters * pixelsPerMetre > clusterRadiusPx
+    // => 2^Z > (clusterRadiusPx * earthCircumference) / (maxDistMeters * 256)
+    // => Z > log2(...)
+    const minZoom = Math.log2(
+      (this.clusterRadiusPx * earthCircumference) / (maxDistMeters * 256),
+    );
+
+    // Add 1 to ensure we're strictly past the break point, ceil to integer
+    return Math.ceil(minZoom) + 1;
   }
 
   private clearClusterMarkers(): void {

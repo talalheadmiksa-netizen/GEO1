@@ -6,7 +6,7 @@
         @for (col of columns; track col.key) {
           <th
             [style.width]="col.width"
-            class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap overflow-hidden text-ellipsis"
+            class="text-start px-4 py-3 font-semibold text-black dark:text-gray-200 whitespace-nowrap"
             [ngClass]="
               col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 dark:hover:bg-[#1a2e25] transition-colors' : ''
             "
@@ -40,7 +40,7 @@
 
                 } @else {
                   <svg
-                    class="w-3.5 h-3.5 text-gray-300 shrink-0"
+                    class="w-3.5 h-3.5 text-gray-300 dark:text-gray-500 shrink-0"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"

@@ -16,7 +16,7 @@ export const CASES_COLUMNS = (
     onClick: clickableCaseNumber ? openCase : undefined,
     sortable: true,
     sortType: 'string',
-    width: '18%',
+    width: '16%',
   },
   {
     key: 'status',
@@ -25,7 +25,7 @@ export const CASES_COLUMNS = (
     template: statusTpl,
     sortable: true,
     sortType: 'number',
-    width: '14%',
+    width: '15%',
   },
   {
     key: 'caseType',
@@ -41,7 +41,7 @@ export const CASES_COLUMNS = (
     label: 'cases.surveyor',
     sortable: true,
     sortType: 'string',
-    width: '22%',
+    width: '20%',
   },
   {
     key: 'registrationTimeUtc',

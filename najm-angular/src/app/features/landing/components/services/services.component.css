@@ -2,12 +2,24 @@
   @apply bg-white p-6 rounded-2xl shadow-sm hover:shadow-xl transition text-start;
 }
 
+:host-context(.dark) .service-card {
+  @apply bg-[#1a1d27] border border-[#2d3140];
+}
+
 .service-card h3 {
   @apply font-semibold mt-4 mb-2 text-[20px];
 }
 
+:host-context(.dark) .service-card h3 {
+  @apply text-[#e4e7ed];
+}
+
 .service-card p {
   @apply text-sm text-gray-500;
+}
+
+:host-context(.dark) .service-card p {
+  @apply text-[#8b92a5];
 }
 
 .icon {

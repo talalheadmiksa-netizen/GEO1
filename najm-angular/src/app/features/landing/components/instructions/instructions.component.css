@@ -1,6 +1,15 @@
 .instruction-card {
   @apply border rounded-xl p-4 text-center transition cursor-pointer flex flex-col justify-center items-center bg-white hover:shadow-[0px_0px_20px_0px_#0000000D];
 }
+
+:host-context(.dark) .instruction-card {
+  @apply bg-[#1a1d27] border-[#2d3140] hover:shadow-[0px_0px_20px_0px_rgba(0,0,0,0.3)];
+}
+
 .instruction-card p {
   @apply text-[#33835C] text-[20px] font-bold;
+}
+
+:host-context(.dark) .instruction-card p {
+  @apply text-[#34d399];
 }

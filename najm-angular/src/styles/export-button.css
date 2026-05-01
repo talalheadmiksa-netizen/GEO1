@@ -234,3 +234,39 @@
 .export-dropdown-item + .export-dropdown-item {
   margin-top: 2px;
 }
+
+
+/* ── Dark mode ──────────────────────────────────────────────────── */
+.dark .export-trigger-btn {
+  background: linear-gradient(160deg, #1e293b 0%, #1a2332 100%);
+  border-color: #2d4a6d;
+  color: #60a5fa;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.dark .export-trigger-btn:hover {
+  background: linear-gradient(160deg, #1a2332 0%, #172030 100%);
+  border-color: #3b6ea8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.dark .export-trigger-btn.active {
+  background: linear-gradient(160deg, #1a2332 0%, #172030 100%);
+  border-color: #3b82f6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.dark .export-dropdown {
+  background: #1a1d27;
+  border-color: #2d3140;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+.dark .export-dropdown-item--pdf:hover { background: #2a1515; }
+.dark .export-dropdown-item--excel:hover { background: #152a15; }
+.dark .export-dropdown-item--csv:hover { background: #15152a; }
+
+.dark .export-button {
+  background: linear-gradient(180deg, #1a1d27 0%, #22252f 100%);
+  border-color: #2d3140;
+}
+.dark .export-button:hover {
+  border-color: #3d4255;
+}

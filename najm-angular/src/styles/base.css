@@ -8,6 +8,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button,
@@ -15,3 +16,207 @@ input,
 select {
   font: inherit;
 }
+
+/* ── Dark mode overrides ─────────────────────────────────────────── */
+
+/*
+ * Strategy: Use html.dark as the ancestor selector with high-specificity
+ * overrides. This catches ALL components regardless of view encapsulation
+ * because Angular's emulated encapsulation only adds attribute selectors
+ * which don't block ancestor-based overrides.
+ */
+
+/* --- Page backgrounds --- */
+html.dark {
+  background-color: #0f1117;
+  color: #e4e7ed;
+}
+
+/* --- Universal bg-white override (catches all components) --- */
+html.dark [class*="bg-white"],
+html.dark [class*="bg-[#f5f7fb]"],
+html.dark [class*="bg-[#F3F3F3]"] {
+  background-color: var(--panel) !important;
+}
+
+html.dark [class*="bg-gray-50"] {
+  background-color: var(--panel-soft) !important;
+}
+
+html.dark [class*="bg-gray-100"] {
+  background-color: #252836 !important;
+}
+
+html.dark [class*="bg-gray-200"] {
+  background-color: #2d3140 !important;
+}
+
+/* --- Text --- */
+html.dark [class*="text-gray-900"] { color: #f1f3f7 !important; }
+html.dark [class*="text-gray-800"] { color: #e0e4ea !important; }
+html.dark [class*="text-gray-700"] { color: #c5cbd6 !important; }
+html.dark [class*="text-gray-600"] { color: #a3aab8 !important; }
+html.dark [class*="text-gray-500"] { color: #8b92a5 !important; }
+html.dark [class*="text-gray-400"] { color: #6b7280 !important; }
+html.dark [class*="text-black"] { color: #f1f3f7 !important; }
+html.dark [class*="text-slate-900"] { color: #f1f3f7 !important; }
+html.dark [class*="text-slate-700"] { color: #c5cbd6 !important; }
+html.dark [class*="text-slate-500"] { color: #8b92a5 !important; }
+
+/* --- Borders --- */
+html.dark [class*="border-gray-50"] { border-color: #1f2230 !important; }
+html.dark [class*="border-gray-100"] { border-color: var(--line) !important; }
+html.dark [class*="border-gray-200"] { border-color: var(--line) !important; }
+html.dark [class*="border-gray-300"] { border-color: #3d4255 !important; }
+html.dark [class*="border-slate-100"] { border-color: var(--line) !important; }
+html.dark [class*="border-slate-200"] { border-color: var(--line) !important; }
+
+/* --- Shadows --- */
+html.dark [class*="shadow-sm"] { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important; }
+html.dark [class*="shadow-lg"] { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important; }
+html.dark [class*="shadow-xl"] { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55) !important; }
+html.dark [class*="shadow-md"] { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important; }
+
+/* --- Hover states --- */
+html.dark [class*="hover\:bg-gray-50"]:hover { background-color: #252836 !important; }
+html.dark [class*="hover\:bg-gray-100"]:hover { background-color: #2d3140 !important; }
+html.dark [class*="hover\:bg-slate-50"]:hover { background-color: #252836 !important; }
+
+/* --- Inputs, selects, textareas --- */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: var(--panel-soft) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+/* --- Table header --- */
+html.dark [class*="bg-\[#f0faf6\]"] { background-color: #141e1a !important; }
+
+/* --- Skeleton loaders --- */
+html.dark [class*="animate-pulse"][class*="bg-gray-200"],
+html.dark [class*="animate-pulse"][class*="bg-slate-200"] {
+  background-color: #2d3140 !important;
+}
+
+html.dark ngx-skeleton-loader .skeleton-loader {
+  background-color: #2d3140 !important;
+}
+html.dark ngx-skeleton-loader .skeleton-loader::after {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+}
+
+/* --- Scrollbar --- */
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: #2d3140 !important;
+}
+html.dark ::-webkit-scrollbar-track {
+  background-color: transparent !important;
+}
+
+/* --- Export dropdown --- */
+html.dark .export-dropdown {
+  background: var(--panel) !important;
+  border-color: var(--line) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+}
+html.dark .export-dropdown-item--pdf:hover { background: #2a1a1a !important; }
+html.dark .export-dropdown-item--excel:hover { background: #1a2a1a !important; }
+html.dark .export-dropdown-item--csv:hover { background: #1a1a2a !important; }
+
+html.dark .export-trigger-btn {
+  background: linear-gradient(160deg, #1e293b 0%, #1a2332 100%) !important;
+  border-color: #2d4a6d !important;
+  color: #60a5fa !important;
+}
+html.dark .export-trigger-btn:hover {
+  background: linear-gradient(160deg, #1a2332 0%, #172030 100%) !important;
+  border-color: #3b6ea8 !important;
+}
+
+html.dark .export-button {
+  background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%) !important;
+  border-color: var(--line) !important;
+}
+
+/* --- Modal --- */
+html.dark [class*="bg-black/40"],
+html.dark [class*="bg-black/50"] {
+  background-color: rgba(0, 0, 0, 0.75) !important;
+}
+
+/* --- Map popup --- */
+html.dark .popup-card { background: var(--panel) !important; }
+html.dark .popup-row { border-color: var(--line) !important; }
+html.dark .popup-value { color: var(--text) !important; }
+html.dark .popup-label { color: var(--muted) !important; }
+html.dark .popup-arrow { background: var(--panel) !important; }
+
+/* --- Map context menu --- */
+html.dark .context-menu {
+  background: #1a1d27 !important;
+  border-color: #2d3140 !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55) !important;
+}
+html.dark .context-menu__divider { background: #2d3140 !important; }
+
+html.dark .context-menu__item--draw { color: #6ee7b7 !important; }
+html.dark .context-menu__item--draw:hover { background: #0f1f15 !important; }
+html.dark .context-menu__item-icon--draw { background: #0f2a1a !important; color: #34d399 !important; }
+html.dark .context-menu__item--draw:hover .context-menu__item-icon--draw { background: #153d25 !important; }
+html.dark .context-menu__item--draw:hover .context-menu__item-arrow { color: #34d399 !important; }
+
+html.dark .context-menu__item--remove { color: #fca5a5 !important; }
+html.dark .context-menu__item--remove:hover { background: #1f0f0f !important; }
+html.dark .context-menu__item-icon--remove { background: #2a0f0f !important; color: #f87171 !important; }
+html.dark .context-menu__item--remove:hover .context-menu__item-icon--remove { background: #3d1515 !important; }
+html.dark .context-menu__item--remove:hover .context-menu__item-arrow { color: #f87171 !important; }
+
+html.dark .context-menu__item--view { color: #93c5fd !important; }
+html.dark .context-menu__item--view:hover { background: #0f1520 !important; }
+html.dark .context-menu__item-icon--view { background: #0f1a2a !important; color: #60a5fa !important; }
+html.dark .context-menu__item--view:hover .context-menu__item-icon--view { background: #152a45 !important; }
+html.dark .context-menu__item--view:hover .context-menu__item-arrow { color: #60a5fa !important; }
+
+/* --- Toast --- */
+html.dark .toast-card { background-color: var(--panel) !important; border-color: var(--line) !important; }
+
+/* --- Badges --- */
+html.dark .badge.success { background: #0f2a1a !important; }
+html.dark .badge.warning { background: #2a2010 !important; }
+html.dark .badge.danger { background: #2a1010 !important; }
+
+/* --- Soft color backgrounds --- */
+html.dark [class*="bg-emerald-50"] { background-color: #0f2a1a !important; }
+html.dark [class*="bg-blue-50"] { background-color: #0f1a2a !important; }
+html.dark [class*="bg-red-50"] { background-color: #2a1010 !important; }
+html.dark [class*="bg-amber-50"] { background-color: #2a2010 !important; }
+html.dark [class*="bg-purple-50"] { background-color: #1a102a !important; }
+html.dark [class*="bg-slate-50"] { background-color: var(--panel-soft) !important; }
+
+/* --- Action icons in dark mode (dark SVGs need brightening) --- */
+html.dark img[src*="icons/edit"],
+html.dark img[src*="icons/user"],
+html.dark img[src*="icons/map-marker"],
+html.dark img[src*="icons/chevron-down"],
+html.dark img[src*="icons/search"],
+html.dark img[src*="icons/x-close"] {
+  filter: brightness(0) invert(0.75);
+}
+
+/* --- Pagination --- */
+html.dark [class*="bg-emerald-500"] { background-color: #059669 !important; }
+
+/* --- Legend & floating panels --- */
+html.dark [class*="shadow-\\[0_8px_32px"] { box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important; }
+html.dark [class*="shadow-\\[0_16px_40px"] { box-shadow: 0 16px 40px rgba(0,0,0,0.5) !important; }

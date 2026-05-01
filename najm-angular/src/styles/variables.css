@@ -11,5 +11,30 @@
   --warning: #d89000;
   --danger: #d53b3b;
   --shadow: 0 10px 30px rgba(19, 41, 75, 0.08);
-  font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-en: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-ar: 'Almarai', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: var(--font-en);
+}
+
+/* ── Dark mode ──────────────────────────────────────────────────── */
+:root.dark {
+  --bg: #0f1117;
+  --panel: #1a1d27;
+  --panel-soft: #22252f;
+  --text: #e4e7ed;
+  --muted: #8b92a5;
+  --line: #2d3140;
+  --brand: #3b82f6;
+  --brand-soft: #1e293b;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+/* Arabic font when dir=rtl */
+[dir="rtl"],
+[lang="ar"] {
+  font-family: var(--font-ar);
 }

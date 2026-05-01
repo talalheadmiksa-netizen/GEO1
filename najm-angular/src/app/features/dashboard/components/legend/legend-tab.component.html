@@ -2,7 +2,7 @@
   <!-- Toggle button -->
   <button
     (click)="toggle()"
-    class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl px-4 py-2 text-base font-bold text-[#33835C] shadow-md hover:bg-gray-50 transition-colors duration-150 select-none cursor-pointer"
+    class="flex items-center gap-1.5 bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#2d3140] rounded-xl px-4 py-2 text-base font-bold text-[#33835C] shadow-md hover:bg-gray-50 dark:hover:bg-[#22252f] transition-colors duration-150 select-none cursor-pointer"
   >
     {{ 'legend.title' | translate }}
     <svg
@@ -19,7 +19,7 @@
 
   <!-- Dropdown panel -->
   <div
-    class="absolute top-full end-0 mt-2 z-50 bg-white rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.08)] p-4 flex gap-0 min-w-[380px] transition-all duration-200 ease-out origin-top-end"
+    class="absolute top-full end-0 mt-2 z-50 bg-white dark:bg-[#1a1d27] rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.08)] p-4 flex gap-0 min-w-[380px] transition-all duration-200 ease-out origin-top-end"
     [class.opacity-0]="!open()"
     [class.scale-95]="!open()"
     [class.pointer-events-none]="!open()"

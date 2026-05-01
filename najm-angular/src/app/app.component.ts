@@ -10,6 +10,7 @@ import {
 
 import { LoaderComponent } from './layout/loader/loader.component';
 import { LoaderService } from './core/services/loader.service';
+import { ThemeService } from './core/services/theme.service';
 import { SimulatorPageComponent } from './features/simulator/components/simulator-page/simulator-page.component';
 
 @Component({
@@ -30,10 +31,12 @@ import { SimulatorPageComponent } from './features/simulator/components/simulato
 export class AppComponent {
   private router: Router = inject(Router);
   private loader: LoaderService = inject(LoaderService);
+  private theme: ThemeService = inject(ThemeService);
   isSimulatorRoute = false;
   simulatorMounted = false;
 
   constructor() {
+    this.theme.init();
     this.updateSimulatorVisibility(this.router.url);
 
     this.router.events.subscribe((event) => {

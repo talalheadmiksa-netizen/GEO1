@@ -1,5 +1,5 @@
 <div
-  class="w-[352px] max-w-[352px] overflow-hidden rounded-2xl border border-slate-200 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08)]"
+  class="w-[352px] max-w-[352px] overflow-hidden rounded-2xl border border-slate-200 dark:border-[#2d3140] bg-white dark:bg-[#1a1d27] font-sans text-slate-900 dark:text-gray-200 shadow-[0_16px_40px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08)]"
 >
   <!-- Header -->
   <div class="relative px-4 py-3 text-white" [ngStyle]="{ background: headerColor() }">
@@ -78,7 +78,7 @@
       @for (item of surveyorTableData; track item.caseNumber) {
         <div
           class="group relative flex items-center gap-3 px-4 py-3 transition-colors duration-150"
-          [ngClass]="item.isActive ? 'bg-emerald-50/50' : 'bg-white hover:bg-slate-50/70'"
+          [ngClass]="item.isActive ? 'bg-emerald-50/50 dark:bg-emerald-900/20' : 'bg-white dark:bg-[#1a1d27] hover:bg-slate-50/70 dark:hover:bg-[#22252f]'"
         >
           <!-- Accent bar -->
           <div

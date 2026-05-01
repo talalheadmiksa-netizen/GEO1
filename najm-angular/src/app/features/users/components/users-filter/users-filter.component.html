@@ -1,21 +1,21 @@
-<section class="bg-[#F3F3F3] rounded-2xl border border-gray-100 shadow-sm p-5">
+<section class="bg-[#F3F3F3] dark:bg-[#22252f] rounded-2xl border border-gray-100 dark:border-[#2d3140] shadow-sm p-5">
   <div
     class="grid gap-3 items-end"
     style="grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto"
   >
     <label class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-[#000000CC]">{{ 'users.search' | translate }}</span>
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">{{ 'users.search' | translate }}</span>
       <input
         [(ngModel)]="search"
         (keyup.enter)="emit()"
         type="text"
         [placeholder]="ls.instant('users.searchPlaceholder')"
-        class="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-emerald-50 focus:border-emerald-400"
+        class="h-10 rounded-xl border border-gray-200 dark:border-[#2d3140] bg-white dark:bg-[#1a1d27] px-3 text-sm outline-none focus:ring-2 focus:ring-emerald-50 focus:border-emerald-400 dark:text-gray-200 dark:placeholder-gray-500"
       />
     </label>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-[#000000CC]">{{ 'users.role' | translate }}</span>
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">{{ 'users.role' | translate }}</span>
       <app-custom-select
         [(ngModel)]="selectedRole"
         (ngModelChange)="onRoleChange($event)"
@@ -27,7 +27,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-black/80">{{ 'users.status' | translate }}</span>
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">{{ 'users.status' | translate }}</span>
       <app-custom-select
         [(ngModel)]="selectedStatus"
         (ngModelChange)="onStatusChange($event)"

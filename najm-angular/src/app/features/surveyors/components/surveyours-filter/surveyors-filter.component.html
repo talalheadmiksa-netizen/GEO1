@@ -1,7 +1,7 @@
-<section class="bg-[#F3F3F3] rounded-2xl border border-gray-100 shadow-sm p-5">
+<section class="bg-[#F3F3F3] dark:bg-[#22252f] rounded-2xl border border-gray-100 dark:border-[#2d3140] shadow-sm p-5">
   <div class="grid gap-3 items-end" style="grid-template-columns: repeat(5, minmax(0, 1fr)) auto">
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.city' | translate }}</span>
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">{{ 'cases.city' | translate }}</span>
       <app-custom-select
         [(ngModel)]="selectedCity"
         (ngModelChange)="onCityChange($event)"
@@ -13,7 +13,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-[#000000CC]">{{ 'cases.zone' | translate }}</span>
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">{{ 'cases.zone' | translate }}</span>
       <app-custom-select
         [(ngModel)]="selectedZone"
         (ngModelChange)="onZoneChange($event)"
@@ -25,7 +25,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-[#000000CC]">
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">
         {{ 'cases.subzone' | translate }}
       </span>
       <app-custom-select
@@ -39,7 +39,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-black/80">
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">
         {{ 'surveyors.status' | translate }}
       </span>
       <app-custom-select
@@ -53,7 +53,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <span class="text-base font-semibold text-black/80">
+      <span class="text-base font-semibold text-gray-800 dark:text-gray-200">
         {{ 'surveyors.vehicleType' | translate }}
       </span>
       <app-custom-select

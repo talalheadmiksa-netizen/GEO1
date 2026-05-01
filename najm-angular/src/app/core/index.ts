@@ -11,6 +11,7 @@ export * from './services/language.service';
 export * from './services/loader.service';
 export * from './services/local-storage.service';
 export * from './services/signalr.service';
+export * from './services/theme.service';
 export * from './state/contextToken';
 export * from './state/state.facade';
 export * from './user-management.service';

@@ -31,3 +31,8 @@
   background: #fdecec;
   color: var(--danger);
 }
+
+/* Dark mode badge overrides */
+.dark .badge.success { background: #0f2a1a; }
+.dark .badge.warning { background: #2a2010; }
+.dark .badge.danger { background: #2a1010; }

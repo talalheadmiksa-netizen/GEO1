@@ -413,3 +413,65 @@
 :host-context([dir="rtl"]) .context-menu__item:hover .context-menu__item-arrow {
   transform: scaleX(-1) translateX(2px);
 }
+
+
+/* ── Dark mode ──────────────────────────────────────────────────── */
+:host-context(.dark) .map-host {
+  background: #1a1d27;
+  border-color: #2d3140;
+}
+
+:host-context(.dark) .title {
+  color: #f1f3f7;
+}
+
+:host-context(.dark) .popup-card {
+  background: #1a1d27;
+}
+
+:host-context(.dark) .popup-row {
+  border-color: #2d3140;
+}
+
+:host-context(.dark) .popup-value {
+  color: #e0e4ea;
+}
+
+:host-context(.dark) .popup-label {
+  color: #6b7280;
+}
+
+:host-context(.dark) .popup-arrow {
+  background: #1a1d27;
+}
+
+:host-context(.dark) .context-menu {
+  background: #1a1d27;
+  border-color: #2d3140;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+:host-context(.dark) .context-menu__divider {
+  background: #2d3140;
+}
+
+/* Draw Route — dark mode */
+:host-context(.dark) .context-menu__item--draw { color: #6ee7b7; }
+:host-context(.dark) .context-menu__item--draw:hover { background: #0f1f15; }
+:host-context(.dark) .context-menu__item-icon--draw { background: #0f2a1a; color: #34d399; }
+:host-context(.dark) .context-menu__item--draw:hover .context-menu__item-icon--draw { background: #153d25; }
+:host-context(.dark) .context-menu__item--draw:hover .context-menu__item-arrow { color: #34d399; }
+
+/* Remove Route — dark mode */
+:host-context(.dark) .context-menu__item--remove { color: #fca5a5; }
+:host-context(.dark) .context-menu__item--remove:hover { background: #1f0f0f; }
+:host-context(.dark) .context-menu__item-icon--remove { background: #2a0f0f; color: #f87171; }
+:host-context(.dark) .context-menu__item--remove:hover .context-menu__item-icon--remove { background: #3d1515; }
+:host-context(.dark) .context-menu__item--remove:hover .context-menu__item-arrow { color: #f87171; }
+
+/* View / Create — dark mode */
+:host-context(.dark) .context-menu__item--view { color: #93c5fd; }
+:host-context(.dark) .context-menu__item--view:hover { background: #0f1520; }
+:host-context(.dark) .context-menu__item-icon--view { background: #0f1a2a; color: #60a5fa; }
+:host-context(.dark) .context-menu__item--view:hover .context-menu__item-icon--view { background: #152a45; }
+:host-context(.dark) .context-menu__item--view:hover .context-menu__item-arrow { color: #60a5fa; }

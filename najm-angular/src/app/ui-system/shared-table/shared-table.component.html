@@ -1,14 +1,14 @@
-<div class="flex-1 min-h-0 overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent" (scroll)="tableScroll.emit($event)">
+<div class="flex-1 min-h-0 overflow-auto rounded-xl border border-gray-100 dark:border-[#2d3140] shadow-sm bg-white dark:bg-[#1a1d27] scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent" (scroll)="tableScroll.emit($event)">
   <table class="w-full border-collapse text-sm table-fixed">
     <!-- HEADER -->
-    <thead class="sticky top-0 bg-[#f0faf6] z-10">
+    <thead class="sticky top-0 bg-[#f0faf6] dark:bg-[#141e1a] z-10">
       <tr>
         @for (col of columns; track col.key) {
           <th
             [style.width]="col.width"
             class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap overflow-hidden text-ellipsis"
             [ngClass]="
-              col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 transition-colors' : ''
+              col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 dark:hover:bg-[#1a2e25] transition-colors' : ''
             "
             (click)="col.sortable && onSort(col)"
           >
@@ -71,7 +71,7 @@
       <!-- LOADING -->
       @if (loading) {
         @for (i of skeletonRows; track $index) {
-          <tr class="border-b border-[#0000001A]">
+          <tr class="border-b border-[#0000001A] dark:border-[#3d4255]">
             @for (col of columns; track col.key) {
               <td class="px-4 py-3">
                 <ngx-skeleton-loader
@@ -107,7 +107,7 @@
       <!-- DATA -->
       @else {
         @for (row of sortedData;  track $index) {
-          <tr class="border-b border-[#0000001A] hover:bg-gray-50 transition">
+          <tr class="border-b border-[#0000001A] dark:border-[#3d4255] bg-white dark:bg-[#1a1d27] hover:bg-gray-50 dark:hover:bg-[#22252f] transition">
             @for (col of columns; track col.key) {
               <td class="px-4 py-3 text-gray-700 whitespace-nowrap" [style.overflow-x]="col.key === 'actions' ? 'visible' : 'clip'" [style.width]="col.width">
                 @if (col.key === 'actions') {

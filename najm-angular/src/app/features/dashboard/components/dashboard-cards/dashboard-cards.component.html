@@ -2,7 +2,7 @@
   <!-- Skeleton state -->
   @if (loading) {
     @for (i of [0, 1, 2]; track i) {
-      <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+      <article class="bg-white dark:bg-[#1a1d27] rounded-2xl border border-gray-100 dark:border-[#2d3140] shadow-sm p-5 flex flex-col">
         <div class="flex items-start justify-between mb-4">
           <ngx-skeleton-loader
             count="1"
@@ -23,7 +23,7 @@
           [theme]="{ height: '36px', width: '90px', borderRadius: '6px', marginBottom: '12px' }"
         ></ngx-skeleton-loader>
 
-        <div class="pt-3 mt-auto border-t border-gray-50">
+        <div class="pt-3 mt-auto border-t border-gray-50 dark:border-[#1f2230]">
           <ngx-skeleton-loader
             count="1"
             appearance="line"
@@ -38,21 +38,21 @@
   @if (!loading) {
     <!-- Total Surveyors -->
     <article
-      class="dash-card-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col"
+      class="dash-card-1 bg-white dark:bg-[#1a1d27] rounded-2xl border border-gray-100 dark:border-[#2d3140] shadow-sm p-5 flex flex-col"
     >
       <div class="flex items-start justify-between mb-4">
-        <p class="text-base font-semibold text-gray-500">
+        <p class="text-base font-semibold text-gray-500 dark:text-gray-400">
           {{ 'dashboard.totalSurveyors' | translate }}
         </p>
         <div class="w-10 h-10 rounded-xl bg-[#4365D4] flex items-center justify-center shrink-0">
           <img src="assets/images/dashboard/FiUsers.svg" class="w-5 h-5" alt="" />
         </div>
       </div>
-      <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalSurveyors }}</p>
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mb-auto">{{ metrics.totalSurveyors }}</p>
       <div
-        class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 mt-3 border-t border-gray-50 text-xs"
+        class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 mt-3 border-t border-gray-50 dark:border-[#1f2230] text-xs"
       >
-        <span class="text-gray-400">
+        <span class="text-gray-400 dark:text-gray-500">
           {{ metrics.offlineSurveyors }} {{ 'dashboard.offline' | translate }}
         </span>
         <span class="text-emerald-600 font-semibold">
@@ -69,38 +69,38 @@
 
     <!-- Total Cases -->
     <article
-      class="dash-card-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col"
+      class="dash-card-2 bg-white dark:bg-[#1a1d27] rounded-2xl border border-gray-100 dark:border-[#2d3140] shadow-sm p-5 flex flex-col"
     >
       <div class="flex items-start justify-between mb-4">
-        <p class="text-base font-semibold text-gray-500">
+        <p class="text-base font-semibold text-gray-500 dark:text-gray-400">
           {{ 'dashboard.totalCases' | translate }}
         </p>
         <div class="w-10 h-10 rounded-xl bg-[#E36028] flex items-center justify-center shrink-0">
           <img src="assets/images/dashboard/CgNotes.svg" class="w-5 h-5" alt="" />
         </div>
       </div>
-      <p class="text-3xl font-bold text-gray-900 mb-auto">{{ metrics.totalCases }}</p>
-      <p class="text-xs text-gray-400 pt-3 mt-3 border-t border-gray-50">
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mb-auto">{{ metrics.totalCases }}</p>
+      <p class="text-xs text-gray-400 dark:text-gray-500 pt-3 mt-3 border-t border-gray-50 dark:border-[#1f2230]">
         {{ 'dashboard.liveOpsView' | translate }}
       </p>
     </article>
 
     <!-- Avg Response Time -->
     <article
-      class="dash-card-3 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col"
+      class="dash-card-3 bg-white dark:bg-[#1a1d27] rounded-2xl border border-gray-100 dark:border-[#2d3140] shadow-sm p-5 flex flex-col"
     >
       <div class="flex items-start justify-between mb-4">
-        <p class="text-base font-semibold text-gray-500">
+        <p class="text-base font-semibold text-gray-500 dark:text-gray-400">
           {{ 'dashboard.avgResponseTime' | translate }}
         </p>
         <div class="w-10 h-10 rounded-xl bg-[#287E1D] flex items-center justify-center shrink-0">
           <img src="assets/images/dashboard/BiTime.svg" class="w-5 h-5" alt="" />
         </div>
       </div>
-      <p class="text-3xl font-bold text-gray-900 mb-auto">
+      <p class="text-3xl font-bold text-gray-900 dark:text-white mb-auto">
         {{ formatSeconds(metrics.averageResponseTimeSeconds) }}
       </p>
-      <p class="text-xs text-gray-400 pt-3 mt-3 border-t border-gray-50">
+      <p class="text-xs text-gray-400 dark:text-gray-500 pt-3 mt-3 border-t border-gray-50 dark:border-[#1f2230]">
         {{ 'dashboard.updated' | translate }} {{ metrics.lastUpdatedUtc | date: 'shortTime' }}
       </p>
     </article>

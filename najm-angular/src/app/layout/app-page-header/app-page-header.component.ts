@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { LanguageService, Lang } from '../../core';
+import { ThemeService } from '../../core';
 import { TranslatePipe } from '../../shared';
 
 @Component({
@@ -21,6 +22,7 @@ import { TranslatePipe } from '../../shared';
 })
 export class AppPageHeaderComponent implements OnChanges, OnDestroy {
   readonly ls = inject(LanguageService);
+  readonly theme = inject(ThemeService);
 
   @Input({ required: true }) titleKey = '';
   @Input() subtitleKey = '';

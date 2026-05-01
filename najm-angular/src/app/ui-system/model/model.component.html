@@ -6,16 +6,16 @@
   <!-- MODAL -->
   <div
     role="presentation"
-    class="bg-white rounded-2xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mt-10"
+    class="bg-white dark:bg-[#1a1d27] rounded-2xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mt-10"
     [ngClass]="[sizeClass, isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0']"
     (click)="$event.stopPropagation()"
   >
     <!-- HEADER -->
-    <div class="p-4 border-b flex justify-between items-center">
-      <h2 class="text-lg font-semibold">
+    <div class="p-4 border-b dark:border-[#2d3140] flex justify-between items-center">
+      <h2 class="text-lg font-semibold dark:text-white">
         {{ config.title }}
       </h2>
-      <button (click)="close()" class="text-gray-500 hover:text-black text-xl">✕</button>
+      <button (click)="close()" class="text-gray-500 hover:text-black dark:hover:text-white text-xl">✕</button>
     </div>
 
     <!-- BODY -->

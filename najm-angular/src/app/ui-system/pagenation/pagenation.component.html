@@ -1,5 +1,5 @@
 @if (totalPages > 0) {
-  <div class="flex items-center justify-between px-1 pt-4 mt-2 border-t border-gray-100">
+  <div class="flex items-center justify-between px-1 pt-4 mt-2 border-t border-gray-100 dark:border-[#2d3140]">
     <!-- Left: Items count + page size selector -->
     <div class="flex items-center gap-3">
       <span class="text-xs text-gray-500 font-medium">
@@ -13,7 +13,7 @@
         <select
           [value]="pageSize"
           (change)="onPageSizeChange($event)"
-          class="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white text-gray-600 cursor-pointer outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 transition"
+          class="text-xs border border-gray-200 dark:border-[#2d3140] rounded-lg px-2 py-1 bg-white dark:bg-[#22252f] text-gray-600 dark:text-gray-300 cursor-pointer outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 transition"
         >
           @for (opt of pageSizeOptions; track opt) {
             <option [value]="opt">{{ opt }}</option>

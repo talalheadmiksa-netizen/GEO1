@@ -8,8 +8,10 @@
   >
     <span
       class="truncate flex-1"
-      [class.text-gray-400]="!selectedLabel"
-      [class.text-gray-700]="!!selectedLabel"
+      [ngClass]="{
+        'text-gray-400': !selectedLabel,
+        'text-gray-700 dark:text-gray-200': !!selectedLabel
+      }"
     >
       {{ selectedLabel || placeholder }}
     </span>
@@ -39,7 +41,7 @@
             type="text"
             [(ngModel)]="searchQuery"
             [placeholder]="'common.search' | translate"
-            class="w-full bg-transparent text-xs text-gray-700 placeholder-gray-400 outline-none min-w-0"
+            class="w-full bg-transparent text-xs text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 outline-none min-w-0"
           />
 
           @if (searchQuery) {

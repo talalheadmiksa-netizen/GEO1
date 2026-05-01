@@ -59,7 +59,7 @@
         }
 
         @if (actionsTemplate) {
-          <th class="px-4 py-3 text-black font-semibold">
+          <th class="px-4 py-3 text-black dark:text-gray-200 font-semibold">
             {{ 'common.actions' | translate }}
           </th>
         }
@@ -109,7 +109,7 @@
         @for (row of sortedData;  track $index) {
           <tr class="border-b border-[#0000001A] dark:border-[#3d4255] bg-white dark:bg-[#1a1d27] hover:bg-gray-50 dark:hover:bg-[#22252f] transition">
             @for (col of columns; track col.key) {
-              <td class="px-4 py-3 text-gray-700 whitespace-nowrap" [style.overflow-x]="col.key === 'actions' ? 'visible' : 'clip'" [style.width]="col.width">
+              <td class="px-4 py-3 text-gray-700 dark:text-gray-300 whitespace-nowrap" [style.overflow-x]="col.key === 'actions' ? 'visible' : 'clip'" [style.width]="col.width">
                 @if (col.key === 'actions') {
                   <!-- Actions column: no marquee wrapper, render template directly -->
                   @if (col.template) {
@@ -124,7 +124,7 @@
                 } @else {
                 <div
                   class="cell-marquee w-full"
-                  [ngClass]="{ 'cursor-pointer text-[#33835C] hover:underline': col.clickable }"
+                  [ngClass]="{ 'cursor-pointer text-[#33835C] dark:text-emerald-400 hover:underline': col.clickable }"
                   [attr.tabindex]="col.clickable ? 0 : null"
                   [attr.role]="col.clickable ? 'button' : null"
                   (click)="col.clickable ? col.onClick?.(row) : null"
@@ -151,7 +151,7 @@
 
                     @case ('date') {
                       <span
-                        class="text-gray-500"
+                        class="text-gray-500 dark:text-gray-400"
                         [innerHTML]="dateText(row[col.key]) | highlightText: highlightQuery"
                       ></span>
                     }

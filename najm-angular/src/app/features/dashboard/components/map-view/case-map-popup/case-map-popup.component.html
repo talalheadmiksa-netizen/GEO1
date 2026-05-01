@@ -10,20 +10,20 @@
   <!-- Body -->
   <div class="px-3.5 pb-3 pt-2">
     @for (f of caseFields; track f) {
-      <div class="flex items-baseline border-b border-gray-100 py-1 last:border-0">
-        <span class="min-w-[72px] shrink-0 text-[11px] text-gray-400">
+      <div class="flex items-baseline border-b border-gray-100 dark:border-[#2d3140] py-1 last:border-0">
+        <span class="min-w-[72px] shrink-0 text-[11px] text-gray-400 dark:text-gray-500">
           {{ f.label }}
         </span>
 
         @if (surveyorFieldLabel && f.label === surveyorFieldLabel && selectedCase.assignedSurveyorId) {
           <span
-            class="text-xs font-medium text-emerald-600 cursor-pointer hover:underline transition-colors"
+            class="text-xs font-medium text-emerald-600 dark:text-emerald-400 cursor-pointer hover:underline transition-colors"
             (click)="surveyorClick.emit()"
           >
             {{ f.value }}
           </span>
         } @else {
-          <span class="text-xs font-medium text-gray-900">
+          <span class="text-xs font-medium text-gray-900 dark:text-white">
             {{ f.value }}
           </span>
         }

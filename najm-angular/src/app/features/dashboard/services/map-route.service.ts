@@ -56,6 +56,13 @@ export class MapRouteService {
       return;
     }
 
+    // When the destination changes, clear the route cache so the new route
+    // is always fetched from the surveyor's current position rather than
+    // reusing a stale cached path that was built for the old destination.
+    if (destChanged) {
+      this.routeCache.delete(surveyor.id);
+    }
+
     this.lastDestination.set(surveyor.id, destKey);
     this.lastRouteOrigin.set(surveyor.id, {
       lat: surveyor.latitude,
@@ -167,7 +174,10 @@ export class MapRouteService {
       return;
     }
 
-    const newKey = `${origin.lat},${origin.lng}->${destination.lat},${destination.lng}`;
+    // Key only on destination: the displayed path head is trimmed dynamically
+    // by buildDisplayedRoutePath, so re-fetching the full route just because
+    // the surveyor moved a few meters is unnecessary and causes flickering.
+    const newKey = `${destination.lat},${destination.lng}`;
 
     if (this.routeCache.get(id) === newKey) {
       return;

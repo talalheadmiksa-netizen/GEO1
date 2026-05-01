@@ -1,8 +1,10 @@
 ﻿import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { map } from 'rxjs';
 import { Toast } from './toast.model';
 import { ToastService } from './toast.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { LanguageService } from '../../core/services/language.service';
 
 @Component({
   selector: 'app-toast-container',
@@ -13,8 +15,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class ToastContainerComponent {
   readonly toastService = inject(ToastService);
+  private readonly ls = inject(LanguageService);
 
   toasts = toSignal(this.toastService.toasts$);
+  isRtl = toSignal(this.ls.lang$.pipe(map((l) => l === 'ar')));
 
   trackById(_: number, toast: Toast): number {
     return toast.id;

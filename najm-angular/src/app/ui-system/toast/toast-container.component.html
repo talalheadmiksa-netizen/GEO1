@@ -1,17 +1,27 @@
-﻿<div class="fixed top-4 right-4 z-[9999999] flex flex-col gap-3 pointer-events-none w-80">
+﻿<div
+  class="fixed top-4 z-[9999999] flex flex-col gap-3 pointer-events-none w-80"
+  [class.right-4]="!isRtl()"
+  [class.left-4]="isRtl()"
+>
   @for (toast of toasts(); track toast.id) {
     <div
-      class="pointer-events-auto relative flex items-start gap-3 bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 px-4 py-3.5 toast-enter"
+      class="pointer-events-auto relative flex items-start gap-3 bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 px-4 py-3.5"
+      [class.toast-enter-ltr]="!isRtl()"
+      [class.toast-enter-rtl]="isRtl()"
       [ngClass]="accentBorder(toast.type)"
     >
-      <!-- Left accent bar -->
+      <!-- Accent bar: left side for LTR, right side for RTL -->
       <span
-        class="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
+        class="absolute top-0 bottom-0 w-1"
+        [class.left-0]="!isRtl()"
+        [class.right-0]="isRtl()"
+        [class.rounded-l-2xl]="!isRtl()"
+        [class.rounded-r-2xl]="isRtl()"
         [ngClass]="accentBar(toast.type)"
       ></span>
 
       <!-- Icon -->
-      <div class="shrink-0 mt-0.5 ml-1">
+      <div class="shrink-0 mt-0.5" [class.ml-1]="!isRtl()" [class.mr-1]="isRtl()">
         <img [src]="toastIconSrc(toast.type)" class="w-5 h-5" alt="" />
       </div>
 

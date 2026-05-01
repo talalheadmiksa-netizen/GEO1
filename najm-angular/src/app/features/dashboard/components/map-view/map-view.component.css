@@ -58,26 +58,28 @@
 /* ── Map frame ───────────────────────────────────────────────────── */
 .map-wrapper {
   position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+/* In fullscreen the popup host is reparented outside the wrapper,
+   so we can safely let the wrapper clip without affecting it. */
+.map-wrapper.fs-active {
+  overflow: visible;
 }
 
 .map-host {
   height: 750px;
   border-radius: 18px;
-  overflow: hidden;
   border: 1px solid var(--line);
   background: #eaf1ff;
 }
 
-/* Allow popup to overflow map bounds when in fullscreen */
-.map-host.fs-active {
-  overflow: visible;
-}
-
 .popup-host {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .legend-anchor {

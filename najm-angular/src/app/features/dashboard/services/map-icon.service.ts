@@ -5,9 +5,10 @@ import { SURVEYOR_ICON_PATH, SurveyorIconKey } from '../../../shared/constants/s
 import { LanguageService } from '../../../core/services/language.service';
 
 interface ClusterTheme {
-  accent: string;
-  soft: string;
-  text: string;
+  core: string;    // fill colour
+  ring: string;    // border / accent ring
+  text: string;    // label text colour
+  shadow: string;  // drop-shadow tint
 }
 
 @Injectable()
@@ -70,17 +71,19 @@ export class MapIconService {
 
   buildCaseClusterIcon(count: number): google.maps.Icon {
     return this.buildClusterIcon(count, this.ls.instant('nav.cases') || 'Cases', {
-      accent: '#0b5fff',
-      soft: '#0b4fd5',
-      text: '#eff6ff',
+      core: '#1d4ed8',
+      ring: '#3b82f6',
+      text: '#ffffff',
+      shadow: '#1e3a8a',
     });
   }
 
   buildSurveyorClusterIcon(count: number): google.maps.Icon {
     return this.buildClusterIcon(count, this.ls.instant('nav.surveyors') || 'Surveyors', {
-      accent: '#11a36a',
-      soft: '#0b6f49',
-      text: '#ecfdf5',
+      core: '#065f46',
+      ring: '#10b981',
+      text: '#ffffff',
+      shadow: '#022c22',
     });
   }
 
@@ -102,7 +105,7 @@ export class MapIconService {
   ): google.maps.Icon {
     const countText = count > 999 ? '999+' : String(count);
     const label = labelText.trim();
-    const cacheKey = `${countText}|${label}|${theme.accent}|${theme.soft}|${theme.text}`;
+    const cacheKey = `${countText}|${label}|${theme.core}`;
     let icon = this.clusterIconCache.get(cacheKey);
 
     if (icon) {
@@ -110,33 +113,63 @@ export class MapIconService {
     }
 
     const escapedLabel = this.escapeSvgText(label);
-    const labelLength = [...label].length;
-    const size = Math.max(
-      64,
-      Math.min(82, 62 + countText.length * 4 + Math.max(0, labelLength - 7) * 2),
-    );
-    const center = size / 2;
-    const mainRadius = center - 9;
-    const innerRadius = mainRadius - 5;
-    const countFontSize = countText.length > 3 ? 16 : countText.length > 2 ? 19 : 23;
-    const labelFontSize = labelLength > 12 ? 6.5 : labelLength > 8 ? 7.5 : 8.5;
 
-    const svg = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-                <circle cx="${center}" cy="${center}" r="${mainRadius + 4}" fill="${theme.accent}" opacity="0.13"/>
-                <circle cx="${center}" cy="${center + 2}" r="${mainRadius}" fill="#020617" opacity="0.18"/>
-                <circle cx="${center}" cy="${center}" r="${mainRadius}" fill="${theme.soft}" fill-opacity="0.62" stroke="${theme.accent}" stroke-opacity="0.64" stroke-width="1.5"/>
-                <circle cx="${center}" cy="${center}" r="${innerRadius}" fill="#020617" opacity="0.10"/>
-                <circle cx="${center - 8}" cy="${center - 10}" r="${innerRadius * 0.45}" fill="#ffffff" opacity="0.18"/>
-                <text x="${center}" y="${center - 2}" text-anchor="middle" direction="auto" unicode-bidi="plaintext" font-family="Inter, Arial, sans-serif" font-size="${countFontSize}" font-weight="800" fill="${theme.text}" opacity="0.98">${countText}</text>
-                <text x="${center}" y="${center + 12}" text-anchor="middle" direction="auto" unicode-bidi="plaintext" font-family="Inter, Arial, sans-serif" font-size="${labelFontSize}" font-weight="750" fill="${theme.text}" opacity="0.86">${escapedLabel}</text>
-            </svg>
-        `;
+    // Fixed compact size — no scaling by digit count
+    const size = 52;
+    const c = size / 2;
+    const r = c - 3;          // disc radius — tight, no bleed
+    const countFs = countText.length > 3 ? 11 : countText.length > 2 ? 12 : 14;
+    const labelFs = 7;
+
+    // Stack count above centre, label below
+    const countY = c - 5;
+    const labelY = c + 7;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <defs>
+    <filter id="sh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="${theme.shadow}" flood-opacity="0.50"/>
+    </filter>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="${theme.ring}" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="${theme.core}" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Thin outer accent ring -->
+  <circle cx="${c}" cy="${c}" r="${r + 2}"
+          fill="none"
+          stroke="${theme.ring}" stroke-opacity="0.30" stroke-width="1.5"/>
+
+  <!-- Main disc -->
+  <circle cx="${c}" cy="${c}" r="${r}"
+          fill="url(#bg)"
+          stroke="${theme.ring}" stroke-opacity="0.65" stroke-width="1.5"
+          filter="url(#sh)"/>
+
+  <!-- Subtle top gloss -->
+  <ellipse cx="${c}" cy="${c - r * 0.3}" rx="${r * 0.65}" ry="${r * 0.28}"
+           fill="#ffffff" fill-opacity="0.10"/>
+
+  <!-- Count -->
+  <text x="${c}" y="${countY}"
+        text-anchor="middle" dominant-baseline="middle"
+        font-family="Inter, Arial, sans-serif"
+        font-size="${countFs}" font-weight="700"
+        fill="${theme.text}">${countText}</text>
+
+  <!-- Label -->
+  <text x="${c}" y="${labelY}"
+        text-anchor="middle" dominant-baseline="middle"
+        font-family="Inter, Arial, sans-serif"
+        font-size="${labelFs}" font-weight="500" letter-spacing="0.2"
+        fill="${theme.text}" opacity="0.80">${escapedLabel}</text>
+</svg>`;
 
     icon = {
       url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
       scaledSize: new google.maps.Size(size, size),
-      anchor: new google.maps.Point(center, center),
+      anchor: new google.maps.Point(c, c),
     };
     this.clusterIconCache.set(cacheKey, icon);
     return icon;

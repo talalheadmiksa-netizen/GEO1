@@ -161,10 +161,10 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
     if (fsEl) {
       fsEl.appendChild(this.popupHost.nativeElement);
-      this.mapHost.nativeElement.classList.add('fs-active');
+      this.mapWrapper.nativeElement.classList.add('fs-active');
     } else {
       this.mapWrapper.nativeElement.appendChild(this.popupHost.nativeElement);
-      this.mapHost.nativeElement.classList.remove('fs-active');
+      this.mapWrapper.nativeElement.classList.remove('fs-active');
     }
 
     window.setTimeout(() => this.refreshPopupPosition(), 200);

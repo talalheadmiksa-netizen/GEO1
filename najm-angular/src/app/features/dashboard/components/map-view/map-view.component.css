@@ -73,6 +73,12 @@
   border-radius: 18px;
   border: 1px solid var(--line);
   background: #eaf1ff;
+  /* GPU acceleration for smooth transitions */
+  transform: translateZ(0);
+  will-change: contents;
+  /* Prevent flickering during zoom/pan animations */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .popup-host {

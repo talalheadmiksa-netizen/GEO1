@@ -8,6 +8,7 @@ import {
 import { CaseItem } from '../../../shared/models/domain.models';
 import { MapIconService } from './map-icon.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { MapAnimationService } from './map-animation.service';
 
 type CaseMarkerClickHandler = (item: CaseItem, position: google.maps.LatLng) => void;
 type ActiveCaseUpdateHandler = (item: CaseItem, position: google.maps.LatLng) => void;
@@ -24,6 +25,7 @@ export class MapCaseMarkerService {
   private readonly icons = inject(MapIconService);
   private readonly ls = inject(LanguageService);
   private readonly zone = inject(NgZone);
+  private readonly mapAnimation = inject(MapAnimationService);
   private map?: google.maps.Map;
   private caseClusterer?: MarkerClusterer;
   private onMarkerClick?: CaseMarkerClickHandler;
@@ -111,8 +113,12 @@ export class MapCaseMarkerService {
 
     const position = state.marker.getPosition();
     if (position) {
-      this.map.panTo(position);
-      this.map.setZoom(15);
+      // Use smooth animation for pan and zoom to prevent flickering
+      this.mapAnimation.smoothTransition({
+        center: { lat: position.lat(), lng: position.lng() },
+        zoom: 15,
+        duration: 700,
+      });
     }
   }
 
@@ -251,14 +257,18 @@ export class MapCaseMarkerService {
   private readonly relaxedClusterClick = (
     _event: google.maps.MapMouseEvent,
     cluster: Cluster,
-    map: google.maps.Map,
+    _map: google.maps.Map,
   ): void => {
     const nextZoom = Math.min(
       this.resolveBreakZoom(cluster),
       17,
     );
-    map.panTo(cluster.position);
-    map.setZoom(nextZoom);
+    // Use smooth animation for cluster zoom to prevent flickering
+    this.mapAnimation.smoothTransition({
+      center: { lat: cluster.position.lat(), lng: cluster.position.lng() },
+      zoom: nextZoom,
+      duration: 650,
+    });
   };
 
   /**

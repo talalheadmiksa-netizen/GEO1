@@ -4,6 +4,7 @@ import { SurveyorMarkerRef } from '../helpers/interfaces';
 import { createRotatingMarkerClass } from '../helpers/extensions';
 import { MapIconService } from './map-icon.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { MapAnimationService } from './map-animation.service';
 import { averageLatLng, bearingFromLatLng, interpolateAngle } from './map-geometry';
 
 type SurveyorMarkerClickHandler = (surveyor: Surveyor, position: google.maps.LatLng) => void;
@@ -50,6 +51,7 @@ export class MapSurveyorMarkerService {
   private readonly icons = inject(MapIconService);
   private readonly ls = inject(LanguageService);
   private readonly zone = inject(NgZone);
+  private readonly mapAnimation = inject(MapAnimationService);
   private map?: google.maps.Map;
   private options?: SurveyorMarkerServiceOptions;
   private RotatingMarkerClass?: ReturnType<typeof createRotatingMarkerClass>;
@@ -635,8 +637,12 @@ export class MapSurveyorMarkerService {
     const breakZoom = this.resolveBreakZoom(positions);
     const nextZoom = Math.min(breakZoom, this.clusterMaxZoom);
 
-    this.map.panTo(center);
-    this.map.setZoom(nextZoom);
+    // Use smooth animation for cluster zoom to prevent flickering
+    this.mapAnimation.smoothTransition({
+      center: { lat: center.lat(), lng: center.lng() },
+      zoom: nextZoom,
+      duration: 650,
+    });
   }
 
   /**

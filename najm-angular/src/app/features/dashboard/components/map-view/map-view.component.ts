@@ -30,6 +30,7 @@ import {
 } from '../../../../shared';
 import { ModelService } from '../../../../ui-system';
 import { AvailableSurveyorsComponent } from '../../../surveyors';
+import { MapAnimationService } from '../../services/map-animation.service';
 import { MapCaseMarkerService } from '../../services/map-case-marker.service';
 import { MapIconService } from '../../services/map-icon.service';
 import { MapPopupTrackerService } from '../../services/map-popup-tracker.service';
@@ -78,7 +79,9 @@ export interface SurveyorTableRow {
     MapRouteService,
     MapCaseMarkerService,
     MapSurveyorMarkerService,
-    MapPopupTrackerService,DatePipe
+    MapPopupTrackerService,
+    MapAnimationService,
+    DatePipe
   ],
   templateUrl: './map-view.component.html',
   styleUrl: './map-view.component.css',
@@ -98,6 +101,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly surveyorMarkers = inject(MapSurveyorMarkerService);
   private readonly routes = inject(MapRouteService);
   private readonly popupTracker = inject(MapPopupTrackerService);
+  private readonly mapAnimation = inject(MapAnimationService);
   activeEtaMinutes: number | null = null;
   private etaCountdownInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -211,6 +215,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     });
 
     this.routes.init(this.map);
+    this.mapAnimation.init(this.map);
     this.caseMarkers.init(this.map, (item, position) =>
       this.openPopup(item.id, position, 'case', item),
     );
@@ -269,6 +274,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.caseMarkers.destroy();
     this.surveyorMarkers.destroy();
     this.routes.destroy();
+    this.mapAnimation.destroy();
     this.mapClickListener?.remove();
     window.removeEventListener('resize', this.onResize);
     document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
@@ -465,12 +471,14 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     }
 
     const selectedSurveyorId = value.selectedSurveyorId || undefined;
+    const selectedCaseId = value.selectedCaseId || undefined;
+    
     if (this.highlightedSurveyorId && this.highlightedSurveyorId !== selectedSurveyorId) {
       this.routes.removeRoute(this.highlightedSurveyorId);
     }
 
     this.highlightedSurveyorId = selectedSurveyorId;
-    this.highlightedCaseId = selectedSurveyorId ? value.selectedCaseId || undefined : undefined;
+    this.highlightedCaseId = selectedCaseId;
     this.routes.setHighlightedSurveyorId(this.highlightedSurveyorId);
     this.surveyorMarkers.setTrackedSurveyorId(this.highlightedSurveyorId ?? null);
 
@@ -480,8 +488,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       this.syncHighlightedRoute();
     }
 
-    this.map.panTo({ lat: value.lat, lng: value.long });
-    this.map.setZoom(selectedSurveyorId ? 16 : 13);
+    // Use smooth animation for pan and zoom to prevent flickering
+    // Zoom in when selecting either a surveyor or a case
+    const shouldZoomIn = !!(selectedSurveyorId || selectedCaseId);
+    const targetZoom = shouldZoomIn ? 16 : 13;
+    this.mapAnimation.smoothTransition({
+      center: { lat: value.lat, lng: value.long },
+      zoom: targetZoom,
+      duration: 800,
+    });
   }
 
   private renderSurveyors(): void {
@@ -668,13 +683,15 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   }
 
   private getRouteCaseForSurveyor(surveyorId: string): CaseItem | undefined {
+    // If a specific case is highlighted and it belongs to this surveyor, use it
     if (this.highlightedCaseId) {
       const selectedCase = this._cases.find((item) => item.id === this.highlightedCaseId);
-      return selectedCase && this.isRoutableCaseForSurveyor(selectedCase, surveyorId)
-        ? selectedCase
-        : undefined;
+      if (selectedCase && this.isRoutableCaseForSurveyor(selectedCase, surveyorId)) {
+        return selectedCase;
+      }
     }
 
+    // Otherwise, find the surveyor's own assigned cases
     const assigned = this._cases.filter(
       (item) => this.isRoutableCaseForSurveyor(item, surveyorId),
     );

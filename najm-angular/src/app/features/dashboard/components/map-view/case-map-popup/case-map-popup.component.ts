@@ -13,8 +13,11 @@ export class CaseMapPopupComponent {
   @Input({ required: true }) selectedCase!: CaseItem;
   @Input({ required: true }) caseFields!: { label: string; value: string | number }[];
   @Input() isAdmin = false;
+  /** Key of the field whose value should be rendered as a clickable surveyor link */
+  @Input() surveyorFieldLabel = '';
 
   @Output() assign = new EventEmitter<{ selectedCase: CaseItem; assignType: number }>();
+  @Output() surveyorClick = new EventEmitter<void>();
 
   readonly CaseStatusEnum = CaseStatusEnum;
   readonly AssignStatus = AssignStatus;

@@ -1,20 +1,26 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { ApiService } from '../../../../core';
+import { ApiService, LanguageService } from '../../../../core';
 import { CaseItem, UIHelper, TranslatePipe, UtcToLocalDatePipe } from '../../../../shared';
-import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
+import { MODAL_DATA, MODAL_REF, ModelService } from '../../../../ui-system';
+import {
+  LocationMapModalComponent,
+  LocationMapModalData,
+} from '../../../../shared/components/location-map-modal/location-map-modal.component';
 
 @Component({
   selector: 'app-case-details-modal',
   standalone: true,
-  imports: [CommonModule, TranslatePipe ,UtcToLocalDatePipe ],
+  imports: [CommonModule, TranslatePipe, UtcToLocalDatePipe],
   templateUrl: './case-details-modal.component.html',
 })
 export class CaseDetailsModalComponent implements OnInit {
   readonly caseItem: CaseItem = inject(MODAL_DATA);
   readonly modalRef = inject(MODAL_REF);
   private readonly api = inject(ApiService);
+  private readonly modal = inject(ModelService);
+  private readonly ls = inject(LanguageService);
 
   details: CaseItem | null = null;
   loading = true;
@@ -28,5 +34,22 @@ export class CaseDetailsModalComponent implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  openLocationMap(): void {
+    if (!this.details) return;
+    this.modal.open<LocationMapModalData>({
+      component: LocationMapModalComponent,
+      title: this.details.caseNumber ?? this.ls.instant('details.coordinates'),
+      size: 'md',
+      data: {
+        latitude: this.details.latitude,
+        longitude: this.details.longitude,
+        label: this.details.caseNumber ?? undefined,
+        markerType: 'case',
+        caseType: this.details.caseType,
+        caseStatus: this.details.status,
+      },
+    });
   }
 }

@@ -93,7 +93,9 @@
     "assignedCases": "الحوادث المعيّنة",
     "loadingCases": "جار تحميل الحوادث...",
     "noActiveCases": "لا توجد حوادث نشطة",
-    "noActiveCasesDesc": "لا توجد حوادث معيّنة لهذا المعاين حالياً."
+    "noActiveCasesDesc": "لا توجد حوادث معيّنة لهذا المعاين حالياً.",
+    "viewOnMap": "عرض على الخريطة",
+    "openInMaps": "فتح في خرائط Google"
   },
   "cases": {
     "case": "حادثة",

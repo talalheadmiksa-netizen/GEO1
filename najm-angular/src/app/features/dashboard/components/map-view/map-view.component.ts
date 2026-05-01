@@ -25,6 +25,7 @@ import {
   CaseStatusEnum,
   CaseTypeEnum,
   AssignStatus,
+  SurveyorStatusEnum,
   TranslatePipe,
 } from '../../../../shared';
 import { ModelService } from '../../../../ui-system';
@@ -40,8 +41,11 @@ import { SurveyorMapPopupComponent } from './surveyor-map-popup/surveyor-map-pop
 import { ConnectionStatusHelper } from '../../helpers/connection-status.helper';
 import { AuthService } from '../../../auth/services/auth.service';
 import { CasesService } from '../../../cases';
+import { CaseDetailsModalComponent } from '../../../cases/components/case-details-modal/case-details-modal.component';
+import { SurveyorDetailsModalComponent } from '../../../surveyors/components/surveyor-details-modal/surveyor-details-modal.component';
 
 export interface SurveyorTableRow {
+  id: string;
   caseNumber: string;
   status: number;
   caseType: number;
@@ -323,6 +327,54 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   trackByCaseNumber(_index: number, item: { caseNumber: string }): string {
     return item.caseNumber;
+  }
+
+  openCaseDetails(row: SurveyorTableRow): void {
+    // Build a minimal CaseItem so the modal can fetch full details by id
+    const caseItem: CaseItem = {
+      id: row.id,
+      caseNumber: row.caseNumber,
+      status: row.status,
+      caseType: row.caseType,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      etaMinutes: row.etaMinutes ?? undefined,
+      registrationTimeUtc: row.createdAt,
+      assignmentTimeUtc: row.assignmentTimeUtc ?? undefined,
+    } as CaseItem;
+
+    this.modal.open({
+      title: `${this.ls.instant('cases.case')} — ${row.caseNumber}`,
+      component: CaseDetailsModalComponent,
+      size: 'lg',
+      data: caseItem,
+    });
+  }
+
+  openSurveyorDetails(): void {
+    if (!this.selectedCase?.assignedSurveyorId) return;
+
+    // Try to find the full surveyor object from the loaded list
+    const surveyor = this._surveyors.find(
+      (s) => s.id === this.selectedCase!.assignedSurveyorId?.toString(),
+    );
+
+    // Build a minimal Surveyor if not found in list
+    const surveyorData: Surveyor = surveyor ?? {
+      id: this.selectedCase.assignedSurveyorId!,
+      name: this.selectedCase.assignedSurveyorName ?? undefined,
+      status: SurveyorStatusEnum.Active,
+      vehicleType: 1,
+      latitude: 0,
+      longitude: 0,
+    };
+
+    this.modal.open({
+      title: surveyorData.name ?? this.ls.instant('surveyors.details'),
+      component: SurveyorDetailsModalComponent,
+      size: 'lg',
+      data: surveyorData,
+    });
   }
 
   private focusMap(value: LatLongCoordinate): void {
@@ -622,6 +674,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rows = result.map((item: any) => ({
+        id: item.id,
         caseNumber: item.caseNumber,
         status: item.status,
         caseType: item.caseType,

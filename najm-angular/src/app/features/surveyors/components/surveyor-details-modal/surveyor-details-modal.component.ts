@@ -3,9 +3,13 @@ import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { LanguageService } from '../../../../core';
 import { Surveyor, UIHelper, TranslatePipe, CaseItem, UtcToLocalDatePipe } from '../../../../shared';
-import { MODAL_DATA, MODAL_REF } from '../../../../ui-system';
+import { MODAL_DATA, MODAL_REF, ModelService } from '../../../../ui-system';
 import { CasesService } from '../../../cases';
 import { SurveyorsService } from '../../services/surveyors.service';
+import {
+  LocationMapModalComponent,
+  LocationMapModalData,
+} from '../../../../shared/components/location-map-modal/location-map-modal.component';
 
 @Component({
   selector: 'app-surveyor-details-modal',
@@ -18,6 +22,7 @@ export class SurveyorDetailsModalComponent implements OnInit {
   readonly modalRef = inject(MODAL_REF);
   private readonly caseService = inject(CasesService);
   private readonly surveyorsService = inject(SurveyorsService);
+  private readonly modal = inject(ModelService);
   readonly ls = inject(LanguageService);
   readonly UIHelper = UIHelper;
 
@@ -61,6 +66,22 @@ export class SurveyorDetailsModalComponent implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  openLocationMap(): void {
+    this.modal.open<LocationMapModalData>({
+      component: LocationMapModalComponent,
+      title: this.surveyor.name ?? this.ls.instant('details.coordinates'),
+      size: 'md',
+      data: {
+        latitude: this.surveyor.latitude,
+        longitude: this.surveyor.longitude,
+        label: this.surveyor.name ?? undefined,
+        markerType: 'surveyor',
+        vehicleType: this.surveyor.vehicleType,
+        surveyorStatus: this.surveyor.status,
+      },
+    });
   }
 
   trackByCaseNumber(_: number, item: { caseNumber: string }): string {

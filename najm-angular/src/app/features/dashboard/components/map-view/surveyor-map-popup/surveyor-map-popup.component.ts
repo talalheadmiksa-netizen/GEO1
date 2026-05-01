@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Surveyor, CaseStatusEnum, UIHelper, TranslatePipe, UtcToLocalDatePipe } from '../../../../../shared';
 import { SurveyorTableRow } from '../map-view.component';
@@ -13,6 +13,7 @@ import { LanguageService } from '../../../../../core';
 export class SurveyorMapPopupComponent {
   @Input({ required: true }) selectedSurveyor!: Surveyor;
   @Input({ required: true }) surveyorTableData!: SurveyorTableRow[];
+  @Output() caseClick = new EventEmitter<SurveyorTableRow>();
 
   readonly ls = inject(LanguageService);
   readonly CaseStatusEnum = CaseStatusEnum;

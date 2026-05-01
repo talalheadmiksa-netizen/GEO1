@@ -93,7 +93,9 @@
     "assignedCases": "Assigned Cases",
     "loadingCases": "Loading cases...",
     "noActiveCases": "No active cases",
-    "noActiveCasesDesc": "This surveyor has no cases assigned right now."
+    "noActiveCasesDesc": "This surveyor has no cases assigned right now.",
+    "viewOnMap": "View on Map",
+    "openInMaps": "Open in Google Maps"
   },
   "cases": {
     "case": "Case",

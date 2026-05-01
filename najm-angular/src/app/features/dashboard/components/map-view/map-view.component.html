@@ -40,7 +40,9 @@
               [selectedCase]="selectedCase"
               [caseFields]="caseFields"
               [isAdmin]="isAdmin()"
+              [surveyorFieldLabel]="ls.instant('map.fieldSurveyor')"
               (assign)="onPopupAssign($event)"
+              (surveyorClick)="openSurveyorDetails()"
             ></app-case-map-popup>
           }
 
@@ -48,6 +50,7 @@
             <app-surveyor-map-popup
               [selectedSurveyor]="selectedSurveyor"
               [surveyorTableData]="surveyorTableData"
+              (caseClick)="openCaseDetails($event)"
             ></app-surveyor-map-popup>
           }
         </div>

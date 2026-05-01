@@ -15,9 +15,18 @@
           {{ f.label }}
         </span>
 
-        <span class="text-xs font-medium text-gray-900">
-          {{ f.value }}
-        </span>
+        @if (surveyorFieldLabel && f.label === surveyorFieldLabel && selectedCase.assignedSurveyorId) {
+          <span
+            class="text-xs font-medium text-emerald-600 cursor-pointer hover:underline transition-colors"
+            (click)="surveyorClick.emit()"
+          >
+            {{ f.value }}
+          </span>
+        } @else {
+          <span class="text-xs font-medium text-gray-900">
+            {{ f.value }}
+          </span>
+        }
       </div>
     }
 

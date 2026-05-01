@@ -925,7 +925,7 @@ async function emitCaseReassigned(c, prev, newS) {
         zoneId: c.zoneId,
         subzoneId: c.subzoneId,
         caseType: c.caseType,
-        assignedSurveyorName: c.assignedSurveyorId,
+        assignedSurveyorName: newS.name,
         assignmentTimeUtc: c.assignmentTimeUtc,
         createdTimeUtc: c.createdTimeUtc,
     };
@@ -936,6 +936,7 @@ async function emitCaseReassigned(c, prev, newS) {
 }
 async function emitCaseStatusChanged(c, prevStatus, newStatus) {
     
+    const surveyorForName = app.surveyors.find((x) => x.id === c.assignedSurveyorId);
     const p = {
         caseId: c.id,
         caseNumber: c.caseNumber,
@@ -949,7 +950,7 @@ async function emitCaseStatusChanged(c, prevStatus, newStatus) {
         longitude: c.lng,
         caseType: c.caseType,
         status: newStatus,
-        assignedSurveyorName: c.assignedSurveyorId,
+        assignedSurveyorName: surveyorForName?.name || c.assignedSurveyorId,
         assignmentTimeUtc: c.assignmentTimeUtc,
         createdTimeUtc: c.createdTimeUtc,
         cityId: c.cityId,
@@ -975,7 +976,7 @@ async function emitSurveyorArrivedAtCase(c, s) {
         latitude: c.lat,
         longitude: c.lng,
         assignedSurveyorId: c.assignedSurveyorId,
-        assignedSurveyorName: c.assignedSurveyorId,
+        assignedSurveyorName: s.name,
         assignmentTimeUtc: c.assignmentTimeUtc,
         createdTimeUtc: c.createdTimeUtc,
         cityId: c.cityId,
@@ -1042,7 +1043,11 @@ async function assignCaseToSurveyor(c, s) {
     const prevStatus = c.status;
     c.status = enums.CaseStatus.Assigned;
     if (!s.assignedCaseIds.includes(c.id)) s.assignedCaseIds.push(c.id);
-    if (!s.currentCaseId) s.currentCaseId = c.id;
+    
+    // Only set currentCaseId and start journey if surveyor is not already traveling to another case
+    const shouldStartJourney = !s.currentCaseId;
+    if (shouldStartJourney) s.currentCaseId = c.id;
+    
     renderSurveyors();
     renderCases();
     renderStats();
@@ -1052,7 +1057,14 @@ async function assignCaseToSurveyor(c, s) {
         await emitCaseStatusChanged(c, prevStatus, enums.CaseStatus.Assigned);
     app.stopped = false;
     app.paused = false;
-    await startJourneyToCase(s, c);
+    
+    // Only start journey to this case if surveyor is not already traveling to another case
+    // The surveyor will pick up this case after completing the current one (see handleJourneyCompleted)
+    if (shouldStartJourney) {
+        await startJourneyToCase(s, c);
+    } else {
+        log(`Case ${c.caseNumber} queued for ${s.name} (currently traveling to another case)`, "info");
+    }
     return true;
 }
 async function changeCaseStatus(c, next) {

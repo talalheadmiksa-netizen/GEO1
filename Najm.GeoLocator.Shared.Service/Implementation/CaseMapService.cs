@@ -285,7 +285,7 @@ namespace Najm.GeoLocator.Shared.Service.Implementation
                     CreatedTimeUtc = DateTime.UtcNow,
                     CaseType = (CaseType)caseDto.CaseType,
                     AssignedSurveyorId = caseDto.AssignedSurveyorId,
-                    AssignedSurveyorName = caseDto.AssignedSurveyorId,
+                    AssignedSurveyorName = caseDto.AssignedSurveyorName,
                     ReasonCode = request.ReasonCode,
                     CityId = caseDto.CityId,
                     ZoneId = caseDto.ZoneId,

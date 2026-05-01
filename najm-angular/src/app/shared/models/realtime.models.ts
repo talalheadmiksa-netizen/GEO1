@@ -42,6 +42,7 @@ export interface CaseEventMessage {
   Latitude: number;
   Longitude: number;
   AssignedSurveyorId?: string | null;
+  AssignedSurveyorName?: string | null;
   AssignmentTimeUtc?: string | null;
   ArrivalTimeUtc?: string | null;
   id: string;

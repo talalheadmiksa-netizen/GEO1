@@ -226,7 +226,9 @@
     "arrivedLabel": "مدة الوصول",
     "drawRouteToCase": "رسم المسار إلى الحادثة المعيّنة",
     "removeRoute": "إزالة المسار من الخريطة",
-    "viewSurveyor": "عرض تفاصيل المعاين"
+    "viewSurveyor": "عرض تفاصيل المعاين",
+    "createCase": "إنشاء حادثة",
+    "createSurveyor": "إنشاء معاين"
   },
   "login": {
     "title": "مرحباً بعودتك",

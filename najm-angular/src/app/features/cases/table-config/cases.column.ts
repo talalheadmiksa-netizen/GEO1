@@ -16,6 +16,7 @@ export const CASES_COLUMNS = (
     onClick: clickableCaseNumber ? openCase : undefined,
     sortable: true,
     sortType: 'string',
+    width: '18%',
   },
   {
     key: 'status',
@@ -24,6 +25,7 @@ export const CASES_COLUMNS = (
     template: statusTpl,
     sortable: true,
     sortType: 'number',
+    width: '14%',
   },
   {
     key: 'caseType',
@@ -32,12 +34,14 @@ export const CASES_COLUMNS = (
     template: typepl,
     sortable: true,
     sortType: 'number',
+    width: '13%',
   },
   {
     key: 'assignedSurveyorName',
     label: 'cases.surveyor',
     sortable: true,
     sortType: 'string',
+    width: '22%',
   },
   {
     key: 'registrationTimeUtc',
@@ -45,6 +49,7 @@ export const CASES_COLUMNS = (
     type: 'date',
     sortable: true,
     sortType: 'date',
+    width: '20%',
   },
   ...(actionsTpl
     ? [
@@ -53,6 +58,7 @@ export const CASES_COLUMNS = (
           label: 'common.actions',
           type: 'custom' as const,
           template: actionsTpl,
+          width: '13%',
         },
       ]
     : []),

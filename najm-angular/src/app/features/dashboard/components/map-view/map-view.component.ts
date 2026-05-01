@@ -4,6 +4,7 @@
   ElementRef,
   EventEmitter,
   Input,
+  NgZone,
   OnDestroy,
   Output,
   ViewChild,
@@ -43,7 +44,9 @@ import { ConnectionStatusHelper } from '../../helpers/connection-status.helper';
 import { AuthService } from '../../../auth/services/auth.service';
 import { CasesService } from '../../../cases';
 import { CaseDetailsModalComponent } from '../../../cases/components/case-details-modal/case-details-modal.component';
+import { CaseManagementPageComponent } from '../../../cases/components/case-managment-page/case-management-page.component';
 import { SurveyorDetailsModalComponent } from '../../../surveyors/components/surveyor-details-modal/surveyor-details-modal.component';
+import { SurveyorManagementPageComponent } from '../../../surveyors/components/surveyor-management-page/surveyor-management-page.component';
 
 export interface SurveyorTableRow {
   id: string;
@@ -88,6 +91,7 @@ export interface SurveyorTableRow {
 })
 export class MapViewComponent implements AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly zone = inject(NgZone);
   readonly state = inject(StateFacade);
   private readonly apiService = inject(ApiService);
   private readonly caseServices = inject(CasesService);
@@ -170,6 +174,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   contextMenuHasRoute = false;
   contextMenuHasAssignedCase = false;
 
+  // Map right-click context menu state
+  mapContextMenuVisible = false;
+  mapContextMenuX = 0;
+  mapContextMenuY = 0;
+  private suppressMapContextMenu = false;
+
   /** Surveyor IDs whose routes were manually removed — skip auto-redraw until explicitly drawn */
   private readonly suppressedRoutes = new Set<string>();
 
@@ -199,6 +209,28 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
     google.maps.event.trigger(this.map, 'resize');
     window.setTimeout(() => this.refreshPopupPosition(), 100);
+  };
+
+  private readonly onMapContextMenu = (e: MouseEvent): void => {
+    e.preventDefault();
+
+    // Skip if a surveyor marker consumed this right-click
+    if (this.suppressMapContextMenu) {
+      this.suppressMapContextMenu = false;
+      return;
+    }
+
+    const sectionRect = this.mapSection?.nativeElement.getBoundingClientRect();
+    const x = sectionRect ? e.clientX - sectionRect.left : e.clientX;
+    const y = sectionRect ? e.clientY - sectionRect.top : e.clientY;
+
+    this.zone.run(() => {
+      this.closePopup();
+      this.closeContextMenu();
+      this.mapContextMenuX = x;
+      this.mapContextMenuY = y;
+      this.mapContextMenuVisible = true;
+    });
   };
 
   async ngAfterViewInit(): Promise<void> {
@@ -253,7 +285,12 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.mapClickListener = this.map.addListener('click', () => {
       this.closePopup();
       this.closeContextMenu();
+      this.closeMapContextMenu();
     });
+
+    // Native contextmenu on the map container — always fires, always has coordinates
+    this.mapHost.nativeElement.addEventListener('contextmenu', this.onMapContextMenu);
+
     window.addEventListener('resize', this.onResize);
     document.addEventListener('fullscreenchange', this.fullscreenChangeHandler);
     document.addEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
@@ -276,6 +313,7 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
     this.routes.destroy();
     this.mapAnimation.destroy();
     this.mapClickListener?.remove();
+    this.mapHost?.nativeElement.removeEventListener('contextmenu', this.onMapContextMenu);
     window.removeEventListener('resize', this.onResize);
     document.removeEventListener('fullscreenchange', this.fullscreenChangeHandler);
     document.removeEventListener('webkitfullscreenchange', this.fullscreenChangeHandler);
@@ -404,6 +442,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
 
   onSurveyorRightClick(surveyor: Surveyor, event: MouseEvent): void {
     event.preventDefault();
+    event.stopPropagation();
+    this.closeMapContextMenu();
+    this.suppressMapContextMenu = true;
     const hasRoute = this.routes.hasRoute(surveyor.id);
     const assignedCase = this.getRouteCaseForSurveyor(surveyor.id);
     const hasAssignedCase = !!assignedCase;
@@ -424,6 +465,42 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
   closeContextMenu(): void {
     this.contextMenuVisible = false;
     this.contextMenuSurveyor = null;
+  }
+
+  // ── Map right-click context menu ───────────────────────────────────────────
+
+  closeMapContextMenu(): void {
+    this.mapContextMenuVisible = false;
+  }
+
+  mapContextMenuCreateCase(): void {
+    this.closeMapContextMenu();
+
+    const ref = this.modal.open({
+      title: this.ls.instant('cases.create'),
+      component: CaseManagementPageComponent,
+      size: 'xl',
+      data: null,
+    });
+
+    ref.result.then((result) => {
+      if (result) this.state.applyFilters();
+    });
+  }
+
+  mapContextMenuCreateSurveyor(): void {
+    this.closeMapContextMenu();
+
+    const ref = this.modal.open({
+      title: this.ls.instant('surveyors.create'),
+      component: SurveyorManagementPageComponent,
+      size: 'xl',
+      data: null,
+    });
+
+    ref.result.then((result) => {
+      if (result) this.state.applyFilters();
+    });
   }
 
   contextMenuDrawRoute(): void {

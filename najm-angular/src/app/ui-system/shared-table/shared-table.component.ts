@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output, TemplateRef, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, EventEmitter, Input, NgZone, Output, TemplateRef, inject } from '@angular/core';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { TranslatePipe, HighlightTextPipe } from '../../shared';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -23,10 +23,40 @@ export interface TableColumn<T = any> {
   imports: [CommonModule, NgxSkeletonLoaderModule, TranslatePipe, HighlightTextPipe],
   providers: [DatePipe],
   templateUrl: './shared-table.component.html',
-  styles: [':host { display: flex; flex-direction: column; min-height: 0; }'],
+  styles: [`
+    :host { display: flex; flex-direction: column; min-height: 0; }
+
+    /* Auto-scroll marquee for overflowing cell text */
+    .cell-marquee {
+      overflow: hidden;
+      overflow-y: visible;
+      overflow-x: clip;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .cell-marquee .cell-marquee__inner {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+      transition: none;
+    }
+
+    /* Only animate when the parent td is hovered AND text actually overflows */
+    .cell-marquee:hover .cell-marquee__inner.is-overflowing {
+      animation: marquee-scroll var(--marquee-duration, 4s) linear 0.3s infinite alternate;
+    }
+
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(var(--marquee-offset, 0px)); }
+    }
+  `],
 })
-export class SharedTableComponent {
+export class SharedTableComponent implements AfterViewChecked {
   private readonly datePipe = inject(DatePipe);
+  private readonly el = inject(ElementRef);
+  private readonly zone = inject(NgZone);
   @Output() tableScroll = new EventEmitter<Event>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private _data: any[] = [];
@@ -59,6 +89,40 @@ export class SharedTableComponent {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   get sortedData(): any[] {
     return this.sortData(this._data);
+  }
+
+  private marqueeRaf: number | null = null;
+
+  ngAfterViewChecked(): void {
+    // Debounce marquee recalculation to avoid excessive DOM reads
+    if (this.marqueeRaf !== null) return;
+    this.zone.runOutsideAngular(() => {
+      this.marqueeRaf = requestAnimationFrame(() => {
+        this.marqueeRaf = null;
+        this.refreshMarquees();
+      });
+    });
+  }
+
+  /** Scan all marquee inners and set CSS vars + class when text overflows. */
+  private refreshMarquees(): void {
+    const host = this.el.nativeElement as HTMLElement;
+    const inners = host.querySelectorAll<HTMLElement>('.cell-marquee__inner');
+    inners.forEach((inner) => {
+      const parent = inner.parentElement;
+      if (!parent) return;
+      const overflow = inner.scrollWidth - parent.clientWidth;
+      if (overflow > 1) {
+        inner.classList.add('is-overflowing');
+        // Negative offset so text scrolls left to reveal the hidden part
+        inner.style.setProperty('--marquee-offset', `-${overflow}px`);
+        // Scale duration: ~40px/s so longer text scrolls proportionally
+        const duration = Math.max(2, overflow / 40);
+        inner.style.setProperty('--marquee-duration', `${duration}s`);
+      } else {
+        inner.classList.remove('is-overflowing');
+      }
+    });
   }
 
   onSort(col: TableColumn): void {

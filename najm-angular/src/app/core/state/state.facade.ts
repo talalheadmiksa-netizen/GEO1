@@ -142,7 +142,7 @@ export class StateFacade {
     const updateStatus = msg.Status | msg.NewStatus;
 
     if (existing) {
-      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x));
+      this.surveyors$.next(this.surveyors$.value.map((x) => x.id === msg.SurveyorId ? ({ ...x, name: msg.Name || x.name, status: updateStatus, assignedCaseCount: msg.AssignedCaseCount, vehicleType: msg.VehicleType }) : x));
       return;
     }
 
@@ -155,7 +155,7 @@ export class StateFacade {
 
     const newSurveyor: Surveyor = {
       id: msg.SurveyorId,
-      name: msg.SurveyorId,
+      name: msg.Name || msg.SurveyorId,
       status: updateStatus,
       vehicleType: msg.VehicleType,
       latitude: msg.Latitude,
@@ -177,6 +177,7 @@ export class StateFacade {
         ...cases[index],
         status: msg.Status,
         assignedSurveyorId: msg.AssignedSurveyorId,
+        assignedSurveyorName: msg.AssignedSurveyorName ?? cases[index].assignedSurveyorName,
         assignmentTimeUtc: msg.AssignmentTimeUtc,
         arrivalTimeUtc: msg.ArrivalTimeUtc,
         caseType: msg.CaseType,
@@ -212,7 +213,7 @@ export class StateFacade {
       caseType: msg.CaseType,
       createdTimeUtc: msg.CreatedTimeUtc,
       registrationTimeUtc: msg.CreatedTimeUtc,
-      assignedSurveyorName: msg.AssignedSurveyorId ?? "",
+      assignedSurveyorName: msg.AssignedSurveyorName ?? "",
       cityId: msg.CityId,
       zoneId: msg.ZoneId,
       subzoneId: msg.SubzoneId,

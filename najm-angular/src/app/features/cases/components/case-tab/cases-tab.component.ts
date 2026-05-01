@@ -184,7 +184,7 @@ export class CasesTabComponent implements OnInit {
     if (!date) return '—';
 if (typeof date !== 'string') return '';
 
-const utcDate = new Date(date + 'Z');
+const utcDate = new Date(date.includes('Z') ? date : date + 'Z');
     return this.datePipe.transform(utcDate, 'dd MMM yyyy HH:mm') || '—';
   }
   onSearch(value: string): void {

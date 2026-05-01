@@ -226,7 +226,9 @@
     "arrivedLabel": "Arrived In Min",
     "drawRouteToCase": "Draw Route To Assigned Case",
     "removeRoute": "Remove Route From Map",
-    "viewSurveyor": "View Surveyor Details"
+    "viewSurveyor": "View Surveyor Details",
+    "createCase": "Create Case",
+    "createSurveyor": "Create Surveyor"
   },
   "login": {
     "title": "Welcome Back",

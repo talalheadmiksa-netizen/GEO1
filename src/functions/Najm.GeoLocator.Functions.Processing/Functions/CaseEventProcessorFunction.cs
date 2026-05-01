@@ -115,6 +115,7 @@ public class CaseEventProcessorFunction(
 
             cachedCaseDto.Status = (int)CaseStatus.Assigned;
             cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId!;
+            cachedCaseDto.AssignedSurveyorName = payload.AssignedSurveyorName!;
             cachedCaseDto.AssignmentTimeUtc = payload.AssignmentTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
 
@@ -128,6 +129,7 @@ public class CaseEventProcessorFunction(
             if (cachedCaseDto is null) return;
             cachedCaseDto.AssignedSurveyorId = payload.NewSurveyorId;
             cachedCaseDto.AssignmentTimeUtc = payload.ReassignedAtUtc;
+            cachedCaseDto.AssignedSurveyorName = payload.AssignedSurveyorName!;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);
 
             var desc = $"Case '{cachedCaseDto.CaseNumber}' reassigned successfully";
@@ -141,6 +143,7 @@ public class CaseEventProcessorFunction(
 
             cachedCaseDto.Status = (int)payload.NewStatus;
             cachedCaseDto.AssignedSurveyorId = payload.AssignedSurveyorId!;
+            cachedCaseDto.AssignedSurveyorName = payload.AssignedSurveyorName!;
             cachedCaseDto.ArrivalTimeUtc = payload.ArrivalTimeUtc ?? cachedCaseDto.ArrivalTimeUtc;
             cachedCaseDto.ClosedTimeUtc = payload.ClosedTimeUtc ?? cachedCaseDto.ClosedTimeUtc;
             await caseCacheRepository.UpsertAsync(cachedCaseDto);

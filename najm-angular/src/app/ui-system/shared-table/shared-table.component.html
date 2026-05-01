@@ -1,12 +1,12 @@
 <div class="flex-1 min-h-0 overflow-auto rounded-xl border border-gray-100 shadow-sm bg-white scrollbar-thin scrollbar-thumb-[#22c55e] scrollbar-track-transparent" (scroll)="tableScroll.emit($event)">
-  <table class="w-full border-collapse text-sm">
+  <table class="w-full border-collapse text-sm table-fixed">
     <!-- HEADER -->
     <thead class="sticky top-0 bg-[#f0faf6] z-10">
       <tr>
         @for (col of columns; track col.key) {
           <th
             [style.width]="col.width"
-            class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap"
+            class="text-start px-4 py-3 font-semibold text-black whitespace-nowrap overflow-hidden text-ellipsis"
             [ngClass]="
               col.sortable ? 'cursor-pointer select-none hover:bg-emerald-50 transition-colors' : ''
             "
@@ -109,9 +109,21 @@
         @for (row of sortedData;  track $index) {
           <tr class="border-b border-[#0000001A] hover:bg-gray-50 transition">
             @for (col of columns; track col.key) {
-              <td class="px-4 py-3 text-gray-700 whitespace-nowrap">
+              <td class="px-4 py-3 text-gray-700 whitespace-nowrap" [style.overflow-x]="col.key === 'actions' ? 'visible' : 'clip'" [style.width]="col.width">
+                @if (col.key === 'actions') {
+                  <!-- Actions column: no marquee wrapper, render template directly -->
+                  @if (col.template) {
+                    <ng-container
+                      [ngTemplateOutlet]="col.template"
+                      [ngTemplateOutletContext]="{
+                        $implicit: row,
+                        highlightQuery: highlightQuery,
+                      }"
+                    ></ng-container>
+                  }
+                } @else {
                 <div
-                  class="inline-block w-full"
+                  class="cell-marquee w-full"
                   [ngClass]="{ 'cursor-pointer text-[#33835C] hover:underline': col.clickable }"
                   [attr.tabindex]="col.clickable ? 0 : null"
                   [attr.role]="col.clickable ? 'button' : null"
@@ -119,6 +131,7 @@
                   (keydown.enter)="col.clickable ? col.onClick?.(row) : null"
                   (keydown.space)="col.clickable ? col.onClick?.(row) : null"
                 >
+                  <span class="cell-marquee__inner">
                   @switch (col.type) {
                     @case ('custom') {
                       @if (col.template) {
@@ -147,7 +160,9 @@
                       <span [innerHTML]="cellText(row, col) | highlightText: highlightQuery"></span>
                     }
                   }
+                  </span>
                 </div>
+                }
               </td>
             }
 

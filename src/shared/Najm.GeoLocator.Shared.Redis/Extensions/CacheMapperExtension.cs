@@ -5,9 +5,21 @@ using StackExchange.Redis;
 namespace Najm.GeoLocator.Shared.Redis.Extensions;
 
 public static class CacheMapperExtension
-{ 
+{
     public static CaseMapDto ToCaseMapDto(this HashEntry[] values)
     {
+        int ETA = 0;
+        int ArrivalETA = 0;
+
+        DateTime? AssignmentTimeUtc = !string.IsNullOrEmpty(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value!) ? DateTime.Parse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value) : null;
+        DateTime? RegistrationTimeUtc = !string.IsNullOrEmpty(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value!) ? DateTime.Parse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value) : null;
+        DateTime? ArrivalTimeUtc = !string.IsNullOrEmpty(values.FirstOrDefault(e => e.Name == "ArrivalTimeUtc").Value!) ? DateTime.Parse(values.FirstOrDefault(e => e.Name == "ArrivalTimeUtc").Value) : null;
+
+        if (AssignmentTimeUtc.HasValue && RegistrationTimeUtc.HasValue)
+            ETA = (int)Math.Abs(Math.Round((AssignmentTimeUtc.Value - RegistrationTimeUtc.Value).TotalMinutes, 1));
+        if (ArrivalTimeUtc.HasValue && AssignmentTimeUtc.HasValue)
+            ArrivalETA = (int)Math.Abs(Math.Round((ArrivalTimeUtc.Value - AssignmentTimeUtc.Value).TotalMinutes, 1));
+
         return new CaseMapDto
         {
             Id = values.FirstOrDefault(x => x.Name == "CaseId").Value!,
@@ -27,14 +39,13 @@ public static class CacheMapperExtension
             SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value,
             SubZoneNameAr = values.FirstOrDefault(x => x.Name == "SubZoneNameAr").Value!,
             SubZoneNameEn = values.FirstOrDefault(x => x.Name == "SubZoneNameEn").Value!,
-            
-            RegistrationTimeUtc = DateTime.Parse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value!,null, System.Globalization.DateTimeStyles.RoundtripKind),
-            AssignmentTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value,null, System.Globalization.DateTimeStyles.RoundtripKind, out var res) ? res : null,
+
+            RegistrationTimeUtc = DateTime.Parse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value!, null, System.Globalization.DateTimeStyles.RoundtripKind),
+            AssignmentTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var res) ? res : null,
             ArrivalTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ArrivalTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var arrivalTime) ? arrivalTime : null,
             ClosedTimeUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "ClosedTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var closedTime) ? closedTime : null,
-            EtaMinutes = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var a)
-                         && DateTime.TryParse(values.FirstOrDefault(e => e.Name == "RegistrationTimeUtc").Value,null, System.Globalization.DateTimeStyles.RoundtripKind, out var r)
-                         ? Math.Max(0, (int)(a - r).TotalMinutes) : 0
+            EtaMinutes = ETA,
+            ETAArrivalTime = ArrivalETA
         };
     }
 
@@ -88,7 +99,7 @@ public static class CacheMapperExtension
             SubzoneId = (int)values.FirstOrDefault(x => x.Name == "SubzoneId").Value,
             SubZoneNameAr = values.FirstOrDefault(x => x.Name == "SubZoneNameAr").Value!,
             SubZoneNameEn = values.FirstOrDefault(x => x.Name == "SubZoneNameEn").Value!,
-            LastLocationUpdateUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var res) ? res : null, 
+            LastLocationUpdateUtc = DateTime.TryParse(values.FirstOrDefault(e => e.Name == "AssignmentTimeUtc").Value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var res) ? res : null,
             AssignedCaseCount = (int)(casesCountPerSurveyorIds?.GetValueOrDefault(surveyorId!) ?? 0),
         };
     }

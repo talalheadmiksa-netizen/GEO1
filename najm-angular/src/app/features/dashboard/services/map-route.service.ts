@@ -8,18 +8,36 @@ type PositionProvider = () => google.maps.LatLng | undefined;
 @Injectable()
 export class MapRouteService {
   private readonly routeColor = '#60A5FA';
-  private readonly routeHeadUpdateMinMeters = 0.5;
+
+  // Minimum pixel movement before we bother updating the polyline head.
+  // Keeps setPath calls off the hot animation-frame path.
+  private readonly routeHeadUpdateMinMeters = 1.5;
+
+  // How far the surveyor must travel (data coords) before we re-fetch the route.
+  private readonly routeRefetchMinMeters = 80;
+
+  // How many path indices the nearest-point result must move before we accept
+  // it — prevents the head from snapping backward due to floating-point noise.
+  private readonly nearestIndexHysteresis = 1;
+
   private map?: google.maps.Map;
   private directionsService?: google.maps.DirectionsService;
   private highlightedSurveyorId?: string;
-  private readonly routePolylines = new Map<string, google.maps.Polyline>();
-  private readonly routeCache = new Map<string, string>();
-  private readonly routePaths = new Map<string, google.maps.LatLng[]>();
-  private readonly displayedRouteOrigin = new Map<string, google.maps.LatLng>();
-  private readonly lastRouteOrigin = new Map<string, { lat: number; lng: number }>();
-  private readonly lastDestination = new Map<string, string>();
-  private readonly activeRouteRequests = new Map<string, number>();
+
+  private readonly routePolylines   = new Map<string, google.maps.Polyline>();
+  private readonly routeCache       = new Map<string, string>();
+  private readonly routePaths       = new Map<string, google.maps.LatLng[]>();
+  private readonly displayedOrigin  = new Map<string, google.maps.LatLng>();
+  private readonly lastNearestIdx   = new Map<string, number>();          // hysteresis
+  private readonly lastRouteOrigin  = new Map<string, { lat: number; lng: number }>();
+  private readonly lastDestination  = new Map<string, string>();
+  private readonly activeRequests   = new Map<string, number>();
+  private readonly pendingStyle     = new Set<string>();                  // deferred style
   private routeRequestSeq = 0;
+
+  // rAF handle for batching polyline updates
+  private rafHandle: number | null = null;
+  private readonly pendingHeadUpdates = new Map<string, google.maps.LatLng>();
 
   init(map: google.maps.Map): void {
     this.map = map;
@@ -45,22 +63,23 @@ export class MapRouteService {
 
     const destination = assignedCase!;
     const destKey = `${destination.latitude},${destination.longitude}`;
-    const lastDest = this.lastDestination.get(surveyor.id);
+    const lastDest   = this.lastDestination.get(surveyor.id);
     const lastOrigin = this.lastRouteOrigin.get(surveyor.id);
     const destChanged = lastDest !== destKey;
     const movedFarEnough =
       !lastOrigin ||
-      distanceMeters(lastOrigin.lat, lastOrigin.lng, surveyor.latitude, surveyor.longitude) > 50;
+      distanceMeters(lastOrigin.lat, lastOrigin.lng, surveyor.latitude, surveyor.longitude) >
+        this.routeRefetchMinMeters;
 
     if (!destChanged && !movedFarEnough) {
       return;
     }
 
-    // When the destination changes, clear the route cache so the new route
-    // is always fetched from the surveyor's current position rather than
-    // reusing a stale cached path that was built for the old destination.
+    // Clear cache on destination change so a fresh route is always fetched.
     if (destChanged) {
       this.routeCache.delete(surveyor.id);
+      // Also reset hysteresis so the new route head starts clean.
+      this.lastNearestIdx.delete(surveyor.id);
     }
 
     this.lastDestination.set(surveyor.id, destKey);
@@ -78,19 +97,23 @@ export class MapRouteService {
     );
   }
 
+  /**
+   * Called every animation frame as the marker moves.
+   * Batches all updates into a single rAF flush so we never call setPath
+   * more than once per rendered frame, eliminating tearing.
+   */
   updateSurveyorRoutePosition(surveyorId: string, position: google.maps.LatLng): void {
     if (this.highlightedSurveyorId !== surveyorId) {
       return;
     }
 
-    const polyline = this.routePolylines.get(surveyorId);
     const routePath = this.routePaths.get(surveyorId);
-
-    if (!polyline || !routePath || routePath.length < 2) {
+    if (!routePath || routePath.length < 2) {
       return;
     }
 
-    const lastOrigin = this.displayedRouteOrigin.get(surveyorId);
+    // Throttle: skip if the marker hasn't moved enough since last update.
+    const lastOrigin = this.displayedOrigin.get(surveyorId);
     if (
       lastOrigin &&
       google.maps.geometry.spherical.computeDistanceBetween(lastOrigin, position) <
@@ -99,13 +122,13 @@ export class MapRouteService {
       return;
     }
 
-    polyline.setPath(this.buildDisplayedRoutePath(routePath, position));
-    this.displayedRouteOrigin.set(surveyorId, position);
+    // Queue the update — will be flushed in the next rAF.
+    this.pendingHeadUpdates.set(surveyorId, position);
+    this.scheduleFlush();
   }
 
   removeRoute(surveyorId: string): void {
     const route = this.routePolylines.get(surveyorId);
-
     if (route) {
       route.setMap(null);
       this.routePolylines.delete(surveyorId);
@@ -113,10 +136,13 @@ export class MapRouteService {
     }
 
     this.routePaths.delete(surveyorId);
-    this.displayedRouteOrigin.delete(surveyorId);
+    this.displayedOrigin.delete(surveyorId);
+    this.lastNearestIdx.delete(surveyorId);
     this.lastRouteOrigin.delete(surveyorId);
     this.lastDestination.delete(surveyorId);
-    this.activeRouteRequests.delete(surveyorId);
+    this.activeRequests.delete(surveyorId);
+    this.pendingHeadUpdates.delete(surveyorId);
+    this.pendingStyle.delete(surveyorId);
   }
 
   resetAllRouteColors(): void {
@@ -125,7 +151,6 @@ export class MapRouteService {
       strokeOpacity: 0.6,
       strokeWeight: 4,
     };
-
     this.routePolylines.forEach((polyline) => polyline.setOptions(defaultStyle));
   }
 
@@ -135,14 +160,12 @@ export class MapRouteService {
 
   getSurveyorBearing(surveyorId: string, position: google.maps.LatLng): number | null {
     const path = this.routePaths.get(surveyorId);
-
     if (!path || path.length < 2) {
       return null;
     }
 
-    const nearestIdx = findNearestPathIndex(path, position);
+    const nearestIdx = this.stableNearestIndex(surveyorId, path, position);
     const nextIdx = Math.min(nearestIdx + 1, path.length - 1);
-
     if (nearestIdx === nextIdx) {
       return null;
     }
@@ -151,16 +174,47 @@ export class MapRouteService {
   }
 
   destroy(): void {
+    if (this.rafHandle !== null) {
+      cancelAnimationFrame(this.rafHandle);
+      this.rafHandle = null;
+    }
+
     this.routePolylines.forEach((polyline) => polyline.setMap(null));
     this.routePolylines.clear();
     this.routeCache.clear();
     this.routePaths.clear();
-    this.displayedRouteOrigin.clear();
+    this.displayedOrigin.clear();
+    this.lastNearestIdx.clear();
     this.lastRouteOrigin.clear();
     this.lastDestination.clear();
-    this.activeRouteRequests.clear();
+    this.activeRequests.clear();
+    this.pendingHeadUpdates.clear();
+    this.pendingStyle.clear();
     this.map = undefined;
     this.directionsService = undefined;
+  }
+
+  // ── Private ────────────────────────────────────────────────────────────────
+
+  private scheduleFlush(): void {
+    if (this.rafHandle !== null) return;
+    this.rafHandle = requestAnimationFrame(() => {
+      this.rafHandle = null;
+      this.flushHeadUpdates();
+    });
+  }
+
+  private flushHeadUpdates(): void {
+    for (const [surveyorId, position] of this.pendingHeadUpdates) {
+      const polyline  = this.routePolylines.get(surveyorId);
+      const routePath = this.routePaths.get(surveyorId);
+      if (!polyline || !routePath || routePath.length < 2) continue;
+
+      const displayPath = this.buildDisplayedRoutePath(surveyorId, routePath, position);
+      polyline.setPath(displayPath);
+      this.displayedOrigin.set(surveyorId, position);
+    }
+    this.pendingHeadUpdates.clear();
   }
 
   private drawRoute(
@@ -170,40 +224,32 @@ export class MapRouteService {
     getPosition?: PositionProvider,
     updateBearing?: RouteBearingUpdater,
   ): void {
-    if (!this.map || !this.directionsService) {
-      return;
-    }
+    if (!this.map || !this.directionsService) return;
 
-    // Key only on destination: the displayed path head is trimmed dynamically
-    // by buildDisplayedRoutePath, so re-fetching the full route just because
-    // the surveyor moved a few meters is unnecessary and causes flickering.
+    // Key only on destination — position trimming is handled dynamically.
     const newKey = `${destination.lat},${destination.lng}`;
-
-    if (this.routeCache.get(id) === newKey) {
-      return;
-    }
+    if (this.routeCache.get(id) === newKey) return;
 
     this.routeCache.set(id, newKey);
     const requestSeq = ++this.routeRequestSeq;
-    this.activeRouteRequests.set(id, requestSeq);
+    this.activeRequests.set(id, requestSeq);
 
     this.directionsService.route(
-      {
-        origin,
-        destination,
-        travelMode: google.maps.TravelMode.DRIVING,
-      },
+      { origin, destination, travelMode: google.maps.TravelMode.DRIVING },
       (result, status) => {
-        if (this.activeRouteRequests.get(id) !== requestSeq) {
-          return;
-        }
+        // Discard stale responses.
+        if (this.activeRequests.get(id) !== requestSeq) return;
+
+        // Capture the live marker position at callback time — the marker has
+        // moved since the request was fired, so use the freshest position.
+        const livePosition = getPosition?.();
 
         if (status !== 'OK' || !result) {
           this.routeCache.delete(id);
           this.renderRoutePath(
             id,
             this.buildExactEndpointPath(origin, destination),
-            getPosition?.(),
+            livePosition,
             updateBearing,
           );
           return;
@@ -212,7 +258,7 @@ export class MapRouteService {
         this.renderRoutePath(
           id,
           this.withExactEndpoints(this.extractPath(result), origin, destination),
-          getPosition?.(),
+          livePosition,
           updateBearing,
         );
       },
@@ -225,8 +271,10 @@ export class MapRouteService {
     position?: google.maps.LatLng,
     updateBearing?: RouteBearingUpdater,
   ): void {
-    const displayPath = position ? this.buildDisplayedRoutePath(path, position) : path;
+    // Reset hysteresis when a brand-new path arrives.
+    this.lastNearestIdx.delete(id);
 
+    const displayPath = position ? this.buildDisplayedRoutePath(id, path, position) : path;
     this.routePaths.set(id, path);
 
     let polyline = this.routePolylines.get(id);
@@ -245,31 +293,76 @@ export class MapRouteService {
     }
 
     if (position) {
-      this.displayedRouteOrigin.set(id, position);
+      this.displayedOrigin.set(id, position);
     } else {
-      this.displayedRouteOrigin.delete(id);
+      this.displayedOrigin.delete(id);
     }
 
+    // Apply style only once after path is set — avoids a redundant setOptions.
     this.applyRouteStyle(id, polyline);
 
     if (position && updateBearing) {
       const bearing = this.getSurveyorBearing(id, position);
-      if (bearing !== null) {
-        updateBearing(bearing);
-      }
+      if (bearing !== null) updateBearing(bearing);
     }
+  }
+
+  /**
+   * Returns the nearest path index with hysteresis: the index only advances
+   * forward (or resets on a new path). This prevents the route head from
+   * snapping backward when floating-point noise makes a slightly-behind point
+   * appear marginally closer.
+   */
+  private stableNearestIndex(
+    id: string,
+    path: google.maps.LatLng[],
+    position: google.maps.LatLng,
+  ): number {
+    const raw = findNearestPathIndex(path, position);
+    const last = this.lastNearestIdx.get(id) ?? 0;
+
+    // Only move forward; allow a small backward tolerance for hysteresis.
+    const stable = raw >= last - this.nearestIndexHysteresis ? Math.max(raw, last) : raw;
+    this.lastNearestIdx.set(id, stable);
+    return stable;
+  }
+
+  private buildDisplayedRoutePath(
+    id: string,
+    routePath: google.maps.LatLng[],
+    origin: google.maps.LatLng,
+  ): google.maps.LatLng[] {
+    if (routePath.length < 2) return routePath;
+
+    const nearestIdx = this.stableNearestIndex(id, routePath, origin);
+    const nextIdx    = Math.min(nearestIdx + 1, routePath.length - 1);
+    const remaining  = routePath.slice(nextIdx);
+
+    if (remaining.length === 0) {
+      return [origin, routePath[routePath.length - 1]];
+    }
+
+    // If the marker is already very close to the next waypoint, skip
+    // prepending origin to avoid a micro-segment that causes a visual blip.
+    if (
+      google.maps.geometry.spherical.computeDistanceBetween(origin, remaining[0]) <
+        this.routeHeadUpdateMinMeters &&
+      remaining.length > 1
+    ) {
+      return remaining;
+    }
+
+    return [origin, ...remaining];
   }
 
   private extractPath(result: google.maps.DirectionsResult): google.maps.LatLng[] {
     const route = result.routes[0];
     const path: google.maps.LatLng[] = [];
-
     for (const leg of route.legs) {
       for (const step of leg.steps) {
         path.push(...step.path);
       }
     }
-
     return path;
   }
 
@@ -278,24 +371,22 @@ export class MapRouteService {
     origin: google.maps.LatLngLiteral,
     destination: google.maps.LatLngLiteral,
   ): google.maps.LatLng[] {
-    const exactOrigin = new google.maps.LatLng(origin.lat, origin.lng);
+    const exactOrigin      = new google.maps.LatLng(origin.lat, origin.lng);
     const exactDestination = new google.maps.LatLng(destination.lat, destination.lng);
-    const nextPath = path.length ? [...path] : [exactOrigin];
+    const next = path.length ? [...path] : [exactOrigin];
 
-    if (google.maps.geometry.spherical.computeDistanceBetween(nextPath[0], exactOrigin) > 1) {
-      nextPath.unshift(exactOrigin);
+    if (google.maps.geometry.spherical.computeDistanceBetween(next[0], exactOrigin) > 1) {
+      next.unshift(exactOrigin);
     }
-
     if (
       google.maps.geometry.spherical.computeDistanceBetween(
-        nextPath[nextPath.length - 1],
+        next[next.length - 1],
         exactDestination,
       ) > 1
     ) {
-      nextPath.push(exactDestination);
+      next.push(exactDestination);
     }
-
-    return nextPath;
+    return next;
   }
 
   private buildExactEndpointPath(
@@ -308,49 +399,17 @@ export class MapRouteService {
     ];
   }
 
-  private buildDisplayedRoutePath(
-    routePath: google.maps.LatLng[],
-    origin: google.maps.LatLng,
-  ): google.maps.LatLng[] {
-    if (routePath.length < 2) {
-      return routePath;
-    }
-
-    const nearestIdx = findNearestPathIndex(routePath, origin);
-    const nextIdx = Math.min(nearestIdx + 1, routePath.length - 1);
-    const remainingPath = routePath.slice(nextIdx);
-
-    if (remainingPath.length === 0) {
-      return [origin, routePath[routePath.length - 1]];
-    }
-
-    const firstRemaining = remainingPath[0];
-    if (
-      google.maps.geometry.spherical.computeDistanceBetween(origin, firstRemaining) <
-        this.routeHeadUpdateMinMeters &&
-      remainingPath.length > 1
-    ) {
-      return remainingPath;
-    }
-
-    return [origin, ...remainingPath];
-  }
-
   private applyRouteStyle(id: string, polyline: google.maps.Polyline): void {
     const isHighlighted = this.highlightedSurveyorId === id;
-
     polyline.setOptions({
-      strokeColor: isHighlighted ? '#22c55e' : this.routeColor,
+      strokeColor:   isHighlighted ? '#22c55e' : this.routeColor,
       strokeOpacity: isHighlighted ? 0.8 : 0.6,
-      strokeWeight: 4,
+      strokeWeight:  4,
     });
   }
 
   private isCaseActiveForRouting(item: CaseItem | undefined): boolean {
-    if (!item) {
-      return false;
-    }
-
+    if (!item) return false;
     return ![CaseStatusEnum.Closed, CaseStatusEnum.Rejected, CaseStatusEnum.Arrived].includes(
       item.status,
     );

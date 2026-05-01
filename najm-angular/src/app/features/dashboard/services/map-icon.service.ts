@@ -105,7 +105,8 @@ export class MapIconService {
   ): google.maps.Icon {
     const countText = count > 999 ? '999+' : String(count);
     const label = labelText.trim();
-    const cacheKey = `${countText}|${label}|${theme.core}`;
+    const fontFamily = this.ls.isRtl ? 'Almarai, Tahoma, Arial, sans-serif' : 'Inter, Arial, sans-serif';
+    const cacheKey = `${countText}|${label}|${theme.core}|${this.ls.isRtl ? 'ar' : 'en'}`;
     let icon = this.clusterIconCache.get(cacheKey);
 
     if (icon) {
@@ -154,14 +155,14 @@ export class MapIconService {
   <!-- Count -->
   <text x="${c}" y="${countY}"
         text-anchor="middle" dominant-baseline="middle"
-        font-family="Inter, Arial, sans-serif"
+        font-family="${fontFamily}"
         font-size="${countFs}" font-weight="700"
         fill="${theme.text}">${countText}</text>
 
   <!-- Label -->
   <text x="${c}" y="${labelY}"
         text-anchor="middle" dominant-baseline="middle"
-        font-family="Inter, Arial, sans-serif"
+        font-family="${fontFamily}"
         font-size="${labelFs}" font-weight="500" letter-spacing="0.2"
         fill="${theme.text}" opacity="0.80">${escapedLabel}</text>
 </svg>`;

@@ -17,7 +17,16 @@
     "Schedules:Surveyors": "10 */1 * * * *",
     "Schedules:Dashboard": "0 */1 * * * *"
   },
-
+  "ApplicationInsights": {
+    "InstrumentationKey": "9c65b903-4300-482f-a9f2-be01c0302082",
+    "EnableAdaptiveSampling": true,
+    "EnablePerformanceCounterCollectionModule": true,
+    "EnableDependencyTrackingTelemetryModule": true,
+    "EnableLiveMetrics": true,
+    "EnableExceptionTrackingTelemetryModule": true,
+    "EnableRequestTrackingTelemetryModule": true,
+    "ConnectionString": "InstrumentationKey=9c65b903-4300-482f-a9f2-be01c0302082;IngestionEndpoint=https://swedencentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://swedencentral.livediagnostics.monitor.azure.com/;ApplicationId=013b7ba5-a4f0-4b44-8d5b-72336e4f6971"
+  },
   "Host": {
     "LocalHttpPort": 7072
   },

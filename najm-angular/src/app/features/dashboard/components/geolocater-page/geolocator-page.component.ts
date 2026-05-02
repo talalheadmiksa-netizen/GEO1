@@ -208,6 +208,7 @@ export class GeoLocatorPageComponent implements OnInit, OnDestroy {
       city: defaultCity as any,
       zone: null,
       subzone: null,
+      caseType: CaseTypeEnum.Normal,
     };
 
     if (defaultCity) {
